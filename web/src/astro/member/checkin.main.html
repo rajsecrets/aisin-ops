@@ -149,12 +149,12 @@ function render() {
     return show('none');
   }
   const [it, ...more] = items;
-  $('#ck-now').textContent = `${it.groupName || ''}, session ${it.number}`;
+  $('#ck-now').textContent = `${it.groupName || ''}, class ${it.number}`;
   $('#ck-h').textContent = 'Did the class happen?';
   $('#ck-when').textContent = it.when || '';
   // one job per view: the first check-in is the page; the others are one tap away
   const also = more.length
-    ? `<section class="cm-sec" aria-labelledby="ck-also"><p class="cm-head" id="ck-also">Also to check in</p><div class="cm-group">${more.map((m) => `<a class="cm-row" href="?session=${encodeURIComponent(m.sessionId)}"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(m.groupName)}, session ${esc(m.number)}</span><span class="cm-ts">${esc(m.when)}</span></span>${CHEV}</span></a>`).join('')}</div></section>`
+    ? `<section class="cm-sec" aria-labelledby="ck-also"><p class="cm-head" id="ck-also">Also to check in</p><div class="cm-group">${more.map((m) => `<a class="cm-row" href="?session=${encodeURIComponent(m.sessionId)}"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(m.groupName)}, class ${esc(m.number)}</span><span class="cm-ts">${esc(m.when)}</span></span>${CHEV}</span></a>`).join('')}</div></section>`
     : '';
   $('#ck-list').innerHTML = `${card(it, 0)}${also}`;
   document.querySelectorAll('.ck-item').forEach(wire);

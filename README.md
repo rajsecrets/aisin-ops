@@ -4,7 +4,7 @@
 
 One place for the whole programme: applications, reviews, decisions, groups, classes, live slides, docs, forms, email and calendar. Built by AI Safety India to run its own cohorts, and opened up so any small team can run programmes like a large one.
 
-![Today](media/01-today.png)
+![AISIN Ops](media/poster.png)
 
 ---
 
@@ -13,6 +13,8 @@ One place for the whole programme: applications, reviews, decisions, groups, cla
 A founder running a cohort of 200 people uses a dozen tools: a form builder, a spreadsheet for scores, an email tool, a slide tool, a calendar, a chat app, a doc for notes. Nothing knows about anything else. Every week is copy and paste, and something always slips: a letter not sent, a reviewer not reminded, a class invite with the wrong time.
 
 ## What AISIN Ops does
+
+![Many tools, one app](media/tools.png)
 
 | Without | With AISIN Ops |
 |---|---|
@@ -24,13 +26,17 @@ A founder running a cohort of 200 people uses a dozen tools: a form builder, a s
 | Slides that cannot ask the room anything | Live slides with polls and quizzes, built for 500 people answering at once |
 | Changing a rule means changing code | **Settings, not code**: a setup assistant sets your brand, programmes and who signs the emails |
 
-![The cohort lifecycle](media/diagrams/01-cohort-lifecycle.svg)
+![The cohort lifecycle](media/diagrams/01-cohort-lifecycle.png)
 
 ## A founder's week
 
-![A founder's week, before and after](media/diagrams/02-founder-week.svg)
+![A founder's week, before and after](media/diagrams/02-founder-week.png)
 
 ## See it
+
+**Today**: what needs you, and nothing else
+
+![Today](media/01-today.png)
 
 | | |
 |---|---|
@@ -53,7 +59,7 @@ A founder running a cohort of 200 people uses a dozen tools: a form builder, a s
 
 ## Who uses it
 
-![Roles](media/diagrams/04-roles.svg)
+![Roles](media/diagrams/04-roles.png)
 
 Every person sees only their own work. Roles and powers are checked on the server, not just hidden in the page.
 
@@ -68,7 +74,7 @@ Every person sees only their own work. Roles and powers are checked on the serve
 
 ## How it is built
 
-![Architecture](media/diagrams/03-architecture.svg)
+![Architecture](media/diagrams/03-architecture.png)
 
 | Part | What |
 |---|---|

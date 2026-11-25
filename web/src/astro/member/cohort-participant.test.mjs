@@ -197,7 +197,8 @@ const MEMBER_FILES = readdirSync(HERE).filter((f) => /\.(html|js|ts|astro|json)$
 test('basics 9: the member pages say Class, as the Admin does, never Session in the words people read', () => {
   // auth sessions and event titles are not classes
   const KEEP = /Your session has ended|Coworking session|reading sessions|no-sessions-left/;
-  const WORD = /\bSessions?\b|\b(the|a|this|This|next|each|last|first|live|your|past|those|no|from|one|every|today's)\s+sessions?\b/g;
+  // "session" before a number in a template ("Group A, session ${n}") counts too
+  const WORD = /\bSessions?\b|\b(the|a|this|This|next|each|last|first|live|your|past|those|no|from|From|one|every|today's)\s+sessions?\b|\bsessions? \$\{/g;
   const bad = [];
   for (const f of MEMBER_FILES) {
     read(f).split('\n').forEach((line, i) => {

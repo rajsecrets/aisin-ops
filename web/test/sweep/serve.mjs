@@ -71,6 +71,15 @@ export async function openPage(ctx, url, log) {
   const res = await p.goto(url, { waitUntil: 'load', timeout: 20000 }).catch((e) => ({ status: () => 0, err: e }));
   await p.waitForFunction(() => document.getElementById('v2')?.dataset.state !== 'loading', null, { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(700);
+  // then until the page stops redrawing (no change to the page for 400 ms, at most 4 s): a page that draws again after
+  // its data arrives (Email draws per mailbox and per message) would otherwise swap the controls the sweep marked
+  await p.evaluate(() => new Promise((done) => {
+    let t = setTimeout(fin, 400);
+    const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(fin, 400); });
+    const cap = setTimeout(fin, 4000);
+    function fin() { mo.disconnect(); clearTimeout(cap); clearTimeout(t); done(); }
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+  })).catch(() => {});
   return { p, status: res?.status?.() ?? 0 };
 }
 

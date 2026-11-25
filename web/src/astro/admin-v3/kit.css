@@ -1,7 +1,7 @@
 /* The kit catalogue page. Only the catalogue's own layout lives here; every element comes from ui/parts.css. */
 .kt { padding-bottom: 96px; }
-.kt-title { margin: 0; font: 400 40px/48px var(--serif, "Libre Baskerville", Georgia, serif); color: var(--ax-label); }
-.kt-lead { margin: 8px 0 0; color: var(--ax-label-2); font: 400 14px/20px var(--f); }
+.kt-title { margin: 0 0 0 var(--ax-pad); font: 400 40px/48px var(--serif, "Libre Baskerville", Georgia, serif); color: var(--ax-label); }
+.kt-lead { margin: 8px 0 0 var(--ax-pad); color: var(--ax-label-2); font: 400 14px/20px var(--f); }
 .kt-sec { margin-top: 32px; padding: 24px; border-radius: 12px; background: var(--ax-group); box-shadow: 0 0 0 1px var(--ax-sep); }
 .kt-h { margin: 0; font: 700 14px var(--f); color: var(--ax-label); }
 .kt-note { margin: 4px 0 16px; color: var(--ax-label-2); font: 400 14px/20px var(--f); }
@@ -24,7 +24,7 @@
 .kt-pk { padding: 24px; }
 .kt-pkh { margin: 0 0 8px; font: 400 24px/32px var(--serif, "Libre Baskerville", Georgia, serif); }
 .kt-title-sel { margin-bottom: 16px; }
-.kt-title-sel .kt-title { font-size: 28px; line-height: 36px; }
+.kt-title-sel .kt-title { margin-left: 0; font-size: 28px; line-height: 36px; }
 .kt-grid { display: grid; grid-template-columns: max-content minmax(0, 240px); align-items: center; gap: 8px 16px; }
 .kt-grid .pt-pick { width: 100%; }
 .kt-grid .pt-flabel { margin: 0; }

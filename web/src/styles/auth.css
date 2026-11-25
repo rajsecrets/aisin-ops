@@ -139,3 +139,6 @@
 .auth:not(.apply) .pw .show, .auth:not(.apply) .tlink { font-weight: 500; }
 .auth:not(.apply) :is(.meter, .pw-meter span) { font-size: 12px; font-weight: 500; }
 .auth:not(.apply) :is(.ring-wrap p, .a-gets li) { font-size: 14px; }
+/* Reduced motion: brand.css gives every property a 1 ms transition, so a focus ring grew from the browser's start value
+   (3 px in the text colour, no offset) to the 2 px crimson ring. A ring appears at once, never as a transition. */
+@media (prefers-reduced-motion: reduce) { :focus-visible, :focus-visible::before, :focus-visible::after, :focus-visible + span, :has(> :focus-visible), :has(> * > :focus-visible) { transition-duration: 0s !important; } }

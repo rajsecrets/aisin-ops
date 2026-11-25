@@ -139,7 +139,11 @@ test('declutter 25 Nov: one-line toolbar, one all-day strip, a class time once a
   assert.deepEqual(V.peopleMenuItems({ ...m, polls: [{ fresh: true }] }).map((i) => i.label), ['Show who is free', 'Find a time, new answers']);
   // a mark takes a free cell in the bars' rows: no row only for marks when the bars leave room
   const one = V.weekHtml(model({ events: [{ id: 'b', kind: 'luma', allDay: true, title: 'Sprint', from: TODAY, to: TODAY }, { id: 'k', kind: 'deadline', allDay: true, title: 'Due', from: T.addDays(TODAY, 1) }] }));
-  assert.match(one, /class="cl-mk"[^>]*grid-row:1"/);
+  assert.match(one, /<span class="cl-mks" style="grid-column:\d+;grid-row:1"><button type="button" class="cl-mk"/);
+  // with a bar running through the day of a mark, the mark is still in row 1 (one strip, never a row of its own)
+  const over = V.weekHtml(model({ events: [{ id: 'b', kind: 'luma', allDay: true, title: 'Sprint', from: V.daysOf(model())[0], to: V.daysOf(model())[6] }, { id: 'k', kind: 'gate', allDay: true, title: 'Gate', from: TODAY }] }));
+  assert.match(over, /class="cl-mks" style="grid-column:\d+;grid-row:1"/);
+  assert.doesNotMatch(over, /grid-row:2/);
   // Month: a weekly class says its time the first week only, and carries its track colour
   const month = V.monthHtml(model({ mode: 'month' }));
   assert.match(month, /cl-mi cl-mi-cls cl-tr-/);
@@ -153,4 +157,23 @@ test('declutter 25 Nov: one-line toolbar, one all-day strip, a class time once a
   assert.doesNotMatch(card, /data-len=/);
   assert.match(card, /data-ctime="1"[\s\S]*<span class="cl-q">to<\/span><button type="button" class="cl-chip" data-cend="1"[^>]*aria-label="Ends 11:00 am"/);
   assert.deepEqual(V.endItems(1320, 60).map((i) => i.label), ['10:30 pm, 30 min', '11:00 pm, 1 hour', '11:30 pm, 1 hour 30 min', '12:00 am, 2 hours']);
+});
+
+test('the week opens with nothing cut at the top: the first event whole, and the current hour whole on today', () => {
+  const m = model();
+  const px = (min) => Math.round(min * V.PPM);
+  const pieces = V.daysOf(m).flatMap((d) => V.piecesOn(m.events, m.zone, d));
+  for (const [nowMin, view] of [[14 * 60, 600], [21 * 60 + 40, 600], [21 * 60 + 40, 420], [7 * 60, 600]]) {
+    const top = V.openTop(m, { date: TODAY, min: nowMin }, view);
+    assert.equal((top + 8) % V.PX_HOUR, 0, '8 px above an hour line, so its label shows');
+    const hourEnd = px(Math.floor(nowMin / 60) * 60 + 60);
+    assert.ok(hourEnd <= top + view && hourEnd - V.PX_HOUR >= top, `the current hour is whole (${nowMin}, ${view})`);
+    const cut = pieces.filter((p) => px(p.from) < top && px(p.to) > top);
+    if (view >= 600) assert.deepEqual(cut.map((p) => p.e.title), [], `no event cut at the top (${nowMin})`);
+  }
+  // a week without today: the first event of the days in view starts whole
+  const next = model({ anchor: T.addDays(TODAY, 7) });
+  const first = Math.min(...V.daysOf(next).flatMap((d) => V.piecesOn(next.events, next.zone, d)).map((p) => p.from));
+  const top = V.openTop(next, { date: TODAY, min: 14 * 60 }, 600);
+  assert.ok(top <= px(first), 'the first event of the week starts in view');
 });

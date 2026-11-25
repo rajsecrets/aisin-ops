@@ -166,7 +166,23 @@ export function MEASURE(cfg) {
     block = inner;
   }
   const L = (e) => Math.round(e.getBoundingClientRect().left * 10) / 10;
-  const textL = (e) => { if (!e) return null; range.selectNodeContents(e); const r = range.getClientRects()[0]; return r ? Math.round(r.left * 10) / 10 : L(e); };
+  // where the first words a person sees in e start: the first visible text node (a range over the whole element would
+  // also return its child boxes, the card edge; text hidden for screen readers only, .vh and 1 px clips, is skipped)
+  const shown = (t) => { const el = t.parentElement; if (!el || el.closest('[aria-hidden="true"], .vh, script, style')) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && vis(el); };
+  const textL = (e) => {
+    if (!e) return null;
+    // an icon or a face that leads a row counts as its start (the grid puts it on the text line, the words after it)
+    const leaf = (n) => (n.nodeType === 3 ? !!n.textContent.trim() && shown(n) : /^(svg|img|canvas)$/i.test(n.tagName) && !n.closest('[aria-hidden="true"] [aria-hidden="true"], .vh') && n.getBoundingClientRect().width > 2 && vis(n.parentElement || n));
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: (n) => (leaf(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) });
+    const t = w.nextNode();
+    if (!t) return L(e);
+    // a glyph inside its own small icon box (the grid's 28 px box at the text line): the box is where it starts
+    const box = t.nodeType === 1 && t.parentElement && !t.parentElement.textContent.trim() && t.parentElement.getBoundingClientRect().width <= 40 ? t.parentElement : t;
+    if (t.nodeType === 1) return Math.round(box.getBoundingClientRect().left * 10) / 10;
+    range.selectNodeContents(t);
+    const r = [...range.getClientRects()].find((x) => x.width > 0);
+    return r ? Math.round(r.left * 10) / 10 : L(e);
+  };
   // the text line (admin-v3-grid.css rule 2): titles line up with the first block's text, not its card edge (a card's
   // text sits 12 px inside it, on the same line as the toolbar title)
   if (pageTitle && block && !block.contains(pageTitle) && !pageTitle.contains(block) && Math.abs(textL(pageTitle) - textL(block)) > 1) add('align', pageTitle, `page title starts at x ${textL(pageTitle)}, first block ${sel(block)} text at x ${textL(block)}`);

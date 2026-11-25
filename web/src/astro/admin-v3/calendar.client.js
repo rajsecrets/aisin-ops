@@ -172,13 +172,8 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
     const sc2 = root.querySelector('#cl-scroll');
     if (sc2) {
       const now = T.localParts(T.HOME_ZONE, Date.now());
-      const days = V.daysOf(m);
-      // open on the working morning; when today is shown and the time now would be out of view, bring the now line in
-      const morning = (V.MORNING - V.H0) * V.PPM;
-      const nowY = (now.min - V.H0) * V.PPM;
-      const view = sc2.clientHeight || 600;
-      const goal = days.includes(now.date) && (nowY < morning + 24 || nowY > morning + view - 48) ? Math.max(0, nowY - view / 3) : morning;
-      sc2.scrollTop = was ?? goal;
+      // open with the first event whole (and the current hour whole on today's week): V.openTop
+      sc2.scrollTop = was ?? V.openTop(m, { date: now.date, min: now.min }, sc2.clientHeight || 600);
     }
     const m2 = root.querySelector('.cl-meet');
     if (m2 && wasMeet != null) m2.scrollTop = wasMeet;

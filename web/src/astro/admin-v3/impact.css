@@ -71,7 +71,6 @@
 .ax-im-hh + .ax-im-hr { box-shadow: none; }
 .ax-im-hr.tot { min-height: var(--ax-row-1); }
 .ax-im-hr .w { display: flex; flex-direction: column; min-width: 0; }
-.ax-im-hr .w > span { min-width: 0; overflow-wrap: anywhere; } /* a long name wraps inside its column on a phone */
 .ax-im-hr .no { grid-column: 2 / -1; text-align: right; }
 .ax-im-hr.tot .nm { font-weight: 500; }
 .ax-im-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease-out; }
@@ -98,3 +97,11 @@
   .ax-im-st .t i, .ax-im-fold, .ax-im-toast { transition-duration: .01s; }
 }
 .ax-im .ax-im-hk > .ax-empty { font: 400 14px/var(--ax-line) var(--f); }
+/* a phone: the hackathon's name and city take the whole row, its three numbers sit under it in thirds, so no word
+   is ever broken to fit a narrow column */
+@media (max-width: 600px) {
+  .ax-im-hh, .ax-im-hr { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--ax-s1); }
+  .ax-im-hh > span:first-child { display: none; }
+  .ax-im-hr > .w { grid-column: 1 / -1; }
+  .ax-im-hr .no { grid-column: 1 / -1; }
+}

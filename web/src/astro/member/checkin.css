@@ -26,7 +26,7 @@ html[data-ck="loading"] .ck > :not(.ck-load):not(.cm-tabs) { display: none; }
 .cm-label:empty { display: none; }
 .cm-title { font-family: var(--serif-display); font-weight: 400; font-size: 40px; line-height: 46px; letter-spacing: -.012em; color: var(--ink); margin: 8px 0 0; text-wrap: balance; }
 .cm-title:focus { outline: none; }
-.cm-lead, .cm-small { font-size: 12px; line-height: 18px; color: var(--ink-2); margin: 6px 0 0; }
+.cm-lead, .cm-small { font-size: 12px; line-height: 18px; color: var(--ink-2); margin: 8px 0 0; }
 .cm-lead:empty { display: none; }
 .cm-body { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 12px 0 0; }
 .cm a:not(.cm-btn):not(.cm-row) { color: var(--cm-link); }

@@ -80,3 +80,6 @@
    card rings once (the card): the text inside never adds a second ring */
 .fx .fx-row .fx-in:focus-visible { outline: none !important; }
 .fx .fx-qgroup.is-sel .fx-in:focus-visible { outline: none !important; }
+/* ...and the field you are in shows where the cursor is: the card ring firms to 2 px and the line takes a faint fill */
+.fx .fx-qgroup.is-sel:has(.fx-qlabel:focus-visible) { box-shadow: 0 0 0 2px var(--fx-ink); }
+.fx .fx-qgroup.is-sel .fx-qlabel:focus-visible { background: var(--fx-fill); border-radius: 4px; }

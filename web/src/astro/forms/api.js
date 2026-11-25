@@ -19,8 +19,8 @@ const closeOn = (n) => Date.parse(`${dayOffset(n)}T18:29:00Z`);
 export function sample(now = SAMPLE_NOW) {
   return {
     id: 'sampleFormWeek3',
-    form: { title: 'Week 3 feedback', purpose: 'Two minutes, after each session. Facilitators see answers from their own group.', kind: 'checkin', cohortId: 'c2', who: 'open', oneEach: false, opensAt: null, closesAt: closeOn(3), notice: 'Answers go to the course team.', thanks: 'What you said goes into next week\'s opener.', liveVersion: 2, state: 'Live', answerCount: 18 },
-    version: { version: 2, sections: [{ id: 's1', title: 'The session' }, { id: 's2', title: 'Your facilitator' }], questions: SAMPLE_Q },
+    form: { title: 'Week 3 feedback', purpose: 'Two minutes, after each class. Facilitators see answers from their own group.', kind: 'checkin', cohortId: 'c2', who: 'open', oneEach: false, opensAt: null, closesAt: closeOn(3), notice: 'Answers go to the course team.', thanks: 'What you said goes into next week\'s opener.', liveVersion: 2, state: 'Live', answerCount: 18 },
+    version: { version: 2, sections: [{ id: 's1', title: 'The class' }, { id: 's2', title: 'Your facilitator' }], questions: SAMPLE_Q },
   };
 }
 export function sampleResults(now = SAMPLE_NOW) {

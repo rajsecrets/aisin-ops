@@ -27,6 +27,32 @@ export const MORNING = 8 * 60; // where the grid opens when the time now is not 
 export const PX_HOUR = 44;
 export const PPM = PX_HOUR / 60;
 export const SNAP = 30;
+/**
+ * Where the week or day grid opens (scrollTop in px), so nothing is cut at the top: the first timed event of the days in
+ * view starts whole (or the morning when there is none); on a view that holds today, the current hour is whole too.
+ * The top always sits on an hour line, and moves up to the start of an event it would cut while the hour still fits.
+ * now: { date, min }; view: the scroller's height in px.
+ */
+export function openTop(m, now, view = 600) {
+  const days = daysOf(m);
+  const pieces = days.flatMap((d) => piecesOn(m.events, m.zone, d)).filter((p) => p.to > p.from);
+  const first = pieces.length ? Math.min(...pieces.map((p) => p.from)) : MORNING;
+  const hour = (min) => Math.floor(min / 60) * 60;
+  let topMin = hour(Math.min(first, MORNING + 4 * 60)); // an early event wins; a day of only evening events opens at noon
+  if (days.includes(now?.date)) {
+    const end = hour(now.min) + 60; // the current hour, whole
+    const fits = Math.floor(view / PX_HOUR) * 60; // whole hours the view shows
+    if (end - topMin > fits) topMin = end - fits;
+    if (end - 60 < topMin) topMin = end - 60; // the current hour comes before the first event: start there
+    const cut = pieces.filter((p) => p.from < topMin && p.to > topMin).map((p) => hour(p.from));
+    const up = cut.length ? Math.min(...cut) : topMin;
+    if (end - up <= fits) topMin = up;
+  }
+  topMin = Math.max(H0, Math.min(topMin, H1 - Math.floor(view / PX_HOUR) * 60));
+  // 8 px above the hour line, so the hour's label (centred on its line) is not cut either
+  return Math.max(0, Math.round((topMin - H0) * PPM) - 8);
+}
+
 /** The ghost block a click on an empty slot draws: where it sits in the column and the words on it ("1 to 2 pm"). */
 export const ghostOf = (min, len) => ({ top: Math.round((min - H0) * PPM) + 1, height: Math.max(18, Math.round(Math.min(len, H1 - min) * PPM) - 3), words: T.spanWords(min, Math.min(min + len, H1)) });
 const MIN = T.MIN;
@@ -301,7 +327,6 @@ function allDayHtml(m, days, cols) {
   const marks = items.filter((e) => !(e.kind === 'luma' || e.kind === 'phase'));
   // a bar takes the first row where it fits
   const rows = [];
-  const barCells = new Set(); // "row:column" taken by a bar
   const barHtml = bars
     .sort((a, b) => (a.from < b.from ? -1 : 1))
     .map((e) => {
@@ -310,22 +335,25 @@ function allDayHtml(m, days, cols) {
       let r = rows.findIndex((end) => end <= a);
       if (r < 0) r = rows.push(0) - 1;
       rows[r] = b;
-      for (let c = a; c < b; c++) barCells.add(`${r}:${c}`);
-      return `<button type="button" class="cl-bar cl-bar-${e.kind}" data-ev="${esc(e.id)}" data-ctx="ev" title="${esc([e.title, e.sub].filter(Boolean).join(', '))}" style="grid-column:${a} / ${b};grid-row:${r + 1}">${esc(e.title)}${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</button>`;
+      // the bar is a band across its days; its name is a button in the first day, so a mark on a later day sits on the
+      // band (never on the button) and the strip stays one row
+      const name = [e.title, e.sub].filter(Boolean).join(', ');
+      return `<span class="cl-band cl-bar-${e.kind}" aria-hidden="true" style="grid-column:${a} / ${b};grid-row:${r + 1}"></span><button type="button" class="cl-bar cl-bar-${e.kind}" data-ev="${esc(e.id)}" data-ctx="ev" title="${esc(name)}" aria-label="${esc(name)}" style="grid-column:${a};grid-row:${r + 1}">${esc(e.title)}${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</button>`;
     })
     .join('');
-  // marks share the all-day rows with the bars (declutter review 25 Nov 2026: one strip, not two): each takes the first
-  // row whose cell on its day is free
-  const used = barCells;
-  const markHtml = marks
-    .filter((e) => days.includes(e.from))
-    .map((e) => {
-      const c = col(e.from);
-      let r = 0;
-      while (used.has(`${r}:${c}`)) r++;
-      used.add(`${r}:${c}`);
-      const sign = e.who ? faceHtml(e.who, { size: 16 }) : '<i class="cl-dia" aria-hidden="true"></i>';
-      return `<button type="button" class="cl-mk${e.needs ? ' cl-needs' : ''}" data-ev="${esc(e.id)}" data-ctx="ev" title="${esc(e.title)}" style="grid-column:${c};grid-row:${r + 1}">${sign}<span>${esc(e.title)}</span></button>`;
+  // marks sit in the all-day strip itself, one row with the bars (declutter review 25 Nov 2026: one strip, not two):
+  // each day's marks are compact chips at the end of that day's cell, over a bar when one runs through it
+  const byDay = new Map();
+  for (const e of marks.filter((x) => days.includes(x.from))) byDay.set(e.from, [...(byDay.get(e.from) || []), e]);
+  const markHtml = [...byDay]
+    .map(([d, list]) => {
+      const chips = list
+        .map((e) => {
+          const sign = e.who ? faceHtml(e.who, { size: 16 }) : '<i class="cl-dia" aria-hidden="true"></i>';
+          return `<button type="button" class="cl-mk${e.needs ? ' cl-needs' : ''}" data-ev="${esc(e.id)}" data-ctx="ev" title="${esc(e.title)}" aria-label="${esc(e.title)}">${sign}<span>${esc(e.title)}</span></button>`;
+        })
+        .join('');
+      return `<span class="cl-mks" style="grid-column:${col(d)};grid-row:1">${chips}</span>`;
     })
     .join('');
   return `<div class="cl-ad" style="${cols}"><span class="cl-gl" style="grid-row:1">all day</span>${barHtml}${markHtml}</div>`;

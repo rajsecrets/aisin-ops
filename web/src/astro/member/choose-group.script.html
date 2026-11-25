@@ -31,7 +31,7 @@ const CHEV = '<span class="cm-chev" aria-hidden="true"><svg width="16" height="1
 // or fewer are left; the full count, the first session and a late start are on the next screen, Check your choice.
 export function choiceHtml(c, i) {
   const e = esc;
-  const detail = [c.when, c.fromSessionNumber > 1 ? `From session ${c.fromSessionNumber} of ${c.sessionCount}` : '', c.seatsLeft <= 2 ? seats(c.seatsLeft) : ''].filter(Boolean).map(e).join(' · ');
+  const detail = [c.when, c.fromSessionNumber > 1 ? `From class ${c.fromSessionNumber} of ${c.sessionCount}` : '', c.seatsLeft <= 2 ? seats(c.seatsLeft) : ''].filter(Boolean).map(e).join(' · ');
   const fits = c.fits ? '<span class="cg-fits">Fits your free hours</span> · ' : '';
   return `<div class="cg-li" role="listitem"><label class="cg-opt" for="cg-${i}"><input type="radio" name="cg" id="cg-${i}" value="${e(c.groupId)}">`
     + `<span class="cg-tx"><b>${e(c.name)}</b><span class="cg-when">${fits}${detail}</span></span><span class="cg-on" aria-hidden="true">${VIEW_CHECK}</span></label></div>`;

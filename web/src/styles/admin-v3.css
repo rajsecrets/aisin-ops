@@ -343,7 +343,7 @@ html.ax-cached .ax-part { animation: none; }
 .ax-body .ax-side .ax-nav .p-sidebar-row .p-sidebar-detail { margin-left: auto; }
 /* the foot: the organisation's name, set quietly */
 .ax-foot { margin-top: auto; padding: 16px 8px 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: var(--ax-label-2); }
-.ax-fmark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--aisin); color: #fff; font: 700 12px var(--f); letter-spacing: 0; }
+.ax-flogo { display: block; width: 120px; height: 24px; }
 .ax-fname { font: 400 14px/1.2 var(--serif, "Libre Baskerville", Georgia, serif); color: var(--ax-label); }
 .ax-frule { width: 24px; height: 1px; background: rgba(0, 0, 0, .14); }
 .ax-fsub { font: 500 12px var(--f); letter-spacing: .08em; color: var(--ax-label-2); }

@@ -220,12 +220,16 @@ export function sidebarHtml(m, deps) {
   // on Settings and the pages reached from it no space is open: the person's face is the one thing marked
   const here = !open && !!m.active;
   const org = deps.esc(m.org?.name || 'AI Safety India');
+  // the foot: our logo (the horizontal lockup, symbol and wordmark as one file); another organisation's name in text
+  const logo = !m.org?.name || m.org.name === 'AI Safety India'
+    ? '<img class="ax-flogo" src="/logo/horizontal.svg" alt="AI Safety India" width="120" height="24">'
+    : `<span class="ax-fname">${org}</span>`;
   return `<div class="ax-stop"><button type="button" class="ax-stog" data-side="fold" aria-label="Hide the sidebar">${iconSvg('sidebar')}</button><button type="button" class="ax-who${here ? ' on' : ''}" id="v2-meb" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2-mesheet"><i aria-hidden="true">${whoFace(m.me, deps)}</i><span class="vh">${deps.esc(m.me?.name || '')}, ${deps.esc(roleLine(m.me))}, your account and settings</span></button></div>
 <button type="button" class="ax-search" id="v2-qb" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2-find">${iconSvg('find', { size: 16 })}<span>Search</span><span class="ax-kbd" aria-hidden="true">Ctrl K</span><span class="vh">, pages, people and actions</span></button>
 <nav class="ax-nav" aria-label="Admin sections">
 ${spaces}
 </nav>
-<div class="ax-foot"><span class="ax-fmark" aria-hidden="true">AI</span><span class="ax-fname">${org}</span><span class="ax-frule" aria-hidden="true"></span><span class="ax-fsub">Operations</span></div>`;
+<div class="ax-foot">${logo}<span class="ax-frule" aria-hidden="true"></span><span class="ax-fsub">Operations</span></div>`;
 }
 
 /** The person's menu: the shell's own, with Settings as its first line for people who may open it. */

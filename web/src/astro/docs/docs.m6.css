@@ -33,6 +33,7 @@ html:has(.dd-page[data-paper="white"]) :is(.ax-win, .ax-main, .ax-content) { bac
 .dd-page .dd-row > .part-slot { grid-column: 2; }
 .dd-face { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #EDE9E1; object-fit: cover; }
 .dd-page .dd-row .part-slot .ProseMirror { font-family: var(--f); font-size: 15px; line-height: 24px; }
+.dd-page #dx-private .ProseMirror { font-family: var(--f); font-size: 15px; line-height: 24px; } /* the private notes are written at the rows' size: one writing size on the paper */
 
 /* presence and other tools wait until wanted: hover, keyboard focus, always on touch */
 .dd-page .dd-here { opacity: 0; transition: opacity .16s ease; }

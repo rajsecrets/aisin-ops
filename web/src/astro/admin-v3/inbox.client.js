@@ -178,7 +178,12 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
     root.innerHTML = V.renderPage({ column: columnFor(rows), pane: paneFor(r) });
     const b = B();
     const item = !r ? (b.kind === 'mail' && mailOn() ? { kind: 'mail', folder: b.folder, thread: null } : null) : r.s ? { kind: 'form', sub: r.s, admin: !!api?.admin } : { kind: 'mail', folder: b.folder, thread: r.t };
-    bar.innerHTML = V.toolsHtml(ui.compose?.mode === 'new' ? null : item, { busy: ui.busy || !!ui.compose });
+    // the toolbar is drawn again only when it changes, so a redraw for new mail never swaps the buttons under a click
+    const tools = V.toolsHtml(ui.compose?.mode === 'new' ? null : item, { busy: ui.busy || !!ui.compose });
+    if (bar.__tools !== tools || !bar.firstElementChild) {
+      bar.innerHTML = tools;
+      bar.__tools = tools;
+    }
     if (sub) sub.textContent = '';
     // the More menu stays open over a redraw (new mail arriving, a message finishing loading)
     const menu = bar.querySelector('#ib3-more');

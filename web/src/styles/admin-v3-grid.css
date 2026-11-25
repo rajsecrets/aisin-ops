@@ -178,3 +178,14 @@ html.ax-grid .ax:has(.sx) .ax-gridlay::after {
    left with empty space on the right. Zero specificity: a page that sets its own margin still wins. The space left
    and right differs only by the toolbar's two gutters (48 and 24), within the 24 px the Balance guard allows. */
 :where(.ax-content) > * { margin-inline: auto; }
+/* A narrow window (sidebar folded or over the page) with a Back arrow: Back takes the first place and the sidebar
+   button moves to the end of the toolbar, so the title still starts on the text line (60), over the page's text. */
+html:is(.ax-folded, .ax-overlay) .ax-bar:has(> .ax-back) > .ax-sidetoggle { order: 99; margin-left: 0; }
+html:is(.ax-folded, .ax-overlay) .ax-bar:has(> .ax-back) > .ax-tools { order: 98; }
+/* A page whose column is centred (Balance) and narrower than the page area: the toolbar title moves with the column,
+   so it starts on the column's text line, over the page's own title (Library 720, Classes 980). */
+html:not(.ax-folded):not(.ax-overlay) .ax-body:has(.lb-root) .ax-bar:not(:has(> .ax-back)) { padding-left: max(calc(var(--ax-gutter-l) + var(--ax-pad)), calc(var(--ax-gutter-l) + (100% - var(--ax-gutter-l) - var(--ax-gutter-r) - var(--ax-w-list)) / 2 + var(--ax-pad))); }
+html:not(.ax-folded):not(.ax-overlay) .ax-body:has(.ax-ss) .ax-bar:not(:has(> .ax-back)) { padding-left: max(calc(var(--ax-gutter-l) + var(--ax-pad)), calc(var(--ax-gutter-l) + (100% - var(--ax-gutter-l) - var(--ax-gutter-r) - var(--ax-w-table)) / 2 + 20px)); }
+/* the same pages in a narrow window: the column starts on the card edge (48) like every other page, so the title
+   over it (60) and its text line agree; the few pixels left over sit on the right (Balance allows 24) */
+html:is(.ax-folded, .ax-overlay) .ax-content > :is(.lb-root, div:has(> .ax-ss)) { margin-inline: 0 auto; }

@@ -401,7 +401,7 @@ export function threadPaneHtml(thread, messages, { now, tz, address = '', open =
     // as apple-inbox-thread: the newest and the team's own replies open, the rest one line each
     const show = open == null ? i === last || ours(m) : String(open) === key || i === last;
     const who = show ? whoHtml(m.from) : esc(m.from?.name || m.from?.address || 'No sender'); // a folded card is one button, so its name is words only
-    const head = `<div class="ib3-from sm">${avatar(m.from, ours(m), faces)}<div><b>${who}${ours(m) ? '<span class="ib3-tag">Sent</span>' : ''}</b>${show ? `<p class="ib3-to">To: ${esc(people(m.to) || 'No recipient')}</p>` : `<p class="ib3-one">${esc(String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 160))}</p>`}</div><time datetime="${esc(m.date)}">${esc(whenList(m.date, now, tz))}</time></div>`;
+    const head = `<div class="ib3-from sm">${avatar(m.from, ours(m), faces)}<div><b>${who}${ours(m) ? '<span class="ib3-tag">Sent</span>' : ''}</b>${show ? `<p class="ib3-to">To: ${esc(people(m.to) || 'No recipient')}</p>` : `<p class="ib3-one" title="${esc(String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 300))}">${esc(String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 160))}</p>`}</div><time datetime="${esc(m.date)}">${esc(whenList(m.date, now, tz))}</time></div>`;
     return show
       ? `<section class="ib3-card${ours(m) ? ' mine' : ''}" data-ctx="msg" data-uid="${esc(key)}">${head}<div class="ib3-body">${messageBody(m, i === last)}</div></section>`
       : `<section class="ib3-card${ours(m) ? ' mine' : ''}"><button type="button" class="ib3-fold" data-act="unfold" data-uid="${esc(key)}" aria-expanded="false">${head}</button></section>`;

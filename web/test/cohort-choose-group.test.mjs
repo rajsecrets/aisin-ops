@@ -31,11 +31,11 @@ test('choose: one radio card per group, in a fieldset with a legend, times as th
 });
 
 test('choose: a late start says from which session, and that earlier ones do not count', () => {
-  // calm pass: the row says "From session 3 of 6"; the full sentence is on Check your choice
-  assert.match(V.choiceHtml(choice({ fromSessionNumber: 3 }), 0), /From session 3 of 6/);
+  // calm pass: the row says "From class 3 of 6"; the full sentence is on Check your choice
+  assert.match(V.choiceHtml(choice({ fromSessionNumber: 3 }), 0), /From class 3 of 6/);
   const html = V.viewHtml({ state: 'confirm', choice: choice({ fromSessionNumber: 3 }) });
   assert.match(html, /You join from class 3 of 6\. The sessions before it do not count against you\./);
-  assert.doesNotMatch(V.choiceHtml(choice(), 0), /From session/);
+  assert.doesNotMatch(V.choiceHtml(choice(), 0), /From class/);
   assert.doesNotMatch(V.viewHtml({ state: 'confirm', choice: choice() }), /You join from/);
 });
 
