@@ -1,0 +1,24 @@
+/* "Coming in a later release" (task G18, calm pass). brand.css tokens only; the shared pieces are in calm.css.
+   TYPE desktop 40 title / 15 rows / 13 label and line; phone 32 / 17 / 14. One sentence and one action (law 15). */
+/* dark mode (brand.css): crimson TEXT, icons and rings use --red-on-dark; fills stay --red */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.lt-root { min-height: 100%; }
+.lt-pg { margin-top: 40px; }
+.lt-pg .lt-kicker { padding: 0 0 6px; }
+.lt-pg h1 { margin: 0; font-family: var(--serif-display); font-weight: 400; font-size: 40px; line-height: 46px; letter-spacing: -.012em; color: var(--ink); }
+.lt-more > summary { list-style: none; cursor: pointer; }
+.lt-more > summary::-webkit-details-marker { display: none; }
+.lt-more > summary:hover .cm-row { background: var(--cm-fill); }
+.lt-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lt-more[open] > summary .lt-chev { transform: rotate(90deg); }
+.lt-pts { margin-top: 16px; }
+.lt-pt { white-space: normal; font-weight: 400; }
+
+@container v2 (max-width: 760px) {
+  .lt-pg { margin-top: 8px; }
+  .lt-pg h1 { font-family: var(--serif); font-size: 32px; line-height: 38px; letter-spacing: -.02em; padding: 0 4px; }
+  .lt-pg .lt-kicker { padding: 0 4px 6px; }
+  .lt-pg .cm-acts > .cm-btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .lt-chev { transition: none; } }

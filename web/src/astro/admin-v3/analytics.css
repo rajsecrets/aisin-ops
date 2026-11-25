@@ -1,0 +1,136 @@
+/* The new Admin (v3), Website analytics, drawn to MINIMALISM-GUIDE.md (19 Nov 2026).
+   Loaded only on this page, after admin-v3.css; it adds to the shared grouped lists and never changes them.
+   Ink #1D1D1F, grey ink #515154, faint #8A8A8F for marks that are not text, and crimson on one thing only: today's
+   point on the line. Text sizes: the big number, 13px and 12px (the path's three numbers take the toolbar title's 15px).
+   Weights 400, 500 and 700; 700 is the big number alone. Desktop only, as the owner asked (18 Nov 2026). */
+
+/* the toolbar: the periods give way and scroll sideways in a narrow window, More keeps its place */
+.ax-an-bar { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; margin-left: auto; }
+.ax-an-bar ~ .ax-tools { margin-left: 0; } /* the periods sit beside the search, at the right end, as on every page */
+.ax-an-perwrap { position: relative; display: flex; min-width: 96px; flex: 0 1 auto; }
+.ax-an-periods { max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.ax-an-periods::-webkit-scrollbar { display: none; }
+.ax-an-more { position: relative; flex: none; }
+@container v2 (max-width: 800px) { .ax-bar:has(.ax-an-bar) #ax-sub { display: none; } } /* a narrow window: the periods get the room, not the line beside the title */
+.ax-an-bar .p-toolbar-btn { min-height: 28px; font: 400 12px var(--f); color: var(--ax-label-2); white-space: nowrap; }
+.ax-an-bar .p-toolbar-btn[aria-pressed="true"] { font-weight: 500; color: var(--ax-label); }
+/* a period that is not ready: #6E6E73 (4.6 to 1 on the bar), and its title says the day it opens */
+.ax-an-bar .p-toolbar-btn:disabled { color: #6E6E73; cursor: default; pointer-events: auto; background: none; }
+
+/* Custom: From and To in a small pop-up under the periods */
+.ax-an-cpop { position: absolute; z-index: 20; right: 0; top: calc(100% + 8px); padding: 12px; border-radius: 12px; display: flex; gap: 12px; align-items: end; flex-wrap: wrap; width: 360px; max-width: 80vw;
+  background: rgba(246, 246, 246, .96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 12px 36px rgba(0, 0, 0, .22); }
+.ax-an-cpop[hidden] { display: none; }
+.ax-an-cpop label { display: grid; gap: 4px; font-size: 12px; color: var(--ax-label-2); }
+.ax-an-cpop .pt-pick { font: 400 14px var(--f); height: 28px; padding: 0 4px 0 8px; gap: 8px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2); color: var(--ax-label); }
+.ax-an-cpop .p-button { margin: 0; min-height: 28px; background: var(--ax-label); color: #fff; font-weight: 500; }
+.ax-body .ax-an-cerr { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--ax-label); }
+.ax-an-cerr[hidden] { display: none; }
+
+/* More: Compare, then the three files */
+.ax-an-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 8px); width: 280px; padding: 4px; border-radius: 12px; display: grid;
+  background: rgba(246, 246, 246, .96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 12px 36px rgba(0, 0, 0, .22); }
+.ax-an-menu[hidden] { display: none; }
+/* the menu and the dates grow from the button that opened them, quick and soft (ax-pop and --ax-ease are the frame's) */
+.ax-an-menu, .ax-an-cpop { transform-origin: top right; animation: ax-pop .16s var(--ax-ease, ease-out); }
+@media (prefers-reduced-motion: reduce) { .ax-an-menu, .ax-an-cpop { animation: none; } }
+.ax-an-menu > div { display: grid; margin-top: 4px; padding-top: 4px; border-top: .5px solid var(--ax-sep); }
+.ax-an-mh { padding: 8px 12px 2px; font-size: 12px; color: var(--ax-label-2); }
+.ax-an-menu button { position: relative; font: inherit; text-align: left; border: 0; background: none; padding: 8px 32px 8px 12px; border-radius: 8px; cursor: pointer; min-height: 44px; }
+.ax-an-menu button:hover:not(:disabled), .ax-an-menu button:focus-visible { background: rgba(0, 0, 0, .07); outline: 0; }
+.ax-an-menu button:disabled { cursor: default; }
+.ax-an-menu b { display: block; font-size: 14px; font-weight: 500; color: var(--ax-label); }
+.ax-an-menu i { font-style: normal; font-size: 12px; color: var(--ax-label-2); }
+.ax-an-menu button:disabled :is(b, i) { color: #6E6E73; font-weight: 400; }
+/* Compare is on: one small tick, in ink */
+.ax-an-menu [aria-checked="true"]::after { content: ""; position: absolute; right: 12px; top: 50%; width: 5px; height: 10px; margin-top: -8px; border: solid var(--ax-label); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+
+/* one big number, and one quiet line under it. The text starts where the text in the cards starts: one left edge. */
+.ax-an-big { margin-top: 0; padding: 0 var(--ax-pad); font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -0.02em; }
+.ax-body .ax-an-line { margin: 4px var(--ax-pad) 0; font-size: 14px; line-height: var(--ax-line); color: var(--ax-label-2); }
+
+/* one smooth line */
+.ax-an-chart { margin: 20px var(--ax-pad) 0; position: relative; } /* the line starts on the text line, not the card edge */
+.ax-an-plot { position: relative; }
+.ax-an-chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; cursor: crosshair; }
+.ax-an-chart svg:focus-visible { outline: 2px solid rgba(0, 0, 0, .5); outline-offset: 4px; border-radius: 4px; }
+.ax-an-ln { fill: none; stroke: var(--ax-label); stroke-width: 2; stroke-linecap: round; }
+.ax-an-ar { fill: rgba(0, 0, 0, .04); }
+.ax-an-pv { fill: none; stroke: #8A8A8F; stroke-width: 1.5; stroke-dasharray: 4 5; stroke-linecap: round; }
+.ax-an-gr { stroke: var(--ax-sep); stroke-width: .5; }
+.ax-an-gd { stroke: #8A8A8F; stroke-width: 1; }
+.ax-an-pt { fill: #fff; stroke: var(--ax-label); stroke-width: 2.5; }
+.ax-an-pt.now { stroke: var(--aisin); } /* the one crimson thing: today */
+/* the dashed line's name, on the line (no legend) */
+.ax-an-pvl { position: absolute; left: 0; padding-right: 8px; font-size: 12px; line-height: 16px; color: var(--ax-label-2); background: var(--ax-bg); white-space: nowrap; pointer-events: none; transform: translateY(5px); }
+.ax-an-pvl.up { transform: translateY(calc(-100% - 5px)); }
+.ax-an-tip { position: absolute; top: -6px; transform: translateX(-50%); padding: 4px 8px; border-radius: 8px; background: #1D1D1F; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.ax-an-tip[hidden] { display: none; }
+.ax-an-tip b { font-weight: 500; }
+.ax-an-tip i { display: block; font-style: normal; color: rgba(255, 255, 255, .8); }
+.ax-an-axis { display: grid; margin-top: 8px; font-size: 12px; color: var(--ax-label-2); text-align: center; white-space: nowrap; }
+/* the first and last dates start and end on the column's own edges (the others stay under their points) */
+.ax-an-axis > span:first-child { position: relative; left: 50%; text-align: left; }
+.ax-an-axis > span:last-child { position: relative; left: -50%; text-align: right; }
+@container v2 (max-width: 620px) { .ax-an-axis > span.alt { visibility: hidden; } } /* a phone: every second date, so the words never touch and the gaps stay even */
+
+/* the path to applying: three numbers in one row on the page itself (no card), a quiet arrow between them */
+.ax-an-path { display: grid; grid-template-columns: auto minmax(44px, 1fr) auto minmax(44px, 1fr) auto; align-items: center; gap: 0 12px; padding: 0 12px; }
+.ax-an-path b { display: block; font-size: 14px; line-height: 20px; font-weight: 500; } /* 12, 14, 24 only; the one big number is the total */
+.ax-an-path span { display: block; font-size: 12px; line-height: 16px; color: var(--ax-label-2); } /* its own 16 px line, so the gap under the number stays on the 4 px base */
+.ax-an-path > i { display: flex; align-items: center; gap: 8px; font-style: normal; white-space: nowrap; }
+.ax-an-path > i::before { content: ""; order: 2; flex: 1; min-width: 12px; height: 1px; background: #C7C7CC; }
+.ax-an-path > i svg { order: 3; flex: none; width: 7px; height: 11px; margin-left: -14px; fill: none; stroke: #8A8A8F; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* two ranked lists: four rows, then Show all; one grey ink for the bars, regular numbers */
+.ax-an-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--ax-gap-card); }
+.ax-an-rk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 64px 52px; gap: 12px; align-items: center; min-height: var(--ax-row-1); padding: 0 12px; font-size: 14px; }
+.ax-an-list li + li::before { content: ""; position: absolute; left: 12px; right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.ax-an-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-an-rk u { display: block; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, .06); text-decoration: none; }
+.ax-an-rk u i { display: block; height: 100%; border-radius: 2px; background: #515154; }
+.ax-an-n { text-align: right; }
+.ax-an-rk.none { display: flex; color: var(--ax-label-2); }
+.ax-an-all { position: relative; }
+.ax-an-all button { display: block; width: 100%; min-height: var(--ax-row-1); padding: 0 12px; border: 0; background: none; font: 400 14px var(--f); color: var(--ax-label-2); text-align: left; cursor: pointer; }
+.ax-an-all button:hover { color: var(--ax-label); }
+.ax-an-all button:focus-visible { outline: 2px solid rgba(0, 0, 0, .5); outline-offset: -3px; border-radius: 8px; }
+
+/* phone or computer: one quiet line with the split on it */
+.ax-body .ax-an-dev { margin: 20px 12px 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 12px; color: var(--ax-label-2); }
+.ax-an-dev u { display: block; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, .1); text-decoration: none; }
+.ax-an-dev u i { display: block; height: 100%; border-radius: 2px; background: #515154; }
+
+/* the one footnote, and the word that a file was saved */
+.ax-body .ax-an-note { margin: var(--ax-gap-group) var(--ax-pad) 0; font-size: 12px; color: var(--ax-label-2); }
+.ax-body .ax-an-saved { margin: 8px 12px 0; font-size: 12px; color: var(--ax-label-2); }
+.ax-an-saved:empty { display: none; }
+
+/* empty and error: the first words in ink, medium, never bold */
+.ax-an .ax-empty b { font-weight: 500; color: var(--ax-label); }
+.ax-an-btn { margin-top: 12px; min-height: 28px; }
+
+/* a narrow window keeps the same page: the two lists stack, the path's words may wrap */
+@container v2 (max-width: 760px) {
+  .ax-an-two { grid-template-columns: minmax(0, 1fr); }
+  .ax-an-path { gap: 0 8px; }
+}
+
+/* compact lists (owner, 24 Nov 2026): 36 px rows */
+.ax-an-rk, .ax-an-all button { min-height: 36px; }
+
+/* a phone-wide toolbar (audit 25 Nov: the periods and More overlapped): the title steps aside, the periods fold into one
+   capsule that opens them as a menu; Custom's dates still open under it */
+.ax-an-pickg { display: none; }
+.ax-an-pick .ax-ic { width: 12px; height: 12px; margin-left: 4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@container v2 (max-width: 620px) {
+  .ax-bar:has(.ax-an-bar) .ax-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ax-an-bar .ax-an-periods { display: none; }
+  .ax-an-bar .ax-an-pickg { display: inline-flex; }
+  /* the path reads down on a phone: each step on one line, the share between them */
+  .ax-an-path { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ax-an-path > div { display: flex; align-items: baseline; gap: 8px; }
+  .ax-an-path > i { padding-left: 4px; }
+  .ax-an-path > i::before { display: none; }
+  .ax-an-path > i svg { order: 0; margin-left: 0; transform: rotate(90deg); }
+}

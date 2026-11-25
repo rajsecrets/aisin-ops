@@ -1,0 +1,25 @@
+/* The local "Test as" switcher. Brand tokens from brand.css, calm: one pill, one sheet, 44 px targets, no crimson fills. */
+.tas-pill { position: fixed; left: 16px; bottom: 16px; z-index: 2147483000; min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+  font: 500 14px/1 var(--sans, system-ui, sans-serif); color: var(--ink, #1C1A17); background: var(--card, #fff); border: 1px solid var(--line, #E3DED5);
+  border-radius: 22px; cursor: pointer; box-shadow: 0 1px 2px rgba(28, 26, 23, .08); }
+.tas-pill:hover { background: var(--paper-2, #EDE9E1); }
+.tas-pill:focus-visible, .tas-row:focus-visible, .tas-x:focus-visible { outline: 2px solid var(--focus, #9B1C2E); outline-offset: 2px; }
+.tas-scrim { position: fixed; inset: 0; z-index: 2147483001; background: var(--scrim, rgba(20, 14, 12, .55)); }
+.tas-sheet { position: fixed; left: 16px; bottom: 16px; z-index: 2147483002; width: min(380px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 32px)); overflow: auto;
+  background: var(--paper, #F5F3EE); color: var(--ink, #1C1A17); border: 1px solid var(--line, #E3DED5); border-radius: 16px; padding: 16px 8px 8px;
+  font: 400 15px/1.4 var(--sans, system-ui, sans-serif); box-shadow: 0 8px 32px rgba(28, 26, 23, .18); }
+.tas-page .tas-sheet { position: static; width: auto; max-width: 480px; max-height: none; margin: 0 auto; box-shadow: none; }
+.tas-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 8px; }
+.tas-title { margin: 0; font: 700 22px/1.2 var(--serif, Georgia, serif); }
+.tas-x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink-2, #544F48); font: 500 14px var(--sans, system-ui, sans-serif); cursor: pointer; border-radius: 8px; }
+.tas-group { margin: 8px 0 0; padding: 0; }
+.tas-label { margin: 0; padding: 12px 8px 4px; font: 700 13px/1 var(--sans, system-ui, sans-serif); letter-spacing: .04em; text-transform: uppercase; color: var(--red, #9B1C2E); }
+.tas-row { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px; padding: 6px 8px; text-align: left; border: 0; border-radius: 10px;
+  background: none; color: inherit; font: inherit; cursor: pointer; }
+.tas-row:hover { background: var(--paper-2, #EDE9E1); }
+.tas-row[aria-current="true"] { background: var(--paper-2, #EDE9E1); }
+.tas-name { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.tas-detail { font-size: 13px; color: var(--ink-2, #544F48); overflow-wrap: anywhere; }
+.tas-note { margin: 0; padding: 8px 8px 4px; font-size: 13px; color: var(--ink-3, #6B655C); }
+@media (max-width: 480px) { .tas-pill { left: 8px; bottom: 8px; } .tas-sheet { left: 8px; bottom: 8px; width: calc(100vw - 16px); } .tas-name { font-size: 17px; } }
+@media (prefers-reduced-motion: no-preference) { .tas-row, .tas-pill { transition: background-color .12s; } }

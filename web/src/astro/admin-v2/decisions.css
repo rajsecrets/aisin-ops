@@ -1,0 +1,166 @@
+/* Admin > Decisions (task T12, calm pass). Brand tokens only (src/styles/brand.css); every class starts dz- or cm- so
+   nothing leaks into the AdminV2 shell (task T05). Approved: mockups/cohort-admin/apple-pass-2 (DESIGN-LAWS.md,
+   DECLUTTER.md "Decisions"). The page inlines this file raw, so the calm pieces it needs are copied here from calm.css
+   (same cm- names; keep them in step). One crimson: what you can press and the labels. Status colours come with words.
+   TYPE desktop 40 / 15 / 13; phone 32 / 17 / 14; the sheet's title 22. */
+/* dark mode (brand.css): crimson TEXT, icons and rings use --red-on-dark; fills stay --red */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+/* ---------- the calm pieces (copied from calm.css) ---------- */
+.dz, .dz-sheet { --cm-raised: var(--card); --cm-fill: color-mix(in srgb, var(--ink) 5%, transparent); --cm-fill-2: color-mix(in srgb, var(--ink) 9%, transparent);
+  --cm-sep: color-mix(in srgb, var(--ink) 11%, transparent); --cm-tx: var(--red-tx, var(--red)); }
+:root[data-theme="dark"] .dz, :root[data-theme="dark"] .dz-sheet { --cm-raised: color-mix(in srgb, var(--card) 93%, var(--ink));
+  --cm-fill: color-mix(in srgb, var(--ink) 7%, transparent); --cm-fill-2: color-mix(in srgb, var(--ink) 12%, transparent); --cm-sep: color-mix(in srgb, var(--ink) 10%, transparent); }
+.dz *, .dz-sheet * { box-sizing: border-box; }
+.dz.cm-pg { width: 100%; max-width: 600px; margin: 40px auto 48px; padding: 0; font-size: 15px; line-height: 1.4; color: var(--ink); font-family: var(--sans); }
+.dz .cm-lead { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.dz .cm-sec { margin-top: 32px; }
+.cm-label { margin: 0; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--cm-tx); }
+.cm-foot { margin: 0; padding: 0 16px 12px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.dz .cm-group { list-style: none; margin: 0; padding: 0; background: var(--cm-raised); border-radius: 16px; overflow: hidden; }
+.dz .cm-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 0 0 16px; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; }
+.dz button.cm-row { cursor: pointer; }
+.dz button.cm-row:hover { background: var(--cm-fill); }
+.dz .cm-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 16px; }
+.dz .cm-rb { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 0; align-self: stretch; }
+.dz .cm-group > li + li .cm-rb { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.dz .cm-tx { flex: 1; min-width: 0; }
+.dz .cm-tt { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz .cm-ts { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-chev { flex: none; width: 16px; height: 16px; color: var(--ink-3); opacity: .75; }
+.cm-chev svg { display: block; width: 100%; height: 100%; }
+.cm-word { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: var(--ink-2); white-space: nowrap; }
+.cm-word::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.cm-word.plain::before { display: none; }
+.cm-word.ok { color: var(--success); }
+.cm-word.warn { color: var(--warning); }
+.cm-word.info { color: var(--info); }
+.cm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0;
+  font: 700 15px/1 var(--sans); white-space: nowrap; cursor: pointer; }
+.cm-btn.fill { background: var(--red); color: #fff; }
+.cm-btn.fill:hover:not([disabled]) { background: var(--red-hover); }
+.cm-btn.plain { background: transparent; color: var(--cm-tx); padding: 0 12px; }
+.cm-btn.plain:hover { background: var(--cm-fill); }
+.cm-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.cm-btn:focus-visible, .cm-circ:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cm-circ { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; background: var(--cm-fill); color: var(--ink-2); }
+.cm-circ:hover { background: var(--cm-fill-2); }
+.cm-circ svg { width: 16px; height: 16px; }
+.cm-empty { margin: 0; padding: 16px; background: var(--cm-raised); border-radius: 16px; color: var(--ink-2); }
+.cm-grab { display: none; }
+.cm-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- the page ---------- */
+.dz h1 { margin: 0; font-family: var(--serif-display); font-weight: 400; font-size: 40px; line-height: 46px; letter-spacing: -.012em; }
+.dz h1:focus { outline: none; }
+.dz-go { flex: none; color: var(--cm-tx); font-weight: 500; }
+.dz-card .cm-foot { padding-top: 0; margin-top: -6px; }
+.dz-gate { max-width: 52ch; padding-top: 48px; }
+.dz-gate p { margin: 6px 0 0; color: var(--ink-2); }
+
+/* ---------- the sheet ---------- */
+.dz-scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
+.dz-sheet { position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+  display: flex; flex-direction: column; border-radius: 28px; background: var(--cm-raised); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.4;
+  box-shadow: 0 1px 1px rgba(28,26,23,.04), 0 12px 40px -12px rgba(28,26,23,.30); overflow: hidden; }
+.dz-sb { overflow: auto; padding: 16px 24px 8px; display: flex; flex-direction: column; gap: 16px; }
+.dz-sb > * { flex: none; }
+.dz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-right: -8px; }
+.dz-band { display: flex; gap: 8px; align-items: baseline; min-width: 0; font-size: 13px; line-height: 18px; }
+.dz-band span { color: var(--ink-2); }
+.dz-band b { font-weight: 700; color: var(--ink); }
+.dz-sb h2 { margin: -8px 0 0; font: 400 22px/28px var(--serif); }
+.dz-sb h2:focus { outline: none; }
+/* the letters, the people and the confirm by date: one inset group of rows that open */
+.dz-group { margin: 0; padding: 0; list-style: none; border-radius: 16px; background: var(--cm-fill); overflow: hidden; }
+.dz-group > li + li { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.dz-fold > summary { min-height: 56px; display: flex; flex-direction: column; justify-content: center; padding: 8px 40px 8px 16px; cursor: pointer; list-style: none; position: relative; }
+.dz-fold > summary::-webkit-details-marker { display: none; }
+.dz-fold > summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px; border: solid var(--ink-3); border-width: 0 1.75px 1.75px 0; transform: translateY(-70%) rotate(45deg); }
+.dz-fold[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+.dz-fold > summary:hover { background: var(--cm-fill); }
+.dz-fold > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 16px; }
+.dz-ft { font-weight: 500; }
+.dz-fs { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.dz-fold .dz-emails, .dz-fold .dz-plist { background: none; border-radius: 0; box-shadow: inset 0 1px 0 var(--cm-sep); }
+.dz-li { padding: 12px 0; }
+/* a closed fold keeps its contents out of the layout */
+.dz-sheet details:not([open]) > :not(summary) { display: none; }
+/* the counts: one inset group, label and number per row */
+.dz-counts { margin: 0; border-radius: 16px; background: var(--cm-fill); overflow: hidden; }
+.dz-counts div { display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; padding: 0 16px; }
+.dz-counts div + div { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.dz-counts dt { color: var(--ink); }
+.dz-counts dd { margin: 0; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+/* what each letter says: title and one line */
+.dz-emails, .dz-notes { margin: 0; padding: 0; list-style: none; border-radius: 16px; background: var(--cm-fill); overflow: hidden; }
+.dz-emails li { display: grid; gap: 1px; padding: 12px 16px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.dz-emails li + li, .dz-notes li + li { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.dz-emails b { font-size: 15px; line-height: 1.4; font-weight: 500; color: var(--ink); }
+.dz-emails b span { font-variant-numeric: tabular-nums; color: var(--ink-3); font-weight: 400; margin-left: 4px; }
+.dz-dl { margin: 0; padding: 0 16px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.dz-dl b { font-weight: 700; color: var(--ink); }
+.dz-notes li { display: flex; gap: 8px; align-items: baseline; padding: 12px 16px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.dz-notes li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
+.dz-notes li[data-kind="block"]::before { background: var(--error); }
+.dz-notes li[data-kind="warn"]::before { background: var(--warning); }
+/* the people by outcome, folded */
+.dz-plist { border-radius: 16px; background: var(--cm-fill); overflow: hidden; }
+.dz-plist:empty { display: none; }
+.dz-people + .dz-people { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.dz-people summary { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px; cursor: pointer; font-weight: 500; list-style: none; }
+.dz-people summary::-webkit-details-marker { display: none; }
+.dz-people summary span { color: var(--ink-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.dz-people summary::after { content: "Show"; margin-left: auto; font: 500 13px var(--sans); color: var(--cm-tx); }
+.dz-people[open] summary::after { content: "Hide"; }
+.dz-people summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 16px; }
+.dz-people ol { margin: 0 0 12px; padding: 0 16px; list-style: none; columns: 2 200px; column-gap: 24px; font-size: 13px; line-height: 1.9; }
+.dz-people li { display: flex; gap: 8px; justify-content: space-between; break-inside: avoid; }
+.dz-people small { color: var(--ink-3); font-size: 13px; }
+.dz-rank { display: inline-block; min-width: 2.2em; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dz-more { margin: 0 0 12px; padding: 0 16px; font-size: 13px; color: var(--ink-3); }
+.dz-check { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; line-height: 18px; cursor: pointer; }
+.dz-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--red-tx, var(--red)); }
+.dz-type { font-size: 13px; line-height: 18px; color: var(--ink-2); margin-bottom: -10px; }
+.dz-type b { font-weight: 700; color: var(--ink); }
+.dz-sb #dz-typed { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--field-border); border-radius: 10px; background: var(--field); font: 400 15px var(--sans); color: var(--ink); }
+.dz-sb #dz-typed:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.dz-err { margin: -8px 0 0; min-height: 18px; font-size: 13px; line-height: 18px; color: var(--error); }
+.dz-sf { display: grid; gap: 8px; padding: 8px 24px 24px; }
+.dz-sf .cm-btn { width: 100%; }
+
+/* ---------- the undo toast ---------- */
+.dz-toasts { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); }
+.dz-toast { display: flex; gap: 14px; align-items: center; min-height: 44px; padding: 0 6px 0 18px; border-radius: 999px; background: var(--card); color: var(--ink); font: 400 15px/1.3 var(--sans);
+  box-shadow: 0 12px 40px -12px rgba(28,26,23,.30), 0 0 0 .5px var(--line); }
+:root[data-theme="dark"] .dz-toast { background: color-mix(in srgb, var(--card) 93%, var(--ink)); }
+.dz-undo { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--red-tx, var(--red)); font: 700 15px var(--sans); cursor: pointer; }
+.dz-undo:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.dz-undo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- phones: 32 / 17 / 14; the sheet rises from the bottom ---------- */
+@container v2 (max-width: 760px) {
+  .dz.cm-pg { margin-top: 8px; font-size: 17px; }
+  .dz h1 { font-family: var(--serif); font-size: 32px; line-height: 38px; letter-spacing: -.02em; padding: 0 4px; }
+  .dz .cm-lead { padding: 0 4px; }
+  .dz .cm-lead, .dz .cm-ts, .cm-word, .cm-foot, .cm-label { font-size: 14px; line-height: 19px; }
+  .dz .cm-sec { margin-top: 28px; }
+  .dz-toasts { bottom: calc(var(--v2-tabs, 64px) + 16px); }
+  .dz-toast, .dz-undo, a.dz-skip { font-size: 17px; }
+}
+@media (max-width: 760px) {
+  .dz-sheet { top: auto; left: 8px; right: 8px; bottom: 8px; transform: none; width: auto; max-height: calc(100% - 48px); border-radius: 32px; font-size: 17px; }
+  .cm-grab { display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: .35; margin: 6px auto 0; flex: none; }
+  .dz-sb { padding: 4px 20px 8px; }
+  .dz-band, .dz-emails li, .dz-dl, .dz-notes li, .dz-people ol, .dz-people small, .dz-more, .dz-check, .dz-type, .dz-err, .dz-fs, .dz-people summary::after { font-size: 14px; line-height: 19px; }
+  .dz-emails b, .dz-sb #dz-typed { font-size: 17px; }
+  .dz-sf { padding: 8px 20px 28px; }
+  .dz-sf .cm-btn { font-size: 17px; min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) { .dz *, .dz-sheet * { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) { .cm-btn, .cm-circ { border: 1px solid CanvasText; } .cm-word::before, .dz-notes li::before { forced-color-adjust: none; } }
+
+/* the skip link, in case the shell does not bring it */
+.dz-skip { font-size: 15px; position: absolute; left: 16px; top: -64px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--r-sm); background: var(--card); color: var(--red-tx, var(--red)); z-index: 60; }
+.dz-skip:focus { top: 16px; }

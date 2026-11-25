@@ -1,0 +1,22 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Choose your group{{{name_comma}}}.
+
+No group fitted all of your free hours, so your place is kept. These {{{track}}} groups still have space. Pick the one that suits you best.
+
+{{#each groups}}- {{{name}}}: {{{when}}}{{#if who}}, {{{who}}}{{/if}}
+  Pick this group: {{{url}}}
+{{/each}}
+
+Please choose by {{{pick_by}}}. Spaces go to whoever picks first.
+
+See all the times:
+{{{action_url}}}
+
+None of these work? The team will look again if you add more free hours: update them here: {{{hours_url}}}.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

@@ -1,0 +1,22 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Well done{{{name_comma}}}.
+
+Thank you for your Course reflection. Your certificate for {{{track}}} lives on our website for good: download it or share the link, and anyone can check it is real.
+
+See my certificate:
+{{{certificate_url}}}
+
+{{#if alumni_url}}
+Stay in touch with the others: join the alumni Slack channel: {{{alumni_url}}}.
+
+{{/if}}
+{{#if facilitate_url}}
+Want to lead a group next time? Apply to facilitate: {{{facilitate_url}}}.
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

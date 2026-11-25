@@ -1,0 +1,17 @@
+---
+// AISIN Docs: a private share link (/docs/join#t=<token>; the token stays in the fragment, never sent to a server log).
+// A guest page of the Admin frame: no sidebar, no team check, nothing of the Admin's files loaded.
+import AdminApple from '../../layouts/AdminApple.astro';
+import '../../docs/docs.css';
+import '../../docs/docs.doc.css';
+---
+<AdminApple title="Opening a shared doc · AI Safety India" page="docs/join.html" active="apps" heading="Docs" base="../" who="guest" suite="docs" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+  <div class="dx dd-page" id="dx-root" data-view="join">
+    <div class="dd-lay"></div>
+  </div>
+  <script>
+    import { startJoin } from '../../docs/docs.join.client.js';
+    startJoin(document.getElementById('dx-root'));
+  </script>
+</AdminApple>

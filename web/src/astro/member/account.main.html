@@ -1,0 +1,72 @@
+
+  <script>(() => { const go = { '#application': '/account/application', '#journey': '/account/journey', '#account': '/account/settings', '#settings': '/account/settings' }[location.hash]; if (go) { location.replace(go + location.search); return; } const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state', 'step', 'demo', 'as', 'owner', 'gate', 'empty', 'cert'].forEach(k => q.delete(k)); const s = q.get('state'), h = document.documentElement, mock = q.get('mock') === '1'; h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.state = !mock ? (window.__accState || (() => { try { const tab = sessionStorage.getItem('aisin:account:tab'); if (!tab || !localStorage.getItem('aisi:user')) return ''; const o = JSON.parse(localStorage.getItem('aisin:account:v1') || 'null'); if (!o || o.uid !== tab || Date.now() - o.at > 12096e5) return ''; const a = o.data && o.data.application; return { received: 'received', review: 'review', shortlisted: 'review', interview: 'interview', accepted: 'accepted', waitlist: 'waitlist', rejected: 'rejected' }[a && a.status !== 'withdrawn' ? a.status : ''] || 'none'; } catch (e) { return ''; } })() || 'loading') : ['received', 'review', 'interview', 'accepted', 'waitlist', 'rejected', 'none'].includes(s) ? s : 'review'; if (mock && q.get('cert') === '1') h.dataset.cert = '1'; })();</script>
+  <div class="acc"><div class="wrap g12">
+    <aside class="acc-side" aria-label="Your account">
+      <div class="who"><span class="av" aria-hidden="true"></span><span><b>Priya Sharma</b><small><span class="role-a">Applicant</span><span class="role-m">Member</span></small></span></div>
+      <nav aria-label="Account pages"><span class="pill" data-i="0" aria-hidden="true"></span><ul class="toc"><li><a data-acc href="/account" aria-current="page">Today</a></li><li><a data-acc href="/account/application">Application</a></li><li><a data-acc href="/account/journey">Journey</a></li><li><a data-acc href="/account/settings">Account</a></li></ul></nav>
+    </aside>
+    <div class="acc-main">
+      <nav class="seg" id="acc-pages" aria-label="Account pages"><span class="pill" data-i="0" aria-hidden="true"></span><ul><li><a data-acc href="/account" aria-current="page">Today</a></li><li><a data-acc href="/account/application">Application</a></li><li><a data-acc href="/account/journey">Journey</a></li><li><a data-acc href="/account/settings">Account</a></li></ul></nav>
+      <div class="acc-skel" aria-hidden="true"><i class="sk sk-s"></i><i class="sk sk-h"></i><i class="sk sk-card"></i><i class="sk sk-t"></i><i class="sk sk-row"></i><i class="sk sk-row"></i></div>
+      <section class="acc-sec today" id="today" aria-labelledby="hi">
+        <p class="eyb" id="today-d">Tuesday 20 October</p>
+        <h1 id="hi">Hi, Priya.</h1>
+        <article class="card upnext st" data-on="received review waitlist" aria-label="Up next">
+          <p class="k"><span>Up next · Saturday</span><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6"/></svg></p>
+          <h2 class="ct">Bengaluru meetup: Getting into AI safety research</h2>
+          <p class="ln">Sat 24 Oct · 4:00 pm · Indiranagar</p>
+          <div class="next-act"><a class="btn btn-primary" href="https://luma.com/aisafetyindia">RSVP on Luma<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></div>
+        </article><article class="card upnext st" data-on="interview" aria-label="Up next">
+          <p class="k"><span>Up next · Your interview</span><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4 3.5v-3.5h-.5a2 2 0 0 1-2-2z"/></svg></p>
+          <h2 class="ct">Pick a time for your interview</h2>
+          <p class="ln">A short video call with the team.</p>
+          <div class="next-act"><button type="button" class="btn btn-primary" data-do="pick">Pick a time</button></div>
+        </article><article class="card upnext st" data-on="accepted" aria-label="Up next">
+          <p class="k"><span>Up next · By Friday 30 October</span><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.3" r="6.2"/><circle cx="12" cy="9.3" r="2.6"/><path d="M8.6 14.5L7.3 21.3l4.7-2.4 4.7 2.4-1.3-6.8"/></svg></p>
+          <h2 class="ct">Confirm your place</h2>
+          <p class="ln">Technical AI Safety starts Monday 9 November.</p>
+          <div class="next-act"><button type="button" class="btn btn-primary" data-do="confirm">Confirm your place</button></div>
+        </article><article class="card upnext st" data-on="rejected" aria-label="Up next">
+          <p class="k"><span>Up next</span><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4 3.5v-3.5h-.5a2 2 0 0 1-2-2z"/></svg></p>
+          <h2 class="ct">Talk to a career adviser</h2>
+          <p class="ln">A one-to-one call about your next step.</p>
+          <div class="next-act"><a class="btn btn-primary" href="site:/career-advising">Book career advising<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></div>
+        </article><article class="card upnext st" data-on="none" aria-label="Up next">
+          <p class="k"><span>Up next</span><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg></p>
+          <h2 class="ct">Apply for the next cohort</h2>
+          <p class="ln">Tell us about yourself and the track you want.</p>
+          <div class="next-act"><a class="btn btn-primary" href="/apply">Apply now<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></div>
+        </article>
+      </section>
+
+      <section class="acc-sec near" id="near" aria-labelledby="n-h">
+        <h2 id="n-h">Near you</h2>
+        <a class="group hubrow" id="hubrow" href="site:/ai-safety-bengaluru"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s6-5.6 6-10.5a6 6 0 0 0-12 0c0 4.9 6 10.5 6 10.5z"/><circle cx="12" cy="10" r="2.2"/></svg></span>
+        <span class="tx"><b>AI Safety India Bengaluru</b><small>Your hub · City meetups in Bengaluru</small></span><span class="ch"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a>
+        <h3 class="sub-h" id="near-h">Next in Bengaluru</h3>
+        <ol class="week" id="near-list"><li class="wk st" data-on="interview accepted rejected">
+        <a class="wk-cover" href="https://luma.com/aisafetyindia" tabindex="-1" aria-hidden="true" aria-label="Bengaluru meetup: Getting into AI safety research"><picture style="display:contents"><source type="image/avif" srcset="/assets/events/ai-safety-india-bangalore-meetup-group-0d454bf6e4-480.avif" style="display:none"><source type="image/webp" srcset="/assets/events/ai-safety-india-bangalore-meetup-group-0d454bf6e4-480.webp" style="display:none"><img src="/assets/events/ai-safety-india-bangalore-meetup-group-0d454bf6e4-480.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture></a>
+        <div class="wk-date"><span>Oct</span><b>24</b><span>Saturday</span></div>
+        <div class="wk-main"><span class="live">Meetup</span><h4>Bengaluru meetup: Getting into AI safety research</h4>
+          <div class="info"><span><svg aria-hidden="true"><use href="#clock"/></svg>4:00 pm IST</span><span><svg aria-hidden="true"><use href="#pin"/></svg>Indiranagar, Bengaluru</span></div></div>
+        <a class="btn btn-secondary btn-sm wk-go" href="https://luma.com/aisafetyindia">RSVP<span class="vh"> to Bengaluru meetup: Getting into AI safety research</span><svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></li><li class="wk st" data-on="received review waitlist none">
+        <a class="wk-cover" href="https://luma.com/aisafetyindia" tabindex="-1" aria-hidden="true" aria-label="Coworking session on cooperative AI research"><picture style="display:contents"><source type="image/avif" srcset="/assets/events/ai-safety-india-bangalore-meetup-mixer-5075bb83f3-480.avif" style="display:none"><source type="image/webp" srcset="/assets/events/ai-safety-india-bangalore-meetup-mixer-5075bb83f3-480.webp" style="display:none"><img src="/assets/events/ai-safety-india-bangalore-meetup-mixer-5075bb83f3-480.jpg" alt="" width="160" height="160" loading="lazy" decoding="async"></picture></a>
+        <div class="wk-date"><span>Nov</span><b>1</b><span>Sunday</span></div>
+        <div class="wk-main"><span class="live">Coworking</span><h4>Coworking session on cooperative AI research</h4>
+          <div class="info"><span><svg aria-hidden="true"><use href="#clock"/></svg>11:00 am IST</span><span><svg aria-hidden="true"><use href="#pin"/></svg>Koramangala, Bengaluru</span></div></div>
+        <a class="btn btn-secondary btn-sm wk-go" href="https://luma.com/aisafetyindia">RSVP<span class="vh"> to Coworking session on cooperative AI research</span><svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></li></ol><p class="ln" id="near-none" hidden></p>
+        <p class="more"><a class="tlink" href="site:/events">See all events</a></p>
+      </section>
+      <div class="acc-end" aria-hidden="true"></div>
+    </div>
+  </div></div>
+  <div class="dock" aria-hidden="true"><div class="st" data-on="received review waitlist"><a class="btn btn-primary wide" href="https://luma.com/aisafetyindia">RSVP on Luma<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></div><div class="st" data-on="interview"><button type="button" class="btn btn-primary wide" data-do="pick">Pick a time</button></div><div class="st" data-on="accepted"><button type="button" class="btn btn-primary wide" data-do="confirm">Confirm your place</button></div><div class="st" data-on="rejected"><a class="btn btn-primary wide" href="site:/career-advising">Book career advising<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></div><div class="st" data-on="none"><a class="btn btn-primary wide" href="/apply">Apply now<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></div></div>
+  <dialog class="dlg-a" id="dlg-pick" aria-labelledby="dlg-pick-t">
+    <form class="form" id="pick-form" method="dialog" novalidate>
+      <h2 id="dlg-pick-t" class="ct">Pick a time</h2>
+      <fieldset class="fs"><legend class="vh">Interview times</legend><div class="opts"><label class="opt"><input type="radio" name="slot" value="thu"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg></span><span><b>Thursday 22 October</b><small>6:00 pm IST</small></span><span class="tick"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label><label class="opt"><input type="radio" name="slot" value="fri"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg></span><span><b>Friday 23 October</b><small>11:00 am IST</small></span><span class="tick"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label><label class="opt"><input type="radio" name="slot" value="sat"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg></span><span><b>Saturday 24 October</b><small>10:00 am IST</small></span><span class="tick"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label></div></fieldset>
+      <p class="a-alert" id="pick-alert" role="alert" hidden></p>
+      <div class="dlg-act"><button class="btn btn-secondary" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit" value="ok">Book this time</button></div>
+    </form>
+  </dialog>
+

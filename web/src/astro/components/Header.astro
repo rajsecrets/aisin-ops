@@ -1,0 +1,90 @@
+---
+// The site header (src/pages/_partials/header.html): logo with the cycling "India", the menus, sign in, the phone sheet.
+// Same classes, ids and attributes as today; links are written as the Python build writes them (lib/links.ts).
+//   current: the page file to mark aria-current="page" (every link to it, as build.assemble() does), e.g. about.html
+//   base: '' (top-level page), '../' (one folder down) or '/' (Hindi pages)
+//   reverse: the reverse logo symbol, for pages with the dark header (body.hdr-dark, kit.finish_a)
+//   lang: 'hi' for a Hindi page: the words that have Hindi (messages/hi.json, shell_*), and links to a page with a
+//   Hindi version go to it (lib/links.ts hrefIn); names and the strings not yet translated stay English, as today
+//   account: the signed-in pages (account.py did this to the shared header): the name the ?mock=1 preview shows, and
+//   the phone sheet's "Sign in" button becomes "Your account" (marked current). Left out, the header is unchanged.
+//   site: an app page (the member pages): website links are the website's full address plus data-site (lib/links.ts
+//   shellLink, /site-links.js); left out, the links are written as before
+import { translator } from '../lib/i18n';
+import { type Base, currentOf, href, type Lang, ROUTES, shellLink } from '../lib/links';
+import { MOCK_FACE } from '../member/data';
+import Icon from './Icon.astro';
+
+interface Props {
+  current?: string;
+  base?: Base;
+  reverse?: boolean;
+  lang?: Lang;
+  account?: string;
+  site?: boolean;
+}
+const { current, base = '', reverse = false, lang = 'en', account, site = false } = Astro.props;
+const l = (route: string) => shellLink(route, base, lang, site);
+const t = translator(lang);
+const c = (route: string) => currentOf(ROUTES[route] ?? route, current);
+// the signed-in name, set before the rest of the page parses (account pages: or the ?mock=1 sample person)
+// v2.10 (red team C1): ?as= and ?mock=1 are never read on the live host (the query counts as empty there).
+// A role word in ?as= (owner, operator...) picks a sample role, not a name: the header then shows the sample person.
+const asName = account === undefined ? '' : ` || (p.get('mock') === '1' ? '${account}' : '')`;
+// a face, never initials (ui/face.js): the seed is the person's user id from the note; the sample has its own seed.
+// Until site.js draws the face, the plain head and shoulders shows (.me-gl).
+const asFace = account === undefined ? `''` : `(p.get('mock') === '1' ? '${MOCK_FACE}' : '')`;
+const END = '</' + 'script>'; // split: the compiler would escape a whole closing tag inside the frontmatter
+const me = String.raw`<script>(function () { try { var p = new URLSearchParams(/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname) ? '' : location.search), q = (function (r) { return /^(owner|admin|operator|reviewer|outsider|facilitator|participant|applicant|guest)$/i.test(r) ? '' : r; })(p.get('as') || '')${asName}, u = q ? { name: q, uid: ${asFace} } : JSON.parse(localStorage.getItem('aisi:user') || 'null'); if (!u) return;
+        var n = String(u.name || '').trim(), f = String(u.uid || ''), a = document.getElementById('me');
+        a.href = '/account'; a.classList.add('is-in'); a.setAttribute('aria-label', n ? 'Your account, ' + n : 'Your account');
+        if (f) a.dataset.face = f; a.querySelector('.me-nm').textContent = n.split(/\s+/)[0] || ''; } catch (e) {} })();${END}`;
+const logo = href(reverse ? 'logo/symbol-reverse.svg' : 'logo/symbol.svg', base);
+---
+<header class="top" id="top">
+  <div class="bar">
+    <div class="brand-wrap">
+      <a class="brand ll-logo" {...l('./')} aria-current={c('./')} aria-label="AI Safety India home"><img class="sym" src={logo} alt="" width="24" height="32"><span class="wm" aria-hidden="true">AI Safety <span class="ll" id="ll"><span class="w on" lang="en">India</span></span></span></a>
+      <button class="ll-pause" id="ll-pause" type="button" aria-pressed="false" title="Pause logo animation"><Icon inline="pause" /><span class="vh">Pause logo animation</span></button>
+    </div>
+    <nav aria-label="Main">
+      <ul class="menu">
+        <li><button aria-expanded="false" aria-controls="m-prog">{t('shell_programmes')}<Icon name="chev" class="chev" /></button>
+          <div class="drop glass-bar" id="m-prog" hidden>
+            <a {...l('/programs/technical-ai-safety')} aria-current={c('/programs/technical-ai-safety')}><b>Technical AI Safety</b><span>{t('shell_cohort_line')}</span></a>
+            <a {...l('/programs/ai-governance')} aria-current={c('/programs/ai-governance')}><b>AI Governance</b><span>{t('shell_cohort_line')}</span></a>
+            <a {...l('/programs/advising')} aria-current={c('/programs/advising')}><b>1-1 career advising</b><span>{t('shell_advising_line')}</span></a>
+            <a {...l('/programs/projects-and-tools')} aria-current={c('/programs/projects-and-tools')}><b>Projects and tools</b><span>{t('shell_projects_line')}</span></a>
+          </div></li>
+        <li><button aria-expanded="false" aria-controls="m-hubs">{t('shell_hubs')}<Icon name="chev" class="chev" /></button>
+          <div class="drop glass-bar" id="m-hubs" hidden>
+            <a {...l('/hubs/ais-nita')} aria-current={c('/hubs/ais-nita')}><b>AI Safety NITA</b><span>{t('shell_nita_line')}</span></a>
+            <a {...l('/hubs/delhi-ai-alignment-safety-collective')} aria-current={c('/hubs/delhi-ai-alignment-safety-collective')}><b>Delhi AI Alignment and Safety Collective</b><span>{t('shell_delhi_line')}</span></a>
+            <a {...l('/hubs/bengaluru')} aria-current={c('/hubs/bengaluru')}><b>AI Safety India Bengaluru</b><span>{t('shell_bengaluru_line')}</span></a>
+          </div></li>
+        <li><button aria-expanded="false" aria-controls="m-comm">{t('shell_community')}<Icon name="chev" class="chev" /></button>
+          <div class="drop glass-bar" id="m-comm" hidden>
+            <a {...l('/community/events')} aria-current={c('/community/events')}><b>Events and speaker sessions</b><span>{t('shell_events_line')}</span></a>
+            <a {...l('/community/orgs')} aria-current={c('/community/orgs')}><b>India AI safety orgs</b><span>{t('shell_orgs_line')}</span></a>
+            <a {...l('/resources/run-ai-safety-group')} aria-current={c('/resources/run-ai-safety-group')}><b>Run an AI safety group</b><span>{t('shell_rungroup_line')}</span></a>
+            <a {...l('/community/university-groups-2026')} aria-current={c('/community/university-groups-2026')}><b>Campus chapters</b><span>{t('shell_campus_line')}</span></a>
+            <a {...l('https://aisafetyindia.substack.com')} aria-current={c('https://aisafetyindia.substack.com')}><b>Blog</b><span>{t('shell_blog_line')}</span></a>
+          </div></li>
+        <li><a {...l('/about')} aria-current={c('/about')}>{t('shell_about')}</a></li>
+      </ul>
+    </nav>
+    <div class="right">
+      <a class="me" id="me" {...l('/signin')} aria-current={c('/signin')} aria-label="Sign in"><span class="me-av" aria-hidden="true"><Icon inline="me" /><b class="me-in"></b></span><span class="me-nm"></span></a>
+      <!-- signed in (localStorage 'aisi:user' = {name, uid}; the face is drawn from the uid; preview with ?as=Name): set before the rest of the page parses, so nothing moves -->
+      <Fragment set:html={me} />
+      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><Icon inline="menu" /></button>
+    </div>
+  </div>
+  <nav class="sheet glass-bar" id="sheet" aria-label="Main" hidden>
+    <details><summary>{t('shell_programmes')}<Icon name="chev" class="chev" /></summary><div><a {...l('/programs/technical-ai-safety')} aria-current={c('/programs/technical-ai-safety')}>Technical AI Safety</a><a {...l('/programs/ai-governance')} aria-current={c('/programs/ai-governance')}>AI Governance</a><a {...l('/programs/advising')} aria-current={c('/programs/advising')}>1-1 career advising</a><a {...l('/programs/projects-and-tools')} aria-current={c('/programs/projects-and-tools')}>Projects and tools</a></div></details>
+    <details><summary>{t('shell_hubs')}<Icon name="chev" class="chev" /></summary><div><a {...l('/hubs/ais-nita')} aria-current={c('/hubs/ais-nita')}>AI Safety NITA</a><a {...l('/hubs/delhi-ai-alignment-safety-collective')} aria-current={c('/hubs/delhi-ai-alignment-safety-collective')}>Delhi AI Alignment and Safety Collective</a><a {...l('/hubs/bengaluru')} aria-current={c('/hubs/bengaluru')}>AI Safety India Bengaluru</a></div></details>
+    <details><summary>{t('shell_community')}<Icon name="chev" class="chev" /></summary><div><a {...l('/community/events')} aria-current={c('/community/events')}>Events and speaker sessions</a><a {...l('/community/orgs')} aria-current={c('/community/orgs')}>{t('shell_orgs')}</a><a {...l('/resources/run-ai-safety-group')} aria-current={c('/resources/run-ai-safety-group')}>Run an AI safety group</a><a {...l('/community/university-groups-2026')} aria-current={c('/community/university-groups-2026')}>{t('shell_campus')}</a><a {...l('https://aisafetyindia.substack.com')} aria-current={c('https://aisafetyindia.substack.com')}>{t('shell_blog')}</a></div></details>
+    <a {...l('/about')} aria-current={c('/about')}>{t('shell_about')}</a>
+    {account === undefined ? <a class="btn btn-secondary" {...l('/signin')} aria-current={c('/signin')}>{t('shell_signin')}</a> : <a class="btn btn-secondary" href="/account" aria-current="page">Your account</a>}
+  </nav>
+</header>

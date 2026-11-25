@@ -1,0 +1,15 @@
+Proposal received.
+
+Thank you{{{name_comma}}}. Your project proposal is with us.
+
+What happens next
+1. We read it. Every proposal, in our weekly review.
+2. We have a call. To talk through the question and the help you need.
+3. It goes on the page. If it fits, others can find it and join.
+
+Want to add something? Reply to this email.
+
+Reference {{{ref}}}
+
+You’re getting this because you proposed a project on aisafetyindia.org.
+Questions? Write to contact@aisafetyindia.org.

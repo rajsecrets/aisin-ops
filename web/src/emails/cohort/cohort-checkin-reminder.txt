@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+A quick check-in{{{name_comma}}}.
+
+We have no check-in yet for {{{group_name}}}, {{{when}}}. Did it happen?
+
+Check in:
+{{{action_url}}}
+
+This is the only reminder. {{#if closes_at}}If there is no check-in by {{{closes_at}}}, the team will look at it with you.{{else}}If there is no check-in, the team will look at it with you.{{/if}}
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

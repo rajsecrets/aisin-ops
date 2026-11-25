@@ -1,0 +1,14 @@
+---
+// AISIN Slides: /slides/deck.html, the editor, the presenter and the projector (web/src/astro/slides/deck.client.js;
+// approved design mockups/m15-slides, round 3).
+import AdminApple from '../../layouts/AdminApple.astro';
+import '../../forms/forms.css';
+---
+<AdminApple title="Deck · AI Safety India" page="slides/deck.html" active="apps" heading="Slides" base="../" who="either" suite="forms" back="/slides/" teamBack="/slides/" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+<div class="fx" id="fx"><noscript><p class="fx-noscript">Slides needs JavaScript.</p></noscript></div>
+<script>
+  import { boot } from '../../slides/deck.client.js';
+  boot(document.getElementById('fx'));
+</script>
+</AdminApple>

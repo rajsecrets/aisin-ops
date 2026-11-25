@@ -1,0 +1,13 @@
+---
+// The new Admin (v3): /admin-v3/advising, the people being advised and who needs a follow-up (docs/build/ADVISING-PLAN.md).
+// The root element and its first words are here; admin-v3/advising.astro loads the styles and the code that draw into it.
+import AdminApple from '../../layouts/AdminApple.astro';
+import Advising from '../../admin-v3/advising.astro';
+---
+<AdminApple title="Advising · AI Safety India Admin" page="admin-v3/advising.html" active="advising" heading="Advising" base="../">
+  <div id="advising-v3">
+    <div class="ax-inner adv" aria-busy="true"><h1 class="vh">Advising</h1><p class="ax-group ax-empty">Nothing here yet</p></div>
+    <noscript><p class="ax-empty">Advising needs JavaScript.</p></noscript>
+  </div>
+  <Advising />
+</AdminApple>

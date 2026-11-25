@@ -1,0 +1,15 @@
+Application received.
+
+Thank you{{{name_comma}}}. Your application to volunteer is with us.
+
+What happens next
+1. We read it. Every application, in our weekly review.
+2. A short work test. A small task like the work itself, if the role needs one.
+3. An interview. A call to meet you and talk about the role.
+
+Want to add something? Reply to this email.
+
+Reference {{{ref}}}
+
+You’re getting this because you applied to volunteer on aisafetyindia.org.
+Questions? Write to contact@aisafetyindia.org.

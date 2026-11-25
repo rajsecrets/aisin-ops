@@ -1,0 +1,72 @@
+
+  <script>(() => {  const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state', 'step', 'demo', 'as', 'owner', 'gate', 'empty', 'cert'].forEach(k => q.delete(k)); const s = q.get('state'), h = document.documentElement, mock = q.get('mock') === '1'; h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.state = !mock ? (window.__accState || (() => { try { const tab = sessionStorage.getItem('aisin:account:tab'); if (!tab || !localStorage.getItem('aisi:user')) return ''; const o = JSON.parse(localStorage.getItem('aisin:account:v1') || 'null'); if (!o || o.uid !== tab || Date.now() - o.at > 12096e5) return ''; const a = o.data && o.data.application; return { received: 'received', review: 'review', shortlisted: 'review', interview: 'interview', accepted: 'accepted', waitlist: 'waitlist', rejected: 'rejected' }[a && a.status !== 'withdrawn' ? a.status : ''] || 'none'; } catch (e) { return ''; } })() || 'loading') : ['received', 'review', 'interview', 'accepted', 'waitlist', 'rejected', 'none'].includes(s) ? s : 'review'; if (mock && q.get('cert') === '1') h.dataset.cert = '1'; })();</script>
+  <div class="acc"><div class="wrap g12">
+    <aside class="acc-side" aria-label="Your account">
+      <div class="who"><span class="av" aria-hidden="true"></span><span><b>Priya Sharma</b><small><span class="role-a">Applicant</span><span class="role-m">Member</span></small></span></div>
+      <nav aria-label="Account pages"><span class="pill" data-i="1" aria-hidden="true"></span><ul class="toc"><li><a data-acc href="/account">Today</a></li><li><a data-acc href="/account/application" aria-current="page">Application</a></li><li><a data-acc href="/account/journey">Journey</a></li><li><a data-acc href="/account/settings">Account</a></li></ul></nav>
+    </aside>
+    <div class="acc-main">
+      <nav class="seg" id="acc-pages" aria-label="Account pages"><span class="pill" data-i="1" aria-hidden="true"></span><ul><li><a data-acc href="/account">Today</a></li><li><a data-acc href="/account/application" aria-current="page">Application</a></li><li><a data-acc href="/account/journey">Journey</a></li><li><a data-acc href="/account/settings">Account</a></li></ul></nav>
+      <div class="acc-skel" aria-hidden="true"><i class="sk sk-s"></i><i class="sk sk-h"></i><i class="sk sk-card"></i><i class="sk sk-t"></i><i class="sk sk-row"></i><i class="sk sk-row"></i></div>
+      <section class="acc-sec" id="application" aria-labelledby="app-h">
+        <h1 id="app-h">Your application</h1>
+        <div class="say ok got" id="got" role="status" hidden><p><b>Application received.</b> <span id="got-t">We email you when it moves.</span></p></div>
+        <article class="card app st" data-on="received" aria-labelledby="app-t-received">
+        <p class="k">Applied 6 October</p>
+        <h2 id="app-t-received" class="ct">Technical AI Safety</h2>
+        <ol class="atrack" aria-label="Application status"><li class="cur" aria-current="step"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></span><b>Received<span class="vh">, current step</span></b><small>6 Oct</small></li><li class="later"><span class="mk"></span><b>In review<span class="vh">, not yet</span></b><small>&nbsp;</small></li><li class="later"><span class="mk"></span><b>Interview<span class="vh">, not yet</span></b><small>&nbsp;</small></li><li class="later"><span class="mk"></span><b>Decision<span class="vh">, not yet</span></b><small>&nbsp;</small></li></ol>
+        <div class="say"><p><b>We have your application.</b> The team reads every one. We email you when it moves.</p></div>
+        
+        <a class="btn btn-secondary btn-sm" href="site:/technical-ai-safety">About the course<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a>
+      </article><article class="card app st" data-on="review" aria-labelledby="app-t-review">
+        <p class="k">Applied 6 October</p>
+        <h2 id="app-t-review" class="ct">Technical AI Safety</h2>
+        <ol class="atrack" aria-label="Application status"><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Received<span class="vh">, done</span></b><small>6 Oct</small></li><li class="cur" aria-current="step"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></span><b>In review<span class="vh">, current step</span></b><small>9 Oct</small></li><li class="later"><span class="mk"></span><b>Interview<span class="vh">, not yet</span></b><small>&nbsp;</small></li><li class="later"><span class="mk"></span><b>Decision<span class="vh">, not yet</span></b><small>&nbsp;</small></li></ol>
+        <div class="say"><p><b>The team is reading your application.</b> We email you when it moves.</p></div>
+        
+        <a class="btn btn-secondary btn-sm" href="site:/technical-ai-safety">About the course<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a>
+      </article><article class="card app st" data-on="interview" aria-labelledby="app-t-interview">
+        <p class="k">Applied 6 October</p>
+        <h2 id="app-t-interview" class="ct">Technical AI Safety</h2>
+        <ol class="atrack" aria-label="Application status"><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Received<span class="vh">, done</span></b><small>6 Oct</small></li><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>In review<span class="vh">, done</span></b><small>9 Oct</small></li><li class="cur" aria-current="step"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></span><b>Interview<span class="vh">, current step</span></b><small>15 Oct</small></li><li class="later"><span class="mk"></span><b>Decision<span class="vh">, not yet</span></b><small>&nbsp;</small></li></ol>
+        <div class="say"><p><b>You are invited to a short call.</b> Pick a time that suits you, up next.</p></div>
+        
+        <a class="btn btn-secondary btn-sm" href="site:/technical-ai-safety">About the course<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a>
+      </article><article class="card app st" data-on="accepted" aria-labelledby="app-t-accepted">
+        <p class="k">Applied 6 October</p>
+        <h2 id="app-t-accepted" class="ct">Technical AI Safety</h2>
+        <ol class="atrack" aria-label="Application status"><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Received<span class="vh">, done</span></b><small>6 Oct</small></li><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>In review<span class="vh">, done</span></b><small>9 Oct</small></li><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Interview<span class="vh">, done</span></b><small>15 Oct</small></li><li class="done ok" aria-current="step"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Accepted<span class="vh">, the decision</span></b><small>19 Oct</small></li></ol>
+        <div class="say ok"><p><b>You have a place in the course.</b> The course starts on Monday 9 November.</p></div>
+        <dl class="facts"><div><dt>Starts</dt><dd>Mon 9 Nov</dd></div><div><dt>Length</dt><dd>6 weeks</dd></div></dl>
+        <a class="btn btn-secondary btn-sm" href="site:/technical-ai-safety">About the course<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a>
+      </article><article class="card app st" data-on="waitlist" aria-labelledby="app-t-waitlist">
+        <p class="k">Applied 6 October</p>
+        <h2 id="app-t-waitlist" class="ct">Technical AI Safety</h2>
+        <ol class="atrack" aria-label="Application status"><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Received<span class="vh">, done</span></b><small>6 Oct</small></li><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>In review<span class="vh">, done</span></b><small>9 Oct</small></li><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Interview<span class="vh">, done</span></b><small>15 Oct</small></li><li class="done wait" aria-current="step"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></span><b>Waitlist<span class="vh">, the decision</span></b><small>19 Oct</small></li></ol>
+        <div class="say wait"><p><b>You are on the waitlist.</b> If a place opens, we email you first.</p></div>
+        
+        <a class="btn btn-secondary btn-sm" href="site:/technical-ai-safety">About the course<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a>
+      </article><article class="card app st" data-on="rejected" aria-labelledby="app-t-rejected">
+        <p class="k">Applied 6 October</p>
+        <h2 id="app-t-rejected" class="ct">Technical AI Safety</h2>
+        <ol class="atrack" aria-label="Application status"><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Received<span class="vh">, done</span></b><small>6 Oct</small></li><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>In review<span class="vh">, done</span></b><small>9 Oct</small></li><li class="done"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Interview<span class="vh">, done</span></b><small>15 Oct</small></li><li class="done calm" aria-current="step"><span class="mk"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></span><b>Not this time<span class="vh">, the decision</span></b><small>19 Oct</small></li></ol>
+        <div class="say calm"><p><b>We could not offer you a place this time.</b> Thank you for applying. You can apply again for the next cohort, and there is a lot to do with us until then.</p></div>
+        
+        <a class="btn btn-secondary btn-sm" href="site:/events">See events near you<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a>
+      </article><article class="card app st" data-on="none" aria-labelledby="app-t-none">
+        <p class="k">Your application</p>
+        <h2 id="app-t-none" class="ct">You have not applied yet</h2>
+        <div class="say"><p><b>Nothing to track yet.</b> When you apply, you can follow your application here.</p></div>
+        <a class="btn btn-primary btn-sm" href="/apply">Start your application<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a>
+      </article>
+      </section>
+
+      <section class="acc-sec st" data-on="received review interview accepted waitlist rejected" id="answers-s" aria-labelledby="ans-h">
+        <h2 id="ans-h">Your answers</h2>
+        <p class="ln">Read only. To correct something, write to <a href="mailto:contact@aisafetyindia.org">contact@aisafetyindia.org</a>.</p>
+        <div class="rvw" id="answers" aria-label="Your answers"></div>
+      </section>
+    </div>
+  </div></div>
+  
+

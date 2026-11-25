@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Let’s find a new date{{{name_comma}}}.
+
+{{{group_name}}} did not meet for {{{session_label_lower}}} ({{{when}}}). Please pick a new date by {{{pick_by}}}. The page only offers times when the whole group is free.
+
+Pick a new date:
+{{{action_url}}}
+
+If no date is picked by then, the team will set one or drop the session. A dropped session counts against no one.
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

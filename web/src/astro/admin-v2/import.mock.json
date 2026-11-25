@@ -1,0 +1,578 @@
+{
+  "_about": "Fictional sample for ?mock=1 (names from mockups/cohort-admin/DATA.md, emails at example.com). Made from buildPlan in firebase/functions/src/cohort/import.js.",
+  "cohortName": "Cohort 2",
+  "tracks": [
+    {
+      "id": "technical",
+      "name": "Technical AI Safety"
+    },
+    {
+      "id": "governance",
+      "name": "AI Governance"
+    }
+  ],
+  "problems": {
+    "cohortId": "cohort-2",
+    "digest": "31184554d33f66f1e87185e62f7a58923b3bdf616581bfa8de6c791d73c578ed",
+    "blocking": 1,
+    "counts": {
+      "applications": 12,
+      "participants": 4,
+      "facilitators": 1,
+      "waitlist": 3,
+      "already": 0,
+      "skipped": 0,
+      "notImported": 4,
+      "byTrack": {
+        "technical": {
+          "name": "Technical AI Safety",
+          "participants": 2,
+          "facilitators": 1,
+          "waitlist": 2
+        },
+        "governance": {
+          "name": "AI Governance",
+          "participants": 2,
+          "facilitators": 0,
+          "waitlist": 1
+        }
+      }
+    },
+    "problems": [
+      {
+        "code": "no-track",
+        "level": "block",
+        "text": "The track they chose matches no track of this cohort. Choose a track or leave it out.",
+        "appId": "sample-07_participant"
+      },
+      {
+        "code": "unscored",
+        "level": "warn",
+        "text": "Waitlisted without a review score, so it goes after the scored ones.",
+        "appId": "sample-08_participant"
+      },
+      {
+        "code": "undecided",
+        "level": "warn",
+        "text": "No decision yet, so it is not imported. Decide it in Applications first, or leave it out.",
+        "appId": "sample-10_participant"
+      }
+    ],
+    "waitlist": {
+      "technical": [
+        "sample-05_participant",
+        "sample-06_participant"
+      ],
+      "governance": [
+        "sample-08_participant"
+      ]
+    },
+    "rows": [
+      {
+        "appId": "sample-01_participant",
+        "uid": "sample-01",
+        "name": "Ananya K.",
+        "email": "ananya.k@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-01T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-02_participant",
+        "uid": "sample-02",
+        "name": "Rohan M.",
+        "email": "rohan.m@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": "governance",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-02T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-03_participant",
+        "uid": "sample-03",
+        "name": "Sneha P.",
+        "email": "sneha.p@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-03T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-04_participant",
+        "uid": "sample-04",
+        "name": "Vikram I.",
+        "email": "vikram.i@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": "governance",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-04T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-05_participant",
+        "uid": "sample-05",
+        "name": "Karan G.",
+        "email": "karan.g@example.com",
+        "sourceStatus": "waitlist",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "waitlist",
+        "status": "Waiting",
+        "rank": 1,
+        "score": 4.25,
+        "submittedAt": "2026-10-05T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-06_participant",
+        "uid": "sample-06",
+        "name": "Isha B.",
+        "email": "isha.b@example.com",
+        "sourceStatus": "waitlist",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "waitlist",
+        "status": "Waiting",
+        "rank": 2,
+        "score": 3.75,
+        "submittedAt": "2026-10-06T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-07_participant",
+        "uid": "sample-07",
+        "name": "Dev N.",
+        "email": "dev.n@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "Not sure yet",
+        "trackId": null,
+        "trackFrom": null,
+        "action": "none",
+        "status": null,
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-07T06:00:00.000Z",
+        "problems": [
+          "no-track"
+        ]
+      },
+      {
+        "appId": "sample-08_participant",
+        "uid": "sample-08",
+        "name": "Fatima S.",
+        "email": "fatima.s@example.com",
+        "sourceStatus": "waitlist",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": "governance",
+        "trackFrom": "name",
+        "action": "waitlist",
+        "status": "Waiting",
+        "rank": 1,
+        "score": null,
+        "submittedAt": "2026-10-08T06:00:00.000Z",
+        "problems": [
+          "unscored"
+        ]
+      },
+      {
+        "appId": "sample-09_facilitator",
+        "uid": "sample-09",
+        "name": "Priya S.",
+        "email": "priya.s@example.com",
+        "sourceStatus": "accepted",
+        "role": "facilitator",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Invited",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-09T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-10_participant",
+        "uid": "sample-10",
+        "name": "Meera R.",
+        "email": "meera.r@example.com",
+        "sourceStatus": "interview",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": null,
+        "trackFrom": null,
+        "action": "none",
+        "status": null,
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-10T06:00:00.000Z",
+        "problems": [
+          "undecided"
+        ]
+      },
+      {
+        "appId": "sample-11_participant",
+        "uid": "sample-11",
+        "name": "Arjun T.",
+        "email": "arjun.t@example.com",
+        "sourceStatus": "rejected",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": null,
+        "trackFrom": null,
+        "action": "none",
+        "status": null,
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-11T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-12_participant",
+        "uid": "sample-12",
+        "name": "Nisha V.",
+        "email": "nisha.v@example.com",
+        "sourceStatus": "withdrawn",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": null,
+        "trackFrom": null,
+        "action": "none",
+        "status": null,
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-12T06:00:00.000Z",
+        "problems": []
+      }
+    ],
+    "lastRun": null
+  },
+  "ready": {
+    "cohortId": "cohort-2",
+    "digest": "faac352f8de8b22b78c796c8d0d5c7654aed3449580407fd60ad46de10a7ab23",
+    "blocking": 0,
+    "counts": {
+      "applications": 12,
+      "participants": 5,
+      "facilitators": 1,
+      "waitlist": 3,
+      "already": 0,
+      "skipped": 0,
+      "notImported": 3,
+      "byTrack": {
+        "technical": {
+          "name": "Technical AI Safety",
+          "participants": 3,
+          "facilitators": 1,
+          "waitlist": 2
+        },
+        "governance": {
+          "name": "AI Governance",
+          "participants": 2,
+          "facilitators": 0,
+          "waitlist": 1
+        }
+      }
+    },
+    "problems": [
+      {
+        "code": "unscored",
+        "level": "warn",
+        "text": "Waitlisted without a review score, so it goes after the scored ones.",
+        "appId": "sample-08_participant"
+      },
+      {
+        "code": "undecided",
+        "level": "warn",
+        "text": "No decision yet, so it is not imported. Decide it in Applications first, or leave it out.",
+        "appId": "sample-10_participant"
+      }
+    ],
+    "waitlist": {
+      "technical": [
+        "sample-05_participant",
+        "sample-06_participant"
+      ],
+      "governance": [
+        "sample-08_participant"
+      ]
+    },
+    "rows": [
+      {
+        "appId": "sample-01_participant",
+        "uid": "sample-01",
+        "name": "Ananya K.",
+        "email": "ananya.k@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-01T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-02_participant",
+        "uid": "sample-02",
+        "name": "Rohan M.",
+        "email": "rohan.m@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": "governance",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-02T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-03_participant",
+        "uid": "sample-03",
+        "name": "Sneha P.",
+        "email": "sneha.p@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-03T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-04_participant",
+        "uid": "sample-04",
+        "name": "Vikram I.",
+        "email": "vikram.i@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": "governance",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-04T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-05_participant",
+        "uid": "sample-05",
+        "name": "Karan G.",
+        "email": "karan.g@example.com",
+        "sourceStatus": "waitlist",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "waitlist",
+        "status": "Waiting",
+        "rank": 1,
+        "score": 4.25,
+        "submittedAt": "2026-10-05T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-06_participant",
+        "uid": "sample-06",
+        "name": "Isha B.",
+        "email": "isha.b@example.com",
+        "sourceStatus": "waitlist",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "waitlist",
+        "status": "Waiting",
+        "rank": 2,
+        "score": 3.75,
+        "submittedAt": "2026-10-06T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-07_participant",
+        "uid": "sample-07",
+        "name": "Dev N.",
+        "email": "dev.n@example.com",
+        "sourceStatus": "accepted",
+        "role": "participant",
+        "trackInterest": "Not sure yet",
+        "trackId": "technical",
+        "trackFrom": "choice",
+        "action": "member",
+        "status": "Confirmed",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-07T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-08_participant",
+        "uid": "sample-08",
+        "name": "Fatima S.",
+        "email": "fatima.s@example.com",
+        "sourceStatus": "waitlist",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": "governance",
+        "trackFrom": "name",
+        "action": "waitlist",
+        "status": "Waiting",
+        "rank": 1,
+        "score": null,
+        "submittedAt": "2026-10-08T06:00:00.000Z",
+        "problems": [
+          "unscored"
+        ]
+      },
+      {
+        "appId": "sample-09_facilitator",
+        "uid": "sample-09",
+        "name": "Priya S.",
+        "email": "priya.s@example.com",
+        "sourceStatus": "accepted",
+        "role": "facilitator",
+        "trackInterest": "Technical AI Safety",
+        "trackId": "technical",
+        "trackFrom": "name",
+        "action": "member",
+        "status": "Invited",
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-09T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-10_participant",
+        "uid": "sample-10",
+        "name": "Meera R.",
+        "email": "meera.r@example.com",
+        "sourceStatus": "interview",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": null,
+        "trackFrom": null,
+        "action": "none",
+        "status": null,
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-10T06:00:00.000Z",
+        "problems": [
+          "undecided"
+        ]
+      },
+      {
+        "appId": "sample-11_participant",
+        "uid": "sample-11",
+        "name": "Arjun T.",
+        "email": "arjun.t@example.com",
+        "sourceStatus": "rejected",
+        "role": "participant",
+        "trackInterest": "Technical AI Safety",
+        "trackId": null,
+        "trackFrom": null,
+        "action": "none",
+        "status": null,
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-11T06:00:00.000Z",
+        "problems": []
+      },
+      {
+        "appId": "sample-12_participant",
+        "uid": "sample-12",
+        "name": "Nisha V.",
+        "email": "nisha.v@example.com",
+        "sourceStatus": "withdrawn",
+        "role": "participant",
+        "trackInterest": "AI Governance",
+        "trackId": null,
+        "trackFrom": null,
+        "action": "none",
+        "status": null,
+        "rank": null,
+        "score": null,
+        "submittedAt": "2026-10-12T06:00:00.000Z",
+        "problems": []
+      }
+    ],
+    "lastRun": null
+  },
+  "empty": {
+    "cohortId": "cohort-2",
+    "digest": "98300dfbed0b1916a4effa9fb2fef5cc148731cb6ba2b41c0e1ad418be7b8592",
+    "blocking": 0,
+    "counts": {
+      "applications": 0,
+      "participants": 0,
+      "facilitators": 0,
+      "waitlist": 0,
+      "already": 0,
+      "skipped": 0,
+      "notImported": 0,
+      "byTrack": {
+        "technical": {
+          "name": "Technical AI Safety",
+          "participants": 0,
+          "facilitators": 0,
+          "waitlist": 0
+        },
+        "governance": {
+          "name": "AI Governance",
+          "participants": 0,
+          "facilitators": 0,
+          "waitlist": 0
+        }
+      }
+    },
+    "problems": [],
+    "waitlist": {},
+    "rows": [],
+    "lastRun": null
+  }
+}

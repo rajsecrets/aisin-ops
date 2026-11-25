@@ -1,0 +1,104 @@
+﻿# AISIN Ops
+
+**The operations app for founders who run cohorts, fellowships, courses and hackathons.**
+
+One place for the whole programme: applications, reviews, decisions, groups, classes, live slides, docs, forms, email and calendar. Built by AI Safety India to run its own cohorts, and opened up so any small team can run programmes like a large one.
+
+![Today](media/01-today.png)
+
+---
+
+## The problem
+
+A founder running a cohort of 200 people uses a dozen tools: a form builder, a spreadsheet for scores, an email tool, a slide tool, a calendar, a chat app, a doc for notes. Nothing knows about anything else. Every week is copy and paste, and something always slips: a letter not sent, a reviewer not reminded, a class invite with the wrong time.
+
+## What AISIN Ops does
+
+| Without | With AISIN Ops |
+|---|---|
+| A dozen tools that do not talk to each other | One app: Admin, Suite and member pages share one record of every person |
+| You find out what needs you by checking everything | **Today** tells you what needs you, and nothing else |
+| Scores in a spreadsheet, decisions by hand | Reviewers score in the app; decisions count against the seats per track; letters go in one click |
+| Emails written and sent one by one | Automated emails from one named sender, with quiet hours and daily limits |
+| Class times retyped into calendars | Calendar invites with a Meet link, in each person's own time zone |
+| Slides that cannot ask the room anything | Live slides with polls and quizzes, built for 500 people answering at once |
+| Changing a rule means changing code | **Settings, not code**: a setup assistant sets your brand, programmes and who signs the emails |
+
+![The cohort lifecycle](media/diagrams/01-cohort-lifecycle.svg)
+
+## A founder's week
+
+![A founder's week, before and after](media/diagrams/02-founder-week.svg)
+
+## See it
+
+| | |
+|---|---|
+| **Applications**: read, score and compare in one list ![Applications](media/02-applications.png) | **Decisions**: seats per track, one click letters ![Decisions](media/03-decisions.png) |
+| **Calendar**: the whole day, every class, Meet built in ![Calendar](media/04-calendar.png) | **Settings**: tiles with a live preview of what people get ![Settings](media/05-settings.png) |
+| **People**: every participant, faces first ![People](media/06-people.png) | **Slides**: live polls and quizzes for the room ![Slides](media/07-slides.png) |
+| **Forms**: applications, RSVPs and feedback ![Forms](media/08-forms.png) | **Docs**: class notes written together ![Docs](media/09-docs.png) |
+
+### In motion
+
+![A tour of the sidebar](media/a-sidebar-tour.gif)
+
+![Settings with a live preview](media/b-settings-tiles.gif)
+
+![Click a slot to plan a class](media/c-calendar-slot.gif)
+
+### On a phone
+
+<img src="media/10-phone-today.png" width="300" alt="Today on a phone">
+
+## Who uses it
+
+![Roles](media/diagrams/04-roles.svg)
+
+Every person sees only their own work. Roles and powers are checked on the server, not just hidden in the page.
+
+| Person | What they do |
+|---|---|
+| Owner and admins | Set up programmes, decide, see everything |
+| Operators | Run one cohort with the powers they are given |
+| Reviewers | Score applications |
+| Facilitators | Run classes with slides and docs |
+| Participants | Join classes, answer, give feedback, meet the community |
+| Applicants and guests | Apply, book a time, join a live room |
+
+## How it is built
+
+![Architecture](media/diagrams/03-architecture.svg)
+
+| Part | What |
+|---|---|
+| Pages | Astro, static, fast on slow phones |
+| One shared kit | Every menu, calendar, stepper and table is one part, used everywhere, so every page behaves the same |
+| Data | Firebase: Auth, Firestore with rules per role and power, Realtime Database for live slides |
+| Server | Cloud Functions for email, calendar, scoring and checks |
+| Services | Google Calendar and Meet, your own mail sender |
+
+### Quality
+
+- **1,700 automated tests**, including guards that fail the build on any page that breaks the shared rules (one menu style, one focus ring, the 4 px grid, right-click on every row, no browser-native pickers).
+- **An automated sweep** opens every page at desktop, tablet and phone widths and checks for dead buttons, overflow, overlap, contrast, focus and alignment.
+- **Security reviewed** in three rounds; no high or medium issues open.
+
+## Run it locally
+
+```bash
+npm install
+npm run build
+node tools/serve-dist.mjs   # then open http://localhost:8784/admin-v3/?mock=1&as=owner
+npm test
+```
+
+`?mock=1` opens the app with sample data, so you can try every screen without an account. Your own Firebase project goes in `shared/sites.js` (see `firebase/firebase-config.example.js`).
+
+## Status
+
+Private preview. Cohorts and the Suite are working end to end in sample mode; the server side runs on the Firebase emulators. Hackathons are next.
+
+---
+
+Made by AI Safety India.

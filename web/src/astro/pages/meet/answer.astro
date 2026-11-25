@@ -1,0 +1,13 @@
+---
+// Meet: /meet/answer?code=<code>, a Find a time poll as a guest answers it (web/src/astro/meet/guest.client.js). A guest
+// page: no Admin file, no account; a name is enough. Live it says the link is not open yet until meetPublic is deployed.
+import AdminApple from '../../layouts/AdminApple.astro';
+---
+<AdminApple title="Find a time · AI Safety India" page="meet/answer.html" active="calendar" heading="Find a time" base="../" who="guest" suite="forms" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+<div id="mt-root"><noscript><p>Answering needs JavaScript.</p></noscript></div>
+<script>
+  import { bootAnswer } from '../../meet/guest.client.js';
+  bootAnswer(document.getElementById('mt-root'));
+</script>
+</AdminApple>

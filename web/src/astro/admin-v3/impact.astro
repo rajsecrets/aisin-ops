@@ -1,0 +1,19 @@
+---
+/*
+ * The new Admin (v3), Impact, in the Apple look (owner approved the mockup 20 Nov 2026, mockups/impact/impact.src.html;
+ * the plan: docs/build/ADMIN-V3-IMPACT-PLAN.md). The one question: "what did our work add up to, in numbers a funder
+ * would ask for?" Drawn in the browser by admin-v3/impact.view.js from a source (impact.client.js, impact.mock.js).
+ */
+import './parts/parts.css'; // the right-click menu and the toast (kit)
+import './impact.css';
+---
+<div id="impact-v3" class="ax-im-root">
+  <div class="ax-inner ax-im" aria-busy="true"><h1 class="vh">Impact</h1><p class="ax-group ax-empty">Loading the numbers</p></div>
+  <noscript><p class="ax-empty">Impact needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { boot } from './impact.client.js';
+  boot();
+</script>

@@ -1,0 +1,31 @@
+{
+  "name": "aisi-functions",
+  "private": true,
+  "type": "module",
+  "description": "AI Safety India Cloud Functions: reminder emails, the unsubscribe page, the answers check on new applications, the nightly Firestore backup, cookie-free analytics, uptime alerts, instant emails and the mail sender (Hostinger SMTP, in place of the Trigger Email extension). See pages/REMINDERS.md and BLAZE.md.",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0",
+    "firebase-functions": "7.4.0",
+    "handlebars": "4.7.10",
+    "imapflow": "2.12.1",
+    "nodemailer": "10.0.16",
+    "sanitize-html": "2.18.2",
+    "yjs": "13.6.33",
+    "zod": "4.6.5"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/signin.test.js test/plan.test.js test/optout.test.js test/answers.test.js test/backup.test.js test/config.test.js test/analytics.test.js test/uptime.test.js test/instant.test.js test/mailer.test.js test/fallback.test.js test/owners.test.js test/second-owner.test.js test/templates.test.js test/drift.test.js ../../web/src/astro/admin-v2/decisions.functions.test.mjs ../../web/src/astro/admin-v2/people.test.mjs ../../web/src/emails/cohort/cohort-emails.test.mjs test/cohort-weekly.test.js test/cohort-admin-api.test.js test/cohort-attendance.test.js test/cohort-calendar.test.js test/cohort-checkin.test.js test/cohort-digest.test.js test/cohort-events.test.js test/cohort-feedback.test.js test/cohort-groups.test.js test/cohort-import.test.js test/cohort-jobs.test.js test/cohort-notplaced.test.js test/cohort-onboarding.test.js test/cohort-participant.test.js test/cohort-push.test.js test/cohort-requests.test.js test/cohort-slack.test.js test/cohort-team.test.js test/cohort-testkit.test.js test/cohort-undo.test.js test/cohort-waitlist.test.js test/cohort-demo.test.js test/cohort-connect.test.js test/validate.emulator.test.js test/reminders.emulator.test.js test/analytics.emulator.test.js test/uptime.emulator.test.js test/instant.emulator.test.js test/mailer.emulator.test.js test/alerts.emulator.test.js test/attacks.emulator.test.js test/owners.emulator.test.js test/drift.emulator.test.js test/docs.test.js test/forms.test.js test/report.test.js test/report.emulator.test.js test/inbox.test.js test/inbox-html.test.js",
+    "test:emulator": "cd .. && firebase emulators:exec --only firestore,auth --project demo-aisin \"npm --prefix functions test\"",
+    "templates": "node ../../web/src/emails/bundle-templates.mjs",
+    "shared": "node ../../tools/bundle-shared.mjs",
+    "check": "node --check index.js && node --check src/plan.js && node --check src/token.js && node --check src/reminders.js && node --check src/unsubscribe.js && node --check src/answers.js && node --check src/backup.js && node --check src/config.js && node --check src/analytics.js && node --check src/uptime.js && node --check src/instant.js && node --check src/mailer.js && node --check src/alerts.js && node --check src/owners.js && node --check src/inbox/inbox.js && node --check src/inbox/imap.js && node --check src/inbox/html.js && node --check src/inbox/netguard.js && node --check src/drift.js && node --check shared/schemas/index.js",
+    "serve": "firebase emulators:start --only functions,firestore,auth",
+    "deploy": "node -e \"console.error('Deploy only through tools/SHIP-APP.cmd with an explicit project.');process.exit(1)\"",
+    "logs": "firebase functions:log",
+    "test:inbox": "node --test --test-concurrency=1 test/inbox.test.js test/inbox-html.test.js"
+  }
+}

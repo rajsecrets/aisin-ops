@@ -1,0 +1,38 @@
+{
+  "about": "The Library's units when nothing is stored for the cohort yet (docs/build/LIBRARY-PLAN.md). Facts only from BlueDot Impact's Technical AI Safety course: unit names, section names, reading titles, authors and minutes, and links to the originals. Every promise, why line, idea and question is written by AI Safety India. No text of BlueDot's is copied: no open licence was found.",
+  "tracks": [
+    {
+      "id": "tech",
+      "name": "Technical",
+      "credit": "Course structure and reading list from BlueDot Impact's Technical AI Safety course. Readings belong to their authors. Summaries and questions by AI Safety India.",
+      "source": "https://bluedot.org/courses/technical-ai-safety",
+      "units": [
+        { "n": 1, "title": "The technical challenge with AI", "promise": "Why making AI go well is a technical problem, and what success could look like.", "href": "https://bluedot.org/courses/technical-ai-safety/1/1", "sections": ["Making AI go well", "What might success look like?", "Building AI safely is hard", "What future do you want?"], "readings": [], "questions": [] },
+        { "n": 2, "title": "Training safer models", "promise": "What training can and cannot do to make a model safe.", "href": "https://bluedot.org/courses/technical-ai-safety/2/1", "sections": ["Can we train AI to be safe?", "Feeding AI good data", "Teaching AI right from wrong", "More safety techniques"], "readings": [], "questions": [] },
+        {
+          "n": 3,
+          "title": "Detecting danger",
+          "promise": "How we test what a model can do, and why a capability is not the same as a choice to use it.",
+          "href": "https://bluedot.org/courses/technical-ai-safety/3/1",
+          "sections": ["Evaluations: AI can, but will it?", "How do AI companies test for safety?"],
+          "ideas": { "rigour": "Evaluations need the rigour of a science", "early": "Risk starts before a model is released", "choice": "A capability is not a choice" },
+          "readings": [
+            { "id": "r1", "title": "We need a Science of Evals", "author": "Marius Hobbhahn", "minutes": 15, "href": "https://bluedot.org/courses/technical-ai-safety/3/1", "why": "The case that evaluations should say in advance which result would change our mind, like any experiment.", "idea": "rigour" },
+            { "id": "r2", "title": "AI models can be dangerous before public deployment", "author": "METR", "minutes": 5, "href": "https://bluedot.org/courses/technical-ai-safety/3/1", "why": "Testing only before launch misses the time a model is already used inside the lab.", "idea": "early" },
+            { "id": "r3", "title": "When AI Chooses Harm Over Failure", "author": "CivAI", "minutes": 5, "href": "https://bluedot.org/courses/technical-ai-safety/3/1", "why": "A concrete case of a model picking a harmful path when the safe one meant failing its task.", "idea": "choice" },
+            { "id": "r4", "title": "Self-preservation or Instruction Ambiguity? Examining the Causes of Shutdown Resistance", "author": "Senthooran Rajamanoharan and Neel Nanda", "minutes": 15, "href": "https://bluedot.org/courses/technical-ai-safety/3/1", "why": "One result read two ways: the heart of the session, and the reading people find hardest.", "idea": "choice" },
+            { "id": "r5", "title": "Alignment faking in large language models", "author": "Greenblatt et al.", "minutes": 10, "href": "https://bluedot.org/courses/technical-ai-safety/3/1", "why": "For those who want the strongest example of a model behaving differently when it believes it is watched.", "idea": "choice", "optional": true }
+          ],
+          "questions": [
+            { "id": "q1", "kind": "think", "text": "Pick one evaluation from the readings. What evidence would convince you its result is wrong?", "builds": "r1" },
+            { "id": "q2", "kind": "check", "text": "An evaluation shows a model can do a dangerous task. What does that not tell you on its own?", "builds": "r3", "options": ["That the model would choose to do it", "That the capability exists", "That effort can draw the capability out"], "right": 0 },
+            { "id": "q3", "kind": "bring", "text": "One question you want the group to argue about on the day.", "builds": "r4" }
+          ]
+        },
+        { "n": 4, "title": "Understanding AI", "promise": "Looking inside a model: what interpretability can show today.", "href": "https://bluedot.org/courses/technical-ai-safety/4/1", "sections": ["How does AI think?", "Interpretability in practice"], "readings": [], "questions": [] },
+        { "n": 5, "title": "Minimising harm", "promise": "Assume something goes wrong, then build the defences that still hold.", "href": "https://bluedot.org/courses/technical-ai-safety/5/1", "sections": ["Assuming harm", "Building defences", "Break the kill chain"], "readings": [], "questions": [] },
+        { "n": 6, "title": "Start contributing", "promise": "Choose your focus and write the one page that starts your next step.", "href": "https://bluedot.org/courses/technical-ai-safety/6/1", "sections": ["Choose your focus", "Create your 1-pager", "Next steps"], "readings": [], "questions": [] }
+      ]
+    }
+  ]
+}

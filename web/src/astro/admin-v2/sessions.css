@@ -1,0 +1,45 @@
+/* Admin Sessions (task T30, calm pass): what the Sessions screen adds to people.css and calm.css (it loads both).
+   brand.css tokens only, scoped under .ss-*. TYPE desktop 40 / 15 / 13; phone 32 / 17 / 14; a sheet's title 22. */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.ss-bar { margin-top: 24px; }
+.ss-week { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ss-wt { margin: 0; font: 500 15px/1.3 var(--sans); color: var(--ink); }
+.ss-wt:focus { outline: none; }
+.ss-nav:disabled { opacity: .4; cursor: default; }
+.ss-switches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ss-list .cm-word, .ss-cal .cm-word { flex: none; }
+.ss-row .pp-ic { color: var(--ink-3); opacity: .75; }
+
+/* calendar: seven days, a grouped list per day (one under the other on a narrow screen) */
+.ss-cal { margin: 0; padding: 0; list-style: none; display: grid; gap: 24px; }
+.ss-day .cm-label { padding: 0 16px 8px; }
+.ss-none { margin: 0; padding: 0 16px; }
+
+/* the session sheet */
+.ss-sbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.ss-sbar .cm-more .cm-menu { right: 0; }
+.ss-word { margin: 10px 0 0; }
+.ss-meet { word-break: break-all; }
+.ss-plan { margin-top: 12px !important; padding: 4px 0 !important; }
+.ss-plan > li { padding: 10px 16px; }
+.ss-plan > li + li { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.ss-plan b { font-weight: 500; }
+.ss-plan ul { margin: 4px 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 13px; }
+.ss-radio { display: flex; align-items: center; gap: 8px; font-weight: 400; min-height: 44px; color: var(--ink) !important; font-size: 15px !important; margin-top: 0 !important; }
+.ss-radio input { accent-color: var(--red); width: 18px; height: 18px; }
+.pp-form legend { padding: 0; margin-bottom: 4px; }
+
+@container v2 (max-width: 760px) {
+  .ss-bar { flex-direction: column; align-items: stretch; }
+  .ss-week { justify-content: space-between; }
+  .ss-wt { font-size: 17px; flex: 1; text-align: center; }
+  .ss-week .cm-btn { flex-basis: 100%; }
+  .ss-switches .ss-views { flex: 1; }
+  .ss-plan ul { font-size: 14px; }
+}
+@media (max-width: 760px) { .ss-radio { font-size: 17px !important; } }
+.ss-track { white-space: nowrap; }
+/* on a phone the rows' own words say which session needs the team, so the line under the title goes */
+@container v2 (max-width: 760px) { .pp-head .cm-lead { display: none; } }
+@container v2 (max-width: 760px) { .ss-views { display: none; } }

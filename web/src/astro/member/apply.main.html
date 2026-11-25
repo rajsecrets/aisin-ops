@@ -1,0 +1,683 @@
+
+  <section class="auth apply" aria-labelledby="ap-h"><div class="wrap g12">
+    <div class="ap-col">
+    <header class="ap-head rv">
+      <h1 id="ap-h">Apply to <span data-cname>the next cohort</span></h1>
+      <p class="lede">Fundamentals of Safe AI. About 12 to 15 minutes, saved as you go.</p>
+      <p class="ap-due" id="ap-due" style="color: var(--red); font-weight: 600; margin: 12px 0 0;" hidden></p>
+    </header>
+    <div class="a-card rv" style="--d:80ms">
+      <ol class="ap-steps" id="ap-steps" aria-label="Application steps"><li data-k="1" aria-current="step"><span class="ap-bar"></span><span class="it"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh dn" hidden>Done: </span><span>Sign in</span></span></li><li data-k="2"><span class="ap-bar"></span><span class="it"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh dn" hidden>Done: </span><span>Choose a course</span></span></li><li data-k="3"><span class="ap-bar"></span><span class="it"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh dn" hidden>Done: </span><span>About you</span></span></li><li data-k="4"><span class="ap-bar"></span><span class="it"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh dn" hidden>Done: </span><span>Your work</span></span></li><li data-k="5"><span class="ap-bar"></span><span class="it"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh dn" hidden>Done: </span><span>Why now</span></span></li><li data-k="6" hidden><span class="ap-bar"></span><span class="it"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh dn" hidden>Done: </span><span>More questions</span></span></li><li data-k="7"><span class="ap-bar"></span><span class="it"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh dn" hidden>Done: </span><span>Review and submit</span></span></li></ol>
+      <p class="ap-stepn" id="ap-stepn" aria-hidden="true">Step 1 of 6<span>Sign in</span></p>
+      <div data-state="form">
+      <form id="ap" novalidate><div id="ap-body"></div>
+        <div class="a-actions ap-foot" hidden><span class="chip ap-saved" id="saved" role="status"></span><button type="button" class="btn btn-secondary" id="ap-back">Back</button><button class="btn btn-primary go" type="submit"><span class="lbl">Continue</span></button></div>
+      </form>
+      <div class="a-step done-step" data-step="done" hidden>
+        <span class="done-mark"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <h2 tabindex="-1" id="done-h">Application received</h2>
+        <p class="sub">Thank you for applying to <span data-cname>the next cohort</span>. Here is what happens next.</p>
+        <ol class="ap-next"><li><b>01</b><span><strong>We read every application</strong><span>A small team reads your answers, not a filter.</span></span></li><li><b>02</b><span><strong>Maithili will get back to you by email</strong><span>Your account shows the status at every stage.</span></span></li><li><b>03</b><span><strong>Your group meets</strong><span>Accepted? You get your group, your facilitator and the first reading.</span></span></li></ol>
+        <p class="ref" id="ref"></p>
+        <div class="a-actions"><a class="btn btn-primary wide" href="/account/application">Track your application<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></div>
+      </div>
+      </div>
+      <div class="gate-card" data-state="signedout" id="gate-signin" hidden>
+        <h1 tabindex="-1">Start your application</h1>
+        <p class="sub">Sign in first so you can save your answers and track your progress.</p>
+        <div class="a-actions"><a class="btn btn-primary wide" href="/signin?next=/apply">Sign in</a><a class="btn btn-secondary wide" href="/signup?next=/apply">Create account</a></div>
+      </div>
+      <div class="gate-card" data-state="unverified" hidden>
+        <h1 tabindex="-1">Verify your email first</h1>
+        <p class="sub">We sent a link to <b id="v-email">your email</b>. Open it, then come back here.</p>
+        <p class="a-alert" id="v-alert" role="alert" hidden></p>
+        <div class="a-actions"><button type="button" class="btn btn-primary wide" id="v-check">I have verified it</button><button type="button" class="tlink back" id="v-resend">Send the link again</button></div>
+      </div>
+      <div class="gate-card" data-state="closed" hidden>
+        <h1 tabindex="-1">Applications are not open</h1>
+        <p class="sub" id="ap-sched" style="color: var(--red);" hidden></p>
+        <p class="sub">No cohort is taking applications right now. Your account shows when the next cohort opens.</p>
+        <div class="a-actions"><a class="btn btn-primary wide" href="/account">Go to your account</a></div>
+      </div>
+      <div class="gate-card" data-state="offline" hidden>
+        <h1 tabindex="-1">The form did not load</h1>
+        <p class="sub">Check your connection, then try again. Anything you already wrote is still saved on this device.</p>
+        <div class="a-actions"><button type="button" class="btn btn-primary wide" id="o-retry">Try again</button></div>
+      </div>
+    </div>
+    </div>
+  </div></section>
+  <p class="vh" id="live" aria-live="polite"></p>
+
+<link rel="stylesheet" href="/ui/parts.css">
+<script type="module" src="/ui/select.js"></script>
+<script type="module">
+// Long answers can be formatted (owner, 24 Nov 2026): each long-answer textarea gets the kit's rich text field
+// (/ui/richtext.js: "- " a bullet, "1. " a number, Ctrl B, I, K). The textarea stays in the form, hidden, and holds the
+// Markdown, so the draft on this device, the word count, the checks and the submit path are all unchanged.
+import { mountRichText, richHtml } from '/ui/richtext.js';
+const body = document.getElementById('ap-body');
+const enhance = (t) => {
+  if (t.dataset.rt) return;
+  t.dataset.rt = '1';
+  const label = document.querySelector(`label[for="${CSS.escape(t.id)}"]`);
+  const wrap = document.createElement('div');
+  wrap.innerHTML = richHtml({ id: `${t.id}-rt`, name: `${t.id}-rt`, label: label ? label.textContent : '', value: t.value, describedBy: t.getAttribute('aria-describedby') || '' });
+  const box = wrap.firstElementChild;
+  box.querySelector('input[type="hidden"]').removeAttribute('name'); // the textarea is the field the form sends
+  const area = box.querySelector('.pt-rt-area');
+  area.classList.add('textarea');
+  t.before(box);
+  t.classList.add('rt-src');
+  t.tabIndex = -1;
+  t.setAttribute('aria-hidden', 'true');
+  const rt = mountRichText(box, {
+    onInput: (md) => {
+      const max = +t.getAttribute('maxlength') || 4000;
+      t.value = md.slice(0, max);
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+  });
+  // the page's own code may put a saved draft into the textarea, or send focus to it from the error list
+  let last = t.value;
+  const pull = () => { if (t.value !== last && t.value !== rt.value()) rt.set(t.value); last = t.value; };
+  t.addEventListener('focus', () => area.focus());
+  new MutationObserver(pull).observe(t, { attributes: true });
+  setInterval(pull, 800);
+  if (label) label.addEventListener('click', (e) => { e.preventDefault(); area.focus(); });
+};
+const scan = () => body && body.querySelectorAll('textarea[data-bullets]').forEach(enhance);
+if (body) { scan(); new MutationObserver(scan).observe(body, { childList: true, subtree: true }); }
+</script>
+<script src="/bullets.js" defer></script>
+<script>
+/* The one place this page talks to Firebase: the SUBMIT object. The real one is firebase/firebase-apply.js (same methods).
+   MOCK below is the stand-in for ?mock=1 and the review states; it waits and returns, and sends nothing anywhere.
+   The questions come from the published form (cohorts/{cohortId}.form, built in admin Settings); DEFAULT_FORM until one is published.
+   v2.1 stepper, one step per section: 1 Sign in (the gate), 2 Choose a course (the form's first section), 3 About you,
+   4 Your work, 5 Why now (the built-in sections by id), 6 More questions (any other section of a published form; only
+   when it has questions), 7 Review and submit (the last section). On phones, one question per screen in steps 3 to 6.
+   Review states: ?step=2 to 7 (with &q=n on a phone) or done. */
+const Q = new URLSearchParams(location.search);
+// v2.10 (red team C1): the review states are read with URLSearchParams, as the server reads them, and never on the live host
+if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state', 'step', 'demo', 'as', 'owner', 'gate', 'empty', 'cert'].forEach(k => Q.delete(k));
+const USE_MOCK = ['mock', 'step', 'state', 'demo'].some(k => Q.has(k));
+// The real module is never swapped for the stand-in on failure: a fake "received" would be worse than an error.
+const READY = USE_MOCK ? null : import('/firebase/firebase-apply.js').then(m => m.SUBMIT);
+const DEFAULT_FORM = {"version": 0, "sections": [{"id": "path", "title": "Choose your path", "description": "How you want to take part, and what you want to study."}, {"id": "about", "title": "About you", "description": "So we can place you in a group that fits."}, {"id": "work", "title": "Show your work", "description": "Short and specific reads best. Write your own answers."}, {"id": "why", "title": "Why now", "description": "The last questions before you review."}, {"id": "submit", "title": "Review and submit", "description": "Check your answers. You cannot change them after you submit."}], "questions": [{"id": "applyingAs", "section": "path", "type": "single", "label": "Apply as", "help": "", "required": true, "options": ["Participant", "Facilitator"]}, {"id": "trackInterest", "section": "path", "type": "single", "label": "Which track interests you most?", "help": "Choose one. Not sure yet is a fine answer.", "required": true, "options": ["Technical AI Safety", "AI Governance", "Not sure yet"]}, {"id": "name", "section": "about", "type": "short", "label": "Full name", "help": "", "required": true, "maxChars": 100, "prefill": "name"}, {"id": "email", "section": "about", "type": "email", "label": "Email", "help": "From your account.", "required": true, "prefill": "email"}, {"id": "role_affiliation", "section": "about", "type": "short", "label": "Current role or affiliation", "help": "College, research group or employer.", "required": true, "maxChars": 200}, {"id": "careerStage", "section": "about", "type": "single", "label": "Career stage", "help": "", "required": true, "options": ["Student (Undergrad or Masters)", "Early Career (0-3 Years)", "Mid Career (3-8 Years)", "Career Switcher / Independent Researcher"]}, {"id": "linkedinUrl", "section": "about", "type": "link", "label": "LinkedIn or portfolio link", "help": "LinkedIn preferred. GitHub, a personal site or a public CV also work.", "required": true, "maxChars": 300}, {"id": "location", "section": "about", "type": "short", "label": "City, state and country", "help": "For time zones and meetups near you.", "required": true, "maxChars": 150}, {"id": "backgroundMatch", "section": "work", "type": "single", "label": "Closest match to your background", "help": "", "required": true, "options": ["Technical / ML / Engineering", "Policy / Law / Governance", "Other"]}, {"id": "priorWork", "section": "work", "type": "long", "label": "What have you already done in AI safety?", "help": "Courses, papers you read closely, projects, posts, events you ran or attended.", "required": true, "maxWords": 120}, {"id": "proudOf", "section": "work", "type": "long", "label": "One thing you built, wrote or organised that you are proud of", "help": "Any field, not only AI safety. We want to see that you finish things.", "required": true, "maxWords": 120}, {"id": "whyNow", "section": "why", "type": "long", "label": "Why does this programme matter to you right now?", "help": "3 to 5 short lines. Your reasoning, not a mission statement.", "required": true, "maxWords": 120}, {"id": "referralSource", "section": "why", "type": "short", "label": "Where did you hear about this programme?", "help": "Be specific: a LinkedIn post by someone, a professor, a group chat.", "required": true, "maxChars": 300}, {"id": "nomineeName", "section": "why", "type": "short", "label": "Nominate someone: their name", "help": "Optional. We will send them an invitation.", "required": false, "maxChars": 100}, {"id": "nomineeEmail", "section": "why", "type": "email", "label": "Nominate someone: their email", "help": "", "required": false}, {"id": "partnerShareConsent", "section": "submit", "type": "single", "label": "Can we share your application with partner organisations, for research or fellowship opportunities?", "help": "", "required": true, "options": ["Yes, you can share it", "No, keep it with AI Safety India"]}, {"id": "updatesConsent", "section": "submit", "type": "checkbox", "label": "Keep me updated on reading sessions, talks and events.", "help": "", "required": false}, {"id": "ageConfirmed", "section": "submit", "type": "checkbox", "label": "I confirm I am 18 or older.", "help": "", "required": true}]};
+const PRETTY = {"applyingAs": {"style": "icons", "items": {"Participant": ["<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6.5h10v6H8.5L6 15v-2.5H4z\"/><path d=\"M14 9.5h6v6h-1.5V18L16 15.5h-3.5V13\"/><\/svg>", "Participant", "Weekly reading, group discussion and a final project."], "Facilitator": ["<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"3.2\"/><path d=\"M5.5 19.5c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5\"/><\/svg>", "Facilitator", "Lead one weekly call of 5 to 10 people and guide their projects."]}}, "trackInterest": {"style": "course", "items": {"Technical AI Safety": ["Technical AI Safety", "Basic Python. A lab each week."], "AI Governance": ["AI Governance", "No coding. An exercise each week."], "Not sure yet": ["Not sure yet", "The early weeks cover both. Choose your focus later."]}}, "careerStage": {"style": "tiles", "cols": 2, "items": {"Student (Undergrad or Masters)": ["Student", "Undergraduate or master's"], "Early Career (0-3 Years)": ["Early career", "0 to 3 years"], "Mid Career (3-8 Years)": ["Mid career", "3 to 8 years"], "Career Switcher / Independent Researcher": ["Career switcher", "Or independent researcher"]}}, "backgroundMatch": {"style": "tiles", "cols": 3, "items": {"Technical / ML / Engineering": ["Technical", "ML or engineering"], "Policy / Law / Governance": ["Policy", "Law or governance"], "Other": ["Other", "Any other field"]}}};
+const I_CHECK = "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/><\/svg>";
+// 2.11 (T06): no cohort is written in this page. The cohort, its name, start date and tracks come from SUBMIT.cohort()
+// (firebase/firebase-apply.js: ?cohort=<id>, else the cohort taking applications now).
+const MOCK = {
+  wait: ms => new Promise(r => setTimeout(r, ms)),
+  cohortId: 'cohort-sample',
+  // SUBMIT.cohort(): a made-up cohort for the review states. ?demo=tracks: a v2 cohort with its own tracks to choose from
+  async cohort() {
+    const tracks = Q.get('demo') !== 'tracks' ? [] : [
+      { id: 'technical', name: 'Technical AI Safety', description: 'How AI systems fail and how researchers try to make them safe. Basic Python.' },
+      { id: 'governance', name: 'AI Governance', description: 'How governments, labs and standards bodies can steer AI. No coding needed.' }];
+    const deadline = Q.get('demo') === 'closing' ? 'Last days to apply. Applications close Mon 7 Dec 2026, 11:59 pm IST'
+      : Q.get('demo') === 'deadline' ? 'Applications close Mon 7 Dec 2026, 11:59 pm IST' : '';
+    return { id: this.cohortId, name: 'Sample cohort', startDate: '', system: tracks.length ? 'v2' : 'v1', tracks, deadline };
+  },
+  // SUBMIT.scheduled(): the closed card's line when a cohort opens later ('' when none). ?state=closed&demo=scheduled
+  async scheduled() { return Q.get('demo') === 'scheduled' ? 'Applications open on Mon 16 Nov 2026, 9:00 am IST.' : ''; },
+  // auth.authStateReady(), then auth.currentUser  ->  { uid, name: displayName, email, emailVerified }
+  async user() {
+    const s = Q.get('state');
+    if (s === 'signedout') return null;
+    return { uid: 'demo-uid', name: 'Priya Sharma', email: 'priya@example.com', emailVerified: s !== 'unverified' };
+  },
+  // getDoc(doc(db, 'cohorts', cohortId))  ->  exists, status 'open', now between opensAt and closesAt
+  async cohortOpen() { return Q.get('state') !== 'closed'; },
+  // getDoc(doc(db, 'cohorts', cohortId)).data().form  ->  the published form, or null.  ?demo=custom: two extra questions
+  async form() {
+    if (Q.get('demo') !== 'custom') return null;
+    const f = JSON.parse(JSON.stringify(DEFAULT_FORM)); f.version = 4;
+    const at = (id, q) => f.questions.splice(f.questions.findIndex(x => x.id === id) + 1, 0, q);
+    at('proudOf', { id: 'q1', section: 'work', type: 'long', label: 'Which paper or post changed how you think about AI risk?', help: 'Name it, then say what changed.', required: true, maxWords: 80 });
+    at('referralSource', { id: 'q2', section: 'why', type: 'multi', label: 'Which formats suit you?', help: 'Choose any that apply.', required: false, options: ['Weekday evenings', 'Weekend mornings', 'In person in my city'] });
+    return f;
+  },
+  // await auth.currentUser.reload(); return auth.currentUser.emailVerified
+  async recheckVerified() { await this.wait(600); return false; },
+  // sendEmailVerification(auth.currentUser)
+  async resendVerification() { await this.wait(500); },
+  // Drafts stay on the device. A server draft would need a new rule (users/{uid}/drafts), which is not in firestore.rules.
+  key() { return 'aisin-apply-' + this.cohortId + (Q.get('step') || Q.get('demo') ? '-preview' : ''); },
+  async loadDraft() { try { return JSON.parse(localStorage.getItem(this.key()) || 'null'); } catch (e) { return null; } },
+  async saveDraft(d) { await this.wait(250); try { localStorage.setItem(this.key(), JSON.stringify(d)); } catch (e) {} },
+  async clearDraft() { try { localStorage.removeItem(this.key()); } catch (e) {} },
+  // getDocs(query(collection(db, 'applications'), where('userId', '==', uid), where('cohortId', '==', cohortId)))  ->  any with this applyingAs
+  async alreadyApplied(uid, applyingAs) { await this.wait(300); return Q.get('demo') === 'duplicate'; },
+  // setDoc(doc(db, 'applications', `${cohortId}_${uid}_${role}`), { ...fields, answers, formVersion, userId: uid, cohortId, status: 'received',
+  //   submittedAt: serverTimestamp(), consentGiven: true, consentTimestamp: serverTimestamp() });   (a second create is refused)
+  // then updateDoc(doc(db, 'users', uid), { applicationIds: arrayUnion(id), updatedAt: serverTimestamp() })
+  async submit(uid, answers) {
+    await this.wait(900);
+    if (Q.get('demo') === 'error') throw { code: 'unavailable' };
+    const doc = { ...answers, userId: uid, cohortId: this.cohortId, status: 'received', submittedAt: new Date().toISOString(), consentGiven: true };
+    console.info('[SUBMIT mock] applications doc', doc);
+    const id = Math.random().toString(36).slice(2, 8).toUpperCase(); return { id, ref: id };
+  },
+};
+let SUBMIT = MOCK;
+const MSG = {
+  unavailable: 'We could not send your application. Check your connection and try again. Your answers are saved.',
+  'permission-denied': 'Your session has ended. Sign in again, and your answers will still be here.',
+  unverified: 'Verify your email first, then submit. Your answers are saved.',
+  'cohort-closed': 'Applications for this cohort have closed. Your answers are still saved on this device.',
+  'auth/too-many-requests': 'Too many links sent. Wait a few minutes, then try again.',
+  'auth/network-request-failed': 'We could not reach the server. Check your connection and try again.',
+};
+
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const form = $('#ap'), live = $('#live'), body = $('#ap-body'), foot = $('.ap-foot'), backBtn = $('#ap-back');
+  const say = t => { live.textContent = ''; setTimeout(() => live.textContent = t, 30); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // a bullet marker at a line start ("- ", "* ", "• ", /bullets.js) is not a word (shared/schemas countWords)
+  const words = v => (v.replace(/^[ \t]*[-*\u2022](?=[ \t]|$)/gm, '').trim().match(/\S+/g) || []).length;
+  const okUrl = v => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v);
+  const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  const SAFE_ID = /^[A-Za-z][A-Za-z0-9_]{0,59}$/;          // ids become element ids and names: anything else is skipped
+  const ANSWER_ID = /^q([1-9]|[1-5][0-9]|60)$/;            // saved under answers.{id} (firestore.rules answerIds)
+  const PHONE = matchMedia('(max-width: 640px)');           // phones: one question per screen in Your answers
+  // the Setup assistant (owner, 24 Nov 2026, mockups/m13-applicant view 1): one question per screen at every width,
+  // its question as the large title, a quiet progress line; the Choose a course and Review steps stay whole
+  const SETUP = true;
+
+  /* ---------- the form: published, else the built-in one ---------- */
+  // KOF[i]: the step section i sits in (first 2, last 7, about 3, work 4, why 5, any other 6); FIELDS[k]: the questions
+  // of step k; SFIELDS[i]: the questions of section i; STEPS: the steps that have questions (Review always);
+  // UNITS: the phone screens of steps 3 to 6, each { k, ids }
+  const MID = { about: 3, work: 4, why: 5 }, REVIEW = 7, ANS = [3, 4, 5, 6];
+  const LABEL = { 1: 'Sign in', 2: 'Choose a course', 3: 'About you', 4: 'Your work', 5: 'Why now', 6: 'More questions', 7: 'Review and submit' };
+  let FORM = null, QS = [], SECS = [], QBY = {}, FIELDS = {}, SFIELDS = [], KOF = [], STEPS = [], UNITS = [], N = 5;
+  // 2.11 (T06) track choice: a cohort with its own tracks (cohorts/{id}.tracks, the ones not turned off) asks for one of
+  // them in place of the built-in course question, each with the description the admin wrote; a v1 cohort keeps the form.
+  let COH = null, TRACKS = [];
+  function withTracks(raw, c) {
+    TRACKS = (c && Array.isArray(c.tracks) ? c.tracks : []).filter(t => t && /^[a-z][a-z0-9-]{0,39}$/.test(String(t.id || '')) && String(t.name || '').trim());
+    if (!TRACKS.length) return raw;
+    const f = JSON.parse(JSON.stringify(raw && Array.isArray(raw.questions) && raw.questions.length ? raw : DEFAULT_FORM));
+    const first = Array.isArray(f.sections) && f.sections.length && f.sections[0] && f.sections[0].id ? String(f.sections[0].id) : DEFAULT_FORM.sections[0].id;
+    const one = TRACKS.length === 1;
+    const q = { id: 'trackInterest', type: 'single', required: true, label: one ? 'Your track' : 'Which track do you want to take?',
+      help: one ? '' : 'Choose one. You can ask to switch later; the team decides.', options: TRACKS.map(t => String(t.name).trim()) };
+    const i = f.questions.findIndex(x => x && x.id === 'trackInterest');
+    if (i >= 0) f.questions[i] = { ...f.questions[i], ...q }; else f.questions.unshift({ ...q, section: first });
+    PRETTY.trackInterest = { style: 'course', items: Object.fromEntries(TRACKS.map(t => [String(t.name).trim(), [String(t.name).trim(), String(t.description || '')]])) };
+    return f;
+  }
+  const trackIdOf = name => { const t = TRACKS.find(x => String(x.name).trim() === name); return t ? t.id : ''; };
+  // the start date of the cohort record ('YYYY-MM-DD', a calendar date with no time, so no zone), as "9 November 2026"
+  function startsLine(c) {
+    const m = c && /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(c.startDate || ''));
+    if (!m) return 'We email you the date';
+    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  }
+  // the cohort's name where the page says it (data-cname); the built words stay when the record has none
+  const cname = () => (COH && String(COH.name || '').trim()) || '';
+  const nameIt = () => { const n = cname(); if (n) $$('[data-cname]').forEach(e => { e.textContent = n; }); };
+  function useForm(raw) {
+    const f = raw && Array.isArray(raw.questions) && raw.questions.length ? raw : DEFAULT_FORM;
+    const types = ['short', 'long', 'single', 'multi', 'select', 'link', 'email', 'checkbox'];
+    SECS = (Array.isArray(f.sections) && f.sections.length ? f.sections : DEFAULT_FORM.sections)
+      .map((s, i) => ({ id: String(s.id || 's' + i), title: String(s.title || 'Step ' + (i + 1)), description: String(s.description || '') }));
+    QS = f.questions.filter(q => q && SAFE_ID.test(String(q.id || ''))).map(q => ({
+      id: String(q.id), section: SECS.some(s => s.id === q.section) ? String(q.section) : SECS[0].id,
+      type: types.includes(q.type) ? q.type : 'short', label: String(q.label || q.id), help: String(q.help || ''),
+      options: Array.isArray(q.options) ? q.options.map(o => String(typeof o === 'string' ? o : (o.label || o.value || ''))).filter(Boolean) : [],
+      required: q.required !== false, maxWords: +q.maxWords || null, maxChars: +q.maxChars || null, prefill: q.prefill || '' }));
+    // the rules need ageConfirmed on every application: keep the question even if a form leaves it out
+    if (!QS.some(q => q.id === 'ageConfirmed')) QS.push({ ...DEFAULT_FORM.questions.find(q => q.id === 'ageConfirmed'), section: SECS[SECS.length - 1].id, options: [] });
+    QS.forEach(q => { if (q.id === 'ageConfirmed') { q.type = 'checkbox'; q.required = true; } if (q.id === 'email') q.prefill = 'email'; });
+    QBY = Object.fromEntries(QS.map(q => [q.id, q]));
+    N = SECS.length;
+    KOF = SECS.map((s, i) => i === N - 1 ? REVIEW : i === 0 ? 2 : MID[s.id] || 6);
+    SFIELDS = SECS.map(s => QS.filter(q => q.section === s.id).map(q => q.id));
+    FIELDS = { 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+    SFIELDS.forEach((ids, i) => FIELDS[KOF[i]].push(...ids));
+    STEPS = [2, 3, 4, 5, 6, 7].filter(k => k === REVIEW || FIELDS[k].length);
+    FORM = { version: Number.isInteger(f.version) ? f.version : 0 };
+  }
+
+  /* ---------- drawing a question (the same markup pages/auth.py and the old apply.py drew) ---------- */
+  const CORE_ATTR = {
+    name: ' autocomplete="name"',
+    email: ' autocomplete="email" readonly',
+    role_affiliation: ' autocomplete="organization" placeholder="3rd year B.Tech, IIT Madras"',
+    linkedinUrl: ' autocomplete="url" placeholder="linkedin.com/in/your-name"',
+    location: ' autocomplete="address-level2" placeholder="Bengaluru, Karnataka, India"',
+  };
+  const MIN = { priorWork: 25, proudOf: 25, whyNow: 35 };
+  const err = id => `<span class="error" id="${id}-err" hidden></span>`;
+  const tick = `<span class="tick">${I_CHECK}</span>`;
+  function inputQ(q) {
+    const t = q.type === 'email' ? 'email' : q.type === 'link' ? 'url' : 'text';
+    const max = q.maxChars || (q.type === 'email' ? 254 : q.type === 'link' ? 300 : 200);
+    const extra = (CORE_ATTR[q.id] || ' autocomplete="off"') + (q.type === 'link' || q.type === 'email' ? ' inputmode="' + (q.type === 'link' ? 'url' : 'email') + '" spellcheck="false" autocapitalize="off"' : '');
+    return `<div class="field" id="f-${q.id}"><label for="${q.id}">${esc(q.label)}</label>`
+      + `<input class="input" id="${q.id}" name="${q.id}" type="${t}" maxlength="${max}" aria-describedby="${q.help ? q.id + '-hint ' : ''}${q.id}-err"${extra}>`
+      + (q.help ? `<span class="hint" id="${q.id}-hint">${esc(q.help)}</span>` : '') + err(q.id) + '</div>';
+  }
+  function longQ(q) {
+    const soft = q.maxWords || 150, max = Math.min(q.maxChars || 4000, 4000);
+    return `<div class="field" id="f-${q.id}"><label for="${q.id}">${esc(q.label)}</label>`
+      + (q.help ? `<span class="hint q" id="${q.id}-hint">${esc(q.help)}</span>` : '')
+      + `<textarea class="textarea" id="${q.id}" name="${q.id}" rows="6" maxlength="${max}" data-soft="${soft}" data-bullets autocomplete="off" aria-describedby="${q.help ? q.id + '-hint ' : ''}${q.id}-count ${q.id}-err"></textarea>`
+      + `<div class="tx-foot">${err(q.id)}<span class="count" id="${q.id}-count">0 / ${soft} words</span></div></div>`;
+  }
+  const fieldset = (q, inner) => `<fieldset class="grp" id="f-${q.id}" aria-describedby="${q.id}-err"><legend>${esc(q.label)}</legend>`
+    + (q.help ? `<p class="hint">${esc(q.help)}</p>` : '') + inner + err(q.id) + '</fieldset>';
+  function choiceQ(q) {
+    const p = PRETTY[q.id], multi = q.type === 'multi', typ = multi ? 'checkbox' : 'radio';
+    if (q.type === 'select' || (!multi && !p && q.options.length > 6)) {
+      return `<div class="field" id="f-${q.id}"><label for="${q.id}">${esc(q.label)}</label>`
+        // the kit menu (/ui/select.js), never the browser's list: the button shows the answer, the hidden input carries it
+        + `<button type="button" class="pt-pick input" id="${q.id}" value="" data-name="${q.id}" aria-haspopup="listbox" aria-expanded="false" aria-describedby="${q.help ? q.id + '-hint ' : ''}${q.id}-err"`
+        + ` data-opts="${esc(JSON.stringify({ o: q.options.map(o => ({ value: o, label: o })) }))}"><span class="pt-pick-v pt-pick-ph">Choose one</span><svg class="pt-pick-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></button>`
+        + `<input type="hidden" name="${q.id}" value="" data-sel-for="${q.id}">`
+        + (q.help ? `<span class="hint" id="${q.id}-hint">${esc(q.help)}</span>` : '') + err(q.id) + '</div>';
+    }
+    // the course: large radio cards, the real radio inputs underneath
+    if (p && p.style === 'course' && !multi) return fieldset(q, '<div class="course">' + q.options.map(o => { const [t, d] = p.items[o] || [o, ''];
+      return `<label class="opt"><input type="radio" name="${q.id}" value="${esc(o)}"><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span>${tick}</label>`; }).join('') + '</div>');
+    if (p && p.style === 'icons' && !multi) return fieldset(q, '<div class="opts">' + q.options.map(o => { const [i, t, d] = p.items[o] || ['', o, ''];
+      return `<label class="opt"><input type="radio" name="${q.id}" value="${esc(o)}">${i ? `<span class="ic">${i}</span>` : ''}<span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span>${tick}</label>`; }).join('') + '</div>');
+    if (p && p.style === 'tiles' && !multi) return fieldset(q, `<div class="tiles c${q.options.length > 4 ? 2 : p.cols}">` + q.options.map(o => { const [t, d] = p.items[o] || [o, ''];
+      return `<label class="opt"><input type="radio" name="${q.id}" value="${esc(o)}"><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span>${tick}</label>`; }).join('') + '</div>');
+    return fieldset(q, '<div class="opts lite">' + q.options.map(o =>
+      `<label class="opt"><input type="${typ}" name="${q.id}" value="${esc(o)}"><span><b>${esc(o)}</b></span>${tick}</label>`).join('') + '</div>');
+  }
+  function checkQ(q) {
+    const under18 = q.id === 'ageConfirmed' ? ' Under 18? Write to <a href="mailto:contact@aisafetyindia.org">contact@aisafetyindia.org</a> first.' : '';
+    return `<div class="field" id="f-${q.id}"><label class="check"><input type="checkbox" id="${q.id}" name="${q.id}" aria-describedby="${q.id}-err"><span>${esc(q.label)}${under18}</span></label>`
+      + (q.help ? `<span class="hint">${esc(q.help)}</span>` : '') + err(q.id) + '</div>';
+  }
+  const drawQ = q => q.type === 'long' ? longQ(q) : ['single', 'multi', 'select'].includes(q.type) ? choiceQ(q) : q.type === 'checkbox' ? checkQ(q) : inputQ(q);
+  // a run of questions; in steps 3 to 6 each phone screen (a question, or the nominee pair) is wrapped as one unit of step k
+  function drawQs(qs, last, k) {
+    let inner = '', i = 0, consents = false;
+    const unit = (ids, html) => { if (!k) return html; UNITS.push({ k, ids }); return `<div class="qu" data-u="${UNITS.length - 1}">${html}</div>`; };
+    while (i < qs.length) {
+      const q = qs[i];
+      // the optional nominee pair: shown openly under its own heading, marked Optional (owner, v2.1)
+      if (q.id === 'nomineeName' && qs[i + 1] && qs[i + 1].id === 'nomineeEmail') {
+        const a = { ...q, label: 'Their name', help: '' }, b = { ...qs[i + 1], label: 'Their email', help: '' };
+        inner += unit([q.id, qs[i + 1].id], '<fieldset class="nom" id="nom"><legend>Nominate someone <small>Optional</small></legend>'
+          + '<p class="hint">Know someone who should apply? We will send them an invitation.</p><div class="two">'
+          + inputQ(a) + inputQ(b) + '</div></fieldset>');
+        i += 2; continue;
+      }
+      if (last && ['updatesConsent', 'ageConfirmed'].includes(q.id)) {             // the two consents sit together
+        if (!consents) inner += '<div class="consent">' + qs.filter(x => ['updatesConsent', 'ageConfirmed'].includes(x.id)).map(drawQ).join('') + '</div>';
+        consents = true;
+        i++; continue;
+      }
+      inner += unit([q.id], drawQ(q)); i++;
+    }
+    return inner;
+  }
+  const head = (k, title, sub) => `<div class="a-step" data-step="${k}" hidden><h2 tabindex="-1">${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}`;
+  function drawForm() {
+    UNITS = [];
+    const secs = k => SECS.map((s, i) => [s, i]).filter(([, i]) => KOF[i] === k);
+    let html = '';
+    if (STEPS.includes(2)) {                     // Choose a course: the course first, then the rest of the section
+      const qs = FIELDS[2].map(n => QBY[n]), c = qs.filter(q => q.id === 'trackInterest');
+      html += head(2, 'Choose a course', SECS[0].description) + `<div class="a-body form">${drawQs([...c, ...qs.filter(q => q.id !== 'trackInterest')], false, 0)}</div></div>`;
+    }
+    for (const k of ANS) {                       // About you, Your work, Why now, More questions: the section headings
+      if (!STEPS.includes(k)) continue;
+      const ss = secs(k), one1 = ss.length === 1 && k !== 6;
+      html += head(k, one1 ? ss[0][0].title : LABEL[k], one1 ? ss[0][0].description : '')
+        + `<p class="qn" id="qn-${k}" hidden></p>`
+        + ss.map(([s, i]) => one1 ? `<div class="qs solo" data-sec="${i}"><div class="a-body form">${drawQs(SFIELDS[i].map(n => QBY[n]), false, k)}</div></div>`
+          : `<section class="qs" data-sec="${i}" aria-labelledby="qs-${i}"><h3 tabindex="-1" id="qs-${i}">${esc(s.title)}</h3>${s.description ? `<p class="hint">${esc(s.description)}</p>` : ''}`
+          + `<div class="a-body form">${drawQs(SFIELDS[i].map(n => QBY[n]), false, k)}</div></section>`).join('') + '</div>';
+    }
+    const L = SECS[N - 1];                       // Review and submit: course, start date and answers, then the last section
+    html += head(REVIEW, L.title, L.description) + '<div class="a-body form"><dl class="ap-sum" id="ap-sum"></dl><div class="rvw" id="rvw" aria-label="Your answers"></div>'
+      + drawQs(FIELDS[REVIEW].map(n => QBY[n]), true, 0)
+      + '<p class="fine">By submitting, you agree to AI Safety India using this information to review your application and run the course. We keep your application and course records as long as the programme needs them and delete them when you ask. See the <a href="site:/privacy">privacy policy</a>.</p>'
+      + '<p class="a-alert" id="submit-alert" role="alert" hidden></p></div></div>';
+    body.innerHTML = html;
+    foot.hidden = false;
+  }
+
+  /* ---------- values and checks ---------- */
+  const isChoice = q => ['single', 'multi', 'select'].includes(q.type);
+  const val = n => { const q = QBY[n], els = form.elements[n]; if (!els) return q && q.type === 'multi' ? [] : '';
+    if (q && q.type === 'multi') return (els instanceof RadioNodeList ? [...els] : [els]).filter(i => i.checked).map(i => i.value);
+    if (els instanceof RadioNodeList) return els.value; return els.type === 'checkbox' ? els.checked : els.value.trim(); };
+  const empty = v => Array.isArray(v) ? !v.length : !v;
+  // the live site's own messages for its questions; any other question gets a plain one
+  const CORE = {
+    applyingAs: v => v ? '' : 'Choose Participant or Facilitator.',
+    trackInterest: v => v ? '' : TRACKS.length ? 'Choose a track.' : 'Choose a track, or Not sure yet.',
+    name: v => !v ? 'Enter your full name.' : v.length < 2 ? 'Enter at least 2 characters.' : '',
+    role_affiliation: v => !v ? 'Enter your current role, college or employer.' : v.length < 3 ? 'Add a little more, for example your year and college.' : '',
+    careerStage: v => v ? '' : 'Choose your career stage.',
+    linkedinUrl: v => !v ? 'Enter a link to your LinkedIn, GitHub or portfolio.' : !okUrl(v) ? 'Enter a full web link, like linkedin.com/in/your-name.' : '',
+    location: v => !v ? 'Enter your city and country.' : v.length < 3 ? 'Enter your city and country, like Bengaluru, India.' : '',
+    backgroundMatch: v => v ? '' : 'Choose the closest match.',
+    priorWork: v => !v ? 'Tell us what you have done so far. Nothing yet? Say what you have read or watched.' : v.length < MIN.priorWork ? 'Add a little more: one or two specific things.' : '',
+    referralSource: v => v ? '' : 'Tell us where you heard about the programme.',
+    whyNow: v => !v ? 'Answer this in a few lines.' : v.length < MIN.whyNow ? 'Add a little more: two or three specific reasons.' : '',
+    proudOf: v => !v ? 'Tell us about one thing you finished.' : v.length < MIN.proudOf ? 'Add a little more: what it was and your part in it.' : '',
+    partnerShareConsent: v => v ? '' : 'Choose yes or no.',
+    ageConfirmed: v => v ? '' : 'Confirm you are 18 or older to submit.',
+  };
+  function rule(n) {
+    const q = QBY[n]; if (!q || q.prefill === 'email') return null;
+    return v => {
+      if (empty(v)) return !q.required ? '' : CORE[n] ? CORE[n](v) : q.type === 'checkbox' ? 'Tick this box to continue.' : isChoice(q) ? (q.type === 'multi' ? 'Choose at least one.' : 'Choose an answer.') : 'Answer this question.';
+      if (CORE[n]) return CORE[n](v);
+      if (q.type === 'email' && !okEmail(v)) return 'Check the email: it looks incomplete.';
+      if (q.type === 'link' && !okUrl(v)) return 'Enter a full web link, like example.org/page.';
+      return '';
+    };
+  }
+  function setErr(n, msg) {
+    const f = $('#f-' + n), e = $('#' + n + '-err'); if (!f || !e) return !msg;
+    f.classList.toggle('invalid', !!msg); e.hidden = !msg; e.textContent = msg || '';
+    const c = form.elements[n]; const list = c instanceof RadioNodeList ? [...c] : c ? [c] : [];
+    list.forEach(i => i.setAttribute('aria-invalid', msg ? 'true' : 'false'));
+    return !msg;
+  }
+  const check = n => { const r = rule(n); return r ? setErr(n, r(val(n))) : true; };
+  const firstCtl = n => { const c = form.elements[n]; return c instanceof RadioNodeList ? c[0] : c; };
+  const shortLabel = n => ({ applyingAs: 'Apply as', trackInterest: 'Track', name: 'Full name', email: 'Email', role_affiliation: 'Role or affiliation',
+    careerStage: 'Career stage', linkedinUrl: 'Profile link', location: 'Location', backgroundMatch: 'Closest background', priorWork: 'Done in AI safety',
+    referralSource: 'Heard about it from', nomineeName: 'Nominee', whyNow: 'Why it matters now', proudOf: 'Proud of' }[n] || (QBY[n] ? QBY[n].label : n));
+
+  let user = null, cur = 2, max = 2, qi = 0, returnTo = 0, submitted = null, sending = false;
+
+  /* ---------- steps ---------- */
+  // phones: one question per screen in steps 3 to 6; qi counts the screens of the current step
+  const unitsOf = k => UNITS.map((u, i) => [u, i]).filter(([u]) => u.k === k);
+  const one = () => (SETUP || PHONE.matches) && ANS.includes(cur) && unitsOf(cur).length > 1;
+  const bad = n => { const r = rule(n); return !!(r && r(val(n))); };
+  const stepOk = k => (FIELDS[k] || []).every(n => !bad(n));
+  // the stepper: one bar per step with questions; done steps carry a check, the current one aria-current="step";
+  // a step already reached is a button. Phones show "Step n of N" and the current label under the bars.
+  function paintSteps(at) {
+    const all = [1, ...STEPS], pos = at === 'done' ? all.length : all.indexOf(at) + 1;
+    $$('#ap-steps li').forEach(li => {
+      const k = +li.dataset.k, done = at === 'done', it = li.querySelector('.it');
+      li.hidden = !all.includes(k);
+      const isDone = done || (k === 1 ? at > 1 : k < at || (k <= max && k !== at && STEPS.includes(k) && stepOk(k)));
+      li.classList.toggle('done', isDone); li.querySelector('.dn').hidden = !isDone;
+      if (k === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      const want = !done && at > 1 && k > 1 && k !== at && k <= max && STEPS.includes(k) ? 'BUTTON' : 'SPAN';
+      if (it.tagName !== want) { const x = document.createElement(want); x.className = 'it'; x.innerHTML = it.innerHTML; if (want === 'BUTTON') { x.type = 'button'; x.onclick = () => go(k); } it.replaceWith(x); }
+    });
+    $('#ap-stepn').innerHTML = `Step ${pos} of ${all.length}<span>${esc(at === 'done' ? 'Done' : LABEL[at])}</span>`;
+  }
+  function paintUnits() {
+    const o = one(), mine = unitsOf(cur), on = mine[qi] ? mine[qi][1] : -1;
+    form.classList.toggle('one', o);
+    $$('.qu').forEach(u => u.classList.toggle('on', +u.dataset.u === on));
+    $$('.qs').forEach(s => s.classList.toggle('on', !!s.querySelector('.qu.on')));
+    $$('.qn').forEach(p => { const me = p.id === 'qn-' + cur; p.hidden = !(o && me); if (me) p.textContent = `Question ${qi + 1} of ${mine.length}`; });
+  }
+  const heading = n => { const st = $(`.a-step[data-step="${n}"]`); return (one() && st.querySelector('.qs.on h3')) || st.querySelector('h2'); };
+  function show(n, focus = true) {
+    cur = n; const done = n === 'done'; live.textContent = '';
+    $$('.a-step').forEach(s => { const on = s.dataset.step === String(n); s.hidden = !on; s.classList.toggle('in', on); });
+    if (!done) qi = Math.min(Math.max(qi, 0), Math.max(unitsOf(n).length - 1, 0));
+    paintUnits(); paintSteps(n);
+    foot.hidden = done;
+    backBtn.hidden = done || (n === STEPS[0] && !(one() && qi > 0));
+    $('.go .lbl').textContent = n === REVIEW ? 'Submit application' : returnTo ? 'Save and review' : 'Continue';
+    if (n === REVIEW) review();
+    started(n);
+    if (focus) {
+      heading(n).focus({ preventScroll: true }); if ($('.a-card').getBoundingClientRect().top < 0) scrollTo(0, 0);
+      if (one()) say(`Question ${qi + 1} of ${unitsOf(n).length}`);
+    }
+    draft();
+  }
+  // v2.9 the "started" marker (pages/REMINDERS.md): on reaching step 2 and on later step changes, the real SUBMIT writes
+  // users/{uid}.applyStarted { cohort, at, step, updatedAt }, never answers. Debounced, at most one write per step change,
+  // silent on failure. The stand-in (?mock=1 and the review states) has no markStarted, so it writes nothing.
+  let markedStep = 0, markTimer = 0;
+  function started(n) {
+    if (!SUBMIT.markStarted || typeof n !== 'number' || n < 2 || n > 7) return;
+    clearTimeout(markTimer);
+    markTimer = setTimeout(() => { if (n === markedStep || cur !== n) return; markedStep = n;
+      try { Promise.resolve(SUBMIT.markStarted(n)).catch(() => {}); } catch (e) {} }, 1500);
+  }
+  PHONE.addEventListener('change', () => { if (ANS.includes(cur)) show(cur, false); });
+  function go(k) { if (k < cur || k <= max) { if (cur === REVIEW && k < REVIEW) returnTo = REVIEW; qi = 0; show(k); } }
+  function validate(k) {
+    const ids = one() ? unitsOf(k)[qi][0].ids : FIELDS[k] || [];
+    const wrong = ids.filter(n => !check(n));
+    if (wrong.length) {
+      const m = $('#' + wrong[0] + '-err').textContent;
+      say(wrong.length === 1 ? m : `${wrong.length} answers need attention. ${m}`);
+      const c = firstCtl(wrong[0]); if (c) c.focus();
+      return false;
+    }
+    return true;
+  }
+  // a link in the error summary: straight to that question, with its message shown
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-fix]'); if (!b) return;
+    const n = b.dataset.fix, k = STEPS.find(x => (FIELDS[x] || []).includes(n)); if (!k) return;
+    returnTo = REVIEW; qi = ANS.includes(k) ? Math.max(0, unitsOf(k).findIndex(([u]) => u.ids.includes(n))) : 0;
+    show(k, false); check(n); const c = firstCtl(n); if (c) c.focus();
+  });
+  backBtn.addEventListener('click', () => {
+    if (one() && qi > 0) { qi--; show(cur); return; }
+    const i = STEPS.indexOf(cur); if (i < 1) return;
+    const p = STEPS[i - 1]; qi = ANS.includes(p) ? unitsOf(p).length - 1 : 0; show(p);
+  });
+
+  /* ---------- the review: course, start date, then every step but the last, by section ---------- */
+  function shown(n) {
+    const q = QBY[n], v = val(n);
+    if (q.type === 'checkbox') return v ? 'Yes' : 'No';
+    if (q.type === 'multi') return v.join(', ');
+    const p = PRETTY[n];
+    if (p && v) { const it = p.items[v]; if (it) return p.style === 'icons' ? it[1] : p.style === 'course' ? it[0] : it[0] + (it[1] ? ' (' + it[1] + ')' : ''); }
+    return v;
+  }
+  const RVW_T = { 'Choose your path': 'Your path', 'Show your work': 'Your work' };   // the built-in sections' shorter review headings
+  function review() {
+    $('#ap-sum').innerHTML = (QBY.trackInterest ? [[TRACKS.length ? 'Track' : 'Course', shown('trackInterest') || 'Not answered']] : []).concat([['Starts', startsLine(COH)]])
+      .map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+    const secs = SECS.slice(0, N - 1).map((s, i) => {
+      const ids = SFIELDS[i].filter(n => n !== 'nomineeEmail' || !SFIELDS[i].includes('nomineeName'));
+      const rows = ids.map(n => n === 'nomineeName' ? ['Nominee', [val('nomineeName'), val('nomineeEmail')].filter(Boolean).join(', ') || 'None'] : [shortLabel(n), shown(n)]);
+      return [i, RVW_T[s.title] || s.title, rows];
+    }).filter(([, , rows]) => rows.length);
+    $('#rvw').innerHTML = secs.map(([i, t, rows]) => `<section aria-labelledby="rv-${i}"><header><h3 id="rv-${i}">${esc(t)}</h3><button type="button" class="tlink" data-edit="${i}" aria-label="Edit ${esc(t.toLowerCase())}">Edit</button></header><dl>${
+      rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd${!b || b === 'None' ? ' class="none"' : ''}>${esc(b || 'Not answered')}</dd></div>`).join('')}</dl></section>`).join('');
+    $$('[data-edit]').forEach(b => b.onclick = () => {
+      const i = +b.dataset.edit, k = KOF[i]; returnTo = REVIEW;
+      qi = ANS.includes(k) ? Math.max(0, unitsOf(k).findIndex(([u]) => SFIELDS[i].includes(u.ids[0]))) : 0;
+      show(k, false);
+      const h = one() ? heading(k) : $('#qs-' + i) || heading(k); h.focus();
+    });
+  }
+
+  /* ---------- autosave: the draft is written on every change; the chip says so ---------- */
+  const SAVED = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Draft saved';
+  let tmr, dirty = false;
+  const saved = $('#saved');
+  const snapshot = () => { const d = { _s: cur, _smax: max, _q: qi, _v: FORM.version }; QS.forEach(q => { const c = form.elements[q.id]; if (c && !(c.readOnly)) d[q.id] = val(q.id); }); return d; };
+  function draft() { if (!dirty || submitted) return; clearTimeout(tmr); saved.classList.add('is-saving');
+    tmr = setTimeout(async () => { await SUBMIT.saveDraft(snapshot()); if (!saved.innerHTML) saved.innerHTML = SAVED; saved.classList.remove('is-saving'); }, 400); }
+  function restore(d) {
+    Object.entries(d).forEach(([k, v]) => { if (k[0] === '_' || !QBY[k]) return; const c = form.elements[k]; if (!c || c.readOnly) return;
+      const list = c instanceof RadioNodeList ? [...c] : [c];
+      if (QBY[k].type === 'multi') list.forEach(i => i.checked = Array.isArray(v) && v.includes(i.value));
+      else if (c instanceof RadioNodeList) list.forEach(i => i.checked = i.value === v);
+      else if (c.type === 'checkbox') c.checked = !!v; else c.value = typeof v === 'string' ? v : '';
+      if (c.dataset && c.dataset.selFor && window.aisinPick) window.aisinPick.setSelect(document.getElementById(c.dataset.selFor), c.value, { quiet: true }); });
+    $$('textarea').forEach(t => count(t, true));
+  }
+  // where a draft left off: _s is the step (2 to 7); a draft from the five-section page has _step, a section number
+  const stepAt = (k, oldSec) => { const s = Number.isInteger(k) ? k : KOF[Math.min(Math.max((oldSec || 1) - 1, 0), N - 1)]; return STEPS.find(x => x >= s) || REVIEW; };
+  form.addEventListener('input', e => { dirty = true; draft(); const n = e.target.name || e.target.dataset.name; if (e.target.matches('textarea')) count(e.target);
+    if ($('#f-' + n) && $('#f-' + n).classList.contains('invalid')) check(n); });      // an error clears as soon as the answer is fixed
+  form.addEventListener('change', e => { dirty = true; draft(); if (e.target.type === 'radio' || e.target.type === 'checkbox' || e.target.classList.contains('pt-pick')) check(e.target.name || e.target.dataset.name); });
+  // inline validation on blur, only once something has been typed (tabbing past an empty field never scolds)
+  form.addEventListener('focusout', e => { const t = e.target; if (!t.name || !rule(t.name) || t.type === 'radio' || t.type === 'checkbox' || t.tagName === 'SELECT') return;
+    if (t.value.trim() || $('#f-' + t.name).classList.contains('invalid')) { const ok = check(t.name); if (!ok) say(shortLabel(t.name) + ': ' + $('#' + t.name + '-err').textContent); } });
+
+  /* ---------- word counters: soft limits warn, never block ---------- */
+  function count(t, quiet) {
+    const n = words(t.value), soft = +t.dataset.soft, c = $('#' + t.id + '-count'), over = n > soft;
+    c.textContent = over ? `${n} / ${soft} words. Shorter reads better.` : `${n} / ${soft} words`;
+    if (over && !quiet && !c.classList.contains('over')) say(`${shortLabel(t.id)}: over ${soft} words. Shorter reads better.`);
+    c.classList.toggle('over', over);
+  }
+
+  /* ---------- what is sent: known fields as themselves, the rest under answers ---------- */
+  const TEXT = ['name', 'role_affiliation', 'careerStage', 'linkedinUrl', 'location', 'applyingAs', 'trackInterest', 'backgroundMatch',
+    'whyNow', 'priorWork', 'proudOf', 'referralSource', 'nomineeName', 'nomineeEmail'];
+  const url = v => !v || /^https?:\/\//i.test(v) ? v : 'https://' + v;
+  const yes = (q, v) => q.type === 'checkbox' ? !!v : Array.isArray(v) ? v.length > 0 : !!v && (v === q.options[0] || /^yes/i.test(v));
+  function collect() {
+    const out = { email: user.email, ageConfirmed: true }, answers = {};
+    for (const q of QS) {
+      const v = val(q.id);
+      if (q.id === 'email' || q.id === 'ageConfirmed') continue;
+      if (q.id === 'partnerShareConsent' || q.id === 'updatesConsent') { out[q.id] = yes(q, v); continue; }
+      if (TEXT.includes(q.id)) { const s = Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : v; out[q.id] = q.type === 'link' || q.id === 'linkedinUrl' ? url(s) : s; continue; }
+      if (ANSWER_ID.test(q.id)) {
+        if (empty(v) && q.type !== 'checkbox') continue;
+        answers[q.id] = q.type === 'multi' ? v.map(x => x.slice(0, 200)) : q.type === 'checkbox' ? (v ? 'Yes' : 'No') : q.type === 'link' ? url(v) : v;
+        continue;
+      }
+      console.warn('[apply] question id cannot be saved (use q1 to q60):', q.id);
+    }
+    out.nomineeNameEmail = [out.nomineeName, out.nomineeEmail].filter(Boolean).join(', ');
+    if (Object.keys(answers).length) out.answers = answers;
+    if (FORM.version >= 1) out.formVersion = FORM.version;
+    // a v2 cohort keeps the track's id with the application (firestore.rules appShapeOk, trackId)
+    if (TRACKS.length && COH && COH.system === 'v2' && trackIdOf(out.trackInterest)) out.trackId = trackIdOf(out.trackInterest);
+    return out;
+  }
+
+  /* ---------- continue, back, submit: Continue checks only the current step (on a phone, the current question) ---------- */
+  form.addEventListener('submit', async e => { e.preventDefault();
+    if (cur !== REVIEW) {
+      if (!validate(cur)) return;
+      const before = STEPS.filter(k => k < REVIEW), back = returnTo && before.every(stepOk);
+      if (one() && qi < unitsOf(cur).length - 1 && !back) { qi++; dirty = true; show(cur); return; }
+      const nxt = back ? REVIEW : STEPS[STEPS.indexOf(cur) + 1];
+      if (nxt === REVIEW) returnTo = 0;
+      qi = 0;
+      max = Math.max(max, nxt); dirty = true; show(nxt); return;
+    }
+    const wrongAll = STEPS.filter(k => k < REVIEW).flatMap(k => (FIELDS[k] || []).filter(bad));
+    if (wrongAll.length) {                            // the error summary: every answer that needs attention, each a link to it
+      const a = $('#submit-alert');
+      a.innerHTML = `<b>${wrongAll.length === 1 ? 'One answer needs' : wrongAll.length + ' answers need'} attention</b><ul class="ap-errs">`
+        + wrongAll.map(n => `<li><button type="button" class="tlink" data-fix="${esc(n)}">${esc(shortLabel(n))}</button></li>`).join('') + '</ul>';
+      a.hidden = false; a.setAttribute('tabindex', '-1'); a.focus(); say(`${wrongAll.length} answers need attention`);
+      return;
+    }
+    if (sending || submitted) return;               // one send at a time: a second Enter or click while it is on its way does nothing
+    if (!validate(REVIEW)) return;
+    const a = $('#submit-alert'); a.hidden = true;
+    const btn = e.submitter || $('.go');
+    sending = true; btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true'); say('Sending your application');
+    try {
+      if (!(await SUBMIT.cohortOpen())) throw { code: 'cohort-closed' };      // it may have closed while they wrote
+      const role = QBY.applyingAs ? val('applyingAs') : '';
+      if (await SUBMIT.alreadyApplied(user.uid, role)) {
+        a.innerHTML = `You have already applied${role ? ' as ' + esc(role) : ''} for ${esc(cname() || 'this cohort')}. <a href="/account/application">See your application</a>.`; a.hidden = false; a.scrollIntoView({ block: 'nearest' }); return;
+      }
+      const answers = collect();
+      submitted = await SUBMIT.submit(user.uid, answers);
+      clearTimeout(tmr); await SUBMIT.clearDraft(); done(answers.name || user.name);
+    } catch (x) { a.textContent = MSG[x.code] || 'Something went wrong. Try again. Your answers are saved.'; a.hidden = false; a.scrollIntoView({ block: 'nearest' }); }
+    finally { sending = false; btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); }
+  });
+  function done(name) {
+    // sent: straight on to the account's Application page, where it can be tracked (the confirmation line shows there).
+    // The review state ?step=done stays here and shows this screen.
+    if (Q.get('step') !== 'done') {
+      const ref = submitted && /^[A-Z0-9]{4,12}$/.test(String(submitted.ref || '')) ? submitted.ref : '';
+      const q = new URLSearchParams(USE_MOCK ? { mock: '1', state: 'received' } : {}); if (ref) q.set('received', ref);
+      return location.assign('/account/application' + (q.toString() ? '?' + q : ''));
+    }
+    const first = (name || '').split(' ')[0];
+    $('#done-h').textContent = first ? `Application received, ${first}.` : 'Application received.';
+    $('#ref').textContent = submitted ? 'Reference ' + (submitted.ref || submitted.id) : '';
+    saved.textContent = ''; max = REVIEW; show('done');
+  }
+
+  // phone: the action bar draws its hairline only while it is stuck over the form (auth.py pattern)
+  const stuck = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('stuck', e.intersectionRatio < 1 && e.boundingClientRect.bottom >= e.rootBounds.bottom - 1)), { threshold: [1], rootMargin: '0px 0px -1px 0px' });
+  $$('.a-actions').forEach(a => stuck.observe(a));
+
+  /* ---------- start ---------- */
+  const SAMPLE = { applyingAs: 'Participant', trackInterest: 'Technical AI Safety', role_affiliation: '3rd year B.Tech, IIT Madras', careerStage: 'Student (Undergrad or Masters)',
+    linkedinUrl: 'linkedin.com/in/priya-sharma', location: 'Bengaluru, Karnataka, India', backgroundMatch: 'Technical / ML / Engineering',
+    priorWork: 'Read the BlueDot AI Safety Fundamentals reading list.\nWent to an AI Safety India meetup in Bengaluru.',
+    referralSource: 'LinkedIn post by AI Safety India', whyNow: 'I start a research internship next term and want a peer group for interpretability.\nI want to test whether this is the work I want to do.',
+    proudOf: 'Built and shipped a timetable app for my college, now used by 2,000 students.', partnerShareConsent: 'No, keep it with AI Safety India', ageConfirmed: true,
+    q1: 'Concrete Problems in AI Safety. It made the risks feel like engineering work, not science fiction.', q2: ['Weekday evenings'] };
+  const steps = $('#ap-steps');
+  // closed and offline: no meter, and no "Step 1 of 6" under it either (CHANGES.md F9)
+  const gate = state => { $$('[data-state]').forEach(s => s.hidden = s.dataset.state !== state); steps.hidden = $('#ap-stepn').hidden = state === 'closed' || state === 'offline'; };
+  (async () => {
+    if (Q.get('state') === 'offline') return gate('offline');
+    let open = true, published = null;
+    try {
+      if (READY) SUBMIT = await READY;
+      user = await SUBMIT.user();
+      if (user && user.emailVerified) [open, published, COH] = await Promise.all([SUBMIT.cohortOpen(), SUBMIT.form ? SUBMIT.form() : null, SUBMIT.cohort ? SUBMIT.cohort() : null]);
+    } catch (e) { console.warn('[apply] could not start', e); return gate('offline'); }
+    nameIt();
+    const state = !user ? 'signedout' : !user.emailVerified ? 'unverified' : !open ? 'closed' : 'form';
+    if (state !== 'form') {
+      gate(state);
+      if (user) $('#v-email').textContent = user.email;
+      // a cohort scheduled to open later: its open date over the account sentence (the applications switch)
+      if (state === 'closed' && SUBMIT.scheduled) {
+        const line = await SUBMIT.scheduled().catch(() => '');
+        if (line) { $('#ap-sched').textContent = line; $('#ap-sched').hidden = false; }
+      }
+      return;
+    }
+    // when applications close, over the form; "Last days to apply" in the last 3 days
+    if (COH && COH.deadline) { $('#ap-due').textContent = COH.deadline; $('#ap-due').hidden = false; }
+    useForm(withTracks(published, COH)); drawForm();
+    QS.forEach(q => { const c = form.elements[q.id]; if (!c || c instanceof RadioNodeList) return;   // prefilled from the account, like the live site
+      if (q.prefill === 'email') c.value = user.email; else if (q.prefill === 'name') c.value = user.name || ''; });
+    if (QBY.applyingAs && form.elements.applyingAs && form.elements.applyingAs[0]) form.elements.applyingAs[0].checked = true;   // most people apply as Participant
+    const st = Q.get('step');
+    if (st) {                                                                // review states: earlier steps filled with sample answers
+      const n = st === 'done' ? REVIEW + 1 : stepAt(Math.min(Math.max(+st || 2, 2), REVIEW));
+      const pick = {}; Object.entries(SAMPLE).forEach(([k, v]) => { if (QBY[k] && STEPS.some(s => s < n && FIELDS[s].includes(k))) pick[k] = v; });
+      restore(pick); max = Math.min(n, REVIEW);
+      if (st === 'done') { submitted = { id: 'K7Q2XD' }; return done(user.name); }
+      if (ANS.includes(n)) qi = (+Q.get('q') || 1) - 1;
+      saved.innerHTML = n > STEPS[0] ? SAVED : ''; show(n, false); return;
+    }
+    const d = await SUBMIT.loadDraft();
+    if (d) { restore(d); max = stepAt(d._smax, d._max); qi = +d._q || 0; saved.innerHTML = SAVED; show(Math.min(stepAt(d._s, d._step), max), false); }
+    else show(STEPS[0], false);
+  })();
+
+  /* gates */
+  $('#v-check').addEventListener('click', async e => { const b = e.currentTarget; b.classList.add('is-loading');
+    let ok = false; try { ok = await SUBMIT.recheckVerified(); } catch (x) {} b.classList.remove('is-loading');
+    const a = $('#v-alert'); a.hidden = ok; a.textContent = ok ? '' : 'Not verified yet. Open the link in the email, then try again.';
+    if (ok) location.replace(location.pathname + (Q.has('mock') ? '?mock=1' : '')); });
+  $('#v-resend').addEventListener('click', async e => { const b = e.currentTarget, a = $('#v-alert'); b.classList.add('is-loading');
+    try { await SUBMIT.resendVerification(); b.textContent = 'Link sent'; a.hidden = true; say('Link sent'); }
+    catch (x) { a.textContent = MSG[x.code] || 'We could not send the link. Try again in a minute.'; a.hidden = false; }
+    finally { b.classList.remove('is-loading'); } });
+  $('#o-retry').addEventListener('click', () => location.reload());
+})();
+</script>

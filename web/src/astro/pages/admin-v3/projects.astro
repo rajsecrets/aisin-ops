@@ -1,0 +1,14 @@
+---
+// The new Admin (v3): /admin-v3/projects, the team's own projects and the cohort and hackathon projects
+// (docs/build/PROJECTS-PLAN.md). The root element and its first words are here, so the page says something before any
+// script runs; admin-v3/projects.astro loads the styles and the code that draw into it.
+import AdminApple from '../../layouts/AdminApple.astro';
+import Projects from '../../admin-v3/projects.astro';
+---
+<AdminApple title="Projects · AI Safety India Admin" page="admin-v3/projects.html" active="projects" heading="Projects" base="../">
+  <div id="projects-v3">
+    <div class="ax-inner pj-state" aria-busy="true"><h1 class="vh">Projects</h1><p class="ax-group ax-empty">Nothing here yet</p></div>
+    <noscript><p class="ax-empty">Projects needs JavaScript.</p></noscript>
+  </div>
+  <Projects />
+</AdminApple>

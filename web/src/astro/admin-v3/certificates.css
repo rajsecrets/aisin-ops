@@ -1,0 +1,61 @@
+/* The new Admin (v3), Certificates (24 Nov 2026, approved mockups m3-person and the M8 Certificates part): one lead
+   number, everyone as faces in groups that filter, a search field, the badges. No number tiles (R13). Satoshi only,
+   sizes 12 / 14 / 24, card 12, control 8, pill 999. The shared parts (faces, menu, toast) are parts/parts.css. */
+.ax-ce { --ax-label-2: #515154; max-width: var(--ax-w-table); }
+.ax-ce-lead { color: var(--ax-label-2); font-size: 14px; padding: 8px 12px; }
+.ax-ce-foot { margin: 0; font-size: 14px; color: var(--ax-label-2); }
+
+/* the lead: one number, one quiet line */
+.ce-lead { padding: 0 12px; }
+.ce-sub { margin: 4px 0 0; padding: 0 12px; font-size: 14px; line-height: 20px; color: var(--ax-label-2); }
+.ce-lead .ce-sub { padding: 0; }
+
+/* a running cohort: three quiet capsules that open People */
+
+/* everyone as faces, one group per state */
+.ce-line { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+.ce-grp { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; box-sizing: border-box; min-width: 128px; max-width: 100%; padding: 8px 12px; /* 8 + 16 + 8 + 24 + 8 = 64 on whole pixels */ border: 0; border-radius: 12px; background: none; font: inherit; color: var(--ax-label); cursor: pointer; text-align: left; transition: background-color .12s var(--ax-ease, ease-out); }
+.ce-grp:hover { background: rgba(0, 0, 0, .04); }
+.ce-grp.on { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .08); }
+.ce-grp:focus-visible { outline-offset: 2px; }
+.ce-faces { display: flex; flex-wrap: wrap; row-gap: 4px; max-width: 100%; } /* more faces than room: a second row, never past the card */
+.ce-faces .pt-face { box-shadow: 0 0 0 2px var(--ax-bg, #F5F5F7); }
+.ce-faces { padding-left: 8px; box-sizing: border-box; }
+.ce-faces .pt-face { margin-left: -8px; } /* every face overlaps the one before, so a wrapped row starts on the same line */
+.ce-gl { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ax-label-2); }
+.ce-gl i { font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; }
+.ce-line:has(.ce-grp.on) .ce-grp:not(.on) .ce-faces { opacity: .45; }
+
+/* the search field */
+.ce-search { display: flex; align-items: center; gap: 8px; height: 32px; width: 320px; max-width: calc(100% - 24px); box-sizing: border-box; margin: 16px 12px 0; padding: 0 12px; border-radius: 8px; background: rgba(0, 0, 0, .05); color: var(--ax-label-2); }
+.ce-search .ax-ic { width: 14px; height: 14px; flex: none; }
+.ce-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: 0; font: 400 14px var(--f); color: var(--ax-label); }
+.ce-search input::placeholder { color: var(--ax-label-2); opacity: 1; }
+.ce-search:focus-within { background: #fff; outline: 2px solid var(--ax-label); outline-offset: 2px; }
+
+/* the badges */
+.ce-count { margin: 24px 12px 8px; font-size: 12px; font-weight: 500; color: var(--ax-label-2); }
+.ce-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
+.ce-bd { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 16px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .04); color: var(--ax-label); text-decoration: none; transition: box-shadow .16s var(--ax-ease, ease-out), transform .16s var(--ax-ease, ease-out); }
+a.ce-bd:hover { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 8px 20px rgba(0, 0, 0, .08); transform: translateY(-1px); }
+.ce-bd:focus-visible { outline-offset: 2px; }
+.ce-bd .pt-face { grid-row: span 2; }
+.ce-bt { display: flex; flex-direction: column; min-width: 0; line-height: 20px; }
+.ce-bt b { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-bt span { font-size: 12px; line-height: 16px; color: var(--ax-label-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-st { grid-column: 2; font-size: 12px; line-height: 16px; color: var(--ax-label-2); }
+.ce-st.ce-ready { color: var(--ax-label); font-weight: 500; }
+.ce-st.ce-notYet { color: var(--ax-label-2); }
+
+/* the toolbar's one crimson button (review mode only), before the frame's search */
+.ax-ce-bar { margin-left: auto; display: flex; align-items: center; }
+.ax-ce-bar + .ax-tools { margin-left: 0; }
+.ax-ce-bar .nx-main.p-button { margin-left: 0; }
+.ax-ce-btn.p-button { margin: 12px 0 0; min-height: 28px; padding: 0 12px; font: 500 14px var(--f); }
+@media (prefers-reduced-motion: reduce) { .ce-bd, .ce-grp { transition: none; } a.ce-bd:hover { transform: none; } }
+
+/* one focus ring per field (owner, 24 Nov 2026): the box around this search shows the ring, so the text inside does not add the Admin's outline too */
+.ax-body .ce-search input:focus-visible { outline: none !important; }
+
+/* a phone-wide toolbar: the subtitle steps aside rather than being cut (audit 25 Nov) */
+@container v2 (max-width: 620px) { body:has(.ax-ce-root) .ax-bar .ax-sub { display: none; } }

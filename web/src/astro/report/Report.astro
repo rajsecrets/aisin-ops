@@ -1,0 +1,19 @@
+---
+/*
+ * Report a problem (connector 4): the sheet on its own page, /report. The website footer links to <appOrigin>/report;
+ * the app's Me menu links to /report?from=<the page>. Approved look: mockups/report-problem (placement A, wording A),
+ * text only for now (no screenshots, owner decision option A).
+ *   report.logic.js   pure: the request, the device and browser lines, the page, the errors (report.test.mjs)
+ *   report.view.js    pure: the markup; report.client.js the browser side; report.css brand tokens only
+ * The words are COPY in firebase/functions/src/report/contract.js, so the page and the callable cannot drift.
+ */
+import './report.css';
+import { sheetHtml } from './report.view.js';
+
+const first = sheetHtml({ signedIn: false, sent: {} });
+---
+<main class="rp" id="rp-root"><section class="rp-sheet" aria-labelledby="rp-t" set:html={first}></section></main>
+<script>
+  import { boot } from './report.client.js';
+  boot(document.getElementById('rp-root'));
+</script>

@@ -1,0 +1,105 @@
+/* Admin Feedback (G17, calm pass). brand.css tokens only; the shared pieces are in calm.css. Scoped under .fb-root /
+   .fb-pg / .fb-layer so nothing leaks into the shell (T05). Approved: mockups/cohort-admin/apple-pass-2 (DESIGN-LAWS.md,
+   DECLUTTER.md "Feedback"). TYPE desktop 40 title / 15 rows / 13 detail; phone 32 / 17 / 14; a sheet's title 22. */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.fb-root { min-height: 100%; }
+.fb-say { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; margin: 0; padding: 12px 18px; border-radius: 999px; background: var(--card);
+  color: var(--ink); font: 500 15px/1.3 var(--sans); max-width: calc(100vw - 32px); box-shadow: 0 12px 40px -12px rgba(28,26,23,.30), 0 0 0 .5px var(--line); }
+.fb-say:empty { display: none; }
+
+.fb-pg { margin-top: 40px; }
+.fb-pg h1 { margin: 0; font-family: var(--serif-display); font-weight: 400; font-size: 40px; line-height: 46px; letter-spacing: -.012em; color: var(--ink); }
+.fb-pg :is(h1, h2):focus { outline: none; }
+.fb-pg a { color: inherit; text-decoration: none; }
+.fb-view[hidden] { display: none; }
+.fb-i { width: 16px; height: 16px; }
+.fb-bar { display: flex; align-items: center; min-height: 44px; margin: -12px 0 12px -12px; }
+.fb-back { gap: 4px; padding: 0 12px 0 6px; }
+.fb-back .fb-i { width: 20px; height: 20px; }
+
+/* the week menu beside the title: one control */
+.fb-week { margin-top: 4px; }
+.fb-wkb { gap: 4px; padding: 0 12px 0 16px; font-weight: 500; }
+.fb-wkb .fb-i { width: 16px; height: 16px; color: var(--ink-3); }
+.fb-week .cm-menu { width: 180px; }
+
+.fb-score { color: var(--ink); font-weight: 500; }
+.fb-need .cm-word, .fb-groups .cm-word, .fb-digs .cm-word { flex: none; }
+.fb-dacts { margin-top: 12px; padding: 0 4px; }
+
+/* comments: one quiet card each, names for the team, a More menu for Hide */
+.fb-cmts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fb-cmt { background: var(--cm-raised, var(--card)); border-radius: 16px; padding: 12px 8px 14px 16px; }
+.fb-cmth { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.fb-cmth .fb-who { font-weight: 500; }
+.fb-cmth .cm-small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-cmth .fb-locked { flex: none; padding-right: 8px; }
+.fb-cmore { margin-left: auto; }
+.fb-cmore .cm-circ { background: none; width: 44px; height: 44px; }
+.fb-part { margin-top: 8px; padding-right: 8px; }
+.fb-part p { margin: 2px 0 0; }
+.fb-part.team .cm-small { color: var(--ink-3); }
+.fb-struck { text-decoration: line-through; color: var(--ink-3); }
+.fb-cmt.hidden { opacity: .9; }
+.fb-hid { margin: 8px 0 0; }
+.fb-note { color: var(--ink-2); }
+
+/* Sharing with facilitators: settings as rows with their control on the right */
+.fb-set .cm-rb { flex-wrap: wrap; row-gap: 8px; }
+.fb-set .fb-stack .cm-rb > .cm-tt { flex: 1; min-width: 96px; }
+.fb-seg { flex: none; }
+.fb-select { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid var(--field-border); border-radius: 10px; background: var(--field); color: var(--ink); font: inherit; }
+.fb-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.fb-step { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.fb-step output { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }
+.fb-step .cm-circ { width: 44px; height: 44px; font: 500 17px/1 var(--sans); }
+.fb-step .cm-circ[disabled] { opacity: .35; cursor: default; }
+.fb-lockv { display: inline-flex; align-items: center; gap: 6px; }
+.fb-lock { width: 14px; height: 14px; }
+
+/* the hide sheet */
+.fb-fs { border: 0; margin: 0; padding: 0; min-width: 0; }
+.fb-radio input { width: 20px; height: 20px; margin: 0; accent-color: var(--red); flex: none; }
+.fb-radio .cm-rb { justify-content: flex-start; }
+
+/* the preview sheet (in #fb-layer, beside the page) */
+.fb-layer { font: 400 15px/1.4 var(--sans); color: var(--ink); }
+.fb-layer[hidden] { display: none; }
+.fb-layer ul { margin: 0; padding: 0; list-style: none; }
+.fb-scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
+.fb-sheet { position: fixed; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px)); max-height: min(86vh, 860px);
+  overflow-y: auto; box-sizing: border-box; padding: 6px 24px 24px; border-radius: 28px; background: var(--card);
+  box-shadow: 0 1px 1px rgba(28,26,23,.04), 0 12px 40px -12px rgba(28,26,23,.30); }
+:root[data-theme="dark"] .fb-sheet { background: color-mix(in srgb, var(--card) 93%, var(--ink)); }
+.fb-sheet h2 { margin: 4px 0 0; font: 400 22px/28px var(--serif); }
+.fb-sheet h2:focus { outline: none; }
+.fb-sheet .cm-label { padding: 0; }
+.fb-sheet .fb-pk { margin-top: -8px; }
+.fb-sheet .fb-ql { margin: 20px 0 8px; }
+.fb-sheet .cm-group { margin-top: 0; }
+.fb-sheet .fb-pscores { margin-top: 16px; }
+.fb-q li { padding: 12px 16px; }
+.fb-q li + li { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.fb-pnote { margin: 12px 0 0; }
+.fb-sheet .cm-field textarea { min-height: 72px; }
+.fb-err { color: var(--error); margin: 6px 0 0; font-size: 13px; }
+.fb-skel { height: 260px; }
+
+@container v2 (max-width: 760px) {
+  .fb-pg { margin-top: 8px; }
+  .fb-pg h1 { font-family: var(--serif); font-size: 32px; line-height: 38px; letter-spacing: -.02em; }
+  .fb-head { padding: 0 4px; }
+  .fb-week { margin-top: 0; }
+  .fb-wkb { min-height: 44px; }
+  .fb-head .cm-lead { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fb-bar { margin: -4px 0 8px -8px; }
+  .fb-part p { font-size: 17px; }
+}
+@media (max-width: 760px) {
+  .fb-sheet { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; border-radius: 32px; padding: 6px 20px 28px; font-size: 17px; }
+  .fb-sheet .cm-lead, .fb-sheet .cm-small { font-size: 14px; line-height: 19px; }
+  .fb-sheet .cm-label { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .fb-pg *, .fb-layer * { transition: none !important; animation: none !important; } }
+@media print { .fb-layer, .fb-say, .fb-week { display: none; } .fb-view[hidden] { display: block; } }

@@ -1,0 +1,15 @@
+---
+// People gallery (Community): /account/people, the member side of the approved m18-people design, in the account layout.
+// Members only, never indexed: robots noindex here, and robots.txt and ai.txt disallow AI crawlers for this path.
+import InfoLayout from '../../layouts/InfoLayout.astro';
+import { auth } from '../../lib/css';
+import { share } from '../../lib/page';
+import { APP, shareBlock } from '../../lib/share';
+import Gallery from '../../member/people-gallery.astro';
+import { accountCss, MOCK_NAME } from '../../member/data';
+
+const title = 'Community · AI Safety India';
+const description = 'Members who chose to be found: find a mentor, a collaborator or a teammate. Members only.';
+const card = `${shareBlock({ ...share('account', title), url: `${APP}/account/people` }, { title, description })}\n<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">\n<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">`;
+---
+<InfoLayout page="account/people.html" base="../" account={MOCK_NAME} site title={title} description={description} share={card} style={auth + accountCss}><Gallery /></InfoLayout>

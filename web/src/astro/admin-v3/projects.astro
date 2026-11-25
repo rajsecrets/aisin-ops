@@ -1,0 +1,18 @@
+---
+/*
+ * The new Admin (v3), Projects, in the Apple look (mockups/m19-projects round 3 after one Apple loop; the plan:
+ * docs/build/PROJECTS-PLAN.md). Two places, never mixed: AI Safety India's own projects (Board and Portfolio) and the
+ * cohort and hackathon projects (one compact table, drawn a window at a time). The page file
+ * (pages/admin-v3/projects.astro) holds the root element and its first words; this part loads the styles and the code:
+ * ./projects.view.js draws, ./projects.client.js listens and keeps the source, ./projects.mock.js is the sample.
+ */
+import './parts/parts.css';
+import './projects.css';
+---
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from './projects.client.js';
+  boot({ esc });
+</script>

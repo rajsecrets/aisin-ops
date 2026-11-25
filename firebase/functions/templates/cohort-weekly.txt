@@ -1,0 +1,28 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{session_label}}} is {{{day_phrase}}}{{{name_comma}}}.
+
+{{{group_name}}}{{#if facilitator}} with {{{facilitator}}}{{/if}}. {{{when}}}.
+
+Join the call:
+{{{join_url}}}
+
+BEFORE THE SESSION
+{{#if readings_line}}{{{readings_line}}}: open the list: {{{readings_url}}}.{{else}}Open the readings: {{{readings_url}}}.{{/if}}
+Your group’s session doc is ready: open the doc: {{{doc_url}}}.
+
+THE FEEDBACK FORM
+It opens when the session starts and stays open {{{window_hours}}} hours, until {{{form_closes}}}. Sending it marks you present.
+
+{{#if switch_url}}
+Cannot make it? Join another {{{track}}} group this week: {{{switch_url}}}. The calendar invite is already in your calendar.
+
+{{else}}
+The calendar invite is already in your calendar.
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

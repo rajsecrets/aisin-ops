@@ -1,0 +1,21 @@
+---
+/*
+ * The new Admin (v3), Follow alumni, in the Apple look (owner approved the mockup 20 Nov 2026, mockups/alumni/alumni.src.html;
+ * the plan: docs/build/ADMIN-V3-ALUMNI-PLAN.md). Where are the people we trained, 6 and 12 months later?
+ * The drawing is ./alumni.view.js, the taps and the sources ./alumni.client.js, the sample ./alumni.mock.js,
+ * the styles ./alumni.css. Reached from People; no menu row of its own.
+ */
+import './parts/parts.css';
+import './alumni.css';
+---
+<div id="alumni-v3" class="al-root">
+  <div class="ax-inner ax-al" aria-busy="true"><h1 class="vh">Follow alumni</h1><p class="ax-group ax-empty" role="status">Loading</p></div>
+  <noscript><p class="ax-empty">Follow alumni needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from './alumni.client.js';
+  boot({ esc });
+</script>

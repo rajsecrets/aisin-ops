@@ -1,0 +1,46 @@
+---
+// The site footer (src/pages/_partials/footer.html): logo, contact, socials, the link columns (Hubs and Guides share one; an
+// accordion on phones, site.js), the base line with Privacy and Terms.
+//   base: '' (top-level page), '../' (one folder down) or '/' (Hindi pages)
+//   en, hi, lang: the language switch targets. Hindi is parked (v2.1.3, branch archive/hindi-v2.1.2), so the switch
+//   (components/Nav.astro) is not shown; put <Nav en={en} hi={hi} current={lang} /> back after the links to restore it.
+//   On a Hindi page (lang 'hi') the words that have Hindi come from messages/hi.json (shell_*).
+//   legal: the Privacy and Terms addresses as written (the homepage links the live site's /privacy and /terms, as
+//   src/home.html did); default the routes, as every other page has them
+//   site: an app page (the member pages): website links are the website's full address plus data-site (lib/links.ts
+//   shellLink, /site-links.js); left out, the links are written as before
+import { translator } from '../lib/i18n';
+import { type Base, hrefIn, shellLink } from '../lib/links';
+import Icon from './Icon.astro';
+
+interface Props {
+  base?: Base;
+  en: string;
+  hi?: string;
+  lang?: 'en' | 'hi';
+  legal?: readonly [privacy: string, terms: string];
+  site?: boolean;
+}
+const { base = '', lang = 'en', site = false } = Astro.props;
+const h = (route: string) => hrefIn(route, base, lang);
+const l = (route: string) => shellLink(route, base, lang, site);
+const t = translator(lang);
+const [privacy, terms] = Astro.props.legal ? Astro.props.legal.map((a) => ({ href: a })) : [l('/privacy-policy'), l('/terms-of-service')];
+---
+<footer class="footer" id="site-footer"><div class="wrap">
+  <div class="foot-grid">
+    <div><a {...l('./')}><img src={h('logo/horizontal-reverse.svg')} alt="AI Safety India home" width="151" height="30" style="height:30px;width:auto"></a><p style="margin-top:var(--s-4);max-width:24em">{t('shell_tagline')}</p><p style="margin-top:var(--s-3)"><a {...l('mailto:contact@aisafetyindia.org')}>contact@aisafetyindia.org</a></p>
+      <ul class="socials" aria-label="AI Safety India on social media">
+        <li><a {...l('https://x.com/ai_safety_india')} aria-label="X"><Icon name="i-x" /></a></li>
+        <li><a {...l('https://www.linkedin.com/company/ai-safety-india/')} aria-label="LinkedIn"><Icon name="i-in" /></a></li>
+        <li><a {...l('https://www.instagram.com/ai_safety_india/')} aria-label="Instagram"><Icon name="i-ig" /></a></li>
+        <li><a {...l('https://aisafetyindia.substack.com')} aria-label="Substack"><Icon name="i-ss" /></a></li>
+        <li><a {...l('https://chat.whatsapp.com/GerRZkb93NrKVfEx8b4JHX')} aria-label="WhatsApp community"><Icon name="i-wa" /></a></li>
+      </ul></div>
+    <nav class="fcol" aria-label="Programmes"><h2 class="fh"><button class="fh-b" type="button" aria-controls="fc-programmes" tabindex="-1">{t('shell_programmes')}<Icon inline="fold-chev" /></button></h2><ul id="fc-programmes"><li><a {...l('/programs/technical-ai-safety')}>Technical AI Safety</a></li><li><a {...l('/programs/ai-governance')}>AI Governance</a></li><li><a {...l('/programs/advising')}>{t('shell_advising')}</a></li><li><a {...l('/programs/projects-and-tools')}>Projects and tools</a></li></ul></nav>
+    <div class="fstack"><nav class="fcol" aria-label="Hubs"><h2 class="fh"><button class="fh-b" type="button" aria-controls="fc-hubs" tabindex="-1">{t('shell_hubs')}<Icon inline="fold-chev" /></button></h2><ul id="fc-hubs"><li><a {...l('/hubs/ais-nita')}>AI Safety NITA</a></li><li><a {...l('/hubs/delhi-ai-alignment-safety-collective')}>Delhi Collective</a></li><li><a {...l('/hubs/bengaluru')}>Bengaluru</a></li></ul></nav><nav class="fcol" aria-label="Guides"><h2 class="fh"><button class="fh-b" type="button" aria-controls="fc-guides" tabindex="-1">Guides<Icon inline="fold-chev" /></button></h2><ul id="fc-guides"><li><a {...l('career-guide-india.html')}>Career guide</a></li><li><a {...l('funding-guide-india.html')}>Funding guide</a></li><li><a {...l('add-organisation.html')}>Add your organisation</a></li></ul></nav></div>
+    <nav class="fcol" aria-label="Community"><h2 class="fh"><button class="fh-b" type="button" aria-controls="fc-community" tabindex="-1">{t('shell_community')}<Icon inline="fold-chev" /></button></h2><ul id="fc-community"><li><a {...l('/community/events')}>{t('shell_events')}</a></li><li><a {...l('/community/orgs')}>{t('shell_orgs')}</a></li><li><a {...l('/resources/run-ai-safety-group')}>{t('shell_rungroup')}</a></li><li><a {...l('/community/university-groups-2026')}>{t('shell_campus')}</a></li><li><a {...l('https://aisafetyindia.substack.com')}>{t('shell_blog')}</a></li></ul></nav>
+    <nav class="fcol" aria-label="Organisation"><h2 class="fh"><button class="fh-b" type="button" aria-controls="fc-organisation" tabindex="-1">{t('shell_organisation')}<Icon inline="fold-chev" /></button></h2><ul id="fc-organisation"><li><a {...l('/about')}>{t('shell_about')}</a></li><li><a {...l('/about/theory-of-change')}>{t('shell_toc')}</a></li><li><a {...l('/results')}>Results</a></li><li><a {...l('/hiring')}>{t('shell_hiring')}</a></li><li><a {...l('/contact')}>{t('shell_contact')}</a></li><li><a {...l('/brand')}>{t('shell_brand')}</a></li></ul></nav>
+  </div>
+  <div class="foot-base"><span>© <span id="yr">2026</span> AI Safety India</span><span class="fb-r"><span class="fb-links"><a {...privacy}>{t('shell_privacy')}</a><a {...terms}>{t('shell_terms')}</a></span></span></div>
+</div></footer>

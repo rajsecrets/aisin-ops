@@ -1,0 +1,191 @@
+/* The new Admin (v3), Applications and Decisions (they share the tabs, the alert and the toast), in the Apple look:
+   mockups/admin-desk/apple-applications and apple-decisions, with the fixes of REVIEW-APPLE.md: grey text at .62, every
+   pane scrolls, one glass toolbar style with text buttons of 28px or more, crimson only for time and the one main
+   button. The list and reading pane are split.css. Never edits admin-v3.css; everything here is scoped to these pages. */
+
+.ap, .ap-bar, .ap-alert, .ap-toast, .axs, .dc { --ax-label-2: #515154; }
+
+/* ---------- the toolbar: tabs, then the decisions ---------- */
+.ax-bar:has(.ap-bar) .ax-tools { margin-left: 0; }
+.ap-bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; margin-left: 8px; }
+.ap-tabs { flex: none; }
+.ap-tabs .p-toolbar-btn { gap: 4px; text-decoration: none; }
+.ap-tabs .p-toolbar-btn[aria-current="page"] { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); font-weight: 500; }
+.ap-n { color: var(--ax-label-2); font-weight: 400; }
+.ap-acts { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.ap-acts .p-toolbar-btn:disabled { color: var(--ax-label-3); }
+.ap-bar .p-button { margin: 0; }
+.ap-main.p-button { height: var(--ax-ctl); min-height: var(--ax-ctl); padding: 0 16px; border-radius: 12px; font: 500 14px var(--f); }
+.ap-main.p-button:disabled { background: rgba(0, 0, 0, .06); color: var(--ax-label-3); }
+
+/* ---------- the reading pane ---------- */
+.ap-read { max-width: var(--ax-w-list); }
+.ap-read h1 { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+.ap-read h1:focus { outline: none; }
+.ax-body .ap-sub { margin-top: 4px; font-size: 14px; color: var(--ax-label-2); }
+.ap-score { margin-top: 16px; padding: 0 12px; font-size: 14px; color: var(--ax-label-2); }
+.ax-body .ap-score-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.ap-score-h b { color: var(--ax-label); font-weight: 500; }
+.ap-mark { display: grid; grid-template-columns: 150px max-content; justify-content: start; align-items: center; gap: 12px; padding: 4px 0; }
+.ap-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(0, 0, 0, .06); }
+.ap-sc { min-width: 32px; min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ax-label); font: 500 12px var(--f); cursor: pointer; }
+.ap-sc:hover:not(.on):not(:disabled) { background: rgba(0, 0, 0, .05); }
+.ap-sc.on { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); font-weight: 500; }
+.ap-sc:disabled { cursor: default; color: var(--ax-label-3); }
+.ap-sc:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -1px; }
+.ap-saved { font-size: 12px; }
+.ap-kvs { margin: 0; }
+.ap-kv { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 12px 12px; font-size: 14px; }
+.ap-kv + .ap-kv::before { content: ""; position: absolute; left: 12px; right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.ap-kv span { color: var(--ax-label-2); }
+.ap-kv p { line-height: var(--ax-line); white-space: pre-line; overflow-wrap: anywhere; }
+.ap-none { font-style: normal; color: var(--ax-label-2); }
+.ap-empty, .ap-state { padding: 20px 4px; color: var(--ax-label-2); font-size: 14px; }
+.ap-state { padding: 24px 28px; }
+.ap-state h1 { font-size: 24px; font-weight: 700; color: var(--ax-label); margin-bottom: 8px; }
+.ap-switch { max-width: var(--ax-w-list); }
+.ap-switch .ax-gh:first-child { margin-top: 0; }
+.axs { margin-bottom: 8px; }
+.axs-day { font-size: 12px; color: var(--ax-label); }
+
+/* ---------- the Applications switch (applications.switch.view.js) ---------- */
+.axs-group .ax-row b { font-weight: 500; }
+.axs-sw { position: relative; width: 38px; height: 22px; flex: none; border: 0; border-radius: 999px; padding: 0; background: #D1D1D6; cursor: pointer; }
+.axs-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: left .15s; }
+.axs-sw.on { background: var(--aisin); }
+.axs-sw.on::after { left: 18px; }
+.axs-sw:disabled { opacity: .45; cursor: default; }
+.axs-sw:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.axs-date { height: 28px; padding: 0 4px 0 8px; gap: 4px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .06); color: var(--ax-label); font: 400 12px var(--f); }
+.axs-date:disabled { background: none; color: var(--ax-label); padding-right: 0; }
+.axs-date:hover { background: rgba(0, 0, 0, .09); }
+.axs-date .pt-pick-i { width: 14px; height: 14px; }
+.axs-time { min-width: 52px; font-size: 12px; color: var(--ax-label); text-align: right; }
+.axs .axs-foot { margin: var(--ax-gap-note) var(--ax-pad) 0; font-size: 12px; color: var(--ax-label-2); }
+.axs .axs-problem, .ap-alert .axs-problem { display: flex; align-items: baseline; gap: 8px; margin: 8px 12px 0; font-size: 12px; color: var(--ax-label); }
+.axs-problem::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--aisin); transform: translateY(-1px); }
+
+/* ---------- the alert, as on macOS ---------- */
+dialog.ap-alert { width: min(400px, calc(100% - 32px)); padding: 20px; border: 0; border-radius: 12px; background: rgba(246, 246, 248, .97); color: var(--ax-label);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 20px 50px rgba(0, 0, 0, .25); font: 400 14px/1.45 var(--f); }
+dialog.ap-alert::backdrop { background: rgba(0, 0, 0, .18); }
+.ap-alert h2 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+.ap-alert p { margin: 0; }
+.ap-alert .ap-kvs { margin-top: 12px; }
+.ap-alert .ap-kv { grid-template-columns: 110px minmax(0, 1fr); padding: 8px 12px; }
+.ap-alert-b { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.ap-alert-b .p-button { margin: 0; min-height: 28px; padding: 0 16px; font: 500 14px var(--f); }
+.ap-alert input[type="text"] { width: 100%; box-sizing: border-box; height: 28px; margin-top: 8px; padding: 0 8px; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2); font: 400 14px var(--f); }
+
+/* ---------- the toast, with Undo ---------- */
+.ap-toast { position: fixed; left: 50%; bottom: 24px; z-index: 30; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 16px; border-radius: 12px; background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 8px 24px rgba(0, 0, 0, .14); font: 500 14px/1.3 var(--f); color: var(--ax-label); }
+.ap-toast[hidden] { display: none; }
+.ap-toast.ap-toast-top { bottom: auto; top: 64px; }
+.ap-toast.ap-toast-list { transform: none; max-width: min(320px, calc(100% - 32px)); }
+.ap-toast span { padding: 4px 0; }
+.ap-toast .p-toolbar-btn { min-height: 28px; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) { .axs-sw::after { transition: none; } }
+/* a narrow reading pane: the label sits above its value, never a one letter column */
+@container v2 (max-width: 1000px) {
+  .ap-kv, .ap-mark { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* ---------- 19 Nov 2026: the parts the redraw added (search with Filter, the three rows that open, sheets) ---------- */
+.ap-find { display: flex; align-items: center; gap: 8px; }
+.ap-find > :first-child { flex: 1; min-width: 0; }
+.ap-filter { flex: none; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font: 500 14px var(--f); color: var(--ax-label); cursor: pointer; transition: background-color .12s ease-out; }
+.ap-filter:hover { background: rgba(0, 0, 0, .06); }
+.ap-filters { display: flex; align-items: baseline; gap: 8px; margin: 8px 2px 0; font-size: 12px; color: var(--ax-label-2); }
+.ap-filters span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-filters button, .ap-link { padding: 0; border: 0; background: none; font: 500 12px var(--f); color: var(--aisin); cursor: pointer; }
+.ap-filters button:hover, .ap-link:hover { text-decoration: underline; }
+.ap-more .ax-ic { width: 16px; height: 16px; }
+
+/* the three rows under the answers: each opens in place */
+.ap-folds { margin-top: var(--ax-gap-card); }
+.ap-fold { display: block; position: relative; }
+.ap-fold + .ap-fold::before { content: ""; position: absolute; left: 12px; right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.ap-fold-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; min-height: var(--ax-row-1); padding: 8px 12px; border: 0; background: none; font: 500 14px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; transition: background-color .12s ease-out; }
+.ap-fold-h:hover { background: rgba(0, 0, 0, .025); }
+.ap-fold-end { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; color: var(--ax-label-2); }
+.ap-chev.ax-ic { width: 12px; height: 12px; flex: none; color: #8A8A8F; transition: transform .2s ease; }
+.ap-fold-h[aria-expanded="true"] .ap-chev { transform: rotate(90deg); }
+.ap-fold-in { padding: 4px 12px 16px; animation: ap-fold .22s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ap-fold { from { opacity: 0; transform: translateY(-4px); } }
+.ap-fold-in .ap-kvs { margin-top: 12px; }
+.ap-notes { display: grid; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--ax-label-2); }
+.ap-field .pt-pick { width: 100%; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16); }
+.ap-field .pt-pick:hover { background: #FAFAFB; }
+.ap-notes textarea { width: 100%; box-sizing: border-box; min-height: 32px; padding: 4px 12px; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16); font: 400 14px/1.45 var(--f); color: var(--ax-label); }
+.ap-notes textarea { resize: vertical; }
+/* one ring (owner, 24 Nov 2026): the 2px ink outline the whole Admin uses, no crimson halo beside it */
+.ap-notes textarea:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; box-shadow: none; }
+.ap-nsaved { min-height: 16px; margin: 4px 0 0; }
+.ap-quiet { margin: 12px 0 0; font-size: 14px; color: var(--ax-label-2); }
+.ap-rt { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ap-rt th, .ap-rt td { padding: 8px 8px; text-align: right; font-weight: 400; border-top: .5px solid var(--ax-sep); }
+.ap-rt thead th { border-top: 0; font-size: 12px; color: var(--ax-label-2); }
+.ap-rt th:first-child { text-align: left; padding-left: 0; color: var(--ax-label-2); }
+.ap-rt-sum th, .ap-rt-sum td { font-weight: 700; color: var(--ax-label); }
+.ap-who p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ap-all { margin-top: 12px; }
+
+/* sheets: Filter, Reviewers */
+.ap-sheet { display: grid; gap: 12px; }
+.ap-field { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 14px; color: var(--ax-label-2); }
+.ap-checks { display: grid; margin-top: 4px; border-radius: 8px; background: #fff; }
+.ap-check { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; font-size: 14px; cursor: pointer; }
+.ap-check + .ap-check { box-shadow: inset 0 .5px 0 rgba(0, 0, 0, .12); }
+.ap-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--aisin); }
+.ap-check small { margin-left: 8px; font-size: 12px; color: var(--ax-label-2); }
+/* the "more" menu, under its button */
+.ap-menu { position: fixed; z-index: 60; min-width: 200px; padding: 4px; border-radius: 12px; display: grid; background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 10px 30px rgba(0, 0, 0, .16); font: 400 14px var(--f); color: #1D1D1F; outline: 0; transform-origin: top right; animation: ap-menu .16s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ap-menu { from { opacity: 0; transform: scale(.96); } }
+.ap-menu hr { height: .5px; margin: 4px 8px; border: 0; background: rgba(0, 0, 0, .12); }
+.ap-menu button { min-height: 30px; padding: 4px 12px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ap-menu button:hover:not(:disabled), .ap-menu button:focus-visible { background: rgba(0, 0, 0, .06); outline: 0; }
+.ap-menu button:disabled { color: #6E6E73; cursor: default; }
+/* a narrow window: the tabs scroll inside their own pill; Shortlist and "more" always stay in view */
+.ax-bar .ap-bar { overflow: visible; }
+.ax-bar .ap-tabs { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ax-bar .ap-tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 899.98px) { .ax-bar:has(.ap-bar) #ax-sub { display: none; } }
+/* a window under 1100 with the menu docked beside it: the cohort name goes first so no tab is cut behind the buttons */
+@media (max-width: 1100px) { .ax-bar:has(.ap-bar) #ax-sub { display: none; } .ax-bar .ap-tabs .p-toolbar-btn { padding: 0 var(--ax-s1); gap: var(--ax-s1); } .ax-bar .ap-bar { margin-left: 0; } .ax-bar .ap-acts { gap: var(--ax-s1); } }
+/* a phone: the tabs name the page, so the title steps aside (it stays for screen readers) and the tabs start on the text line */
+@media (max-width: 700px) {
+  .ax-bar:has(.ap-bar) .ax-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* the page as a pure data table (the A look, owner 24 Nov 2026): one quiet line with the search and Filter, then the
+   shared compact table (parts/parts.css); the reading pane opens in the side peek */
+/* the shared left edge and top line, as People (audit 25 Nov: it was centred, at fractional x) */
+.apx { max-width: var(--ax-w-table); margin: 0; padding: 0 0 96px; }
+.apx-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; padding-left: var(--ax-pad); }
+.apx-line { margin: 0; white-space: nowrap; font-size: 14px; color: var(--ax-label-2); font-variant-numeric: tabular-nums; }
+.apx-head .ap-find { flex: none; width: 320px; }
+.apx-head .ap-filters { margin: 0; }
+.apx-nm { font-weight: 500; vertical-align: middle; }
+.apx-nil { font-style: normal; color: var(--ax-label-2); }
+.apx-empty { margin-top: 8px; }
+.apx-peek .ap-read { padding: 0; }
+
+/* the peek opens under the toolbar, so Shortlist and the "more" menu stay in reach */
+.pt-peek.apx-peek { top: calc(var(--ax-bar-h) + 8px); }
+
+/* an applicant's own lists (their Markdown through toHtml): markers back inside .ax-group, which clears list-style */
+.ax-body .ax-group .ap-kv :is(ul, ol) { margin: 0; padding-left: 20px; }
+.ax-body .ax-group .ap-kv ul { list-style: disc; }
+.ax-body .ax-group .ap-kv ol { list-style: decimal; }
+
+/* phones (audit 25 Nov): the count above the search, the search full width; Shortlist shows only once an application
+   is open (on a laptop it stays, with a tip), so the tabs keep their room */
+@container v2 (max-width: 600px) {
+  .apx-head { flex-direction: column; align-items: stretch; gap: 8px; }
+  .apx-head .ap-find { width: auto; }
+}
+@media (max-width: 700px) { .ax-bar .ap-main:disabled { display: none; } }

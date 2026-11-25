@@ -1,0 +1,10 @@
+{{{title}}}
+
+{{{lead}}}
+
+{{#each facts}}{{{label}}}: {{{value}}}
+{{/each}}
+Open Status: {{{status_url}}}
+
+The incident is saved in Admin, Status, for 12 months.
+Sent to the site owner by the uptime check in Firebase.

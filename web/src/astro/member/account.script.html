@@ -1,0 +1,469 @@
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const H = document.documentElement, MOCK = H.dataset.mode === 'mock', PAGE = '__PAGE__', Q = new URLSearchParams(location.search);
+  const C = {"interests": {"technical": "Technical AI safety", "governance": "Policy and governance", "reading": "A reading group", "career": "Career advice"}, "hubsByCity": {"Delhi": "delhi", "New Delhi": "delhi", "Noida": "delhi", "Gurugram": "delhi", "Ghaziabad": "delhi", "Faridabad": "delhi", "Greater Noida": "delhi", "Bengaluru": "bengaluru", "Agartala": "agartala"}, "metro": {"delhi": ["Delhi", "Faridabad", "Ghaziabad", "Greater Noida", "Gurgaon", "Gurugram", "New Delhi", "Noida"], "bengaluru": ["Bangalore", "Bengaluru"], "agartala": ["Agartala"]}, "luma": "https://luma.com/aisafetyindia", "self": {"today": "/account", "application": "/account/application", "journey": "/account/journey", "settings": "/account/settings"}, "hubs": {"delhi": {"name": "Delhi Collective", "href": "/ai-safety-delhi", "city": "Delhi"}, "bengaluru": {"name": "AI Safety India Bengaluru", "href": "/ai-safety-bengaluru", "city": "Bengaluru"}, "agartala": {"name": "AI Safety NITA", "href": "/ai-safety-nit-agartala", "city": "Agartala"}}, "weeks": {"technical": [["The technical challenge with AI", "Making AI go well"], ["Training safer models", "Reinforcement learning and RLHF"], ["Detecting danger", "Evals, red teaming and safeguards"], ["Understanding AI", "Mechanistic interpretability"], ["Minimising harm", "Robustness, alignment and jailbreaks"], ["Start contributing", "Open research problems and safety career pathways"]], "governance": [["State of play at the frontier", "AI capabilities and core risks"], ["Power, windows and dependencies", "Compute, labs and geopolitics"], ["The proposal landscape", "Treaties, audits and international regimes"], ["Race conditions and power concentration", "Governance in the limit"], ["Contested questions in AI governance", "Open-source vs closed, and liability"], ["Finding your leverage point", "India’s role, MeitY and global career pathways"]]}, "form": {"version": 0, "sections": [{"id": "path", "title": "Choose your path", "description": "How you want to take part, and what you want to study."}, {"id": "about", "title": "About you", "description": "So we can place you in a group that fits."}, {"id": "work", "title": "Show your work", "description": "Short and specific reads best. Write your own answers."}, {"id": "why", "title": "Why now", "description": "The last questions before you review."}, {"id": "submit", "title": "Review and submit", "description": "Check your answers. You cannot change them after you submit."}], "questions": [{"id": "applyingAs", "section": "path", "type": "single", "label": "Apply as", "help": "", "required": true, "options": ["Participant", "Facilitator"]}, {"id": "trackInterest", "section": "path", "type": "single", "label": "Which track interests you most?", "help": "Choose one. Not sure yet is a fine answer.", "required": true, "options": ["Technical AI Safety", "AI Governance", "Not sure yet"]}, {"id": "name", "section": "about", "type": "short", "label": "Full name", "help": "", "required": true, "maxChars": 100, "prefill": "name"}, {"id": "email", "section": "about", "type": "email", "label": "Email", "help": "From your account.", "required": true, "prefill": "email"}, {"id": "role_affiliation", "section": "about", "type": "short", "label": "Current role or affiliation", "help": "College, research group or employer.", "required": true, "maxChars": 200}, {"id": "careerStage", "section": "about", "type": "single", "label": "Career stage", "help": "", "required": true, "options": ["Student (Undergrad or Masters)", "Early Career (0-3 Years)", "Mid Career (3-8 Years)", "Career Switcher / Independent Researcher"]}, {"id": "linkedinUrl", "section": "about", "type": "link", "label": "LinkedIn or portfolio link", "help": "LinkedIn preferred. GitHub, a personal site or a public CV also work.", "required": true, "maxChars": 300}, {"id": "location", "section": "about", "type": "short", "label": "City, state and country", "help": "For time zones and meetups near you.", "required": true, "maxChars": 150}, {"id": "backgroundMatch", "section": "work", "type": "single", "label": "Closest match to your background", "help": "", "required": true, "options": ["Technical / ML / Engineering", "Policy / Law / Governance", "Other"]}, {"id": "priorWork", "section": "work", "type": "long", "label": "What have you already done in AI safety?", "help": "Courses, papers you read closely, projects, posts, events you ran or attended.", "required": true, "maxWords": 120}, {"id": "proudOf", "section": "work", "type": "long", "label": "One thing you built, wrote or organised that you are proud of", "help": "Any field, not only AI safety. We want to see that you finish things.", "required": true, "maxWords": 120}, {"id": "whyNow", "section": "why", "type": "long", "label": "Why does this programme matter to you right now?", "help": "3 to 5 short lines. Your reasoning, not a mission statement.", "required": true, "maxWords": 120}, {"id": "referralSource", "section": "why", "type": "short", "label": "Where did you hear about this programme?", "help": "Be specific: a LinkedIn post by someone, a professor, a group chat.", "required": true, "maxChars": 300}, {"id": "nomineeName", "section": "why", "type": "short", "label": "Nominate someone: their name", "help": "Optional. We will send them an invitation.", "required": false, "maxChars": 100}, {"id": "nomineeEmail", "section": "why", "type": "email", "label": "Nominate someone: their email", "help": "", "required": false}, {"id": "partnerShareConsent", "section": "submit", "type": "single", "label": "Can we share your application with partner organisations, for research or fellowship opportunities?", "help": "", "required": true, "options": ["Yes, you can share it", "No, keep it with AI Safety India"]}, {"id": "updatesConsent", "section": "submit", "type": "checkbox", "label": "Keep me updated on reading sessions, talks and events.", "help": "", "required": false}, {"id": "ageConfirmed", "section": "submit", "type": "checkbox", "label": "I confirm I am 18 or older.", "help": "", "required": true}]}, "short": {"applyingAs": "Apply as", "trackInterest": "Track", "name": "Full name", "email": "Email", "role_affiliation": "Role or affiliation", "careerStage": "Career stage", "linkedinUrl": "Profile link", "location": "Location", "backgroundMatch": "Closest background", "priorWork": "Done in AI safety", "referralSource": "Heard about it from", "nomineeName": "Nominee", "whyNow": "Why it matters now", "proudOf": "Proud of", "partnerShareConsent": "Share with partners"}, "sample": {"applyingAs": "Participant", "trackInterest": "Technical AI Safety", "name": "Priya Sharma", "email": "priya@example.com", "role_affiliation": "3rd year B.Tech, IIT Madras", "careerStage": "Student (Undergrad or Masters)", "linkedinUrl": "https://linkedin.com/in/priya-sharma", "location": "Bengaluru, Karnataka, India", "backgroundMatch": "Technical / ML / Engineering", "priorWork": "Read the BlueDot AI Safety Fundamentals reading list.\nWent to an AI Safety India meetup in Bengaluru.", "proudOf": "Built and shipped a timetable app for my college, now used by 2,000 students.", "whyNow": "I start a research internship next term and want a peer group for interpretability.\nI want to test whether this is the work I want to do.", "referralSource": "LinkedIn post by AI Safety India", "nomineeName": "", "nomineeEmail": "", "partnerShareConsent": false}, "mockStart": "2026-11-09T00:00:00+05:30", "me": {"name": "Priya Sharma", "email": "priya@example.com", "interests": ["technical", "reading"], "city": "Bengaluru", "hub": "bengaluru", "providers": ["password"]}, "icons": {"check": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/><\/svg>", "dot": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"currentColor\"/><\/svg>", "hubPin": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20.5s6-5.6 6-10.5a6 6 0 0 0-12 0c0 4.9 6 10.5 6 10.5z\"/><circle cx=\"12\" cy=\"10\" r=\"2.2\"/><\/svg>", "globe": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M4 12h16M12 4c2.4 2.4 2.4 13.6 0 16M12 4c-2.4 2.4-2.4 13.6 0 16\"/><\/svg>", "pin": "<svg aria-hidden=\"true\"><use href=\"#pin\"/><\/svg>", "clock": "<svg aria-hidden=\"true\"><use href=\"#clock\"/><\/svg>", "arr": "<svg class=\"arr\" aria-hidden=\"true\"><use href=\"#arr\"/><\/svg>"}};
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let ACC = null;   // firebase/firebase-account.js (live only)
+  // ?mock=1: stand-ins that wait and return; the mockup sends nothing anywhere. Live: Firebase (firebase/firebase-account.js).
+  const API = MOCK ? {
+    async save(p)    { await wait(400); },
+    async book(slot) { await wait(500); },   // interview booking (Cal.com / Airtable)
+    async confirm()  { await wait(600); },   // application record: status = confirmed
+    async optOut(v)  { await wait(400); },
+    async reset()    { await wait(500); },
+    async signOut()  { await wait(300); },
+    async remove()   { await wait(700); },
+  } : {
+    save: p => ACC.saveProfile(p),           // updateProfile (name) + users/{uid} (name, interests, city, hub) + header note
+    optOut: v => ACC.setEmailOptOut(v),      // users/{uid}.emailOptOut (+ emailOptOutAt, server time)
+    reset: () => ACC.resetPassword(),        // sendPasswordResetEmail to the account's own email
+    signOut: () => { forgetSeen(); return ACC.signOut(); },            // signOut(auth) + clears the header note
+    remove: () => { forgetSeen(); return ACC.remove(); },              // delete users/{uid}, then deleteUser (needs a recent sign-in)
+  };
+  async function busy(btn, fn) { if (btn.hasAttribute('aria-busy')) return; btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true'); try { return await fn(); } finally { btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); } }
+  // the review mockup keeps its query (?mock=1&state=...) on the links between the account pages
+  if (MOCK) $$('a[data-acc]').forEach(a => { if (!a.getAttribute('href').includes('?')) a.href = a.getAttribute('href') + location.search; });
+  // the date in the eyebrow (same length class of text, so no shift)
+  try { const d = $('#today-d'); if (d) d.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
+
+  // phone dock (Today): shown while the visible Up next button is off screen and the page end is not yet reached
+  const dock = $('.dock'), endMark = $('.acc-end');
+  let cardOut = false, atEnd = false;
+  const visNext = () => $$('.upnext').find(c => getComputedStyle(c).display !== 'none');
+  const setDock = () => { if (!dock) return; const on = cardOut && !atEnd && !visNext()?.classList.contains('is-done'); dock.classList.toggle('on', on); dock.setAttribute('aria-hidden', !on); $$('a,button', dock).forEach(b => b.tabIndex = on ? 0 : -1); };
+  function startDock() {   // once the state is known (live: after the data is in)
+    if (!dock) return;
+    const nx = visNext();
+    if (nx) new IntersectionObserver(([e]) => { cardOut = !e.isIntersecting && e.boundingClientRect.top < 0; setDock(); }).observe(nx.querySelector('.next-act'));
+    new IntersectionObserver(([e]) => { atEnd = e.isIntersecting || e.boundingClientRect.top < 0; setDock(); }).observe(endMark);
+  }
+
+  // dialogs
+  const open = id => { const d = document.getElementById(id); d.showModal(); };
+  $$('.dlg-a').forEach(d => { d.addEventListener('click', e => { if (e.target === d) d.close(); }); $$('[data-close]', d).forEach(b => b.onclick = () => d.close()); });
+  const alertIn = (sel, m) => { const a = $(sel); if (!a) return; a.hidden = !m; a.textContent = m || ''; };
+
+  // Up next actions (the mockup's interview booking and confirming; live, these cards point to email instead)
+  $$('[data-do="pick"]').forEach(b => b.onclick = () => open('dlg-pick'));
+  $$('[data-do="confirm"]').forEach(b => b.onclick = e => busy(e.currentTarget, async () => {
+    await API.confirm();
+    const c = $('.upnext[data-on="accepted"]'); c.classList.add('is-done');
+    c.querySelector('.k span').textContent = 'Done'; c.querySelector('.ct').textContent = 'Your place is confirmed';
+    c.querySelector('.ln').textContent = `See you on ${SAMPLE_START}.`; c.querySelector('.ct').setAttribute('tabindex', '-1'); c.querySelector('.ct').focus({ preventScroll: true }); setDock();
+  }));
+  $('#pick-form')?.addEventListener('submit', e => { e.preventDefault();
+    const s = $('input[name=slot]:checked', e.target), al = $('#pick-alert');
+    if (!s) { al.hidden = false; al.textContent = 'Choose a time first.'; return; } al.hidden = true;
+    busy(e.submitter, async () => { await API.book(s.value);
+      const c = $('.upnext[data-on="interview"]'), lab = s.closest('.opt').querySelector('b').textContent + ', ' + s.closest('.opt').querySelector('small').textContent;
+      c.querySelector('.k span').textContent = 'Up next · Interview booked'; c.querySelector('.ct').textContent = lab;
+      c.querySelector('.ln').textContent = 'A short video call with the team. The link is in your email.';
+      $$('[data-do="pick"]').forEach(b => b.textContent = 'Change the time');
+      $('#dlg-pick').close();
+    });
+  });
+
+  // the sample's dates count from today, so the preview never shows a day that has passed (live: Luma and the cohort)
+  let SAMPLE_START = 'Monday 9 November';
+  function sampleDates() {
+    const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const next = (wd, from) => { const d = new Date(from || Date.now()); d.setHours(12, 0, 0, 0); do d.setDate(d.getDate() + 1); while (d.getDay() !== wd); return d; };
+    const long = d => `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`, short = d => `${WD[d.getDay()].slice(0, 3)} ${d.getDate()} ${MO[d.getMonth()].slice(0, 3)}`;
+    const txt = (el, t) => { if (el) el.textContent = t; };
+    const sat = next(6), sun = next(0, sat);
+    txt($('.upnext[data-on~="received"] .ln'), `${short(sat)} · 4:00 pm · Indiranagar`);
+    [sat, sun].forEach((d, i) => { const w = $$('#near-list .wk-date')[i]; if (!w) return; const [m, , n] = w.children; txt(m, MO[d.getMonth()].slice(0, 3)); txt(w.querySelector('b'), String(d.getDate())); txt(n, WD[d.getDay()]); });
+    const fri = next(5, Date.now() + 2 * 864e5), mon = next(1, fri);
+    SAMPLE_START = long(mon);
+    txt($('.upnext[data-on~="accepted"] .k span'), `Up next · By ${long(fri)}`);
+    txt($('.upnext[data-on~="accepted"] .ln'), `Technical AI Safety starts ${SAMPLE_START}.`);
+    const slot = { thu: next(4), fri: next(5), sat };
+    $$('#pick-form input[name=slot]').forEach(i => { if (slot[i.value]) txt(i.closest('.opt').querySelector('b'), long(slot[i.value])); });
+  }
+
+  // ---------- the person's own data ----------
+  const ME = { name: '', email: '', interests: [], city: '', hub: '', applied: false, optOut: false, providers: [] };
+  let EVENTS = null, NEXT_EV = null, CNAME = '';
+  const tz = 'Asia/Kolkata';
+  const fmt = (d, o, zone) => new Intl.DateTimeFormat('en-IN', { timeZone: zone || tz, ...o }).format(new Date(d));
+  const clean = n => String(n || '').split(/\s+\|\s+/)[0].replace(/\s+[-–]\s+(bangalore|bengaluru|delhi|new delhi|online)$/i, '').trim();
+  const kindOf = n => /sprint|hackathon/i.test(n) ? 'Research sprint' : /reading/i.test(n) ? 'Reading group' : /meet ?up/i.test(n) ? 'Meetup' : /cowork/i.test(n) ? 'Coworking' : 'Talk';
+  const where = ev => ev.online ? 'Online' : (ev.city === 'Bangalore' ? 'Bengaluru' : ev.city || 'India');
+  const evTime = ev => fmt(ev.start, { hour: 'numeric', minute: '2-digit' }, ev.timezone);
+  const ofState = (sel, s) => $$(sel).find(el => (el.dataset.on || '').split(' ').includes(s));
+  const isOnline = c => /^(online only|outside india)$/i.test(c || '');
+  const toDate = v => !v ? null : typeof v.toDate === 'function' ? v.toDate() : new Date(v);
+
+  async function loadEvents() {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 2500);
+    try {
+      // the events feed lives on the public website (its server reads Luma), not on the app's own host
+      const feed = (await import('/site-links.js')).siteUrl('/api/luma-events?period=future');
+      const r = await fetch(feed, { signal: ctl.signal, credentials: 'omit' }); if (!r.ok) throw new Error(r.status);
+      return ((await r.json()).events || []).filter(e => e.start && new Date(e.end || e.start) > new Date()).sort((a, b) => new Date(a.start) - new Date(b.start));
+    } finally { clearTimeout(t); }
+  }
+
+  // the person's face beside their name, never initials: the Notionists drawing (/cohort/avatar.js, the same as ui/face.js)
+  // from their user id; the sample person has her own seed. The circle keeps its size, so nothing moves when it lands.
+  let faceSeed = '';
+  function drawFace(seed) {
+    const av = $('.who .av'); seed = String(seed || ''); if (!av || !seed || seed === faceSeed) return; faceSeed = seed;
+    import('/cohort/avatar.js').then(m => m.avatarDataUri(seed)).then(src => { if (faceSeed !== seed) return;
+      let img = av.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; img.width = 56; img.height = 56; img.decoding = 'async'; av.textContent = ''; av.appendChild(img); }
+      img.src = src; }).catch(() => {});
+  }
+  function fillPerson(uid) {
+    const n = ME.name.trim(), parts = n.split(/\s+/).filter(Boolean), first = parts[0] || '';
+    const hi = $('#hi'); if (hi) hi.textContent = first ? `Hi, ${first}.` : 'Hi.';
+    $('.who b').textContent = n || ME.email; $('.who small').textContent = ME.applied ? 'Applicant' : 'Member';
+    if (uid) drawFace(uid);
+    const set = (id, v) => { const el = $('#' + id); if (el) el.textContent = v; };
+    set('v-name', n || 'Not set'); set('v-email', ME.email || 'Not set');
+    set('v-interests', ME.interests.map(i => C.interests[i]).filter(Boolean).join(', ') || 'None yet');
+    set('v-city', ME.city || 'Not set');
+    // the shared header (drawn from the per-browser note): site.js redraws its name and face from this, after an edit too
+    if ($('#me')) window.dispatchEvent(new CustomEvent('aisi:user', { detail: { name: n, uid: uid || ($('#me').dataset.face || '') } }));
+  }
+
+  // ---------- application ----------
+  // the track's name: one of the cohort's own tracks (2.11 cohorts/{id}.tracks) by the name chosen, else the two built-in courses
+  const trackOf = (app, cohort) => { const t = (cohort && Array.isArray(cohort.tracks) ? cohort.tracks : []).find(x => x && x.name && x.name === app.trackInterest);
+    return t ? t.name : /governance/i.test(app.trackInterest) ? 'AI Governance' : /technical/i.test(app.trackInterest) ? 'Technical AI Safety' : ''; };
+  function fillApp(s, app, cohort) {
+    const card = ofState('.app', s); if (!card || !app) return;
+    const track = trackOf(app, cohort);
+    const applied = app.submittedAt ? 'Applied ' + fmt(app.submittedAt, { day: 'numeric', month: 'long' }) : '';
+    card.querySelector('.k').textContent = [CNAME, applied].filter(Boolean).join(' · ');
+    card.querySelector('.ct').textContent = track || 'Your application';
+    const lis = $$('.atrack li', card), cur = lis.findIndex(li => li.hasAttribute('aria-current'));
+    lis.forEach((li, i) => { const d = i === 0 ? app.submittedAt : i === cur ? app.statusChangedAt : null; li.querySelector('small').innerHTML = d ? esc(fmt(d, { day: 'numeric', month: 'short' })) : '&nbsp;'; });
+    const say = card.querySelector('.say p'), b = say.querySelector('b');
+    const setLine = t => { say.lastChild.textContent = ' ' + t; };
+    if (s === 'interview') setLine('We email you a link to pick a time.');
+    if (s === 'accepted') {
+      b.textContent = `You have a place in ${CNAME || 'the course'}.`;
+      const raw = cohort && (cohort.startDate || cohort.startsAt || cohort.start), sd = toDate(raw);
+      const facts = card.querySelector('.facts');
+      if (sd && !isNaN(sd)) {
+        setLine(`The course starts on ${fmt(sd, { weekday: 'long', day: 'numeric', month: 'long' })}.`);
+        facts.querySelector('dd').textContent = fmt(sd, { weekday: 'short', day: 'numeric', month: 'short' });
+        const wk = +(cohort.weeks || cohort.lengthWeeks); const len = facts.children[1];
+        if (wk > 0) len.querySelector('dd').textContent = `${wk} weeks`; else len.remove();
+      } else { setLine('We email you the start date and what to do next.'); facts.remove(); }
+    }
+  }
+  // their answers, read only, in the order and with the labels of the form they filled in (the published one, else the built-in one)
+  const SEC_T = { 'Choose your path': 'Your path', 'Show your work': 'Your work', 'Review and submit': 'Consent' };
+  function drawAnswers(data, form) {
+    const box = $('#answers'); if (!box) return;
+    const f = form && Array.isArray(form.questions) && form.questions.length ? form : C.form;
+    const secs = Array.isArray(f.sections) && f.sections.length ? f.sections : C.form.sections;
+    const skip = new Set(['ageConfirmed', 'updatesConsent', 'nomineeEmail']);
+    const shown = v => Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : v == null ? '' : String(v);
+    const val = q => q.id === 'nomineeName' ? [data.nomineeName, data.nomineeEmail].filter(Boolean).join(', ') : shown(q.id in data ? data[q.id] : (data.answers || {})[q.id]);
+    box.innerHTML = secs.map((s, i) => {
+      const qs = f.questions.filter(q => q && q.id && (q.section || secs[0].id) === s.id && !skip.has(q.id)); if (!qs.length) return '';
+      const rows = qs.map(q => { const v = val(q); return `<div><dt>${esc(C.short[q.id] || q.label || q.id)}</dt><dd${v ? '' : ' class="none"'}>${esc(v || 'Not answered')}</dd></div>`; }).join('');
+      return `<section aria-labelledby="as-${i}"><h3 id="as-${i}">${esc(SEC_T[s.title] || s.title)}</h3><dl>${rows}</dl></section>`;
+    }).join('');
+  }
+  // just sent from the apply page (?received=REF): one quiet confirmation line above the card
+  const got = Q.get('received');
+  if (got && $('#got') && /^[A-Z0-9]{4,12}$/.test(got)) { $('#got').hidden = false; $('#got-t').textContent = `Reference ${got}. We email you when it moves.`; }
+
+  // ---------- journey: the weeks from the cohort's start date ----------
+  function drawWeeks(start, n, titles, finished) {
+    const ol = $('#weeks'); if (!ol) return;
+    const DAY = 864e5, now = Date.now(), s0 = start && !isNaN(start) ? start.getTime() : null;
+    let cur = -1, done = 0, rows = '';
+    for (let i = 0; i < n; i++) {
+      const [t, sub] = titles[i] || [`Week ${i + 1}`, ''];
+      const ws = s0 == null ? null : s0 + i * 7 * DAY, we = ws == null ? null : ws + 7 * DAY;
+      const st = finished || (we != null && now >= we) ? 'done' : ws != null && now >= ws ? 'cur' : 'later';
+      if (st === 'done') done++; if (st === 'cur') cur = i;
+      const when = ws == null ? '' : st === 'done' ? 'Done' : st === 'cur' ? '' : 'From ' + fmt(ws, { day: 'numeric', month: 'short' });
+      const mk = st === 'done' ? C.icons.check : st === 'cur' ? C.icons.dot : '';
+      rows += `<li class="row${st === 'done' ? ' done' : st === 'cur' ? ' nx' : ''}"${st === 'cur' ? ' aria-current="step"' : ''}><span class="mk">${mk}</span>`
+        + `<span class="tx"><b>Week ${i + 1}: ${esc(t)}</b><small>${esc([sub, when].filter(Boolean).join(' · '))}</small></span>${st === 'cur' ? '<span class="chip">This week</span>' : '<span></span>'}</li>`;
+    }
+    ol.innerHTML = rows;
+    const m = $('#wk-m'); m.innerHTML = '<i></i>'.repeat(n); $$('i', m).forEach((x, i) => x.classList.toggle('on', i < done));
+    const T = $('#wk-t'), L = $('#wk-l');
+    if (done === n) { T.textContent = 'Course finished'; L.textContent = `All ${n} weeks done.`; }
+    else if (cur >= 0) { T.textContent = `Week ${cur + 1} of ${n}`; L.textContent = `This week: ${(titles[cur] || [''])[0]}.`; }
+    else if (s0 != null && now < s0) { T.textContent = `Starts ${fmt(s0, { weekday: 'long', day: 'numeric', month: 'long' })}`; L.textContent = `${n} weeks, with a live class every week.`; }
+    else { T.textContent = 'Starts soon'; L.textContent = 'We email you the start date.'; }
+  }
+  function showCert(id, line) {
+    const y = $('#cert-yes'), no = $('#cert-no'); if (!y) return;
+    if (id) { y.dataset.site = '/certificate/' + encodeURIComponent(id); if (line) y.querySelector('small').textContent = line; }
+    y.hidden = !id; no.hidden = !!id;
+  }
+  function fillJourney(s, app, cohort) {
+    if (s !== 'accepted' || !app) return;
+    const key = /governance/i.test(app.trackInterest) ? 'governance' : 'technical';
+    $('#wk-k').textContent = [CNAME, trackOf(app, cohort) || (key === 'governance' ? 'AI Governance' : 'Technical AI Safety')].filter(Boolean).join(' · ');
+    const n = Math.min(12, Math.max(1, +(cohort && (cohort.weeks || cohort.lengthWeeks)) || 6));
+    drawWeeks(toDate(cohort && (cohort.startDate || cohort.startsAt || cohort.start)), n, C.weeks[key], !!app.completed);
+    showCert(app.certificateId || '');
+  }
+
+  // ---------- today: near you and up next ----------
+  const rowHTML = ev => `<li class="wk">
+        <a class="wk-cover" href="${esc(ev.url)}" tabindex="-1" aria-hidden="true" aria-label="${esc(clean(ev.name))}">${ev.cover ? `<img src="${esc(ev.cover)}" alt="" loading="lazy" width="160" height="160">` : `<svg class="wk-ph" aria-hidden="true"><use href="#clock"/></svg>`}</a>
+        <div class="wk-date"><span>${esc(fmt(ev.start, { month: 'short' }, ev.timezone))}</span><b>${esc(fmt(ev.start, { day: 'numeric' }, ev.timezone))}</b><span>${esc(fmt(ev.start, { weekday: 'long' }, ev.timezone))}</span></div>
+        <div class="wk-main"><span class="live">${esc(kindOf(ev.name))}</span><h4>${esc(clean(ev.name))}</h4>
+          <div class="info"><span>${C.icons.clock}${esc(evTime(ev))} IST</span><span>${C.icons.pin}${esc(where(ev))}</span></div></div>
+        <a class="btn btn-secondary btn-sm wk-go" href="${esc(ev.url)}">RSVP<span class="vh"> to ${esc(clean(ev.name))}</span>${C.icons.arr}</a></li>`;
+
+  function fillNear(s) {
+    const row = $('#hubrow'); if (!row) return;
+    const hub = C.hubs[ME.hub];
+    if (hub) { row.dataset.site = hub.href; row.querySelector('.ic').innerHTML = C.icons.hubPin;
+      row.querySelector('.tx b').textContent = hub.name; row.querySelector('.tx small').textContent = `Your hub · City meetups in ${hub.city}`; }
+    else { row.dataset.site = '/events'; row.querySelector('.ic').innerHTML = C.icons.globe; row.querySelector('.tx b').textContent = 'Online classes';
+      row.querySelector('.tx small').textContent = ME.city && !isOnline(ME.city) ? `No hub in ${ME.city} yet · Classes online and across India` : 'Classes you can join from anywhere'; }
+    const places = (hub ? C.metro[ME.hub] : ME.city && !isOnline(ME.city) ? [ME.city] : []).map(c => c.toLowerCase());
+    const evs = EVENTS || [], place = hub ? hub.city : ME.city;
+    const near = evs.filter(e => !e.online && places.includes(String(e.city || '').toLowerCase())), online = evs.filter(e => e.online);
+    let list = [], head;
+    if (near.length) { list = near; head = `Next in ${place}`; }
+    else if (online.length) { list = online; head = 'Next online'; }
+    else if (evs.length) { list = evs; head = 'Next across India'; }
+    else head = 'Next events';
+    NEXT_EV = near[0] || online[0] || null;
+    // the Up next card already shows that event in these states: show the one after it here
+    if (['received', 'review', 'waitlist'].includes(s) && NEXT_EV && list.length > 1) list = list.filter(e => e !== NEXT_EV);
+    list = list.slice(0, 1);
+    $('#near-h').textContent = head;
+    const ol = $('#near-list'), none = $('#near-none');
+    ol.innerHTML = list.map(rowHTML).join(''); ol.hidden = !list.length; none.hidden = !!list.length;
+    none.innerHTML = EVENTS ? `Nothing is listed right now. New events go up every week on <a href="${esc(C.luma)}">Luma</a>.`
+                            : `We could not load events just now. Everything we run is listed on <a href="${esc(C.luma)}">Luma</a>.`;
+  }
+
+  function fillNext(s) {
+    const card = ofState('.upnext', s), dk = ofState('.dock .st', s); if (!card) return;
+    const set = (k, t, ln) => { if (k != null) card.querySelector('.k span').textContent = k; if (t != null) card.querySelector('.ct').textContent = t; if (ln != null) card.querySelector('.ln').textContent = ln; };
+    const link = (href, label) => [card.querySelector('.next-act a'), dk && dk.querySelector('a')].forEach(a => { if (!a) return; if (href.startsWith('/')) a.dataset.site = href; else { delete a.dataset.site; a.href = href; } a.firstChild.textContent = label; });
+    if (['received', 'review', 'waitlist'].includes(s)) {
+      const ev = NEXT_EV;
+      if (ev) { set(`Up next · ${fmt(ev.start, { weekday: 'long' }, ev.timezone)}`, clean(ev.name), `${fmt(ev.start, { weekday: 'short', day: 'numeric', month: 'short' }, ev.timezone)} · ${evTime(ev)} · ${where(ev)}`); link(ev.url, 'RSVP on Luma'); }
+      else { set('Up next', 'Find an event near you', 'Meetups, reading groups and talks, in your city and online.'); link('/events', 'See events'); }
+    }
+    if (s === 'interview') { set(null, null, 'A short video call with the team. We email you a link to pick a time.'); card.classList.add('is-done'); }
+    if (s === 'accepted') { set('Up next', CNAME ? `Confirm your place in ${CNAME}` : 'Confirm your place', 'We email you how to confirm your place.'); card.classList.add('is-done'); }
+  }
+
+  // ---------- account ----------
+  function fillEdit() {
+    if (!$('#edit-form')) return;
+    $('#e-name').value = ME.name; const em = $('#e-email'); em.value = ME.email; em.readOnly = true;
+    $$('#edit-form input[name=interest]').forEach(i => i.checked = ME.interests.includes(i.value));
+    // the kit menu (/ui/select.js): a city not in the list is kept as its own row, like Other place... does
+    const sel = $('#e-city'), city = ME.city || 'Online only';
+    if (window.aisinPick) window.aisinPick.setSelect(sel, city, { quiet: true }); else { sel.value = city; if (sel.nextElementSibling) sel.nextElementSibling.value = city; }
+    alertIn('#edit-alert', '');
+  }
+  function fillSettings() {
+    const sw = $('#opt-rem'); if (!sw) return;
+    sw.checked = !ME.optOut;
+    const g = ME.providers.includes('google.com'), p = ME.providers.includes('password');
+    $('#sm-google').textContent = g ? 'Connected' : 'Not connected';
+    $('#sm-pw').textContent = p ? 'On' : 'Not set up';
+    $('#pw-reset').hidden = !p;
+  }
+
+  const STATE = { received: 'received', review: 'review', shortlisted: 'review', interview: 'interview', accepted: 'accepted', waitlist: 'waitlist', rejected: 'rejected' };
+  const SELF = C.self[PAGE];
+  const toSignin = () => { try { localStorage.removeItem('aisi:user'); sessionStorage.removeItem('aisin:account:tab'); } catch (e) {} window.__ACC_LAST = null; window.__accState = ''; location.replace('/signin?next=' + encodeURIComponent(SELF)); };
+
+  // the last view of /account, on this device only, for the person signed in (cleared on sign out). Dates are kept as numbers.
+  const SEEN = 'aisin:account:v1', SEEN_DAYS = 14; let docked = false;
+  const pack = o => JSON.stringify(o, function (k, v) { const r = this[k]; if (r instanceof Date) return { $d: r.getTime() }; if (r && typeof r.toDate === 'function') { try { return { $d: r.toDate().getTime() }; } catch (e) { return null; } } return v; });
+  const unpack = t => JSON.parse(t, (k, v) => v && typeof v === 'object' && typeof v.$d === 'number' && Object.keys(v).length === 1 ? new Date(v.$d) : v);
+  function readSeen(uid) { try { const o = unpack(localStorage.getItem(SEEN) || 'null'); return o && o.uid === uid && Date.now() - o.at < SEEN_DAYS * 864e5 ? o : null; } catch (e) { return null; } }
+  function saveSeen(uid, v) { try { localStorage.setItem(SEEN, pack({ uid, at: Date.now(), data: v.data, events: v.events })); } catch (e) {} }
+  // only https event pages, and covers only from Luma's own image hosts; anything else is dropped (security review, 15 Nov)
+  const SAFE_URL = /^https:\/\//i, SAFE_COVER = /^https:\/\/(images\.lumacdn\.com|lu\.ma)\//i;
+  const safeEvents = list => Array.isArray(list) ? list.filter(e => e && SAFE_URL.test(String(e.url || ''))).map(e => ({ ...e, cover: SAFE_COVER.test(String(e.cover || '')) ? e.cover : '' })) : list;
+  // the uid this tab signed in with (sign in, or an auth-checked load here); the only proof that lets the device copy paint early
+  const TAB_UID = 'aisin:account:tab';
+  const forgetSeen = () => { try { localStorage.removeItem(SEEN); sessionStorage.removeItem(TAB_UID); } catch (e) {} };
+  let lastDrawn = '';
+  async function draw(data, events, u) {
+    lastDrawn = pack({ data, events });
+    EVENTS = safeEvents(events);
+    const P = data.profile || {}, app = data.application && data.application.status !== 'withdrawn' ? data.application : null;
+    Object.assign(ME, { name: data.user.name || P.name || '', email: data.user.email || P.email || '', interests: Array.isArray(P.interests) ? P.interests : [],
+                        city: P.city || '', hub: P.hub || '', applied: !!app, optOut: P.emailOptOut === true, providers: data.user.providers || [] });
+    CNAME = (data.cohort && (data.cohort.name || data.cohort.title)) || '';   // 2.11: the cohort record's name, never one written here
+    const s = (app && STATE[app.status]) || 'none';
+    fillPerson((u && u.uid) || (window.__ACC_LAST && window.__ACC_LAST.uid) || '');
+    if (PAGE === 'today') { fillNear(s); fillNext(s); }
+    if (PAGE === 'application') { fillApp(s, app, data.cohort); if (app) drawAnswers(app.data || {}, data.cohort && data.cohort.form); }
+    if (PAGE === 'journey') fillJourney(s, app, data.cohort);
+    if (PAGE === 'settings') { fillEdit(); fillSettings();
+      // staff link: decided from the cached token before the page shows, so the rows below never drop. Only a link:
+      // the admin pages, the server and the rules still check the claims themselves.
+      try { const t = await u.getIdTokenResult(); $('#staff-row').hidden = !(t.claims.admin || t.claims.reviewer); } catch (e) {} }
+    H.dataset.state = s; window.__accState = s; window.__ACC_LAST = { uid: (u && u.uid) || (window.__ACC_LAST && window.__ACC_LAST.uid) || '', data, events };
+    if (!docked) { docked = true; startDock(); }
+  }
+  async function live() {
+    try { ACC = (await import('/firebase/firebase-account.js')).default; }
+    catch (e) { console.warn('[ACCOUNT] Firebase did not load', e); return toSignin(); }
+    const u = await ACC.ready(); if (!u) return toSignin();
+    window.__ACC_U = u; try { sessionStorage.setItem(TAB_UID, u.uid); sessionStorage.removeItem('aisin-signin-hop'); } catch (e) {}
+    if (u.emailVerified === false || u.verified === false) return location.replace('/signin?verify=1&next=' + encodeURIComponent(SELF));
+    // what is on screen already came from this person's last view (the tab before, or this device); someone else: start clean
+    if (shownUid && shownUid !== u.uid) { forgetSeen(); window.__ACC_LAST = null; lastDrawn = ''; H.dataset.state = 'loading'; }
+    const seen = readSeen(u.uid);
+    if (seen && !lastDrawn) { try { await draw(seen.data, seen.events, u); } catch (e) { console.warn('[ACCOUNT] saved view', e); } }
+    else if (lastDrawn && PAGE === 'settings') { try { const t = await u.getIdTokenResult(); const r = $('#staff-row'); if (r) r.hidden = !(t.claims.admin || t.claims.reviewer); } catch (e) {} }
+    const prevEvents = window.__ACC_LAST ? window.__ACC_LAST.events : seen ? seen.events : null;
+    const [d, ev] = await Promise.allSettled([ACC.load(), PAGE === 'today' ? loadEvents() : Promise.resolve(null)]);   // events only where they show
+    if (d.status === 'rejected' && d.reason?.code === 'auth/no-current-user') return toSignin();
+    const data = d.status === 'fulfilled' ? d.value : { user: { name: u.displayName || '', email: u.email || '', providers: [] }, profile: null, application: null, cohort: null };
+    // a failed or partial load never replaces a good view (it would say 'not applied' now and on later visits)
+    const broken = d.status === 'rejected' || !!(data.failed && (data.failed.profile || data.failed.application));
+    const fresh = { data, events: PAGE === 'today' && ev.status === 'fulfilled' ? ev.value : prevEvents };
+    if (data.failed && data.failed.denied) { forgetSeen(); window.__ACC_LAST = null; lastDrawn = ''; await draw(data, null, u); return watchOut(); }
+    if (broken && lastDrawn) return watchOut();
+    // only when something changed: the same blocks are filled again in place, so nothing moves
+    if (pack(fresh) !== lastDrawn) await draw(fresh.data, fresh.events, u);
+    if (!broken) saveSeen(u.uid, fresh);
+    watchOut();
+  }
+  function watchOut() {
+    // signed out elsewhere (another tab): leave (once per page, though the account script runs again on each tab switch)
+    if (window.__accWatch) return; window.__accWatch = true;
+    window.AUTH?.onUser?.(x => { const was = window.__ACC_LAST && window.__ACC_LAST.uid; if ((!x || (was && x.uid !== was)) && !window.__accLeaving) toSignin(); });
+  }
+  let leaving = false; window.__accLeaving = false;
+  let shownUid = '';
+  if (!MOCK) {
+    // the sidebar never blinks: the name from the header note (set at sign in) while the data loads
+    try { const n = JSON.parse(localStorage.getItem('aisi:user') || 'null'); if (n && n.name && !window.__ACC_LAST) { const w = $('.who'); if (w) { w.querySelector('b').textContent = n.name; drawFace(n.uid); } } } catch (e) {}
+    // the person's last view (this tab, else this device), drawn before Firebase answers; the live data replaces it only if it changed
+    const last = window.__ACC_LAST || (() => { try { const tabUid = sessionStorage.getItem(TAB_UID); if (!tabUid || !localStorage.getItem('aisi:user')) return null; const o = unpack(localStorage.getItem(SEEN) || 'null'); return o && o.uid === tabUid && Date.now() - o.at < SEEN_DAYS * 864e5 ? o : null; } catch (e) { return null; } })();
+    if (last && last.data) { shownUid = last.uid || ''; try { draw(last.data, last.events, window.__ACC_U); } catch (e) { console.warn('[ACCOUNT] kept view', e); } }
+  }
+  if (MOCK) {
+    Object.assign(ME, C.me);
+    drawFace('Kabir');   // the sample person's face (member/data.ts MOCK_FACE)
+    drawAnswers(C.sample, null);
+    if (PAGE === 'today') sampleDates();
+    if (PAGE === 'journey') { const fin = H.dataset.cert === '1'; drawWeeks(new Date(C.mockStart), 6, C.weeks.technical, fin); showCert(fin ? 'sample' : '', fin ? 'Issued 19 December · View, download and share it' : ''); }
+    fillSettings(); startDock();
+  } else live();
+
+  // account: edit, email, password, sign out, delete
+  $('#edit')?.addEventListener('click', () => { if (!MOCK) fillEdit(); open('dlg-edit'); });
+  $('#edit-form')?.addEventListener('submit', e => { e.preventDefault();
+    const name = $('#e-name').value.trim(), email = $('#e-email').value.trim();
+    const okE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    const err = (id, m) => { const f = $('#f-' + id), x = $('#' + id + '-err'); f.classList.toggle('invalid', !!m); x.hidden = !m; x.textContent = m; $('#' + id).setAttribute('aria-invalid', !!m); return !m; };
+    const a = err('e-name', name ? (name.length > 100 ? 'Keep your name under 100 characters.' : '') : 'Enter your name.'), b = err('e-email', !email ? 'Enter your email.' : okE ? '' : 'Check the email: it looks incomplete.');
+    if (!a) return $('#e-name').focus(); if (!b) return $('#e-email').focus();
+    const picked = $$('input[name=interest]:checked', e.target), city = $('#e-city').value;
+    busy(e.submitter, async () => {
+      alertIn('#edit-alert', '');
+      try { await API.save({ name, interests: picked.map(i => i.value), city, hub: C.hubsByCity[city] || '' }); }
+      catch (x) { console.warn('[ACCOUNT] save', x?.code); alertIn('#edit-alert', x?.code === 'auth/network-request-failed' ? 'You seem to be offline. Check your connection and try again.' : 'We could not save that. Try again.'); return; }
+      Object.assign(ME, { name, email: MOCK ? email : ME.email, interests: picked.map(i => i.value), city, hub: C.hubsByCity[city] || '' });
+      fillPerson();
+      $('#dlg-edit').close();
+    });
+  });
+  $('#opt-rem')?.addEventListener('change', async e => { const sw = e.currentTarget, on = sw.checked; sw.disabled = true; alertIn('#pref-alert', '');
+    try { await API.optOut(!on); ME.optOut = !on; }
+    catch (x) { console.warn('[ACCOUNT] email preference', x?.code); sw.checked = !on; alertIn('#pref-alert', 'We could not save that. Try again.'); }
+    finally { sw.disabled = false; } });
+  $('#pw-reset')?.addEventListener('click', e => busy(e.currentTarget, async () => {
+    try { await API.reset(); $('#pw-note').textContent = `A link to reset your password is on its way to ${ME.email}.`; }
+    catch (x) { $('#pw-note').textContent = 'We could not send the link. Try again in a minute.'; } }));
+  $('#signout')?.addEventListener('click', e => busy(e.currentTarget, async () => { leaving = true; window.__accLeaving = true; try { await API.signOut(); } catch (x) { console.warn('[ACCOUNT] sign out', x?.code); } location.href = '/signin'; }));
+  if ($('#dlg-del')) {
+    const delD = $('#dlg-del-d').textContent, delB = $('#del-yes').textContent;
+    $('#del').onclick = () => { const y = $('#del-yes'); $('#dlg-del-d').textContent = delD; y.textContent = delB; delete y.dataset.again; y.classList.add('btn-danger'); y.classList.remove('btn-primary'); alertIn('#del-alert', ''); open('dlg-del'); };
+    $('#del-yes').onclick = e => { const y = e.currentTarget;
+      if (y.dataset.again) return busy(y, async () => { leaving = true; window.__accLeaving = true; try { await API.signOut(); } catch (x) {} location.href = '/signin?next=' + encodeURIComponent('/account/settings'); });
+      busy(y, async () => {
+        alertIn('#del-alert', ''); leaving = true; window.__accLeaving = true;
+        try { await API.remove(); location.href = '/'; }
+        catch (x) { leaving = false; window.__accLeaving = false;
+          if (x?.code === 'auth/requires-recent-login') {
+            $('#dlg-del-d').textContent = 'For your safety, sign in again first. Then come back here to delete your account.';
+            y.textContent = 'Sign in again'; y.dataset.again = '1'; y.classList.remove('btn-danger'); y.classList.add('btn-primary');
+          } else alertIn('#del-alert', 'We could not delete your account. Try again.');
+        }
+      });
+    };
+  }
+
+  // ---------- the account is one page (owner, 24 Nov 2026): Today, Application, Journey and Account switch in place ----------
+  // The address changes (History API) and each address still loads on its own. The header and the sidebar stay; only the
+  // content crossfades. The next page and its scripts are fetched on hover or focus, so a click swaps at once.
+  if (!window.__accNav) { window.__accNav = true; (() => {
+    const ACC_PATH = /^\/account(?:\/(?:application|journey|settings))?\/?$/;
+    const got = new Map();
+    const fetchText = url => { if (!got.has(url)) got.set(url, fetch(url, { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).catch(e => { got.delete(url); throw e; })); return got.get(url); };
+    const parse = html => new DOMParser().parseFromString(html, 'text/html');
+    async function warm(url) {   // the page and its own scripts into the browser cache
+      try { const doc = parse(await fetchText(url)); doc.querySelectorAll('main#main script[src]').forEach(s => { const u = s.getAttribute('src'); if (!got.has(u)) got.set(u, fetch(u, { credentials: 'same-origin' }).then(r => r.text()).catch(() => '')); }); } catch (e) {}
+    }
+    const target = a => { if (!a || a.target || a.hasAttribute('download')) return null; let u; try { u = new URL(a.href, location.href); } catch (e) { return null; } return u.origin === location.origin && ACC_PATH.test(u.pathname) ? u : null; };
+    const hover = e => { const u = target(e.target.closest && e.target.closest('a[data-acc]')); if (u) warm(u.pathname + u.search); };
+    document.addEventListener('pointerover', hover, { passive: true }); document.addEventListener('focusin', hover);
+    // after the page settles, the other three as well (small, same site)
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 800));
+    idle(() => $$('a[data-acc]').forEach(a => { const u = target(a); if (u && u.pathname !== location.pathname) warm(u.pathname + u.search); }));
+    const runScript = s => new Promise(res => { const n = document.createElement('script'); for (const at of s.attributes) n.setAttribute(at.name, at.value);
+      if (s.src) { n.async = false; n.onload = n.onerror = () => res(); } else n.textContent = s.textContent;
+      document.getElementById('main').appendChild(n); if (!s.src) res(); });
+    let navSeq = 0;
+    async function go(url, push) {
+      const mine = ++navSeq;
+      let doc; try { doc = parse(await fetchText(url)); } catch (e) { location.href = url; return; }
+      if (mine !== navSeq) return;
+      const nm = doc.querySelector('main#main'), om = document.getElementById('main');
+      if (!nm || !om || !nm.querySelector('.acc') || !om.querySelector('.acc')) { location.href = url; return; }
+      const scripts = [...nm.querySelectorAll('script')]; scripts.forEach(s => s.remove());
+      await Promise.all(scripts.filter(s => s.getAttribute('src')).map(s => got.get(s.getAttribute('src')) || fetch(s.getAttribute('src')).catch(() => '')));
+      if (mine !== navSeq) return;
+      const path = new URL(url, location.href).pathname.replace(/\/$/, '') || '/account';
+      const swap = async () => {
+        const os = om.querySelector('.acc-side'), ns = nm.querySelector('.acc-side');
+        if (os && ns) {   // the sidebar stays: only its highlight moves
+          const pi = ns.querySelector('.pill') && ns.querySelector('.pill').dataset.i, op = os.querySelector('.pill'); if (op && pi != null) op.dataset.i = pi;
+          os.querySelectorAll('a[data-acc]').forEach(x => { if (new URL(x.href, location.href).pathname === path) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+          ns.replaceWith(os);
+        }
+        om.replaceChildren(...nm.childNodes);
+        if (doc.title) document.title = doc.title;
+        if (push) history.pushState({ acc: 1 }, '', url);
+        for (const s of scripts) await runScript(s);   // the page's own script fills it from the person's data at once
+        scrollTo(0, 0);
+      };
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (document.startViewTransition && !reduce) { const t = document.startViewTransition(swap); try { await t.updateCallbackDone; } catch (e) {} }
+      else await swap();
+      const h = om.querySelector('.acc-main h1, .acc-main .acc-sec h2'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+    document.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[data-acc]'), u = target(a); if (!u) return;
+      e.preventDefault();
+      if (u.pathname === location.pathname && u.search === location.search) return;
+      go(u.pathname + u.search, true);
+    });
+    addEventListener('popstate', () => { if (ACC_PATH.test(location.pathname)) go(location.pathname + location.search, false); });
+    history.replaceState({ acc: 1 }, '');
+  })(); }
+})();
+</script>

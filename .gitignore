@@ -1,0 +1,39 @@
+# dependencies and build output (npm ci, npm run build)
+node_modules/
+web/dist/
+web/public/
+web/.astro/
+web/src/astro/paraglide/
+dist/
+
+# secrets and local Firebase config: never in git (copy the .example files to recreate).
+# firebase/firebase-config.js IS committed: it is the public web config.
+.env*
+!.env.example
+*.local
+.secret.local
+.firebaserc
+firebase/.firebaserc
+*.pem
+*adminsdk*.json
+service-account*.json
+.firebase/
+
+# logs
+*.log
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+*.stackdump
+
+# test output, reports and coverage
+coverage/
+.c8_output/
+test-results/
+playwright-report/
+web/test/tools-cohort/reports/
+.stryker-tmp/
+
+# systems
+.DS_Store
+Thumbs.db

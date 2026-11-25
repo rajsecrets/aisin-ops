@@ -1,0 +1,14 @@
+---
+// AISIN Slides: /slides/join.html, the phone (web/src/astro/slides/join.client.js). A guest page: no Admin file, no
+// account; people join a room by its code.
+import AdminApple from '../../layouts/AdminApple.astro';
+import '../../forms/forms.css';
+---
+<AdminApple title="Join a room · AI Safety India" page="slides/join.html" active="apps" heading="Slides" base="../" who="guest" suite="forms" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+<div class="fx" id="fx"><noscript><p class="fx-noscript">Joining a room needs JavaScript.</p></noscript></div>
+<script>
+  import { boot } from '../../slides/join.client.js';
+  boot(document.getElementById('fx'));
+</script>
+</AdminApple>

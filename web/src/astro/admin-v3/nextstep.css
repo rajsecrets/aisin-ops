@@ -1,0 +1,22 @@
+/* The new Admin (v3): the links between the steps (nextstep.js). Docs: docs/build/ADMIN-V3-NEXTSTEP-PLAN.md.
+   Loaded by the pages that use it, after admin-v3.css; it adds to the shared styles and never changes them.
+   Grid: the line starts on the text line (card edge 48 + 12 = 60) and the page's own top (8 under the toolbar).
+   Three inks and crimson. Sizes 13 and 12, weights 400 and 500. Light only. */
+
+/* the small grey line: the reason, then the grey "Next: X" pill */
+.nx-line { --nx-grey: #515154; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: var(--ax-w-list); min-height: 28px; margin: 0 var(--ax-text, 12px) 16px; font-size: 14px; line-height: 20px; color: var(--nx-grey); }
+.ax-body .nx-line a.nx-pill { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 12px; border-radius: 999px; background: rgba(0, 0, 0, .05); color: #1D1D1F; font-weight: 500; text-decoration: none !important; white-space: nowrap; transition: background .16s cubic-bezier(.2, .8, .2, 1); }
+.ax-body .nx-line a.nx-pill:hover { color: #1D1D1F; background: rgba(0, 0, 0, .09); }
+.ax-body .nx-line a.nx-pill:active { background: rgba(0, 0, 0, .13); transition-duration: 0s; }
+.ax-body .nx-line a.nx-pill:focus-visible { outline: 2px solid #1D1D1F; outline-offset: 2px; }
+.nx-i { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.ax-body .nx-line a.nx-pill:hover .nx-i { transform: translateX(2px); }
+
+/* Applications: the line sits above the split, on the text line, with the split's own top line under it */
+.ap > .nx-line { margin: 8px 24px 8px 60px; }
+
+/* the one crimson toolbar button (Publish groups, Issue certificates): the same as Send letters and Shortlist */
+.nx-main.p-button { height: var(--ax-ctl, 36px); min-height: var(--ax-ctl, 36px); margin: 0 0 0 8px; padding: 0 16px; border-radius: 12px; font: 500 14px var(--f); white-space: nowrap; }
+.nx-main.p-button:disabled { background: rgba(0, 0, 0, .06); color: #6E6E73; }
+
+@media (prefers-reduced-motion: reduce) { .nx-pill, .nx-i { transition-duration: .01s; } }

@@ -1,0 +1,29 @@
+---
+/*
+ * Admin v2 > Cohorts > Import (task T11): bring a cohort's v1 applications into the new system. A component, so the
+ * page the coordinator adds (src/astro/pages/admin-v2/import.astro, see INTEGRATION-T11.md) wraps it in the AdminV2
+ * shell (T05) and passes the cohort the shell's switcher has chosen.
+ *
+ *   import.view.js     the markup, pure (tested: test/cohort-import-view.test.mjs)
+ *   import.client.js   the browser side: live calls to previewImport and runImport, or the ?mock=1 sample
+ *   import.css         the styles, brand tokens only
+ *   import.mock.json   the fictional sample (made with buildPlan, firebase/functions/src/cohort/import.js)
+ *
+ * The browser never writes: previewImport reads, runImport writes through the event log, and neither sends email.
+ * Review states: ?mock=1 &state=problems|ready|done|changed|busy|empty|loading &filter=... &confirm=1 &open=write,problems,people
+ */
+import './calm.css';
+import './import.css';
+import mock from './import.mock.json';
+
+interface Props {
+  cohortId?: string;
+}
+const { cohortId = '' } = Astro.props;
+const data = JSON.stringify(mock).replace(/</g, '\\u003c');
+---
+<div class="imp" id="imp-root" data-cohort={cohortId || undefined}></div>
+<script type="application/json" id="imp-data" set:html={data}></script>
+<script>
+  import './import.client.js';
+</script>

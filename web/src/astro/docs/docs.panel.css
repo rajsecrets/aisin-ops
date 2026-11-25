@@ -1,0 +1,85 @@
+/* AISIN Docs, the side panels and the Share dialog in the Admin look (docs/build/ADMIN-V3-DOCS-STEP10-PLAN.md). Loads after
+   docs.doc.css, which owns the aside (a 300 wide column, or a sheet from the bottom). Light only. Satoshi (the Admin sets it);
+   the one serif is the old version's text in History. Sizes 12 and 14 (16 in a field on a touch screen). Weights 400, 500, 700.
+   Spacing on 4px. Every class starts with dp-; suite- and is- are the frame's. Crimson is the one main button (suite.css),
+   nothing here sets it. Times are grey, except the date that is the title of a History row. The two widths are 1000 and 760. */
+
+.dp-panel { display: grid; gap: var(--ax-s2); font: 400 14px/20px var(--f); color: var(--ax-label); }
+.dp-panel :focus-visible, .dp-share :focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+
+/* ---------- the head: the heading at the text line, a quiet Close at the right ---------- */
+.dp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ax-s2); min-height: var(--suite-touch); margin: 0 var(--ax-pad) 0; }
+.dp-title { margin: 0; font: 700 14px/20px var(--f); }
+.dp-title:focus, .dp-title:focus-visible { outline: none; }
+.dp-textbtn { flex: none; box-sizing: border-box; min-height: var(--suite-touch); margin: 0; padding: 0 var(--ax-s2); border: 0; border-radius: var(--ax-s2); background: none; color: var(--ax-label); font: 500 14px/20px var(--f); cursor: pointer; }
+.dp-textbtn:hover { background: rgba(0, 0, 0, .05); }
+.dp-textbtn:disabled { color: var(--ax-label-2); cursor: default; background: none; }
+.dp-head .dp-textbtn { margin-right: calc(-1 * var(--ax-s2)); color: var(--ax-label-2); }
+.dp-none { margin: 0 var(--ax-pad); color: var(--ax-label-2); font: 400 14px/20px var(--f); }
+.dp-fold { justify-self: start; margin-left: var(--ax-s2); color: var(--ax-label-2); }
+
+/* ---------- comments: one white group for each thread ---------- */
+.dp-thread { box-sizing: border-box; display: grid; gap: var(--ax-s2); padding: var(--ax-s3) var(--ax-pad); border-radius: var(--ax-radius); background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04); cursor: default; }
+.dp-thread.is-active { box-shadow: inset 0 0 0 2px var(--ax-label); } /* inside the card: the column scrolls and would cut a ring outside it */
+.dp-thread.is-resolved { background: rgba(255, 255, 255, .6); }
+.dp-quote { margin: 0; color: var(--ax-label-2); font: 400 12px/16px var(--f); overflow-wrap: anywhere; }
+.dp-gone { margin: 0; color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+.dp-cm { display: grid; gap: 0; }
+.dp-cm + .dp-cm { padding-top: var(--ax-s2); border-top: .5px solid var(--ax-sep); }
+.dp-cm-h { display: flex; align-items: baseline; gap: var(--ax-s2); }
+.dp-cm-h b { font: 500 14px/20px var(--f); }
+.dp-time { color: var(--ax-label-2); font: 400 12px/16px var(--f); font-variant-numeric: tabular-nums; }
+.dp-cm-t { margin: 0; font: 400 14px/20px var(--f); overflow-wrap: anywhere; white-space: pre-wrap; }
+.dp-reply { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ax-s2); align-items: center; }
+.dp-field { box-sizing: border-box; width: 100%; min-height: var(--suite-touch); margin: 0; padding: 0 var(--ax-s3); border: 0; border-radius: calc(var(--suite-touch) / 2); background: rgba(0, 0, 0, .06); color: var(--ax-label); font: 400 14px/20px var(--f); box-shadow: none; -webkit-appearance: none; appearance: none; }
+.dp-field::placeholder { color: var(--ax-label-2); opacity: 1; }
+.dp-field:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dp-area { display: block; min-height: 80px; padding: var(--ax-s2) var(--ax-s3); border-radius: var(--ax-s2); resize: vertical; }
+.dp-acts { display: flex; align-items: center; gap: var(--ax-s2); }
+.dp-acts > .dp-textbtn:only-child { margin-left: calc(-1 * var(--ax-s2)); }
+.dp-new .dp-acts { padding-top: var(--ax-s1); }
+
+/* ---------- history: one white group of rows, the chosen one in quiet grey ---------- */
+.dp-group { overflow: hidden; border-radius: var(--ax-radius); background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04); }
+.dp-ver { box-sizing: border-box; display: grid; gap: 0; width: 100%; min-height: 56px; margin: 0; padding: var(--ax-row-pad) var(--ax-pad); border: 0; border-radius: 0; background: none; color: var(--ax-label); text-align: left; font: inherit; align-content: center; }
+.dp-ver + .dp-ver { border-top: .5px solid var(--ax-sep); }
+button.dp-ver { cursor: pointer; }
+button.dp-ver:hover { background: rgba(0, 0, 0, .03); }
+button.dp-ver[aria-pressed="true"] { background: rgba(0, 0, 0, .06); }
+.dp-ver:focus-visible { outline-offset: -2px; }
+.dp-when { font: 500 14px/20px var(--f); }
+.dp-line { color: var(--ax-label-2); font: 400 12px/16px var(--f); overflow-wrap: anywhere; }
+.dp-label { margin: var(--ax-s2) var(--ax-pad) 0; color: var(--ax-label-2); font: 500 12px/16px var(--f); }
+.dp-preview { display: grid; gap: var(--ax-s2); }
+.dp-preview-t { box-sizing: border-box; max-height: 240px; overflow: auto; padding: var(--ax-s3) var(--ax-pad); border-radius: var(--ax-radius); background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04); font: 400 14px/20px "Libre Baskerville", Georgia, serif; font-synthesis: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dp-preview-t.is-none { color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+.dp-block { width: 100%; margin-top: var(--ax-s2); }
+.dp-skel { height: 56px; border-radius: var(--ax-radius); background: #ECECEF; animation: suite-fade 2.4s ease-in-out infinite; }
+
+/* ---------- the Share dialog: title at the left, Done at the right, grouped lists, one quiet line for messages ---------- */
+.dp-share .suite-dialog-bar > b { text-align: left; }
+.dp-share .suite-dialog-body { background: var(--ax-bg); }
+.dp-share[open] { animation: dp-rise .26s cubic-bezier(.25, .1, .25, 1) both; }
+@keyframes dp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dp-msg { margin: 0 0 var(--ax-s3); color: var(--ax-label); font: 500 14px/20px var(--f); }
+.dp-msg[hidden] { display: none; }
+.dp-list { margin: 0 0 var(--ax-gap-card); padding: 0; list-style: none; overflow: hidden; border-radius: var(--ax-radius); background: #FFFFFF; }
+.dp-row { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ax-s2) var(--ax-s3); min-height: 56px; padding: var(--ax-row-pad) var(--ax-pad); }
+.dp-row + .dp-row { border-top: .5px solid var(--ax-sep); }
+.dp-row-t { flex: 1 1 160px; min-width: 0; display: grid; }
+.dp-row-t b { font: 500 14px/20px var(--f); overflow-wrap: anywhere; }
+.dp-word { color: var(--ax-label-2); font: 400 14px/20px var(--f); white-space: nowrap; }
+.dp-popup { box-sizing: border-box; min-height: var(--suite-touch); padding: 0 var(--ax-s3); border: 0; border-radius: var(--ax-s2); background: rgba(0, 0, 0, .06); color: var(--ax-label); font: 500 14px/20px var(--f); }
+.dp-seg { display: inline-flex; padding: 2px; border-radius: calc(var(--suite-touch) / 2 + 2px); background: rgba(0, 0, 0, .06); }
+.dp-seg button { box-sizing: border-box; min-height: calc(var(--suite-touch) - 4px); padding: 0 var(--ax-s3); border: 0; border-radius: calc(var(--suite-touch) / 2 - 2px); background: none; color: var(--ax-label); font: 500 14px/20px var(--f); cursor: pointer; }
+.dp-seg button[aria-pressed="true"] { background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 1px 2px rgba(0, 0, 0, .08); }
+.dp-seg button:disabled { cursor: default; }
+.dp-foot { display: flex; }
+.dp-foot .dp-textbtn { margin-left: calc(-1 * var(--ax-s2)); }
+
+@media (pointer: coarse) { .dp-field, .dp-popup { font-size: 16px; } }
+@media (max-width: 760px) {
+  .dp-share[open] { animation-name: dp-up; }
+}
+@keyframes dp-up { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dp-skel, .dp-share[open] { animation: none; } }

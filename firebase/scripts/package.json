@@ -1,0 +1,17 @@
+{
+  "name": "aisi-admin-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Run-locally admin scripts for AI Safety India (custom claims, CSV export). Not for the website.",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0"
+  },
+  "scripts": {
+    "claims": "node set-claims.mjs",
+    "export": "node export-csv.mjs",
+    "seed": "node seed-cohort.mjs"
+  }
+}

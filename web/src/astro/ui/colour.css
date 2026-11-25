@@ -1,0 +1,43 @@
+/* ---------- colour.js: the kit's colour picker (mockups/kit parts.css .k-col, approved in m17-setup round 2) ----------
+   Swatches in a row, Custom opens a small panel (square, hue bar, hex field), then the live check under it. Light only.
+   Steps of 4px. The focus ring is the Admin's one ring (2px ink outline); this file adds none of its own. */
+.pt-col { display: grid; gap: 12px; }
+.pt-col-sw { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pt-col-s { display: inline-flex; align-items: center; gap: 8px; height: 32px; min-width: 32px; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font: 500 14px var(--f); color: var(--ax-label); }
+.pt-col-s i { width: 28px; height: 28px; border-radius: 50%; background: var(--c, transparent); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .15s; }
+.pt-col-s[aria-checked="true"] i { outline-color: var(--ax-label); }
+.pt-col-s:focus-visible { border-radius: 999px; }
+.pt-col-cu { padding: 0 12px 0 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.pt-col-cu i { background: conic-gradient(from 0deg, #E5484D, #F2A43A, #E8D44D, #46A758, #3E9FD3, #6E56CF, #D6409F, #E5484D); }
+.pt-col-cu[aria-checked="true"] { box-shadow: inset 0 0 0 1px var(--ax-label); }
+.pt-col-cu[aria-checked="true"] i { background: var(--c, transparent); outline-color: transparent; }
+.pt-col-p { display: grid; gap: 12px; max-width: 320px; padding: 12px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 4px 16px rgba(0, 0, 0, .05); }
+.pt-col-p[hidden] { display: none; }
+.pt-col-sv { position: relative; height: 152px; border-radius: 8px; cursor: crosshair; touch-action: none; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--h, red)); }
+.pt-col-dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, .3); pointer-events: none; }
+.pt-col-hue { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 0; border-radius: 999px; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); cursor: pointer; }
+.pt-col-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .2); }
+.pt-col-hue::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.pt-col-hexrow { display: grid; grid-template-columns: auto 1fr 24px; gap: 8px; align-items: center; }
+.pt-col-hexrow label { font: 400 12px var(--f); color: var(--ax-label-2); }
+.pt-col .pt-col-x { height: 40px; font-weight: 500; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.pt-col-chip { width: 24px; height: 24px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.pt-col-err { margin: 0; font: 400 12px var(--f); color: #A62B2B; }
+.pt-col-err:empty { display: none; }
+.pt-col-out { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pt-col-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 8px; background: var(--c, #1d1d1f); color: #fff; font: 500 14px var(--f); }
+.pt-col-num { font: 400 12px var(--f); color: var(--ax-label-2); font-variant-numeric: tabular-nums; }
+.pt-col-warn { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-radius: 8px; background: #FBF4E6; font: 400 12px/16px var(--f); color: #5C4300; }
+.pt-col-fix { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 4px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); font: 500 12px var(--f); color: var(--ax-label); cursor: pointer; }
+.pt-col-fix i { width: 20px; height: 20px; border-radius: 50%; background: var(--c, transparent); }
+.pt-col[data-mode="tag"] .pt-col-s { height: 28px; min-width: 28px; }
+.pt-col[data-mode="tag"] .pt-col-s i { width: 24px; height: 24px; }
+.pt-col[data-mode="tag"] .pt-col-cu { padding: 0 12px 0 2px; }
+/* a Tonal pill from any colour (colour.js paintTonal sets the three values) */
+.pt-tag.pt-tone { background: var(--tb, #F0F0F0); color: var(--tf, #5B5B5B); --pt-bd: var(--tbd, #D1D1D1); }
+@media (max-width: 599px) { .pt-col-p { max-width: none; } .pt-col .pt-col-x { font-size: 16px; } }
+/* folded (mountColour folded: true): only the chosen colour, as a button that opens the set */
+.pt-col-fold .pt-col-s:not([aria-checked="true"]), .pt-col-fold .pt-col-p, .pt-col-fold .pt-col-out { display: none; }
+.pt-col-fold .pt-col-cu[aria-checked="true"] span { display: none; }
+.pt-col-fold .pt-col-cu[aria-checked="true"] { padding: 0; box-shadow: none; }

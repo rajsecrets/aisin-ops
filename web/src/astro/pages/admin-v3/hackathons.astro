@@ -1,0 +1,14 @@
+---
+// The new Admin (v3): /admin-v3/hackathons, which event needs me and what is the next step
+// (docs/build/ADMIN-V3-HACKATHONS-PLAN.md). The root element and its first words are here, so the page says something
+// before any script runs; admin-v3/hackathons.astro loads the styles and the code that draw into it.
+import AdminApple from '../../layouts/AdminApple.astro';
+import Hackathons from '../../admin-v3/hackathons.astro';
+---
+<AdminApple title="Hackathons · AI Safety India Admin" page="admin-v3/hackathons.html" active="hackathons" heading="Hackathons" base="../">
+  <div id="hackathons-v3" class="hk">
+    <div class="ax-inner hk-state" aria-busy="true"><h1 class="vh">Hackathons</h1><p class="ax-group ax-empty">Nothing here yet</p></div>
+    <noscript><p class="ax-empty">Hackathons needs JavaScript.</p></noscript>
+  </div>
+  <Hackathons />
+</AdminApple>

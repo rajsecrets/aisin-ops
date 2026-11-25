@@ -1,0 +1,100 @@
+/* The new Admin (v3), Impact, drawn from the approved mockup (mockups/impact/impact.src.html) on the grid
+   (docs/build/ADMIN-V3-GRID-PLAN.md). Loaded only on this page, after admin-v3.css and admin-v3-grid.css; it adds
+   to the shared grouped card and section label and never changes them.
+   Three inks (--ax-label, --ax-label-2, and #8A8A8F for marks that are not text), crimson on the one main button.
+   Text sizes: 14 body, 12 quiet, and the one large numeral (40). Weights 400, 500 and 700; 700 is the numeral alone.
+   Light only. The page is one 720 column, the text of every card on the text line (card edge + 12). */
+
+.ax-im { font-size: 14px; line-height: var(--ax-line); }
+.ax-im .nm { font-weight: 500; }
+.ax-im .q { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--ax-label-2); }
+.ax-im .ax-gh { font-size: 12px; }
+.ax-im .ax-group { overflow: hidden; }
+.ax-im-btn { margin-top: var(--ax-s3); min-height: 28px; }
+
+/* ---------- the toolbar: the period picker, then the one main button ---------- */
+.ax-im-bar { display: flex; align-items: center; gap: var(--ax-s2); min-width: 0; flex: none; margin-left: auto; }
+.ax-im-bar ~ .ax-tools { margin-left: 0; }
+.ax-im-perwrap { position: relative; }
+.ax-bar .ax-im-per.p-toolbar-btn { gap: var(--ax-s1); padding: 0 var(--ax-s2) 0 var(--ax-s3); font: 500 14px var(--f); color: var(--ax-label); white-space: nowrap; }
+.ax-bar .ax-im-per .ax-ic { width: var(--ax-chev); height: var(--ax-chev); stroke-width: 2; }
+.ax-bar .ax-im-main.p-button { flex: none; font: 500 14px var(--f); white-space: nowrap; }
+.ax-im-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + var(--ax-s2)); min-width: 168px; padding: var(--ax-s1); border-radius: var(--ax-s3); display: grid;
+  background: rgba(246, 246, 246, .96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 12px 36px rgba(0, 0, 0, .22);
+  transform-origin: top right; animation: ax-pop .16s var(--ax-ease, ease-out); }
+.ax-im-menu[hidden] { display: none; }
+.ax-im-menu button { display: flex; align-items: center; gap: var(--ax-s2); width: 100%; height: var(--ax-ctl); padding: 0 var(--ax-s3) 0 var(--ax-s2); border: 0; border-radius: var(--ax-s2); background: none;
+  font: 400 14px var(--f); color: var(--ax-label); text-align: left; white-space: nowrap; cursor: pointer; }
+.ax-im-menu button:hover, .ax-im-menu button:focus-visible { background: rgba(0, 0, 0, .07); outline: 0; }
+.ax-im-menu button .ax-ic { width: var(--ax-icon); height: var(--ax-icon); flex: none; stroke-width: 2; visibility: hidden; }
+.ax-im-menu button[aria-checked="true"] .ax-ic { visibility: visible; }
+/* a narrow window: the line beside the title gives way so the picker and the button keep their room */
+@container v2 (max-width: 560px) { .ax-bar:has(.ax-im-bar) .ax-sub { display: none; } }
+@container v2 (max-width: 560px) { .ax-im-hh, .ax-im-hr { grid-template-columns: minmax(0, 1fr) repeat(3, 48px); gap: 0 8px; } } /* the name keeps its words on a phone */
+
+/* ---------- the funnel: each step is a bar as long as its number; the last known step is the one that matters ---------- */
+.ax-im-fun { padding: var(--ax-s2) 0; }
+.ax-im-st { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l v" "t t"; align-items: end; gap: var(--ax-s2) var(--ax-s4); padding: var(--ax-s3) var(--ax-pad); }
+.ax-im-st .l { grid-area: l; display: flex; flex-direction: column; min-width: 0; }
+.ax-im-st .v { grid-area: v; font-weight: 500; text-align: right; }
+.ax-im-st .v.q { font-size: 14px; line-height: var(--ax-line); font-weight: 400; }
+.ax-im-st .t { grid-area: t; height: 16px; border-radius: var(--ax-s2); }
+.ax-im-st .t i { display: block; height: 100%; width: 0; border-radius: var(--ax-s2); background: var(--ax-label-3); transition: width .28s var(--ax-ease, ease-out), background-color .2s var(--ax-ease, ease-out); }
+.ax-im-st .t.none { border: 1.5px dashed var(--ax-label-3); }
+.ax-im-st .t.none i { width: 0 !important; }
+.ax-im-st.last .t i { background: var(--ax-label); }
+/* the one large numeral on the page: the last step that is known */
+.ax-im-st.last .v { font-size: 40px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
+
+/* ---------- where people are later: one bar split in parts, each part named under it ---------- */
+.ax-im-aft { padding: var(--ax-s2) 0; }
+.ax-im-al { padding: var(--ax-s3) var(--ax-pad); }
+.ax-im-al .top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ax-s3); flex-wrap: wrap; }
+.ax-im .seg, .ax-im .keys { display: grid; gap: 2px; }
+.ax-im .seg { margin: var(--ax-s2) 0; height: 16px; }
+.ax-im .seg i { display: block; border-radius: var(--ax-s1); background: var(--ax-label-3); }
+.ax-im .seg i:first-child { background: var(--ax-label); border-radius: var(--ax-s2) var(--ax-s1) var(--ax-s1) var(--ax-s2); }
+.ax-im .seg i:last-child { border-radius: var(--ax-s1) var(--ax-s2) var(--ax-s2) var(--ax-s1); }
+.ax-im .seg i:only-child { border-radius: var(--ax-s2); }
+.ax-im .seg i.o { background: var(--ax-group); box-shadow: inset 0 0 0 1.5px var(--ax-label-3); }
+.ax-im .seg.none { border: 1.5px dashed var(--ax-label-3); border-radius: var(--ax-s2); display: block; }
+.ax-im .keys > div { min-width: 0; padding-right: var(--ax-s2); }
+.ax-im .keys b { display: block; font-weight: 500; }
+.ax-im .keys span { display: block; font-size: 12px; line-height: 16px; color: var(--ax-label-2); }
+
+/* ---------- hackathons: three numbers in their own columns, a total line, a fold only past six rows ---------- */
+.ax-im-hh, .ax-im-hr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 72px); align-items: center; gap: 0 var(--ax-s2); padding: 0 var(--ax-pad); }
+.ax-im-hh { min-height: var(--ax-row-head); font-size: 12px; line-height: 16px; color: var(--ax-label-2); }
+.ax-im-hh span:not(:first-child), .ax-im-hr .c { text-align: right; }
+.ax-im-hr .c { font-variant-numeric: normal; font-weight: 500; }
+.ax-im-hr { min-height: var(--ax-row-2); padding-top: var(--ax-row-pad); padding-bottom: var(--ax-row-pad); box-shadow: inset 0 1px 0 var(--ax-sep); }
+.ax-im-hh + .ax-im-hr { box-shadow: none; }
+.ax-im-hr.tot { min-height: var(--ax-row-1); }
+.ax-im-hr .w { display: flex; flex-direction: column; min-width: 0; }
+.ax-im-hr .w > span { min-width: 0; overflow-wrap: anywhere; } /* a long name wraps inside its column on a phone */
+.ax-im-hr .no { grid-column: 2 / -1; text-align: right; }
+.ax-im-hr.tot .nm { font-weight: 500; }
+.ax-im-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease-out; }
+.ax-im-fold.open { grid-template-rows: 1fr; }
+.ax-im-fold > div { overflow: hidden; min-height: 0; }
+.ax-im-fold:not(.open) .ax-im-hr { visibility: hidden; }
+.ax-im-all { display: flex; align-items: center; width: 100%; min-height: var(--ax-row-1); padding: 0 var(--ax-pad); border: 0; background: none; box-shadow: inset 0 1px 0 var(--ax-sep);
+  font: 500 14px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; transition: background .16s var(--ax-ease, ease-out); }
+.ax-im-all:hover { background: #FAFAFB; }
+.ax-im-all:active { background: rgba(0, 0, 0, .06); }
+.ax-im-all:focus-visible, .ax-im-menu button:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+
+.ax-im .fade { animation: ax-im-fade .2s ease; }
+@keyframes ax-im-fade { from { opacity: 0; } }
+
+/* ---------- the toast: stays until a click elsewhere, never on a timer ---------- */
+.ax-im-toast { position: fixed; z-index: 30; left: 50%; bottom: var(--ax-s6); display: flex; align-items: center; padding: 0 var(--ax-s4); min-height: 44px; max-width: calc(100% - 32px); border-radius: var(--ax-s3);
+  background: var(--ax-label); color: #fff; font: 400 14px/20px var(--f); box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+  opacity: 0; transform: translate(-50%, var(--ax-s3)); visibility: hidden; transition: opacity .18s ease-in, transform .18s ease-in, visibility 0s .18s; }
+.ax-im-toast.on { opacity: 1; transform: translate(-50%, 0); visibility: visible; transition: opacity .26s var(--ax-ease, ease-out), transform .26s var(--ax-ease, ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ax-im-menu, .ax-im .fade { animation: none; }
+  .ax-im-st .t i, .ax-im-fold, .ax-im-toast { transition-duration: .01s; }
+}
+.ax-im .ax-im-hk > .ax-empty { font: 400 14px/var(--ax-line) var(--f); }

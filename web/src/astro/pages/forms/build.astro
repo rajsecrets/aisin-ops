@@ -1,0 +1,13 @@
+---
+// AISIN Forms: /forms/build.html (web/src/astro/forms/builder.client.js; approved design mockups/aisin-suite/v3/mix/screens/forms-*.html).
+import AdminApple from '../../layouts/AdminApple.astro';
+import '../../forms/forms.css';
+---
+<AdminApple title="Edit form · AI Safety India" page="forms/build.html" active="apps" heading="Forms" base="../" who="either" suite="forms" back="/forms/" teamBack="/forms/" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+<div class="fx" id="fx"><noscript><p class="fx-noscript">The form builder needs JavaScript.</p></noscript></div>
+<script>
+  import { boot } from '../../forms/builder.client.js';
+  boot(document.getElementById('fx'));
+</script>
+</AdminApple>

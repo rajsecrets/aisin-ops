@@ -1,0 +1,211 @@
+{
+ "version": 0,
+ "sections": [
+  {
+   "id": "path",
+   "title": "Choose your path",
+   "description": "How you want to take part, and what you want to study."
+  },
+  {
+   "id": "about",
+   "title": "About you",
+   "description": "So we can place you in a group that fits."
+  },
+  {
+   "id": "work",
+   "title": "Show your work",
+   "description": "Short and specific reads best. Write your own answers."
+  },
+  {
+   "id": "why",
+   "title": "Why now",
+   "description": "The last questions before you review."
+  },
+  {
+   "id": "submit",
+   "title": "Review and submit",
+   "description": "Check your answers. You cannot change them after you submit."
+  }
+ ],
+ "questions": [
+  {
+   "id": "applyingAs",
+   "section": "path",
+   "type": "single",
+   "label": "Apply as",
+   "help": "",
+   "required": true,
+   "options": [
+    "Participant",
+    "Facilitator"
+   ]
+  },
+  {
+   "id": "trackInterest",
+   "section": "path",
+   "type": "single",
+   "label": "Which track interests you most?",
+   "help": "Choose one. Not sure yet is a fine answer.",
+   "required": true,
+   "options": [
+    "Technical AI Safety",
+    "AI Governance",
+    "Not sure yet"
+   ]
+  },
+  {
+   "id": "name",
+   "section": "about",
+   "type": "short",
+   "label": "Full name",
+   "help": "",
+   "required": true,
+   "maxChars": 100,
+   "prefill": "name"
+  },
+  {
+   "id": "email",
+   "section": "about",
+   "type": "email",
+   "label": "Email",
+   "help": "From your account.",
+   "required": true,
+   "prefill": "email"
+  },
+  {
+   "id": "role_affiliation",
+   "section": "about",
+   "type": "short",
+   "label": "Current role or affiliation",
+   "help": "College, research group or employer.",
+   "required": true,
+   "maxChars": 200
+  },
+  {
+   "id": "careerStage",
+   "section": "about",
+   "type": "single",
+   "label": "Career stage",
+   "help": "",
+   "required": true,
+   "options": [
+    "Student (Undergrad or Masters)",
+    "Early Career (0-3 Years)",
+    "Mid Career (3-8 Years)",
+    "Career Switcher / Independent Researcher"
+   ]
+  },
+  {
+   "id": "linkedinUrl",
+   "section": "about",
+   "type": "link",
+   "label": "LinkedIn or portfolio link",
+   "help": "LinkedIn preferred. GitHub, a personal site or a public CV also work.",
+   "required": true,
+   "maxChars": 300
+  },
+  {
+   "id": "location",
+   "section": "about",
+   "type": "short",
+   "label": "City, state and country",
+   "help": "For time zones and meetups near you.",
+   "required": true,
+   "maxChars": 150
+  },
+  {
+   "id": "backgroundMatch",
+   "section": "work",
+   "type": "single",
+   "label": "Closest match to your background",
+   "help": "",
+   "required": true,
+   "options": [
+    "Technical / ML / Engineering",
+    "Policy / Law / Governance",
+    "Other"
+   ]
+  },
+  {
+   "id": "priorWork",
+   "section": "work",
+   "type": "long",
+   "label": "What have you already done in AI safety?",
+   "help": "Courses, papers you read closely, projects, posts, events you ran or attended.",
+   "required": true,
+   "maxWords": 120
+  },
+  {
+   "id": "proudOf",
+   "section": "work",
+   "type": "long",
+   "label": "One thing you built, wrote or organised that you are proud of",
+   "help": "Any field, not only AI safety. We want to see that you finish things.",
+   "required": true,
+   "maxWords": 120
+  },
+  {
+   "id": "whyNow",
+   "section": "why",
+   "type": "long",
+   "label": "Why does this programme matter to you right now?",
+   "help": "3 to 5 short lines. Your reasoning, not a mission statement.",
+   "required": true,
+   "maxWords": 120
+  },
+  {
+   "id": "referralSource",
+   "section": "why",
+   "type": "short",
+   "label": "Where did you hear about this programme?",
+   "help": "Be specific: a LinkedIn post by someone, a professor, a group chat.",
+   "required": true,
+   "maxChars": 300
+  },
+  {
+   "id": "nomineeName",
+   "section": "why",
+   "type": "short",
+   "label": "Nominate someone: their name",
+   "help": "Optional. We will send them an invitation.",
+   "required": false,
+   "maxChars": 100
+  },
+  {
+   "id": "nomineeEmail",
+   "section": "why",
+   "type": "email",
+   "label": "Nominate someone: their email",
+   "help": "",
+   "required": false
+  },
+  {
+   "id": "partnerShareConsent",
+   "section": "submit",
+   "type": "single",
+   "label": "Can we share your application with partner organisations, for research or fellowship opportunities?",
+   "help": "",
+   "required": true,
+   "options": [
+    "Yes, you can share it",
+    "No, keep it with AI Safety India"
+   ]
+  },
+  {
+   "id": "updatesConsent",
+   "section": "submit",
+   "type": "checkbox",
+   "label": "Keep me updated on reading sessions, talks and events.",
+   "help": "",
+   "required": false
+  },
+  {
+   "id": "ageConfirmed",
+   "section": "submit",
+   "type": "checkbox",
+   "label": "I confirm I am 18 or older.",
+   "help": "",
+   "required": true
+  }
+ ]
+}

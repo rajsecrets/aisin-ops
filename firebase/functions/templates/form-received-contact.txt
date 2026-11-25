@@ -1,0 +1,15 @@
+Message received.
+
+Thank you{{{name_comma}}}. Your message is with us.
+
+What happens next
+1. We read it. Every message, by a person.
+2. We reply. By email, within 12 hours.
+3. We point you on. To the right event, programme or person.
+
+Want to add something? Reply to this email.
+
+Reference {{{ref}}}
+
+You’re getting this because you wrote to us on aisafetyindia.org.
+Questions? Write to contact@aisafetyindia.org.

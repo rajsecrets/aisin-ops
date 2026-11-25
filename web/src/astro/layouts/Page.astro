@@ -1,0 +1,65 @@
+---
+// A content page: Base plus the shared shell, in build.assemble()'s order: skip link, icon sprite, header,
+// <main id="main"> (the page), footer, the phone tab bar and sheets, then site.js. Props are Base's, plus:
+//   page: this page's file (about.html, hiring/video-editor.html): marks its tab and its row in the tab sheets
+//   current: the header link to mark aria-current="page" (most pages pass their own file; some pass nothing)
+//   reverse: the reverse logo symbol (the dark header of type A pages)
+//   en, hi: the language switch targets (en defaults to this page's own root-absolute address)
+//   tab: override the tab from lib/links.ts TABS
+//   fonts: 'self' for self-hosted fonts (Base.astro; the styleguide only for now)
+//   ld: false for no JSON-LD block (Base.astro; the Hindi pages)
+//   account: the signed-in pages' header (Header.astro: the ?mock=1 sample name, "Your account" in the phone sheet)
+//   site: an app page (the member pages): the header, footer and tab bar link the website by its full address, and
+//   /site-links.js points them at the website of the host the page is on
+//   lang 'hi' also puts the shell (skip link, header, footer, tab bar) in Hindi where it has Hindi (messages/hi.json)
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import SkipLink from '../components/SkipLink.astro';
+import Sprite from '../components/Sprite.astro';
+import TabBar from '../components/TabBar.astro';
+import { msg } from '../lib/i18n';
+import type { Base as BasePath, Tab } from '../lib/links';
+import type { Alternates, Share } from '../lib/share';
+import Base from './Base.astro';
+
+export interface Props {
+  page: string;
+  title: string;
+  description: string;
+  share: Share | string;
+  lang?: 'en' | 'hi';
+  base?: BasePath;
+  style?: string;
+  alternates?: Alternates;
+  bodyClass?: string;
+  current?: string;
+  reverse?: boolean;
+  en?: string;
+  hi?: string;
+  tab?: Tab;
+  fonts?: 'hosted' | 'self';
+  ld?: boolean;
+  account?: string;
+  site?: boolean;
+}
+const { page, current, reverse, tab, base = '', lang = 'en', account, site = false, ...rest } = Astro.props;
+// the page's own address, as the language switch writes it (tools/hindi.py: "/" + url_path(page))
+const name = page.replace(/\.html$/, '');
+const own = name === 'index' ? '/' : name.includes('/') || name === 'account' ? `/${name}` : `/${page}`;
+const en = Astro.props.en ?? own;
+const hi = Astro.props.hi ?? rest.alternates?.hi ?? '/hi/';
+---
+<Base {...rest} base={base} lang={lang}><Fragment slot="ld"><slot name="ld" /></Fragment><slot name="head" slot="head" /><SkipLink label={msg('shell_skip', lang)} />
+<Sprite />
+
+<Header current={current} base={base} reverse={reverse} lang={lang} account={account} site={site} />
+
+<main id="main">
+<slot />
+</main>
+
+<Footer base={base} en={en} hi={hi} lang={lang} site={site} />
+<TabBar current={page} tab={tab} base={base} lang={lang} site={site} />{site && <script is:inline type="module" src="/site-links.js"></script>}
+
+
+<script is:inline src={`${base}site.js`}></script></Base>

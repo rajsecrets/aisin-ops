@@ -1,0 +1,163 @@
+/* AISIN Forms, the shared look (docs/build/ADMIN-V3-FORMS-PLAN.md). The Admin look: always light, Satoshi only, three inks
+   and one accent, spacing in steps of 4, rows 44 and 56, sizes 12, 14, 16, 17 and 24, weights 400, 500 and 700.
+   Every class starts with fx- (brand.css has bare .btn, .empty, .input and others that must not leak in).
+   Two named widths: 760 is the phone (written again in fx.frame.js as PHONE), and 1040 is the main area where the question
+   settings become a column (fx.frame.js, PANEL; the CSS reads data-panel, never the number).
+   Today a page of Forms is wrapped by Bare and this file draws its own 52px toolbar. In the Admin frame (the later step) the
+   page puts its tools in the Admin toolbar and the frame draws the rest. */
+
+.fx, #v2-topr {
+  --f: "Satoshi", -apple-system, BlinkMacSystemFont, sans-serif;
+  --fx-ink: #1D1D1F; --fx-grey: #515154; --fx-faint: #8A8A8F; --fx-red: #9B1C2E;
+  --fx-bg: #F5F5F7; --fx-card: #FFFFFF; --fx-fill: #ECECEF; --fx-cream: #F7F5F0;
+  /* the one serif in Forms: the Live card's form title on the home (owner, 24 Nov 2026, mockups/m10-forms) */
+  --fx-serif: var(--serif, "Libre Baskerville", Georgia, serif);
+  --fx-hair: rgba(60, 60, 67, .12);
+  --fx-touch: 36px;
+}
+.fx {
+  color-scheme: light;
+  box-sizing: border-box;
+  color: var(--fx-ink);
+  font: 400 14px/20px var(--f);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) { .fx, #v2-topr { --fx-touch: 44px; } }
+:where(.fx, #v2-topr) :where(*, *::before, *::after) { box-sizing: border-box; }
+:where(.fx, #v2-topr) :where(h1, h2, h3, p, ul, ol, fieldset) { margin: 0; padding: 0; border: 0; }
+:where(.fx, #v2-topr) :where(ul, ol) { list-style: none; }
+:where(.fx, #v2-topr) :where(h1, h2, h3) { font-family: var(--f); font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+:where(.fx, #v2-topr) :where(a) { color: inherit; text-decoration: none; }
+:where(.fx, #v2-topr) :where(button, input, textarea, select) { font: inherit; color: inherit; letter-spacing: 0; }
+:where(.fx, #v2-topr) :where(button) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fx :focus-visible { outline: 2px solid var(--fx-ink); outline-offset: 2px; }
+.fx .fx-group :focus-visible { outline-offset: -2px; }
+.fx .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body:has(.fx:not(.fx-in-frame)) { margin: 0; background: #F5F5F7; }
+
+/* ---------- the page: the Admin's lines (card edge 48, right gutter 24, 8 under the toolbar) ---------- */
+.fx:not(.fx-in-frame) { min-height: 100vh; background: var(--fx-bg); }
+.fx-main { display: block; padding: 8px 24px 24px 48px; }
+.fx-in-frame .fx-main { padding: 0; }
+.fx-col { max-width: 720px; }
+/* Balance (M1, approved): every Forms column is centred in the page area like the rest of the Admin, never pinned left */
+.fx-col, .fx-empty, .fx-skel { margin-inline: auto; }
+
+/* ---------- the toolbar, drawn here only when the Admin toolbar is not there ---------- */
+.fx-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 24px 0 16px; background: var(--fx-bg); }
+.fx-back, .fx-ib { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .06); color: var(--fx-ink); }
+.fx-back:hover, .fx-ib:hover { background: rgba(0, 0, 0, .09); }
+.fx-slot { flex: none; width: 36px; height: 36px; }
+.fx-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 17px/24px var(--f); }
+.fx-tools { display: flex; align-items: center; flex: none; gap: 8px; margin-left: auto; }
+.fx-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* inside the Admin frame the title may give way to the tools, and shows an ellipsis */
+html.fx-framed .ax-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* one title per screen (declutter 25 Nov): the page holds its own title; the toolbar shows one only when the page asks (mountBar titled: answers, the deck) */
+body:has(.fx) .ax-title:not(.fx-titled) { display: none; }
+html.fx-framed .ax-bar { position: relative; z-index: 30; min-width: 0; } /* the tools' menu opens over the page */
+
+/* ---------- buttons ---------- */
+.fx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: var(--fx-touch); padding: 0 16px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .06); color: var(--fx-ink); font: 500 14px/20px var(--f); white-space: nowrap; }
+.fx-btn:hover { background: rgba(0, 0, 0, .09); }
+.fx-btn.is-main, .fx-btn.is-main:hover { background: var(--fx-red); color: #FFFFFF; }
+.fx-btn.is-plain { background: none; padding: 0 12px; }
+.fx-btn.is-plain:hover { background: rgba(0, 0, 0, .05); }
+.fx-btn.is-loading { opacity: .55; pointer-events: none; }
+.fx-btn[disabled] { opacity: .4; pointer-events: none; }
+.fx-bar .fx-btn, .fx-tools .fx-btn, .fx-tools .fx-seg { min-height: 36px; }
+
+/* ---------- the segmented control (Questions and Answers) ---------- */
+.fx-seg { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(0, 0, 0, .06); white-space: nowrap; }
+.fx-seg a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border-radius: 8px; color: var(--fx-ink); font: 500 14px/20px var(--f); }
+.fx-seg a[aria-current="page"] { background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); }
+.fx-seg a:not([aria-current]):hover { background: rgba(0, 0, 0, .05); }
+.fx-seg b { font-weight: 400; color: var(--fx-grey); }
+
+/* ---------- the more menu ---------- */
+.fx-more { position: relative; flex: none; }
+.fx-menu { position: absolute; z-index: 40; top: calc(100% + 4px); right: 0; min-width: 224px; padding: 4px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 32px rgba(0, 0, 0, .18); }
+.fx-menu[hidden] { display: none; }
+.fx-mi { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: var(--fx-touch); padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--fx-ink); font: 400 14px/20px var(--f); text-align: left; }
+.fx-mi:hover { background: var(--fx-fill); }
+.fx-mi .fx-ic { color: var(--fx-grey); }
+
+/* ---------- groups and rows ---------- */
+.fx-label { margin: 28px 12px 8px; font: 500 12px/16px var(--f); color: var(--fx-grey); }
+.fx-group { overflow: hidden; border-radius: 12px; background: var(--fx-card); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07); }
+.fx-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; background: none; color: var(--fx-ink); font: 400 14px/20px var(--f); text-align: left; }
+.fx-row + .fx-row::before { content: ""; position: absolute; left: 12px; right: 0; top: 0; height: .5px; background: var(--fx-hair); }
+.fx-row:is(a, button):hover { background: rgba(0, 0, 0, .03); }
+.fx-rt { flex: 1; min-width: 0; }
+.fx-rt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.fx-q { display: block; color: var(--fx-grey); font: 400 12px/16px var(--f); }
+.fx-end { display: flex; align-items: center; flex: none; gap: 8px; margin-left: auto; color: var(--fx-grey); }
+.fx-end .fx-ic { width: 12px; height: 12px; color: var(--fx-faint); }
+.fx-note { margin: 8px 12px 0; color: var(--fx-grey); font: 400 12px/16px var(--f); }
+.fx-err { margin: 8px 12px 0; color: var(--fx-red); font: 400 12px/16px var(--f); }
+.fx-err[hidden] { display: none; }
+
+/* a plain field inside a row or on the page */
+.fx-in { flex: 1; min-width: 0; width: 100%; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--fx-ink); font: 400 14px/20px var(--f); resize: none; }
+.fx-in::placeholder { color: var(--fx-grey); opacity: 1; }
+.fx-in:focus-visible { outline: 2px solid var(--fx-ink); outline-offset: 2px; }
+.fx-in.fx-pick { height: auto; min-height: 20px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.fx-row > .fx-lbl { flex: 1; min-width: 0; }
+.fx-lbl small { display: block; color: var(--fx-grey); font: 400 12px/16px var(--f); }
+
+/* the on and off switch: ink when on, never crimson */
+.fx-switch { position: relative; display: inline-block; flex: none; width: 40px; height: 24px; }
+.fx-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fx-switch i { position: absolute; inset: 0; border-radius: 12px; background: var(--fx-faint); transition: background .2s ease-out; pointer-events: none; }
+.fx-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .2s ease-out; }
+.fx-switch input:checked + i { background: var(--fx-ink); }
+.fx-switch input:checked + i::after { transform: translateX(16px); }
+.fx-switch input:disabled { cursor: default; }
+.fx-switch input:disabled + i { opacity: .4; }
+.fx-switch input:focus-visible + i { outline: 2px solid var(--fx-ink); outline-offset: 2px; }
+
+/* the marks: round for one, square for many, a chevron for a pop-up list; crimson only when chosen */
+.fx-mark { position: relative; display: inline-block; flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fx-faint); }
+.fx-mark.is-sq, .fx-mark.is-chev { border-radius: 8px; }
+.fx-mark.is-chev::after { content: ""; position: absolute; left: 6px; top: 5px; width: 6px; height: 6px; border-right: 1.5px solid var(--fx-faint); border-bottom: 1.5px solid var(--fx-faint); transform: rotate(45deg); }
+.fx-mark.on { background: var(--fx-red); box-shadow: none; }
+.fx-mark.on::after { content: ""; position: absolute; left: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF; }
+.fx-mark.on.is-sq::after { left: 7px; top: 3px; width: 6px; height: 10px; border-radius: 0; background: none; border-right: 2px solid #FFFFFF; border-bottom: 2px solid #FFFFFF; transform: rotate(45deg); }
+
+/* ---------- the empty state: a title, one quiet line, one button where there is a next step ---------- */
+.fx-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 720px; padding: 32px 0; }
+.fx-empty h1 { font: 700 24px/32px var(--f); letter-spacing: -.01em; }
+.fx-empty h1:focus { outline: none; }
+.fx-empty p { color: var(--fx-grey); font: 400 14px/20px var(--f); }
+.fx-empty .fx-btn { margin-top: 8px; }
+
+/* ---------- the skeleton: grey rows in the shape of the list, in the same place ---------- */
+.fx-skel { display: flex; flex-direction: column; gap: 8px; max-width: 720px; }
+.fx-skel i { display: block; height: 44px; border-radius: 12px; background: var(--fx-fill); animation: fx-fade 2.4s ease-in-out infinite; }
+.fx-skel i:nth-child(2) { width: 75%; }
+.fx-skel i:nth-child(3) { width: 50%; }
+@keyframes fx-fade { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+/* ---------- the toast: bottom centre, white on ink ---------- */
+.fx-toast { position: fixed; z-index: 60; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: min(480px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 12px; background: var(--fx-ink); color: #FFFFFF; font: 400 14px/20px var(--f); transform: translateX(-50%); box-shadow: 0 8px 28px rgba(0, 0, 0, .22); animation: fx-in .2s ease-out both; }
+.fx-toast[hidden] { display: none; }
+@keyframes fx-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- the dialog: a flat white sheet, Cancel at the left, one verb at the right (showModal) ---------- */
+.fx-dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 64px); padding: 0; border: 0; border-radius: 12px; background: #FFFFFF; color: var(--fx-ink); font: 400 14px/20px var(--f); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 24px 64px rgba(0, 0, 0, .22); overflow: auto; }
+.fx-dialog::backdrop { background: rgba(0, 0, 0, .25); }
+.fx-dbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: .5px solid var(--fx-hair); }
+.fx-dbar > b { flex: 1; min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.fx-dbody { padding: 16px; background: var(--fx-bg); }
+.fx-dbody > .fx-label:first-child { margin-top: 0; }
+.fx-alert { padding: 16px; }
+.fx-alert h2 { font-size: 14px; }
+.fx-alert p { margin-top: 4px; color: var(--fx-grey); }
+.fx-alert .fx-dbar { margin: 16px -16px -16px; border-top: .5px solid var(--fx-hair); border-bottom: 0; }
+@media (max-width: 760px) {
+  .fx-dialog { width: 100%; max-width: none; margin: auto 0 0; border-radius: 12px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (prefers-reduced-motion: reduce) { .fx-skel i, .fx-toast { animation: none; } .fx-switch i, .fx-switch i::after { transition: none; } }
+.fx-noscript { padding: 24px; }

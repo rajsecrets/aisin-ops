@@ -1,0 +1,11 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{substitute}}} leads {{{session_label_lower}}}{{{name_comma}}}.
+
+{{#if facilitator}}{{{facilitator}}}{{else}}The usual leader{{/if}} cannot make {{{group_name}}}, {{{when}}}, so {{{substitute}}} will lead it. The time and the Meet link stay the same.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

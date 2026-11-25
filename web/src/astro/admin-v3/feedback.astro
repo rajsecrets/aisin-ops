@@ -1,0 +1,88 @@
+---
+/*
+ * The new Admin (v3), Feedback: M8 (owner approved 24 Nov 2026): one line, the score strips (one row per class, a click
+ * shows its words), what people said (right click to copy). Same data, taps and review states as admin v2 Feedback
+ * (admin-v2/feedback.client.js); only the drawing differs (admin-v3/feedback.view.js, ./feedback.css, parts/).
+ */
+import './parts/parts.css';
+import './feedback.css';
+import './nextstep.css'; // the Next line
+---
+<div id="feedback" class="ax-fb-root" data-auth="/firebase/firebase-auth.js" data-region="asia-south1">
+  <section class="fb-view ax-inner ax-fb" data-v="main" aria-busy="true"><h1 class="vh">Feedback</h1><p class="ax-fb-lead">Loading the answers</p></section>
+  <noscript><p class="ax-empty">Feedback needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from '../admin-v2/feedback.client.js';
+  import { allowed, waitShell } from '../admin-v2/inbox.kit.js';
+  import { gateHtml, needPower } from './plain.js';
+  import * as views from './feedback.view.js';
+  import { bindMenu, openMenu } from './parts/ctx.js';
+  import { showToast } from './parts/toast.js';
+
+  // the powers of the sidebar's Feedback row (admin-v2/shell.js PAGES: feedback). Without one, a plain line and the
+  // page is never built or fetched; the cohort switch gives the page again (or takes it away) the same way.
+  const POWERS = ['feedback', 'reports', 'attendance'];
+  const page = document.getElementById('feedback');
+  waitShell().then((shell) => {
+    const may = () => allowed(window.aisinShell || shell, POWERS);
+    const ok = may();
+    document.addEventListener('v2:cohort', () => may() !== ok && location.reload());
+    if (!ok) {
+      if (page) page.innerHTML = gateHtml('Feedback', needPower('Feedback'));
+      return;
+    }
+    boot({ esc, views });
+  });
+
+  // right click a comment: copy its words (actions live in the menu, never as buttons on every row)
+  if (page) {
+    bindMenu(page, '[data-fbq]', () => [{ key: 'copy', label: 'Copy text' }], async (k, t) => {
+      const text = t.querySelector('p')?.textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied the comment');
+      } catch {
+        showToast('Could not copy. Select the words and copy them yourself.');
+      }
+    });
+    // right click a week: read what everyone wrote that week (the same as a click), or copy its score as words
+    bindMenu(page, '[data-ctx="week"]', (t) => [{ key: 'read', label: 'Read the comments' }, ...(t.classList.contains('later') ? [] : [{ key: 'copy', label: 'Copy the score' }])], async (k, t) => {
+      if (k === 'read') return t.click();
+      if (k === 'copy') {
+        try {
+          await navigator.clipboard.writeText(t.getAttribute('aria-label') || '');
+          showToast('Copied the score');
+        } catch {
+          showToast('Could not copy. Select the words and copy them yourself.');
+        }
+      }
+    });
+  }
+
+  // the group filter lives in the frame's toolbar, outside the page: its taps go to the client as the same data-group
+  // tap inside the page (admin-v2/feedback.client.js listens on the page)
+  const root = document.getElementById('feedback');
+  document.addEventListener('click', (e) => {
+    // the phone capsule: the same groups as a menu; a pick taps the group's own button
+    const pick = e.target instanceof Element ? e.target.closest('#ax-sub [data-fbpick]') : null;
+    if (pick) {
+      const tabs = [...document.querySelectorAll('#ax-sub .ax-fb-tab')];
+      const r = pick.getBoundingClientRect();
+      openMenu(r.left, r.bottom + 4, tabs.map((t, i) => ({ key: String(i), label: (t.getAttribute('aria-pressed') === 'true' ? '\u2713 ' : '') + t.textContent })), (k) => tabs[Number(k)]?.click(), { back: pick });
+      return;
+    }
+    const b = e.target instanceof Element ? e.target.closest('#ax-sub [data-group]') : null;
+    if (!b || !root) return;
+    const relay = document.createElement('button');
+    relay.type = 'button';
+    relay.hidden = true;
+    relay.dataset.group = b.dataset.group || 'all';
+    root.append(relay);
+    relay.click();
+    relay.remove();
+  });
+</script>

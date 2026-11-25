@@ -1,0 +1,28 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Welcome to {{{group_name}}}{{{name_comma}}}.
+
+{{#if track_change}}You are now in {{{track}}}. {{/if}}Your new group is {{{group_name}}}{{#if facilitator}}, led by {{{facilitator}}}{{/if}}.
+
+Group: {{{group_name}}}
+Every week: {{{weekly_time}}}
+From: {{{first_session}}}
+
+{{#if not_held_line}}
+{{{not_held_line}}}
+
+{{/if}}
+Google will swap the calendar invites. Your old group’s sessions leave your calendar after your last one there.
+
+{{#if slack_url}}
+Your new group’s Slack channel: join it here: {{{slack_url}}}.
+
+{{/if}}
+Open my group:
+{{{action_url}}}
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

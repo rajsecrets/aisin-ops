@@ -1,0 +1,24 @@
+---
+/*
+ * The new Admin (v3), Applications, in the Apple look (owner approved 18 Nov 2026, mockups/admin-desk/apple-applications,
+ * with the fixes of REVIEW-APPLE.md). Same data, saves and review states as admin v2 Applications
+ * (admin-v2/applications.client.js mockApi and liveApi); the drawing is admin-v3/applications.view.js over the shared
+ * compact table and side peek (parts/, the A look for a pure data table, owner 24 Nov 2026), the taps
+ * admin-v3/applications.client.js. The Applications switch shows in place of the table while the chosen cohort has no
+ * applications (applications.switch.*).
+ */
+import './split.css';
+import './parts/parts.css';
+import './applications.css';
+import './nextstep.css'; // the Next line
+---
+<div id="applications" class="ap">
+  <div class="ap-state" aria-busy="true"><p>Loading the applications</p></div>
+  <noscript><p class="ap-state">Applications needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { boot } from './applications.client.js';
+  boot();
+</script>

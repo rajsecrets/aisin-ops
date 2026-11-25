@@ -1,0 +1,14 @@
+The events feed is stale.
+
+{{{lead}}}
+
+{{#each facts}}{{{label}}}: {{{value}}}
+{{/each}}
+Where to look first
+1. Luma. Is luma.com/aisafetyindia loading?
+2. The server log. Look for /api/luma-events errors in hPanel.
+
+Open Status: {{{status_url}}}
+
+One email per incident. A reminder comes every 6 hours while it lasts.
+Sent to the site owner by the uptime check in Firebase.

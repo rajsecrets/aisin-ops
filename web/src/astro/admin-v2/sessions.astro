@@ -1,0 +1,29 @@
+---
+/*
+ * Admin Sessions (admin v2, task T30). Approved design: mockups/cohort-admin/slides/slide-42.png (This week across
+ * every group) and slide-43.png (The call, the hosts, who sent feedback). Wireframe: sessions.view.js (header comment).
+ *
+ * Used inside the admin v2 shell (AdminV2.astro, task T05), from src/astro/pages/admin-v2/sessions.astro
+ * (the coordinator adds it, INTEGRATION-T30.md):
+ *   <AdminV2 title="Sessions · AI Safety India Admin" page="admin-v2/sessions.html" active="sessions" base="../">
+ *     <Sessions />
+ *   </AdminV2>
+ * Props: cohortId (optional; the shell's switcher otherwise). Data and review states: sessions.client.js.
+ */
+import './calm.css';
+import './people.css';
+import './sessions.css';
+
+interface Props {
+  cohortId?: string;
+}
+const { cohortId = '' } = Astro.props;
+---
+<section id="sessions-v2" class="pp-root" data-cohort={cohortId || undefined} aria-label="Sessions">
+  <div class="cm-pg pp-pg"><header class="cm-head pp-head"><div><h1>Sessions</h1><p class="cm-lead">Loading this week</p></div></header></div>
+  <noscript><p class="cm-empty">The Sessions screen needs JavaScript.</p></noscript>
+</section>
+<script>
+  import { mountFromPage } from './sessions.client.js';
+  mountFromPage();
+</script>

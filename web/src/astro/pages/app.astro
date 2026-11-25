@@ -1,0 +1,10 @@
+---
+// 2.11 cohort system: /app (task G8), how to install the app and turn reminders on, on the bare layout.
+// A member page like /account: its JSON-LD is the Organization alone (admin/data.ts siteLd), no breadcrumb.
+import Bare from '../layouts/Bare.astro';
+import { siteLd as ld } from '../admin/data';
+import AppInstall from '../member/app-install.astro';
+
+const title = 'Install the app · AI Safety India';
+---
+<Bare title={title} description="Install the AI Safety India app on your phone or computer: your course, session reminders and the weekly feedback form, one tap away, even offline." page="app.html" ld={ld}><AppInstall /></Bare>

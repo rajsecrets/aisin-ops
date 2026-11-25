@@ -1,0 +1,141 @@
+/* /account/confirm (T14): confirm a place with free hours, Decline my place, Leave the course. Brand tokens only
+   (src/styles/brand.css). Calm pass (apple-pass-2 DESIGN-LAWS.md, DECLUTTER.md: Confirm): the place in one sentence,
+   Confirm my place as the one filled button, Mark your free hours as a row that opens the hours sheet (the grid of
+   free-hours.js, unchanged, its blocks and the time zone). Decline and Leave sit in the More menu, then ask on their
+   own screen. Fields come from kit.css. */
+.cf { padding-block: var(--s-6) var(--s-8); }
+html[data-cf="loading"] .cf > :not(.cf-load):not(.cm-tabs) { display: none; }
+.cf-load { color: var(--ink-3); font-size: 12px; }
+.cf-main .cm-acts { align-items: center; }
+/* the hours sheet: wide enough for a week of half hours on a computer, the whole screen height on a phone */
+.cf-sheet { width: min(1040px, calc(100vw - 32px)); max-width: none; }
+.cf-sheet .cf-tip { margin: 0 0 12px; }
+.cf-hours { background: var(--card); border-radius: 16px; padding: 12px; min-height: 280px; overflow-x: auto; }
+.cf-blocks { margin-top: 12px; }
+.cf-blocks:empty { display: none; }
+.cf-hstatus.is-warn { color: var(--warning); }
+.cf-hstatus.is-warn::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+.cf-sheet .cm-field select { width: 100%; max-width: 360px; }
+@media (max-width: 767.98px) {
+  .cf-sheet { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .cf-hours { padding: 8px; }
+  .cf-main .cm-acts { display: flex; flex-direction: column; align-items: stretch; }
+  .cf-main .cm-plain { min-height: 44px; }
+}
+/* ---------- the calm pass (mockups/cohort-admin/apple-pass-2: DESIGN-LAWS.md, calm.css). The same block is in every
+   member page's CSS (confirm, choose-group, checkin, requests, facilitator), so each page stands alone. Three type
+   sizes per view: desktop 40 / 15 / 13, phone 32 / 17 / 14. One crimson fill per view. Rows: a title and one line. */
+.cm { --cm-fill: color-mix(in srgb, var(--ink) 5%, transparent); --cm-fill-2: color-mix(in srgb, var(--ink) 9%, transparent); --cm-sep: color-mix(in srgb, var(--ink) 11%, transparent); --cm-link: var(--red); --cm-raised: var(--card); --cm-float: 0 1px 1px rgba(28,26,23,.04), 0 12px 40px -12px rgba(28,26,23,.30); --cm-glass: color-mix(in srgb, var(--paper) 74%, transparent); --cm-edge: rgba(255,255,255,.7); font-size: 14px; line-height: 1.4; color: var(--ink); }
+:root[data-theme="dark"] .cm { --cm-fill: color-mix(in srgb, var(--ink) 7%, transparent); --cm-fill-2: color-mix(in srgb, var(--ink) 12%, transparent); --cm-sep: color-mix(in srgb, var(--ink) 10%, transparent); --cm-link: var(--red-on-dark); --cm-raised: color-mix(in srgb, var(--card) 93%, var(--ink)); --cm-float: 0 1px 0 rgba(255,255,255,.06) inset, 0 16px 40px -12px rgba(0,0,0,.8); --cm-glass: color-mix(in srgb, var(--paper-2) 72%, transparent); --cm-edge: rgba(255,255,255,.08); }
+.cm [hidden] { display: none !important; }
+.cm-col { max-width: 600px; }
+.cm-label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-3); margin: 0; letter-spacing: 0; text-transform: none; }
+.cm-label:empty { display: none; }
+.cm-title { font-family: var(--serif-display); font-weight: 400; font-size: 40px; line-height: 46px; letter-spacing: -.012em; color: var(--ink); margin: 8px 0 0; text-wrap: balance; }
+.cm-title:focus { outline: none; }
+.cm-lead, .cm-small { font-size: 12px; line-height: 18px; color: var(--ink-2); margin: 6px 0 0; }
+.cm-lead:empty { display: none; }
+.cm-body { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 12px 0 0; }
+.cm a:not(.cm-btn):not(.cm-row) { color: var(--cm-link); }
+.cm .cm-tabs a:not(.cm-btn):not(.cm-row) { color: var(--ink); }
+.cm-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.cm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border-radius: var(--r-pill); border: 0; font: 700 14px/1 var(--sans); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.cm-btn svg { flex: none; }
+.cm-fill { background: var(--red); color: white; }
+.cm-fill:hover { background: var(--red-hover); }
+.cm-gray { background: var(--cm-fill); color: var(--ink); }
+.cm-gray:hover { background: var(--cm-fill-2); }
+.cm-plain { background: transparent; color: var(--cm-link); padding: 0 12px; }
+.cm-btn:focus-visible, .cm-row:focus-visible, .cm-tabs a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cm-btn[disabled] { opacity: .55; cursor: default; }
+.cm-sec { margin-top: 32px; }
+.cm-sec > .cm-head { font-size: 12px; line-height: 18px; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; padding: 0 16px; }
+.cm-group { background: var(--card); border-radius: 16px; overflow: hidden; list-style: none; margin: 0; padding: 0; }
+.cm-group + .cm-group { margin-top: 16px; }
+.cm-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 0 0 16px; background: none; border: 0; font: inherit; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
+div.cm-row, li > div.cm-row { cursor: default; }
+.cm-rb { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; align-self: stretch; padding: 12px 14px 12px 0; }
+.cm-group > * + * .cm-rb, .cm-group > .cm-row + .cm-row .cm-rb { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.cm-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cm-tt { font-weight: 500; }
+.cm-ts { font-size: 12px; line-height: 18px; color: var(--ink-2); margin-top: 1px; }
+.cm-val { color: var(--ink-3); white-space: nowrap; }
+.cm-chev { color: var(--ink-3); opacity: .75; display: flex; flex: none; }
+a.cm-row:hover, button.cm-row:hover, label.cm-row:hover { background: var(--cm-fill); }
+.cm-word { white-space: nowrap; font-size: 12px; font-weight: 500; }
+.cm-word::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+.cm-word.ok { color: var(--ink); } .cm-word.warn { color: var(--warning); } .cm-word.info { color: var(--info); } .cm-word.plain { color: var(--ink-3); }
+.cm-word.plain::before { display: none; }
+.cm-foot { font-size: 12px; line-height: 18px; color: var(--ink-2); margin: 8px 0 0; padding: 0 16px; }
+.cm-foot:empty { display: none; }
+.cm-alert { font-size: 12px; line-height: 18px; color: var(--error); margin: 12px 0 0; }
+.cm-alert:empty { display: none; }
+.cm-field { display: block; margin-top: 16px; }
+.cm-field > span { display: block; font-size: 12px; line-height: 18px; font-weight: 700; color: var(--ink-2); margin: 0 0 6px; }
+.cm-field .input, .cm-field .textarea, .cm-field textarea, .cm-field select { width: 100%; }
+/* a selectable row: the radio is real, the row is the target, a check shows the pick */
+.cm-pick { position: relative; }
+.cm-pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.cm-pick .cm-row { pointer-events: none; }
+.cm-pick .cm-on { color: var(--cm-link); display: none; flex: none; }
+.cm-pick input:checked + .cm-row .cm-on { display: flex; }
+.cm-pick input:checked + .cm-row .cm-tt { color: var(--cm-link); }
+.cm-pick input:focus-visible + .cm-row { outline: 2px solid var(--focus); outline-offset: -2px; }
+.cm-pick input:disabled + .cm-row { color: var(--ink-3); }
+.cm-pick:hover .cm-row { background: var(--cm-fill); }
+/* sheets: a bottom sheet on phones, a centred panel on wide screens; the action sheet holds the other answers */
+.cm-sheet { border: 0; padding: 6px 20px 28px; width: min(480px, calc(100vw - 16px)); max-height: calc(100dvh - 32px); border-radius: 28px; background: var(--cm-raised); color: var(--ink); box-shadow: var(--cm-float); }
+.cm-sheet::backdrop, .cm-asheet::backdrop { background: var(--scrim); }
+.cm-sheet .cm-group { background: var(--cm-fill); }
+.cm-sheet-bar { display: flex; align-items: center; justify-content: flex-end; height: 44px; margin-bottom: 4px; }
+.cm-x { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--cm-fill); color: var(--ink-2); border: 0; cursor: pointer; position: relative; }
+.cm-x::after { content: ""; position: absolute; inset: -6px; }
+.cm-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cm-sheet h2 { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 28px; margin: 0 0 16px; color: var(--ink); }
+.cm-asheet { border: 0; padding: 0; background: transparent; width: min(420px, calc(100vw - 16px)); margin: auto auto 30px; overflow: visible; }
+.cm-asheet .cm-ag { background: var(--cm-raised); border-radius: 22px; overflow: hidden; box-shadow: var(--cm-float); }
+.cm-asheet .cm-ag + .cm-ag { margin-top: 8px; }
+.cm-asheet .cm-ttl { padding: 14px 20px 12px; text-align: center; font-size: 12px; line-height: 18px; color: var(--ink-2); box-shadow: inset 0 -1px 0 var(--cm-sep); margin: 0; }
+.cm-asheet button { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: center; background: none; border: 0; font: 400 17px/1.2 var(--sans); color: var(--cm-link); cursor: pointer; padding: 0 16px; }
+.cm-asheet button + button { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.cm-asheet button.cm-cancel { font-weight: 700; }
+.cm-asheet button:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+/* the quiet toast: a pill, the Undo is a link */
+.cm-toast { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 14px; min-height: 44px; padding: 0 8px 0 18px; border-radius: var(--r-pill); background: var(--cm-raised); color: var(--ink); box-shadow: var(--cm-float), 0 0 0 .5px var(--line); font-size: 14px; max-width: calc(100vw - 32px); }
+.cm-toast .tlink, .cm-toast button { color: var(--cm-link); background: none; border: 0; font: 700 14px/1 var(--sans); min-height: 44px; padding: 0 12px; cursor: pointer; text-decoration: none; }
+/* the member tab bar: a floating bar on phones and tablets, a quiet rail on the left from 1024 px */
+@media (min-width: 1024px) {
+  .cm:has(> .cm-tabs) { display: grid; grid-template-columns: 208px minmax(0, 1fr); column-gap: 56px; align-items: start; }
+  .cm:has(> .cm-tabs) > :not(.cm-tabs) { grid-column: 2; }
+  .cm-tabs { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 24px; display: flex; flex-direction: column; gap: 4px; }
+  .cm-tabs a { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 14px; }
+  .cm-tabs a svg { width: 18px; height: 18px; color: var(--ink-3); }
+  .cm-tabs a:hover { background: var(--cm-fill); }
+  .cm-tabs a[aria-current="page"] { background: var(--cm-fill-2); font-weight: 500; }
+  .cm-tabs a[aria-current="page"] svg { color: var(--cm-link); }
+}
+@media (max-width: 1023.98px) {
+  body:has(.cm-tabs) #tabbar { display: none; }
+  .cm-tabs { position: fixed; z-index: 25; left: 20px; right: 20px; bottom: calc(18px + env(safe-area-inset-bottom)); height: 62px; border-radius: 31px; display: flex; padding: 4px; background: var(--cm-glass); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 .5px var(--cm-edge), 0 0 0 .5px var(--line), var(--cm-float); max-width: 560px; margin-inline: auto; }
+  .cm-tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 27px; font-size: 12px; font-weight: 500; color: var(--ink); text-decoration: none; }
+  .cm-tabs a svg { color: var(--ink-3); }
+  .cm .cm-tabs a[aria-current="page"]:not(.cm-btn):not(.cm-row) { background: var(--cm-fill-2); color: var(--cm-link); font-weight: 700; }
+  .cm-tabs a[aria-current="page"] svg { color: var(--cm-link); }
+  .cm { padding-bottom: 112px; }
+  .cm-toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .undo-toasts { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 767.98px) {
+  .cm { font-size: 17px; }
+  .cm-title { font-family: var(--serif); font-size: 32px; line-height: 38px; letter-spacing: -.02em; }
+  .cm-label, .cm-lead, .cm-small, .cm-ts, .cm-foot, .cm-alert, .cm-field > span, .cm-sec > .cm-head, .cm-word { font-size: 14px; line-height: 19px; }
+  .cm-body { font-size: 17px; }
+  .cm-acts { display: grid; }
+  .cm-acts .cm-btn { width: 100%; min-height: 50px; font-size: 17px; }
+  .cm-sheet { margin: auto 8px 8px; width: calc(100vw - 16px); max-width: none; border-radius: 36px; }
+  .cm-toast, .cm-toast .tlink, .cm-toast button { font-size: 14px; }
+}
+@media (forced-colors: active) {
+  .cm-group, .cm-sheet, .cm-asheet .cm-ag, .cm-tabs { border: 1px solid CanvasText; }
+}
+/* ---------- end of the calm block ---------- */

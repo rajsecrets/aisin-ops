@@ -1,0 +1,26 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Thank you for applying{{{name_comma}}}.
+
+{{#if facilitator}}
+We have more people offering to lead than groups for {{{track}}}, {{{cohort}}} right now, so you are on our list. If a group needs a leader, we will email you.
+
+{{else}}
+We cannot offer you a place in {{{track}}}, {{{cohort}}} yet, but you are on our waitlist. If a place opens, we will email you an offer.
+
+{{/if}}
+{{#if last_offer_by}}
+Places can open until {{{last_offer_by}}}. If none does, we will tell you.
+
+{{/if}}
+{{#if reply_window}}
+An offer needs your answer within {{{reply_window}}}, so please keep an eye on your inbox.
+
+{{/if}}
+You do not need to do anything now.
+
+--
+You’re getting this because you applied for {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

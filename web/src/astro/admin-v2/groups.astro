@@ -1,0 +1,25 @@
+---
+/*
+ * Times and groups (admin v2, task T18, calm pass): suggested groups as rows by track, drag people between groups,
+ * the Not placed row and Publish; the Times segment holds the best times and the heat map. Approved design: deck slide 41 ("Free hours become groups"),
+ * mockups/cohort-admin/screens.js screen 4; the flow is slide 5 (workflow 3).
+ *
+ * Used inside the admin v2 shell (src/astro/layouts/AdminV2.astro, T05), from a page the coordinator adds
+ * (INTEGRATION-T18.md), for example src/astro/pages/admin-v2/groups.astro:
+ *   <AdminV2 title="Times and groups · AI Safety India Admin" page="admin-v2/groups.html" active="groups" base="../"><Groups /></AdminV2>
+ *
+ * Files: groups.model.js (the rules, over shared/logic/grouping.js), groups.view.js (Preact, injected from
+ * /vendor/preact-htm.js), groups.js (entry, review states), groups.api.js (live callables), groups.mock.js (?mock=1).
+ * Astro bundles groups.js and its relative imports (shared/ included); Preact, the shared undo toast and Firebase
+ * load at run time from our own server.
+ */
+import './calm.css';
+import './groups.css';
+---
+<section class="ga-page" aria-label="Times and groups">
+  <div id="groups-app" aria-busy="true"><p class="cm-pg cm-empty ga-empty">Loading the groups.</p></div>
+  <noscript><p class="cm-pg cm-empty ga-empty">Times and groups needs JavaScript.</p></noscript>
+</section>
+<script>
+  import './groups.js';
+</script>

@@ -1,0 +1,141 @@
+
+  /* ---------- sign in / sign up ---------- */
+  /* min-height keeps the footer below the fold, so a step change never moves anything on screen (CLS) */
+  .auth { padding: 64px 0 128px; min-height: calc(100svh - 80px); }
+  .auth .g12 { align-items: start; }
+  .a-card { grid-column: 4 / 10; background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-card); padding: 48px; }
+  .signup .a-card { grid-column: 7 / 13; }
+  /* one red action per screen: on these pages the header Apply steps back to the outline pill */
+  .bar .apply, .sheet .btn-primary { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(28,26,23,.45); }
+  .bar .apply:hover, .sheet .btn-primary:hover { background: rgba(28,26,23,.03); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .bar .signin[aria-current="page"] { background: rgba(28,26,23,.06); }
+  .a-card h1, .a-card h2 { margin: 0; font-family: var(--serif-display); font-weight: 400; font-size: 2.625rem; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; outline: none; }
+  .a-card .sub { margin: 12px 0 0; color: var(--ink-2); text-wrap: pretty; }   /* no one-word last line */
+  .a-body { margin-top: 32px; display: grid; gap: 24px; }
+  .a-step[hidden] { display: none; }
+  .btn-google { width: 100%; justify-content: center; gap: 12px; min-height: 52px; background: var(--card); color: var(--ink); border: 1px solid var(--field-border); }
+  .btn-google:hover { border-color: var(--ink-2); }
+  .btn-google.is-loading::before { border-color: var(--ink) var(--ink) var(--ink) transparent; }
+  .btn-google.is-loading .g { visibility: hidden; }
+  .a-card .btn.wide { width: 100%; justify-content: center; min-height: 52px; }
+  .or { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; color: var(--ink-3); font-size: 12px; }
+  .or::before, .or::after { content: ""; height: 1px; background: var(--line); }
+  .pw { position: relative; }
+  .pw .input { padding-right: 84px; }
+  .pw .show { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 44px; min-width: 56px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: 500 12px var(--sans); color: var(--ink-2); cursor: pointer; }
+  .pw .show:hover { background: rgba(28,26,23,.06); color: var(--ink); }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: -8px -8px -8px 0; }   /* the link text, not its hit area, sits on the field edge */
+  /* quiet text actions keep a 44px hit area (R71) without looking bigger */
+  .tlink { background: none; border: 0; padding: 0 8px; min-height: 44px; display: inline-flex; align-items: center; font: 500 14px var(--sans); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+  .tlink:hover { text-decoration-thickness: 2px; }
+  .tlink.is-loading { opacity: .5; pointer-events: none; }
+  .field .check { font-weight: 400; color: var(--ink-2); }
+  .field .check a { color: var(--ink); font-weight: 500; }
+  .who-chip { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 8px 4px 16px; border-radius: 12px; background: var(--paper-2); font-size: 14px; }
+  .who-chip b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .a-alert { margin: 0; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--error) 8%, transparent); color: var(--error); font-size: 14px; font-weight: 500; }
+  .a-alert[hidden] { display: none; }
+  .auth .a-alert a:not(.btn) { color: inherit; font-weight: 500; }
+  /* the other door sits in the first step only, so later steps never move it (and it is ink, never red: R41) */
+  .switch { margin: 0; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; color: var(--ink-2); }
+  .auth .switch a:not(.btn) { color: var(--ink); font-weight: 500; text-decoration-thickness: 1px; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+  .auth .switch a:not(.btn):hover { text-decoration-thickness: 2px; }
+  .done-mark { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--success-bg); color: var(--success); margin-bottom: 24px; }
+  /* step meter: three bars, the current and finished ones in ink (red is kept for the action) */
+  .meter { display: flex; align-items: center; gap: 12px; margin: 0 0 24px; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+  .meter ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+  .meter li { width: 32px; height: 4px; border-radius: 4px; background: var(--line); transition: background-color .3s var(--out); }
+  .meter li.on { background: var(--ink); }
+  /* grouped list of options (checkbox or radio), like an inset grouped list */
+  .opts { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card); }
+  .opt { display: grid; grid-template-columns: 40px 1fr 24px; align-items: center; gap: 16px; padding: 16px 20px; min-height: 72px; cursor: pointer; border-top: 1px solid var(--line); transition: background-color .15s; }
+  .opt:first-child { border-top: 0; }
+  .opt:hover { background: rgba(28,26,23,.03); }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--paper-2); color: var(--ink-2); }
+  .opt b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.3; }
+  .opt small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-3); text-wrap: pretty; }
+  .opt .tick { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--field-border); display: grid; place-items: center; color: transparent; transition: background-color .15s, border-color .15s; }
+  .opt .tick svg { width: 14px; height: 14px; stroke-width: 3; }
+  .opt:has(input[type=checkbox]) .tick { border-radius: 7px; }   /* choose any = a square box; choose one keeps the round mark */
+  .opt:has(input:checked) .tick { background: var(--red); border-color: var(--red); color: #fff; }
+  .opt:has(input:checked) .ic { color: var(--red); }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+  /* city search: hubs pinned on top, results filter as you type */
+  .cq { position: relative; }
+  .cq .input { padding-left: 48px; }
+  .cq-ic { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--ink-3); display: grid; }
+  .city-list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+  .city-list .grp { padding: 12px 20px 6px; font-size: 12px; font-weight: 500; color: var(--ink-3); background: var(--paper); border-top: 1px solid var(--line); cursor: default; min-height: 0; }
+  .city-list .grp:first-child { border-top: 0; }
+  .city-list [role=option] { display: grid; grid-template-columns: 40px 1fr auto 24px; align-items: center; gap: 16px; padding: 12px 20px; min-height: 60px; cursor: pointer; border-top: 1px solid var(--line); }
+  .city-list [role=option]:hover, .city-list [role=option].act { background: rgba(28,26,23,.04); }
+  .city-list [role=option] .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--paper-2); color: var(--ink-2); }
+  .city-list [role=option] b { font-family: var(--serif); font-weight: 400; font-size: 1.0625rem; line-height: 1.3; }
+  .city-list [role=option] small { display: block; font-size: 12px; color: var(--ink-3); }
+  .city-list .hub .ic { background: color-mix(in srgb, var(--red) 10%, transparent); color: var(--red); }
+  .city-list .badge { font-size: 12px; font-weight: 700; color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .city-list .tick { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--field-border); display: grid; place-items: center; color: transparent; }
+  .city-list .tick svg { width: 14px; height: 14px; stroke-width: 3; }
+  .city-list [aria-selected=true] .tick { background: var(--red); border-color: var(--red); color: #fff; }
+  .city-note { margin: 0; min-height: 24px; font-size: 14px; color: var(--ink-2); }
+  /* password strength: four bars in ink (red stays the action), a quiet checklist that ticks as you type */
+  .pw-meter { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 6px; align-items: center; margin-top: -12px; }
+  .pw-meter i { height: 4px; border-radius: 4px; background: var(--line); transition: background-color .25s var(--out); }
+  .pw-meter[data-s="1"] i:nth-child(-n+1) { background: var(--error); }
+  .pw-meter[data-s="2"] i:nth-child(-n+2) { background: var(--warning, #B7791F); }
+  .pw-meter[data-s="3"] i:nth-child(-n+3), .pw-meter[data-s="4"] i { background: var(--success); }
+  .pw-meter span { min-width: 56px; text-align: right; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+  .pw-rules { list-style: none; margin: -8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12px; color: var(--ink-3); }
+  .pw-rules li { display: flex; align-items: center; gap: 8px; }
+  .pw-rules li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--field-border); flex: none; }
+  .pw-rules li.ok { color: var(--ink-2); }
+  .pw-rules li.ok::before { border-color: var(--success); background: var(--success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 10px no-repeat; }
+  .pw-rules li.no { color: var(--error); }
+  @media (prefers-reduced-motion: reduce) { .pw-meter i { transition: none; } }
+  .done-mark.mail { background: var(--paper-2); color: var(--ink); }
+  .v-note { margin: 0; min-height: 22px; font-size: 14px; color: var(--success); }
+  .tlink:disabled { color: var(--ink-3); text-decoration: none; cursor: default; }
+  .a-actions { display: grid; gap: 12px; }
+  .a-actions .back { justify-self: center; }
+  /* side panel (signup) */
+  .a-side { grid-column: 1 / 6; position: sticky; top: 112px; }
+  .a-side h1 { margin: 0; font-family: var(--serif-display); font-weight: 400; font-size: clamp(2.75rem, 4.6vw, 3.375rem); line-height: 1.08; letter-spacing: -0.02em; }
+  .a-side .lede { margin: 24px 0 0; max-width: 24em; }
+  .a-side .ring-wrap { display: flex; align-items: center; gap: 24px; margin-top: 48px; }
+  .a-side .ring-wrap p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 16em; }
+  .a-side .ring-wrap b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.5rem; color: var(--ink); margin-bottom: 4px; }
+  .a-gets { list-style: none; margin: 48px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .a-gets li { display: grid; grid-template-columns: 24px 1fr; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+  .a-gets svg { color: var(--ink-3); }
+  .ring path { fill: none; stroke: var(--line); stroke-width: 10; stroke-linecap: round; transition: stroke .5s var(--out); }
+  .ring path.on { stroke: var(--red); }
+  .ring .n { font-family: var(--serif-display); font-size: 40px; fill: var(--red); }
+  .welcome { display: grid; justify-items: center; text-align: center; }
+  .welcome .ring { margin: 8px 0 24px; }
+  .welcome .a-actions { justify-self: stretch; margin-top: 32px; }   /* stretch, not width:100%: the phone bar bleeds 20px each side */
+  @media (prefers-reduced-motion: reduce) { .ring path, .meter li, .opt, .opt .tick, .a-actions { transition: none; } }
+  @media (max-width: 960px) {
+    .auth { padding: 24px 0 96px; }
+    .a-card { border: 0; box-shadow: none; background: transparent; padding: 0; border-radius: 0; }
+    .a-card h1, .a-card h2 { font-size: 2rem; }
+    /* phone: the card's own title is the screen title, like an onboarding screen. The side's H1 stays for screen
+       readers (visually hidden), so the page still has its one H1 (v2.7, CHANGES.md F5; axe page-has-heading-one) */
+    .a-side { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    .a-side > :not(h1) { display: none; }
+    /* app-like: the step's primary action sits on the bottom edge, above the home indicator */
+    .a-actions { position: sticky; bottom: 0; margin: 0 -20px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+      background: var(--paper); transition: box-shadow .2s; }
+    .a-actions.stuck { box-shadow: 0 -1px 0 var(--line); }   /* stuck over the form: a hairline, not a fade over the fields */
+    html { scroll-padding-bottom: 120px; }   /* a focused field never hides under the sticky action bar */
+  }
+
+/* sign in and sign up (audit 25 Nov): sizes 12 and 14 plus titles, weights 400, 500 and 700 */
+.auth:not(.apply) :is(.field label, .field .lbl) { font-size: 14px; font-weight: 500; }
+.auth:not(.apply) .btn { font-size: 14px; }
+.auth:not(.apply) :is(.switch, .sub, .lede) { font-size: 14px; }
+.auth:not(.apply) .switch a:not(.btn), .auth:not(.apply) .field .check a, .auth:not(.apply) .a-alert a:not(.btn), .auth:not(.apply) .who-chip b { font-weight: 500; }
+.auth:not(.apply) .field .check, .auth:not(.apply) .field .check span { font-size: 14px; }
+.auth:not(.apply) .pw .show, .auth:not(.apply) .tlink { font-weight: 500; }
+.auth:not(.apply) :is(.meter, .pw-meter span) { font-size: 12px; font-weight: 500; }
+.auth:not(.apply) :is(.ring-wrap p, .a-gets li) { font-size: 14px; }

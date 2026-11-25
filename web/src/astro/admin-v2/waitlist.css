@@ -1,0 +1,51 @@
+/* Admin v2 > People > Waitlist (T15, calm pass). brand.css tokens only; the shared pieces (title, segmented control,
+   grouped rows, sheets, More menu, Undo toast) are in calm.css. Crimson only for what you can press. */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.wl { margin-top: 40px; }
+.wl-head { align-items: flex-start; }
+.wl-tabs { margin-top: 24px; }
+.wl-tabs[hidden] { display: none; }
+.wl-tabs .wl-tab { min-height: 44px; }
+.wl .cm-more:not([open]) > .cm-menu { display: none; }
+.wl-how { margin: 16px 0 0; }
+.wl-list-h.cm-vh, #wl-list-h.cm-vh { padding: 0; }
+.wl-ask { margin-top: 24px; }
+.wl-ask .cm-small { margin: 0; padding: 0 16px; }
+.wl-ask .cm-acts { margin-top: 12px; padding: 0 16px; }
+.wl-acts { margin-top: 24px; }
+.wl-sec { margin-top: 24px; }
+.wl-list { counter-reset: none; }
+.wl-pos { flex: none; width: 20px; margin-right: -2px; text-align: right; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.wl-row.is-done .cm-tt { color: var(--ink-2); }
+.wl-row .cm-word { flex: none; }
+.wl-empty { padding: 16px; }
+.wl-empty .cm-small { margin: 0 0 4px; }
+.wl-empty .cm-btn { margin-left: -12px; }
+
+/* Edit order */
+.wl-handle { flex: none; width: 44px; height: 44px; margin-left: -12px; margin-right: -8px; display: grid; place-items: center; border: 0; border-radius: 10px;
+  background: none; color: var(--ink-3); cursor: grab; touch-action: none; }
+.wl-handle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; }
+.wl-handle:hover { background: var(--cm-fill); color: var(--ink); }
+.wl-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.wl-handle-gap { flex: none; width: 24px; margin-left: -12px; }
+.wl-row.is-moving { background: var(--cm-fill-2); }
+.wl-row.is-moving .wl-handle { cursor: grabbing; color: var(--ink); }
+.wl-list.is-edit .wl-row:not(:has(.wl-handle)) { opacity: .6; }
+
+/* sheets */
+.wl-err { margin: 8px 0 0; color: var(--error); font-size: 13px; }
+.wl-err[hidden] { display: none; }
+.wl-sheet .cm-field { margin-top: 20px; }
+.wl-person .cm-val, .wl-rules .cm-val { color: var(--ink-2); text-align: right; }
+
+@container v2 (max-width: 760px) {
+  .wl { margin-top: 8px; }
+  .wl-tabs { width: 100%; }
+  .wl-tabs .wl-tab { flex: 1 1 0; }
+  .wl-ask .cm-acts > .cm-btn, .wl-acts > .cm-btn { flex: 1 1 0; }
+  .wl-err { font-size: 14px; }
+}
+@media (max-width: 760px) { .wl-sheet .cm-field > span, .wl-err { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .wl * { transition: none !important; } }

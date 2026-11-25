@@ -1,0 +1,23 @@
+---
+/*
+ * The new Admin (v3), People and one person, in the Apple look (owner approved 18 Nov 2026,
+ * mockups/admin-desk/apple-people and apple-person). Same data, paging, search, cohort and review states as admin v2
+ * People (admin-v2/people.client.js, its views option); only the drawing differs (admin-v3/people.view.js, people.css).
+ * One person opens as a page of its own at #person-<uid>, so Today's links and the browser's Back both work.
+ */
+import './parts/parts.css';
+import './people.css';
+---
+<section id="people-v3" class="pv-root" aria-label="People">
+  <div class="ax-inner pv-wide"><h1 class="vh">People</h1><p class="ax-group ax-empty" role="status">Loading people</p></div>
+  <noscript><p class="ax-empty">People needs JavaScript.</p></noscript>
+</section>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { mountFromPage } from './people.client.js';
+  import * as views from './people.view.js';
+  views.useEscape(esc);
+  mountFromPage('people-v3');
+</script>

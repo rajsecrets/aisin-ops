@@ -1,0 +1,13 @@
+---
+// AISIN Forms: /forms/results.html (web/src/astro/forms/results.client.js; approved design mockups/aisin-suite/v3/mix/screens/forms-*.html).
+import AdminApple from '../../layouts/AdminApple.astro';
+import '../../forms/forms.css';
+---
+<AdminApple title="Form results · AI Safety India" page="forms/results.html" active="apps" heading="Forms" base="../" who="either" suite="forms" back="/forms/" teamBack="/forms/" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+<div class="fx" id="fx"><noscript><p class="fx-noscript">Results need JavaScript.</p></noscript></div>
+<script>
+  import { boot } from '../../forms/results.client.js';
+  boot(document.getElementById('fx'));
+</script>
+</AdminApple>

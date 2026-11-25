@@ -1,0 +1,8 @@
+# ai.txt: what AI tools and agents may do with this site (Spawning ai.txt style).
+# The Community page holds members' profiles. It may not be crawled, read by an agent, used to train,
+# summarised, or stored by any AI system. Scraping it ends a member's access (docs/build/PEOPLE-PROTECTION-RULES.md).
+
+User-Agent: *
+Disallow: /account/people
+Disallow: /account/people.html
+Disallow: /account/people*

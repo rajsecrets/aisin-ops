@@ -1,0 +1,1307 @@
+{
+ "mock": true,
+ "_note": "Review states for the waitlist screen. Made-up people. Generated from buildView in firebase/functions/src/cohort/waitlist.js; every time is from shared/time.js.",
+ "cohortId": "cohort-demo",
+ "tracks": [
+  {
+   "id": "tech",
+   "name": "Technical AI Safety",
+   "count": 6
+  },
+  {
+   "id": "gov",
+   "name": "AI Governance",
+   "count": 3
+  }
+ ],
+ "views": {
+  "open": {
+   "tech": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "tech",
+    "trackName": "Technical AI Safety",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "open",
+    "released": true,
+    "paused": false,
+    "seats": {
+     "capacity": 24,
+     "taken": 23,
+     "free": 1
+    },
+    "counts": {
+     "Waiting": 5,
+     "Offered": 1,
+     "Joined": 1,
+     "Passed": 1,
+     "Closed": 0,
+     "Removed": 1,
+     "RolledOver": 0
+    },
+    "approvals": [],
+    "rows": [
+     {
+      "id": "tech0",
+      "rank": 1,
+      "state": "Joined",
+      "stateLabel": "Joined",
+      "name": "Meera Joshi",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_tech0_1",
+       "state": "Confirmed",
+       "sentText": "Wed 9 Jan, 7:00 pm IST",
+       "deadlineText": "Fri 11 Jan, 7:00 pm IST",
+       "remindersSent": 1,
+       "remindersTotal": 2
+      },
+      "note": "Confirmed the place.",
+      "actions": []
+     },
+     {
+      "id": "tech1",
+      "rank": 2,
+      "state": "Passed",
+      "stateLabel": "Passed",
+      "name": "Arjun Rao",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_tech1_1",
+       "state": "Expired",
+       "sentText": "Tue 8 Jan, 11:00 pm IST",
+       "deadlineText": "Thu 10 Jan, 11:00 pm IST",
+       "remindersSent": 2,
+       "remindersTotal": 2
+      },
+      "note": "Did not confirm by Thu 10 Jan, 11:00 pm IST.",
+      "actions": [
+       "putBack"
+      ]
+     },
+     {
+      "id": "tech2",
+      "rank": 3,
+      "state": "Offered",
+      "stateLabel": "Offered",
+      "name": "Sara Khan",
+      "zone": "Asia/Karachi",
+      "offer": {
+       "id": "wl_tech2_1",
+       "state": "Sent",
+       "sentText": "Thu 10 Jan, 9:00 am IST",
+       "deadlineText": "Sat 12 Jan, 9:00 am IST",
+       "remindersSent": 1,
+       "remindersTotal": 2
+      },
+      "note": "Offered. Reply by Sat 12 Jan, 9:00 am IST. Reminders 1 of 2 sent.",
+      "actions": [
+       "withdraw"
+      ]
+     },
+     {
+      "id": "tech3",
+      "rank": 4,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Tom Ellis",
+      "zone": "Europe/London",
+      "position": 1,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech4",
+      "rank": 5,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Nisha Verma",
+      "zone": "Asia/Kolkata",
+      "position": 2,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech5",
+      "rank": 6,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Kabir Sen",
+      "zone": "Asia/Kolkata",
+      "position": 3,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech6",
+      "rank": 7,
+      "state": "Removed",
+      "stateLabel": "Removed",
+      "name": "Leela Das",
+      "zone": "Asia/Dubai",
+      "actions": []
+     },
+     {
+      "id": "tech7",
+      "rank": 8,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Omar Farooq",
+      "zone": "Asia/Karachi",
+      "position": 4,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech8",
+      "rank": 9,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Priya Nair",
+      "zone": "Asia/Kolkata",
+      "position": 5,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     }
+    ]
+   },
+   "gov": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "gov",
+    "trackName": "AI Governance",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "open",
+    "released": true,
+    "paused": false,
+    "seats": {
+     "capacity": 12,
+     "taken": 12,
+     "free": 0
+    },
+    "counts": {
+     "Waiting": 2,
+     "Offered": 1,
+     "Joined": 0,
+     "Passed": 0,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [],
+    "rows": [
+     {
+      "id": "gov0",
+      "rank": 1,
+      "state": "Offered",
+      "stateLabel": "Offered",
+      "name": "Ritu Malhotra",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_gov0_1",
+       "state": "Sent",
+       "sentText": "Fri 11 Jan, 8:00 am IST",
+       "deadlineText": "Sun 13 Jan, 8:00 am IST",
+       "remindersSent": 0,
+       "remindersTotal": 2
+      },
+      "note": "Offered. Reply by Sun 13 Jan, 8:00 am IST. Reminders 0 of 2 sent.",
+      "actions": [
+       "withdraw"
+      ]
+     },
+     {
+      "id": "gov1",
+      "rank": 2,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Dev Anand",
+      "zone": "Asia/Singapore",
+      "position": 1,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "gov2",
+      "rank": 3,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Hana Ito",
+      "zone": "Asia/Kolkata",
+      "position": 2,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     }
+    ]
+   }
+  },
+  "ask": {
+   "tech": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "tech",
+    "trackName": "Technical AI Safety",
+    "zone": "Asia/Kolkata",
+    "mode": "Ask me first",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "open",
+    "released": true,
+    "paused": false,
+    "seats": {
+     "capacity": 24,
+     "taken": 21,
+     "free": 3
+    },
+    "counts": {
+     "Waiting": 6,
+     "Offered": 1,
+     "Joined": 1,
+     "Passed": 1,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [
+     {
+      "id": "waitlistOffer:cohort-demo:tech",
+      "kind": "waitlistOffer",
+      "payload": {
+       "seats": 3
+      }
+     }
+    ],
+    "rows": [
+     {
+      "id": "tech0",
+      "rank": 1,
+      "state": "Joined",
+      "stateLabel": "Joined",
+      "name": "Meera Joshi",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_tech0_1",
+       "state": "Confirmed",
+       "sentText": "Wed 9 Jan, 7:00 pm IST",
+       "deadlineText": "Fri 11 Jan, 7:00 pm IST",
+       "remindersSent": 1,
+       "remindersTotal": 2
+      },
+      "note": "Confirmed the place.",
+      "actions": []
+     },
+     {
+      "id": "tech1",
+      "rank": 2,
+      "state": "Passed",
+      "stateLabel": "Passed",
+      "name": "Arjun Rao",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_tech1_1",
+       "state": "Expired",
+       "sentText": "Tue 8 Jan, 11:00 pm IST",
+       "deadlineText": "Thu 10 Jan, 11:00 pm IST",
+       "remindersSent": 2,
+       "remindersTotal": 2
+      },
+      "note": "Did not confirm by Thu 10 Jan, 11:00 pm IST.",
+      "actions": [
+       "putBack"
+      ]
+     },
+     {
+      "id": "tech2",
+      "rank": 3,
+      "state": "Offered",
+      "stateLabel": "Offered",
+      "name": "Sara Khan",
+      "zone": "Asia/Karachi",
+      "offer": {
+       "id": "wl_tech2_1",
+       "state": "Sent",
+       "sentText": "Thu 10 Jan, 9:00 am IST",
+       "deadlineText": "Sat 12 Jan, 9:00 am IST",
+       "remindersSent": 1,
+       "remindersTotal": 2
+      },
+      "note": "Offered. Reply by Sat 12 Jan, 9:00 am IST. Reminders 1 of 2 sent.",
+      "actions": [
+       "withdraw"
+      ]
+     },
+     {
+      "id": "tech3",
+      "rank": 4,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Tom Ellis",
+      "zone": "Europe/London",
+      "position": 1,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech4",
+      "rank": 5,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Nisha Verma",
+      "zone": "Asia/Kolkata",
+      "position": 2,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech5",
+      "rank": 6,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Kabir Sen",
+      "zone": "Asia/Kolkata",
+      "position": 3,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech6",
+      "rank": 7,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Leela Das",
+      "zone": "Asia/Dubai",
+      "position": 4,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech7",
+      "rank": 8,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Omar Farooq",
+      "zone": "Asia/Karachi",
+      "position": 5,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech8",
+      "rank": 9,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Priya Nair",
+      "zone": "Asia/Kolkata",
+      "position": 6,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     }
+    ]
+   },
+   "gov": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "gov",
+    "trackName": "AI Governance",
+    "zone": "Asia/Kolkata",
+    "mode": "Ask me first",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "open",
+    "released": true,
+    "paused": false,
+    "seats": {
+     "capacity": 12,
+     "taken": 10,
+     "free": 2
+    },
+    "counts": {
+     "Waiting": 2,
+     "Offered": 1,
+     "Joined": 0,
+     "Passed": 0,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [
+     {
+      "id": "waitlistOffer:cohort-demo:gov",
+      "kind": "waitlistOffer",
+      "payload": {
+       "seats": 2
+      }
+     }
+    ],
+    "rows": [
+     {
+      "id": "gov0",
+      "rank": 1,
+      "state": "Offered",
+      "stateLabel": "Offered",
+      "name": "Ritu Malhotra",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_gov0_1",
+       "state": "Sent",
+       "sentText": "Fri 11 Jan, 8:00 am IST",
+       "deadlineText": "Sun 13 Jan, 8:00 am IST",
+       "remindersSent": 0,
+       "remindersTotal": 2
+      },
+      "note": "Offered. Reply by Sun 13 Jan, 8:00 am IST. Reminders 0 of 2 sent.",
+      "actions": [
+       "withdraw"
+      ]
+     },
+     {
+      "id": "gov1",
+      "rank": 2,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Dev Anand",
+      "zone": "Asia/Singapore",
+      "position": 1,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "gov2",
+      "rank": 3,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Hana Ito",
+      "zone": "Asia/Kolkata",
+      "position": 2,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     }
+    ]
+   }
+  },
+  "paused": {
+   "tech": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "tech",
+    "trackName": "Technical AI Safety",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "open",
+    "released": false,
+    "paused": true,
+    "seats": {
+     "capacity": 24,
+     "taken": 23,
+     "free": 1
+    },
+    "counts": {
+     "Waiting": 6,
+     "Offered": 1,
+     "Joined": 1,
+     "Passed": 1,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [
+     {
+      "id": "lowConfirmRate:cohort-demo:tech",
+      "kind": "lowConfirmRate",
+      "payload": {
+       "confirmedShare": 62,
+       "bounceShare": 4,
+       "minShare": 70
+      }
+     }
+    ],
+    "rows": [
+     {
+      "id": "tech0",
+      "rank": 1,
+      "state": "Joined",
+      "stateLabel": "Joined",
+      "name": "Meera Joshi",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_tech0_1",
+       "state": "Confirmed",
+       "sentText": "Wed 9 Jan, 7:00 pm IST",
+       "deadlineText": "Fri 11 Jan, 7:00 pm IST",
+       "remindersSent": 1,
+       "remindersTotal": 2
+      },
+      "note": "Confirmed the place.",
+      "actions": []
+     },
+     {
+      "id": "tech1",
+      "rank": 2,
+      "state": "Passed",
+      "stateLabel": "Passed",
+      "name": "Arjun Rao",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_tech1_1",
+       "state": "Expired",
+       "sentText": "Tue 8 Jan, 11:00 pm IST",
+       "deadlineText": "Thu 10 Jan, 11:00 pm IST",
+       "remindersSent": 2,
+       "remindersTotal": 2
+      },
+      "note": "Did not confirm by Thu 10 Jan, 11:00 pm IST.",
+      "actions": [
+       "putBack"
+      ]
+     },
+     {
+      "id": "tech2",
+      "rank": 3,
+      "state": "Offered",
+      "stateLabel": "Offered",
+      "name": "Sara Khan",
+      "zone": "Asia/Karachi",
+      "offer": {
+       "id": "wl_tech2_1",
+       "state": "Sent",
+       "sentText": "Thu 10 Jan, 9:00 am IST",
+       "deadlineText": "Sat 12 Jan, 9:00 am IST",
+       "remindersSent": 1,
+       "remindersTotal": 2
+      },
+      "note": "Offered. Reply by Sat 12 Jan, 9:00 am IST. Reminders 1 of 2 sent.",
+      "actions": [
+       "withdraw"
+      ]
+     },
+     {
+      "id": "tech3",
+      "rank": 4,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Tom Ellis",
+      "zone": "Europe/London",
+      "position": 1,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech4",
+      "rank": 5,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Nisha Verma",
+      "zone": "Asia/Kolkata",
+      "position": 2,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech5",
+      "rank": 6,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Kabir Sen",
+      "zone": "Asia/Kolkata",
+      "position": 3,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech6",
+      "rank": 7,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Leela Das",
+      "zone": "Asia/Dubai",
+      "position": 4,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech7",
+      "rank": 8,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Omar Farooq",
+      "zone": "Asia/Karachi",
+      "position": 5,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech8",
+      "rank": 9,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Priya Nair",
+      "zone": "Asia/Kolkata",
+      "position": 6,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     }
+    ]
+   },
+   "gov": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "gov",
+    "trackName": "AI Governance",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "open",
+    "released": false,
+    "paused": true,
+    "seats": {
+     "capacity": 12,
+     "taken": 12,
+     "free": 0
+    },
+    "counts": {
+     "Waiting": 2,
+     "Offered": 1,
+     "Joined": 0,
+     "Passed": 0,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [
+     {
+      "id": "lowConfirmRate:cohort-demo:gov",
+      "kind": "lowConfirmRate",
+      "payload": {
+       "confirmedShare": 62,
+       "bounceShare": 4,
+       "minShare": 70
+      }
+     }
+    ],
+    "rows": [
+     {
+      "id": "gov0",
+      "rank": 1,
+      "state": "Offered",
+      "stateLabel": "Offered",
+      "name": "Ritu Malhotra",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_gov0_1",
+       "state": "Sent",
+       "sentText": "Fri 11 Jan, 8:00 am IST",
+       "deadlineText": "Sun 13 Jan, 8:00 am IST",
+       "remindersSent": 0,
+       "remindersTotal": 2
+      },
+      "note": "Offered. Reply by Sun 13 Jan, 8:00 am IST. Reminders 0 of 2 sent.",
+      "actions": [
+       "withdraw"
+      ]
+     },
+     {
+      "id": "gov1",
+      "rank": 2,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Dev Anand",
+      "zone": "Asia/Singapore",
+      "position": 1,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "gov2",
+      "rank": 3,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Hana Ito",
+      "zone": "Asia/Kolkata",
+      "position": 2,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     }
+    ]
+   }
+  },
+  "before": {
+   "tech": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "tech",
+    "trackName": "Technical AI Safety",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "before",
+    "released": false,
+    "paused": false,
+    "seats": {
+     "capacity": 24,
+     "taken": 24,
+     "free": 0
+    },
+    "counts": {
+     "Waiting": 9,
+     "Offered": 0,
+     "Joined": 0,
+     "Passed": 0,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [],
+    "rows": [
+     {
+      "id": "tech0",
+      "rank": 1,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Meera Joshi",
+      "zone": "Asia/Kolkata",
+      "position": 1,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech1",
+      "rank": 2,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Arjun Rao",
+      "zone": "Asia/Kolkata",
+      "position": 2,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech2",
+      "rank": 3,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Sara Khan",
+      "zone": "Asia/Karachi",
+      "position": 3,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech3",
+      "rank": 4,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Tom Ellis",
+      "zone": "Europe/London",
+      "position": 4,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech4",
+      "rank": 5,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Nisha Verma",
+      "zone": "Asia/Kolkata",
+      "position": 5,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech5",
+      "rank": 6,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Kabir Sen",
+      "zone": "Asia/Kolkata",
+      "position": 6,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech6",
+      "rank": 7,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Leela Das",
+      "zone": "Asia/Dubai",
+      "position": 7,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech7",
+      "rank": 8,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Omar Farooq",
+      "zone": "Asia/Karachi",
+      "position": 8,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "tech8",
+      "rank": 9,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Priya Nair",
+      "zone": "Asia/Kolkata",
+      "position": 9,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     }
+    ]
+   },
+   "gov": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "gov",
+    "trackName": "AI Governance",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "before",
+    "released": false,
+    "paused": false,
+    "seats": {
+     "capacity": 12,
+     "taken": 12,
+     "free": 0
+    },
+    "counts": {
+     "Waiting": 3,
+     "Offered": 0,
+     "Joined": 0,
+     "Passed": 0,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [],
+    "rows": [
+     {
+      "id": "gov0",
+      "rank": 1,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Ritu Malhotra",
+      "zone": "Asia/Kolkata",
+      "position": 1,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "gov1",
+      "rank": 2,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Dev Anand",
+      "zone": "Asia/Singapore",
+      "position": 2,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     },
+     {
+      "id": "gov2",
+      "rank": 3,
+      "state": "Waiting",
+      "stateLabel": "Waiting",
+      "name": "Hana Ito",
+      "zone": "Asia/Kolkata",
+      "position": 3,
+      "actions": [
+       "move",
+       "remove"
+      ]
+     }
+    ]
+   }
+  },
+  "closed": {
+   "tech": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "tech",
+    "trackName": "Technical AI Safety",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "closed",
+    "released": true,
+    "paused": false,
+    "seats": {
+     "capacity": 24,
+     "taken": 23,
+     "free": 1
+    },
+    "counts": {
+     "Waiting": 0,
+     "Offered": 1,
+     "Joined": 1,
+     "Passed": 1,
+     "Closed": 6,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [],
+    "rows": [
+     {
+      "id": "tech0",
+      "rank": 1,
+      "state": "Joined",
+      "stateLabel": "Joined",
+      "name": "Meera Joshi",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_tech0_1",
+       "state": "Confirmed",
+       "sentText": "Fri 18 Jan, 10:00 pm IST",
+       "deadlineText": "Sun 20 Jan, 10:00 pm IST",
+       "remindersSent": 1,
+       "remindersTotal": 2
+      },
+      "note": "Confirmed the place.",
+      "actions": []
+     },
+     {
+      "id": "tech1",
+      "rank": 2,
+      "state": "Passed",
+      "stateLabel": "Passed",
+      "name": "Arjun Rao",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_tech1_1",
+       "state": "Expired",
+       "sentText": "Fri 18 Jan, 2:00 am IST",
+       "deadlineText": "Sun 20 Jan, 2:00 am IST",
+       "remindersSent": 2,
+       "remindersTotal": 2
+      },
+      "note": "Did not confirm by Sun 20 Jan, 2:00 am IST.",
+      "actions": []
+     },
+     {
+      "id": "tech2",
+      "rank": 3,
+      "state": "Offered",
+      "stateLabel": "Offered",
+      "name": "Sara Khan",
+      "zone": "Asia/Karachi",
+      "offer": {
+       "id": "wl_tech2_1",
+       "state": "Sent",
+       "sentText": "Sat 19 Jan, 12:00 pm IST",
+       "deadlineText": "Mon 21 Jan, 12:00 pm IST",
+       "remindersSent": 1,
+       "remindersTotal": 2
+      },
+      "note": "Offered. Reply by Mon 21 Jan, 12:00 pm IST. Reminders 1 of 2 sent.",
+      "actions": [
+       "withdraw"
+      ]
+     },
+     {
+      "id": "tech3",
+      "rank": 4,
+      "state": "Closed",
+      "stateLabel": "Closed",
+      "name": "Tom Ellis",
+      "zone": "Europe/London",
+      "actions": []
+     },
+     {
+      "id": "tech4",
+      "rank": 5,
+      "state": "Closed",
+      "stateLabel": "Closed",
+      "name": "Nisha Verma",
+      "zone": "Asia/Kolkata",
+      "actions": []
+     },
+     {
+      "id": "tech5",
+      "rank": 6,
+      "state": "Closed",
+      "stateLabel": "Closed",
+      "name": "Kabir Sen",
+      "zone": "Asia/Kolkata",
+      "actions": []
+     },
+     {
+      "id": "tech6",
+      "rank": 7,
+      "state": "Closed",
+      "stateLabel": "Closed",
+      "name": "Leela Das",
+      "zone": "Asia/Dubai",
+      "actions": []
+     },
+     {
+      "id": "tech7",
+      "rank": 8,
+      "state": "Closed",
+      "stateLabel": "Closed",
+      "name": "Omar Farooq",
+      "zone": "Asia/Karachi",
+      "actions": []
+     },
+     {
+      "id": "tech8",
+      "rank": 9,
+      "state": "Closed",
+      "stateLabel": "Closed",
+      "name": "Priya Nair",
+      "zone": "Asia/Kolkata",
+      "actions": []
+     }
+    ]
+   },
+   "gov": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "gov",
+    "trackName": "AI Governance",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "closed",
+    "released": true,
+    "paused": false,
+    "seats": {
+     "capacity": 12,
+     "taken": 12,
+     "free": 0
+    },
+    "counts": {
+     "Waiting": 0,
+     "Offered": 1,
+     "Joined": 0,
+     "Passed": 0,
+     "Closed": 2,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [],
+    "rows": [
+     {
+      "id": "gov0",
+      "rank": 1,
+      "state": "Offered",
+      "stateLabel": "Offered",
+      "name": "Ritu Malhotra",
+      "zone": "Asia/Kolkata",
+      "offer": {
+       "id": "wl_gov0_1",
+       "state": "Sent",
+       "sentText": "Sun 20 Jan, 11:00 am IST",
+       "deadlineText": "Tue 22 Jan, 11:00 am IST",
+       "remindersSent": 0,
+       "remindersTotal": 2
+      },
+      "note": "Offered. Reply by Tue 22 Jan, 11:00 am IST. Reminders 0 of 2 sent.",
+      "actions": [
+       "withdraw"
+      ]
+     },
+     {
+      "id": "gov1",
+      "rank": 2,
+      "state": "Closed",
+      "stateLabel": "Closed",
+      "name": "Dev Anand",
+      "zone": "Asia/Singapore",
+      "actions": []
+     },
+     {
+      "id": "gov2",
+      "rank": 3,
+      "state": "Closed",
+      "stateLabel": "Closed",
+      "name": "Hana Ito",
+      "zone": "Asia/Kolkata",
+      "actions": []
+     }
+    ]
+   }
+  },
+  "empty": {
+   "tech": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "tech",
+    "trackName": "Technical AI Safety",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "open",
+    "released": true,
+    "paused": false,
+    "seats": {
+     "capacity": 24,
+     "taken": 24,
+     "free": 0
+    },
+    "counts": {
+     "Waiting": 0,
+     "Offered": 0,
+     "Joined": 0,
+     "Passed": 0,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [],
+    "rows": []
+   },
+   "gov": {
+    "cohortId": "cohort-demo",
+    "cohortName": "Demo cohort",
+    "trackId": "gov",
+    "trackName": "AI Governance",
+    "zone": "Asia/Kolkata",
+    "mode": "Automatic",
+    "passOnMode": "Automatic",
+    "replyHours": 48,
+    "reminders": 2,
+    "firstOfferText": "Thu 10 Jan, 9:00 am IST",
+    "lastOfferText": "Sun 20 Jan, 9:00 am IST",
+    "phase": "open",
+    "released": true,
+    "paused": false,
+    "seats": {
+     "capacity": 12,
+     "taken": 12,
+     "free": 0
+    },
+    "counts": {
+     "Waiting": 0,
+     "Offered": 0,
+     "Joined": 0,
+     "Passed": 0,
+     "Closed": 0,
+     "Removed": 0,
+     "RolledOver": 0
+    },
+    "approvals": [],
+    "rows": []
+   }
+  }
+ }
+}

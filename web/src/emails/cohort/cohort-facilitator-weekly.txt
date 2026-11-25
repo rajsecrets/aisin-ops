@@ -1,0 +1,25 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{session_label}}} for {{{group_name}}} is {{{day_phrase}}}{{{name_comma}}}.
+
+{{{when}}}.{{#if people_line}} {{{people_line}}}{{/if}}
+
+Open the session doc:
+{{{doc_url}}}
+
+BEFORE THE SESSION
+{{#if readings_url}}The group’s readings: open the list: {{{readings_url}}}. {{/if}}The call: join it here: {{{join_url}}}.
+
+AFTER THE SESSION
+When the call ends, check in with one tap: Held, Moved or Not held. Check in here: {{{checkin_url}}}.
+The feedback form stays open {{{window_hours}}} hours, until {{{form_closes}}}. Remind the group at the end of the call: sending it marks them present.
+
+{{#if substitute_url}}
+Cannot lead this one? Ask for a substitute: {{{substitute_url}}}.
+
+{{/if}}
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

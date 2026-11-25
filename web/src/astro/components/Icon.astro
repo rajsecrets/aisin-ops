@@ -1,0 +1,16 @@
+---
+// One of our own icons (src/astro/lib/icons.ts), never Lucide. name: a sprite symbol, drawn as
+// <svg class aria-hidden><use href="#name"/></svg> (the page carries the sprite once, components/Sprite.astro);
+// inline: a drawing written out in full (the shell's tab bar, menu and globe icons).
+import { INLINE, type InlineName, type SymbolName, use } from '../lib/icons';
+
+interface Props {
+  name?: SymbolName;
+  inline?: InlineName;
+  class?: string;
+}
+const { name, inline, class: cls } = Astro.props;
+if (!name === !inline) throw new Error('Icon: give either name (a sprite symbol) or inline (a full drawing)');
+const svg = inline ? INLINE[inline] : use(name as SymbolName, cls);
+---
+<Fragment set:html={svg} />

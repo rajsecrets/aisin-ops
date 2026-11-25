@@ -1,0 +1,15 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Please ignore our last email{{{name_comma}}}.
+
+{{{session_label}}} ({{{when}}}) did not take place after all, so it does not count as missed. Nothing changes for you.
+
+{{#if course_url}}
+See your attendance: open your course page: {{{course_url}}}.
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

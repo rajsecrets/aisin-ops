@@ -1,0 +1,24 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{session_label}}} has moved{{{name_comma}}}.
+
+{{{group_name}}} now meets for {{{session_label_lower}}} at a time you said you are not free: {{{when}}}. It does not count against you.
+
+{{#if makeups}}
+If you can, join one of these {{{track}}} groups for the same session instead:
+
+{{#each makeups}}- {{{name}}}: {{{when}}}{{#if who}}, {{{who}}}{{/if}}
+  Join this session: {{{url}}}
+{{/each}}
+
+{{/if}}
+See all the times:
+{{{action_url}}}
+
+If you can make the new time after all, just join as usual and send the feedback form.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

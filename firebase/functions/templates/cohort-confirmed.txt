@@ -1,0 +1,24 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+You are confirmed{{{name_comma}}}.
+
+Thank you for sharing your free hours. Your place in {{{track}}}, {{{cohort}}} is held.
+
+{{#if groups_on}}
+We will email your group and its time on {{{groups_on}}}. Google will then send the calendar invite with the Meet link.
+
+{{/if}}
+{{#if slack_url}}
+Meanwhile, join the course Slack to meet the others.
+
+Join the Slack:
+{{{slack_url}}}
+
+{{/if}}
+Your free hours changed? Update them in your account: {{{hours_url}}}.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

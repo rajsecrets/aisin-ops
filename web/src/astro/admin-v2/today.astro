@@ -1,0 +1,31 @@
+---
+/*
+ * Admin Today (admin v2, task T08): the admin home across cohorts. Approved design: mockups/cohort-admin slides 34
+ * (desktop), 35 (phone) and 67 (what each role sees on Today).
+ *
+ * Used inside the admin v2 shell (src/astro/layouts/AdminV2.astro, task T05), from a page the coordinator adds
+ * (INTEGRATION-T08.md), for example src/astro/pages/admin-v2/today.astro:
+ *   <AdminV2 title="Today · AI Safety India Admin" page="admin-v2/today.html" active="today" base="../"><Today /></AdminV2>
+ *
+ * WIREFRAME (desktop 1440, inside the shell's content area; container queries, so it follows the content width)
+ *   greeting (serif 30) + "Tuesday 1 December · 9:40 pm IST · Cohort 2, week 3 of 6"   | cohort cards
+ *   Autopilot card: ran by itself today, 5 counts, See the log
+ *   Needs you (count, one row each: title, line, crimson action, Not now)  | Sessions this week (timeline, chips)
+ *   one card per track of each running cohort: attendance, at risk, feedback score, Open
+ *   TABLET (<= 1100 content width): one column. PHONE (<= 720): Needs you first, buttons under each title, then the
+ *   autopilot tiles with Live now, then sessions and tracks.
+ *
+ * Data, taps and review states: today.client.js (header comment). Model: today.model.js. Records: today.data.js.
+ */
+import './calm.css';
+import './today.css';
+---
+<div id="today" class="td-root" data-auth="/firebase/firebase-auth.js" data-team="/firebase/firebase-team.js" data-region="asia-south1">
+  <div class="cm-pg td-pg"><section class="td-view"><h1><span class="td-hi">Today</span><span class="td-hi-p">Today</span></h1><p class="cm-lead">Loading what needs you</p></section></div>
+  <noscript><p class="cm-empty">Today needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { esc } from '../../static/esc.js';
+  import { boot } from './today.client.js';
+  boot({ esc });
+</script>

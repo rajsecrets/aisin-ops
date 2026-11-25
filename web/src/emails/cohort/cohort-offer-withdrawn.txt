@@ -1,0 +1,13 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+About your offer{{{name_comma}}}.
+
+We have had to withdraw the place we offered you in {{{track}}}, {{{cohort}}}. We are sorry for the change of plan.
+
+The link in our earlier email no longer works, so there is nothing you need to do.
+
+--
+You’re getting this because you applied for {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

@@ -1,0 +1,18 @@
+---
+/*
+ * Certificates (admin v2, 2.11): the old admin's certificates page (admin-certificates), brought into the calm shell (mockups/cohort-admin/apple-pass-2,
+ * DESIGN-LAWS.md) with the old data calls and sample data. Used from src/astro/pages/admin-v2/certificates.astro:
+ *   <AdminV2 title="Certificates · AI Safety India Admin" page="admin-v2/certificates.html" active="certificates" base="../"><X /></AdminV2>
+ * WIREFRAME: certificates.view.js. Data, taps and review states: certificates.client.js (header comments).
+ */
+import './calm.css';
+import './inbox.kit.css';
+---
+<div id="certificates" class="kit-root">
+  <div class="cm-pg"><h1 class="cm-title">Certificates</h1><p class="cm-lead">Loading</p></div>
+  <noscript><p class="cm-empty">Certificates needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { boot } from './certificates.client.js';
+  boot(document.getElementById('certificates'));
+</script>

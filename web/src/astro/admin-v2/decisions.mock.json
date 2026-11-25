@@ -1,0 +1,343 @@
+{
+ "_note": "Fictional people for design review only (?mock=1). Nothing is read or written anywhere.",
+ "cohort": {
+  "id": "cohort-sample",
+  "name": "Cohort Sample"
+ },
+ "empty": {
+  "participant": {
+   "accepted": 0,
+   "waitlisted": 0,
+   "rejected": 0,
+   "interview": 0
+  },
+  "facilitator": {
+   "accepted": 0,
+   "waitlisted": 0,
+   "rejected": 0,
+   "interview": 0
+  }
+ },
+ "lastSent": {
+  "batchId": "mock-sent",
+  "by": "Aditya R.",
+  "total": 25,
+  "done": 25,
+  "skipped": 0
+ },
+ "tracks": [
+  {
+   "track": {
+    "id": "technical",
+    "name": "Technical AI Safety"
+   },
+   "mode": "ask",
+   "testMode": false,
+   "counts": {
+    "participant": {
+     "accepted": 12,
+     "waitlisted": 5,
+     "rejected": 6,
+     "interview": 2
+    },
+    "facilitator": {
+     "accepted": 1,
+     "waitlisted": 0,
+     "rejected": 0,
+     "interview": 0
+    }
+   },
+   "total": 26,
+   "blocks": [],
+   "warnings": [
+    {
+     "code": "undecided",
+     "n": 1
+    }
+   ],
+   "seats": 24,
+   "acceptedTotal": 12,
+   "deadline": {
+    "home": "Wed 13 Jan, 11:59 pm IST",
+    "mine": "Wed 13 Jan, 11:59 pm IST"
+   },
+   "held": null,
+   "lastSent": null,
+   "undoSeconds": 10,
+   "previewKey": "mock-key-technical",
+   "people": [
+    {
+     "id": "tas-a0",
+     "name": "Ananya Rao",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a1",
+     "name": "Rohan Mehta",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a2",
+     "name": "Sneha Kulkarni",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a3",
+     "name": "Arjun Iyer",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a4",
+     "name": "Fatima Sheikh",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a5",
+     "name": "Kabir Singh",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a6",
+     "name": "Meera Nair",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a7",
+     "name": "Vikram Joshi",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a8",
+     "name": "Ishita Banerjee",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a9",
+     "name": "Aditi Menon",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a10",
+     "name": "Farhan Qureshi",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-a11",
+     "name": "Lakshmi Pillai",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "tas-f0",
+     "name": "Ritu Saxena",
+     "role": "facilitator",
+     "outcome": "accepted",
+     "score": 5
+    },
+    {
+     "id": "tas-w0",
+     "name": "Dev Malhotra",
+     "role": "participant",
+     "outcome": "waitlisted",
+     "rank": 1,
+     "score": 3
+    },
+    {
+     "id": "tas-w1",
+     "name": "Nisha Verma",
+     "role": "participant",
+     "outcome": "waitlisted",
+     "rank": 2,
+     "score": 3
+    },
+    {
+     "id": "tas-w2",
+     "name": "Omar Siddiqui",
+     "role": "participant",
+     "outcome": "waitlisted",
+     "rank": 3,
+     "score": 3
+    },
+    {
+     "id": "tas-w3",
+     "name": "Priya Das",
+     "role": "participant",
+     "outcome": "waitlisted",
+     "rank": 4,
+     "score": 3
+    },
+    {
+     "id": "tas-w4",
+     "name": "Rahul Gupta",
+     "role": "participant",
+     "outcome": "waitlisted",
+     "rank": 5,
+     "score": 3
+    },
+    {
+     "id": "tas-r0",
+     "name": "Sara Thomas",
+     "role": "participant",
+     "outcome": "rejected",
+     "score": 2
+    },
+    {
+     "id": "tas-r1",
+     "name": "Tanvi Shah",
+     "role": "participant",
+     "outcome": "rejected",
+     "score": 2
+    },
+    {
+     "id": "tas-r2",
+     "name": "Usman Ali",
+     "role": "participant",
+     "outcome": "rejected",
+     "score": 2
+    },
+    {
+     "id": "tas-r3",
+     "name": "Varun Reddy",
+     "role": "participant",
+     "outcome": "rejected",
+     "score": 2
+    },
+    {
+     "id": "tas-r4",
+     "name": "Zoya Khan",
+     "role": "participant",
+     "outcome": "rejected",
+     "score": 2
+    },
+    {
+     "id": "tas-r5",
+     "name": "Neel Patil",
+     "role": "participant",
+     "outcome": "rejected",
+     "score": 2
+    },
+    {
+     "id": "tas-i0",
+     "name": "Kavya Rao",
+     "role": "participant",
+     "outcome": "interview",
+     "score": 3
+    },
+    {
+     "id": "tas-i1",
+     "name": "Aman Kapoor",
+     "role": "participant",
+     "outcome": "interview",
+     "score": 3
+    }
+   ]
+  },
+  {
+   "track": {
+    "id": "governance",
+    "name": "AI Governance"
+   },
+   "mode": "ask",
+   "testMode": false,
+   "counts": {
+    "participant": {
+     "accepted": 6,
+     "waitlisted": 0,
+     "rejected": 0,
+     "interview": 0
+    },
+    "facilitator": {
+     "accepted": 0,
+     "waitlisted": 0,
+     "rejected": 0,
+     "interview": 0
+    }
+   },
+   "total": 6,
+   "blocks": [
+    {
+     "code": "unscored",
+     "n": 3
+    }
+   ],
+   "warnings": [],
+   "seats": 18,
+   "acceptedTotal": 6,
+   "deadline": {
+    "home": "Wed 13 Jan, 11:59 pm IST",
+    "mine": "Wed 13 Jan, 11:59 pm IST"
+   },
+   "held": null,
+   "lastSent": null,
+   "undoSeconds": 10,
+   "previewKey": "mock-key-governance",
+   "people": [
+    {
+     "id": "gov-a0",
+     "name": "Hina Mirza",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "gov-a1",
+     "name": "Jai Prakash",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "gov-a2",
+     "name": "Rhea Fernandes",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "gov-a3",
+     "name": "Sameer Bhat",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "gov-a4",
+     "name": "Tara Menon",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    },
+    {
+     "id": "gov-a5",
+     "name": "Yash Agarwal",
+     "role": "participant",
+     "outcome": "accepted",
+     "score": 4
+    }
+   ]
+  }
+ ]
+}

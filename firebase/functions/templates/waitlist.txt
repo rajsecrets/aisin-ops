@@ -1,0 +1,16 @@
+AI Safety India
+
+You’re on the waitlist.
+
+{{{first_name}}}, we’d like to keep your application for {{{track}}}, {{{cohort}}} open.
+
+If a place opens before {{{start_date}}}, we’ll email you straight away. There’s nothing you need to do now.
+
+View your application:
+{{{action_url}}}
+
+We’ll write to you either way before the cohort starts.
+
+--
+You’re getting this because you applied for {{{track}}}.
+Questions? Write to contact@aisafetyindia.org.

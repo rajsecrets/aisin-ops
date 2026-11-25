@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{member}}} joined your group{{{name_comma}}}.
+
+{{{member}}} joins {{{group_name}}} from {{{from_line}}}.
+
+{{{member}}} gets the calendar invites and a row in the session docs from then on. Sessions before that do not count against them.
+
+Open the group:
+{{{action_url}}}
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

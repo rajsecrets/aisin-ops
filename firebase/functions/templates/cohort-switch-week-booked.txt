@@ -1,0 +1,24 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+You are booked into {{{group_name}}}{{{name_comma}}}.
+
+For {{{session_label_lower}}} you join {{{group_name}}} instead of {{{own_group}}}: {{{when}}}.
+
+Join the call:
+{{{join_url}}}
+
+FOR THAT SESSION
+The group’s session doc: open the doc: {{{doc_url}}}.
+Send {{{group_name}}}’s feedback form by {{{form_closes}}}. It counts for you as if you were in your own group.
+
+Google will send the invite for this session and remove your own group’s session that week.
+
+{{#if requests_url}}
+Changed your mind? Cancel the visit: {{{requests_url}}}.
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

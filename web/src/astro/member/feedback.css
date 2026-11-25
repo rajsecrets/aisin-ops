@@ -1,0 +1,122 @@
+/* The weekly feedback form (task T23), zen look. Approved design: mockups/cohort-admin/feedback-form.html.
+   Brand tokens only (src/styles/brand.css). Desktop from 900px: two columns of 1120px in all; below: one column,
+   the shorter labels, and Send docked at the bottom of the screen. No motion. */
+/* dark mode (brand.css): crimson TEXT, icons and rings use --red-on-dark; fills stay --red */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.fbk { --fbk-gap: 32px; min-height: 100dvh; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+.fbk *, .fbk *::before, .fbk *::after { box-sizing: border-box; }
+.fbk-ic { width: 1em; height: 1em; flex: none; vertical-align: -0.15em; }
+
+/* top line */
+.fbk-top { display: flex; align-items: center; gap: var(--s-4); padding: 24px 40px; }
+.fbk-ctx { font-family: var(--serif); font-size: 14px; color: var(--ink-3); }
+.fbk-until { margin-left: auto; font-size: 14px; color: var(--ink-3); }
+.fbk-later { display: none; color: var(--red-tx, var(--red)); font-size: 14px; font-weight: 500; text-decoration: none; min-height: 44px; min-width: 44px; justify-content: center; align-items: center; }
+.fbk-later:hover { text-decoration: underline; }
+
+/* the two columns */
+.fbk-page { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; width: min(1120px, calc(100% - 80px)); margin: 24px auto 0; padding-bottom: var(--s-8); }
+.fbk-col { display: flex; flex-direction: column; gap: var(--fbk-gap); min-width: 0; }
+.fbk-k { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .07em; color: var(--red-tx, var(--red)); text-transform: uppercase; }
+.fbk-h { font-family: var(--serif-display); font-weight: 400; line-height: 1.05; letter-spacing: -.01em; font-size: 40px; margin: 12px 0 0; color: var(--ink); }
+.fbk-h:focus { outline: none; }
+.fbk-note { color: var(--ink-3); line-height: 1.5; font-size: 14px; margin: 16px 0 0; max-width: 30em; }
+.fbk-note-2 { margin-top: 12px; }
+
+/* one question */
+.fbk-blk { display: flex; flex-direction: column; gap: 12px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.fbk-q { display: block; padding: 0; font-weight: 500; color: var(--ink); font-size: 14px; }
+.fbk-q i { font-style: normal; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+.fbk-help { margin: 0; color: var(--ink-3); font-size: 14px; }
+
+/* 1 to 10 */
+.fbk-scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+.fbk-dot, .fbk-chip { position: relative; cursor: pointer; }
+.fbk-dot { display: grid; align-items: center; min-height: 44px; } /* the whole label is the target: 44 px tall; ten across cannot be 44 wide on a phone */
+.fbk-dot input, .fbk-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fbk-dot span { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-weight: 500; font-size: 14px; color: var(--ink-2); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; min-height: 24px; }
+.fbk-dot:hover span { box-shadow: inset 0 0 0 1px var(--field-border); }
+.fbk-dot input:checked + span { background: var(--red); color: #fff; box-shadow: none; }
+.fbk-dot input:focus-visible + span, .fbk-chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fbk-ends { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
+.fbk-blk.is-error .fbk-dot span { box-shadow: inset 0 0 0 1px var(--error); }
+.fbk-err { margin: 0; color: var(--error); font-size: 14px; font-weight: 500; }
+
+/* chips */
+.fbk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fbk-chip span { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; border-radius: var(--r-pill); padding: 8px 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); font-size: 14px; }
+.fbk-chip input:checked + span { box-shadow: inset 0 0 0 2px var(--red-tx, var(--red)); color: var(--red-tx, var(--red)); font-weight: 500; }
+
+/* words */
+.fbk-ta { width: 100%; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5; min-height: 76px; background: var(--card); color: var(--ink); border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 16px; }
+.fbk-ta::placeholder { color: var(--ink-3); opacity: 1; }
+.fbk-ta:hover { box-shadow: inset 0 0 0 1px var(--field-border); }
+.fbk-ta:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* the private line */
+.fbk-more-row { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ink-2); font-size: 14px; }
+.fbk-more { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font: 500 14px var(--sans, inherit); color: var(--ink); cursor: pointer; }
+.fbk-more:hover { box-shadow: inset 0 0 0 1px var(--field-border); }
+.fbk-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fbk-private { display: flex; align-items: center; gap: 12px; margin: 8px 0 0; color: var(--ink-2); font-size: 14px; }
+.fbk-link { font: inherit; color: var(--red-tx, var(--red)); font-weight: 500; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; min-height: 44px; }
+.fbk-link:hover { text-decoration: underline; }
+.fbk-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.fbk-private-open .fbk-q { display: flex; align-items: center; gap: 8px; }
+
+/* Send */
+.fbk-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+.fbk-send { display: inline-grid; place-items: center; height: 52px; width: 220px; border: 0; border-radius: var(--r-pill); background: var(--red); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; }
+.fbk-send:hover { background: var(--red-hover); }
+.fbk-send:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.fbk-send[disabled] { cursor: progress; opacity: .8; }
+.fbk-count { margin: 0; color: var(--ink-3); font-size: 12px; }
+.fbk-msg { flex-basis: 100%; margin: 0; color: var(--error); font-weight: 500; font-size: 14px; }
+
+/* the thank-you and every notice */
+.fbk-done { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; max-width: 34em; min-height: calc(100dvh - 140px); margin: 0 auto; padding: 40px 24px; text-align: center; }
+.fbk-done .fbk-h { font-size: 32px; margin: 0; }
+.fbk-done p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.fbk-tick { width: 72px; height: 72px; border-radius: 50%; background: var(--red-soft); color: var(--red-tx, var(--red)); display: grid; place-items: center; }
+.fbk-tick svg { width: 32px; height: 32px; }
+.fbk-tick-wait { background: var(--paper-2); color: var(--ink-2); }
+.fbk-row2 { margin-top: 12px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; }
+.fbk-btn2 { height: 48px; border-radius: var(--r-pill); display: grid; place-items: center; font: inherit; font-weight: 500; font-size: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); border: 0; cursor: pointer; text-decoration: none; }
+.fbk-btn2:hover { box-shadow: inset 0 0 0 1px var(--field-border); }
+.fbk-btn2:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fbk-row2 .fbk-send-link { width: 100%; height: 48px; }
+.fbk-loading { padding: 40px; text-align: center; color: var(--ink-3); }
+
+/* long and short label pairs */
+.fbk-short { display: none; }
+
+/* phones and tablets: one column, Send docked */
+@media (max-width: 899.98px) {
+  .fbk { --fbk-gap: 24px; }
+  .fbk-long { display: none; }
+  .fbk-short { display: inline; }
+  .fbk-wide { display: none; }
+  .fbk-top { padding: 8px 16px 0; min-height: 44px; }
+  .fbk-ctx { display: none; }
+  .fbk-later { display: inline-flex; }
+  .fbk-until { font-size: 12px; }
+  .fbk-page { grid-template-columns: 1fr; gap: var(--fbk-gap); width: auto; margin: 0; padding: 16px 24px 152px; }
+  .fbk-h { font-size: 32px; margin-top: 8px; }
+  .fbk-note { margin-top: 12px; }
+  .fbk-scale { gap: 4px; }
+  .fbk-dot span { font-size: 12px; }
+  .fbk-chip span { padding: 8px 12px; }
+  .fbk-ta { min-height: 64px; }
+  .fbk-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; padding: 16px 24px calc(16px + env(safe-area-inset-bottom, 16px)); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }   /* solid, so no question shows through under the note */
+  .fbk-send { width: 100%; }
+  /* the docked Send bar takes the place of the site tab bar on this page (as the participant page does), and never covers the focused field */
+  body:has(.fbk-foot) #tabbar { display: none; }
+  html:has(.fbk-foot) { scroll-padding-bottom: 152px; }
+  .fbk-count { text-align: center; }
+  .fbk-msg { text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbk * { transition: none !important; animation: none !important; }
+}

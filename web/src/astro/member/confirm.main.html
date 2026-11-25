@@ -1,0 +1,392 @@
+  <script>(() => { const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1', s = q.get('state'); h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.cf = !mock ? 'loading' : ['confirm', 'signin', 'wrong', 'ended', 'decline', 'declined', 'confirmed', 'leave', 'left', 'facilitator', 'error'].includes(s) ? s : 'confirm'; })();</script>
+  <div class="cf cm wrap">
+    <nav class="cm-tabs" aria-label="Your course">
+      <a href="/account/course#today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
+      <a href="/account/course#course"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span>Course</span></a>
+      <a href="/account/course#group"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Group</span></a>
+      <a href="/account/course#me" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span></a>
+    </nav>
+    <p class="cf-load" data-on="loading" role="status">Loading your place</p>
+
+    <section class="cm-col" data-on="signin" aria-labelledby="cf-si-h">
+      <h1 class="cm-title" id="cf-si-h">Sign in to confirm your place</h1>
+      <p class="cm-body">Sign in with the email your offer was sent to.</p>
+      <div class="cm-acts"><a class="cm-btn cm-fill" id="cf-signin" href="/signin">Sign in</a></div>
+    </section>
+
+    <section class="cm-col" data-on="wrong" aria-labelledby="cf-w-h">
+      <h1 class="cm-title" id="cf-w-h">This link belongs to someone else</h1>
+      <p class="cm-body">Sign in with the email it was sent to.</p>
+      <div class="cm-acts"><button type="button" class="cm-btn cm-gray" id="cf-switch">Sign out and switch account</button></div>
+    </section>
+
+    <section class="cm-col" data-on="ended" aria-labelledby="cf-e-h">
+      <h1 class="cm-title" id="cf-e-h">This offer has ended</h1>
+      <p class="cm-body"><span id="cf-ended">This offer ended.</span> If you still want a place, <a href="mailto:contact@aisafetyindia.org">write to us</a>. We will tell you if a seat is free.</p>
+    </section>
+
+    <section class="cm-col" data-on="facilitator" aria-labelledby="cf-f-h">
+      <h1 class="cm-title" id="cf-f-h">You facilitate in this cohort</h1>
+      <p class="cm-body">A facilitator cannot also take a participant place in the same cohort. Your hours are on your facilitator page.</p>
+      <div class="cm-acts"><a class="cm-btn cm-gray" href="/account/facilitator">Open your groups</a></div>
+    </section>
+
+    <!-- the place: one sentence, the hours one tap away, one filled button (calm pass, DECLUTTER.md: Confirm) -->
+    <section class="cm-col cf-main" data-on="confirm confirmed" aria-labelledby="cf-h">
+      <p class="cm-label" id="cf-eyb">Your place</p>
+      <h1 class="cm-title" id="cf-h"><span data-on="confirm">Confirm your place</span><span data-on="confirmed">You are confirmed</span></h1>
+      <p class="cm-lead" data-on="confirm" id="cf-deadline"></p>
+      <p class="cm-lead" data-on="confirmed" id="cf-next"></p>
+      <div class="cm-acts">
+        <button type="button" class="cm-btn cm-fill" id="cf-go" data-on="confirm" disabled>Confirm my place</button>
+        <button type="button" class="cm-btn cm-plain" id="cf-more" aria-haspopup="dialog" aria-controls="cf-menu">More</button>
+      </div>
+      <p class="cm-alert" id="cf-alert" role="alert" hidden></p>
+      <div class="cm-sec"><div class="cm-group">
+        <button type="button" class="cm-row" id="cf-open" aria-haspopup="dialog" aria-controls="cf-sheet"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">Mark your free hours</span><span class="cm-ts" id="cf-len"></span></span><span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span></button>
+        <a class="cm-row" data-on="confirmed" id="cf-slack-row" hidden href="#" rel="noopener"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt" id="cf-slack">Join Slack</span><span class="cm-ts">Your group's channel</span></span><span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span></a>
+      </div>
+      <p class="cm-foot cf-hstatus" id="cf-hstatus" role="status" hidden></p>
+      <p class="cm-foot" data-on="confirm">Calendar and Slack get your email for invites and your group channel. <a href="site:/privacy">How we use your data</a>.</p></div>
+    </section>
+
+    <!-- the hours: the grid (T13 free-hours.js, unchanged), its list of blocks and the time zone, in one sheet -->
+    <dialog class="cm-sheet cf-sheet" id="cf-sheet" aria-labelledby="cf-sheet-h">
+      <div class="cm-sheet-bar"><button type="button" class="cm-x" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+      <h2 id="cf-sheet-h">Your free hours</h2>
+      <p class="cm-small cf-tip">Drag over the hours you are free. Drag again to clear. A typical week, in half hours.</p>
+      <div class="cf-hours" id="cf-hours" aria-label="Your free hours, one typical week"></div>
+      <div class="cf-blocks" id="cf-blocks"></div>
+      <p class="cm-small cf-hstatus" id="cf-hstatus2" role="status" hidden></p>
+      <label class="cm-field" for="cf-zone"><span>Your time zone</span><button type="button" class="pt-pick input" id="cf-zone" value="" aria-haspopup="listbox" aria-expanded="false" data-opts="{&quot;o&quot;:[]}"><span class="pt-pick-v pt-pick-ph">Choose one</span><svg class="pt-pick-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></button></label>
+      <p class="cm-small">Saved with your hours. You can change it any time.</p>
+      <p class="cm-alert" id="cf-alert2" role="alert" hidden></p>
+      <div class="cm-acts">
+        <button type="button" class="cm-btn cm-fill" id="cf-save" data-on="confirmed">Save my hours</button>
+        <button type="button" class="cm-btn cm-fill" data-close data-on="confirm">Done</button>
+      </div>
+    </dialog>
+
+    <!-- More: the rare answers, each then asks on its own screen -->
+    <dialog class="cm-asheet" id="cf-menu" aria-label="More">
+      <div class="cm-ag"><button type="button" id="cf-decline" data-on="confirm">Decline my place</button><button type="button" id="cf-leave-row" data-on="confirmed">Leave the course</button></div>
+      <div class="cm-ag"><button type="button" class="cm-cancel" data-close>Cancel</button></div>
+    </dialog>
+
+    <section class="cm-col" data-on="decline" aria-labelledby="cf-d-h">
+      <h1 class="cm-title" id="cf-d-h">Decline your place?</h1>
+      <p class="cm-body">Your place goes to the next person on the waitlist. You cannot take it back after the undo time.</p>
+      <div class="cm-acts"><button type="button" class="cm-btn cm-fill" id="cf-d-yes">Decline my place</button><button type="button" class="cm-btn cm-gray" id="cf-d-no">Keep my place</button></div>
+    </section>
+
+    <section class="cm-col" data-on="leave" aria-labelledby="cf-l-h">
+      <h1 class="cm-title" id="cf-l-h">Leave the course?</h1>
+      <p class="cm-body">You leave your group, its calendar invites and its Slack channel. Your place may go to someone on the waitlist. To change group or time instead, ask for a switch.</p>
+      <div class="cm-acts"><button type="button" class="cm-btn cm-fill" id="cf-l-yes">Leave the course</button><button type="button" class="cm-btn cm-gray" id="cf-l-no">Stay on the course</button></div>
+    </section>
+
+    <section class="cm-col" data-on="declined" aria-labelledby="cf-dd-h">
+      <h1 class="cm-title" id="cf-dd-h">You declined your place</h1>
+      <p class="cm-body">Thank you for telling us. You can apply again for a later cohort.</p>
+    </section>
+
+    <section class="cm-col" data-on="left" aria-labelledby="cf-ll-h">
+      <h1 class="cm-title" id="cf-ll-h">You left the course</h1>
+      <p class="cm-body">You can apply again for a later cohort. If this was a mistake, <a href="mailto:contact@aisafetyindia.org">write to us</a>.</p>
+    </section>
+
+    <section class="cm-col" data-on="error" aria-labelledby="cf-x-h">
+      <h1 class="cm-title" id="cf-x-h">Something went wrong</h1>
+      <p class="cm-body">Refresh the page to try again. If it keeps happening, <a href="mailto:contact@aisafetyindia.org">write to us</a>.</p>
+    </section>
+
+    <div class="cm-toast cf-toast" id="cf-toast" role="status" aria-live="polite" hidden><span id="cf-toast-t"></span><button type="button" class="tlink" id="cf-undo">Undo</button></div>
+  </div>
+  <link rel="stylesheet" href="/ui/parts.css">
+  <script type="module">
+// /account/confirm (task T14): confirm a place by sending free hours (E12), change them later, Decline my place and
+// Leave the course, each after a second screen and with an undo window (LOGIC 2.2, 2.4, 4.3). Every time on the page
+// comes from the server, written by shared/time.js in the person's zone; the browser clock is never trusted.
+// ?offer=<id> for an offer, ?cohort=<id> for a confirmed person. ?mock=1&state=<state> shows each state for review.
+import { setOptions } from '/ui/select.js'; // the kit menu, never the browser's list (owner, 25 Nov 2026)
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const H = document.documentElement, MOCK = H.dataset.mode === 'mock', Q = new URLSearchParams(location.search);
+const OFFER = Q.get('offer'), COHORT = Q.get('cohort');
+const BROWSER_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const MSG = {
+  'no-usable-block': 'Mark at least one block as long as a class.',
+  'invalid-hours': 'Those hours could not be read. Mark them again.',
+  'invalid-zone': 'Pick your time zone from the list.',
+  ended: 'This offer has ended.',
+  'wrong-person': 'This link belongs to someone else.',
+  'undo-ended': 'The undo time has passed.',
+};
+let view = null, grid = null, slots = [], hold = null;
+
+// show one state: every [data-on] lists the states it belongs to
+function show(state) {
+  H.dataset.cf = state;
+  document.querySelectorAll('[data-on]').forEach((el) => { el.hidden = !el.dataset.on.split(' ').includes(state); });
+  const h = document.querySelector(`[data-on~="${state}"] h1, [data-on~="${state}"] h1 span:not([hidden])`);
+  if (h && state !== 'loading') { const t = h.closest('h1'); t.tabIndex = -1; t.focus({ preventScroll: true }); }
+}
+// the page and the hours sheet each have an alert line, so an error shows where the person is
+// a no-usable-block refusal carries plain words with the session length (A1); show them as they come
+const alertMsg = (code, text) => {
+  const words = code === 'no-usable-block' && text && text !== code && !/^[a-z-]+$/.test(text) ? text : MSG[code] || MSG.ended;
+  for (const a of [$('#cf-alert'), $('#cf-alert2')]) { a.textContent = code ? words : ''; a.hidden = !code; }
+};
+// the grid's status (free-hours.js onStatus { canSubmit, warnDays }): Confirm and Save need canSubmit, and the days
+// without a block as long as a session get one quiet line, with the warning tint and the words (law 10)
+let gridOk = false;
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+function gridStatus(st) {
+  gridOk = !!st?.canSubmit;
+  for (const b of [$('#cf-go'), $('#cf-save')]) if (b.getAttribute('aria-busy') !== 'true') b.disabled = !gridOk;
+  const days = (st?.warnDays || []).map((d) => DAYS[d]).filter(Boolean);
+  const len = view ? hoursText(view.sessionMinutes) : '';
+  const text = days.length
+    ? `${days.length > 2 ? `${days.slice(0, -1).join(', ')} and ${days.at(-1)}` : days.join(' and ')}: no block of ${len} yet.`
+    : !gridOk ? `Mark at least one block of ${len} to confirm.` : '';
+  for (const p of [$('#cf-hstatus'), $('#cf-hstatus2')]) { p.textContent = text; p.hidden = !text; p.classList.toggle('is-warn', days.length > 0); }
+}
+
+// ---------- the server (callables), or the review fake ----------
+let call;
+if (MOCK) {
+  call = async (name, data) => mockCall(name, data);
+} else {
+  const A = await import('/firebase/firebase-auth.js');
+  const { getFunctions, httpsCallable, connectFunctionsEmulator } = await import(`${A.SDK}/firebase-functions.js`);
+  const fns = getFunctions(A.app, 'asia-south1');
+  if (A.EMULATOR) connectFunctionsEmulator(fns, location.hostname, 5001);
+  call = async (name, data) => (await httpsCallable(fns, name, { timeout: 30000 })(data)).data;
+  const user = await new Promise((res) => { const off = A.auth.onAuthStateChanged((u) => { off(); res(u); }); });
+  if (!user) {
+    $('#cf-signin').href = `/signin?next=${encodeURIComponent(location.pathname + location.search)}`;
+    show('signin');
+  }
+  $('#cf-switch').addEventListener('click', async () => { await A.auth.signOut(); location.href = `/signin?next=${encodeURIComponent(location.pathname + location.search)}`; });
+}
+const codeOf = (e) => e?.details?.code || e?.message || 'error';
+
+// ---------- render ----------
+function fillZones(zone) {
+  const sel = $('#cf-zone');
+  let zones = [];
+  try { zones = Intl.supportedValuesOf('timeZone'); } catch { zones = []; }
+  for (const z of [zone, BROWSER_ZONE]) if (z && !zones.includes(z)) zones.unshift(z);
+  setOptions(sel, zones.map((z) => [z, z.replace(/_/g, ' ')]), { value: zone });
+}
+
+async function mountGrid() {
+  const el = $('#cf-hours');
+  try {
+    // T13 free-hours.js: createFreeHours(ui, time) -> { mount(el, props) -> { update, unmount } }; the grid is
+    // controlled (value), so each change is fed back with update({ value }). Blocks come from summarize().
+    if (!document.querySelector('link[href="/free-hours.css"]')) {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/free-hours.css' }));
+    }
+    const [{ createFreeHours }, P, time] = await Promise.all([
+      import('/cohort/free-hours.js'), import('/vendor/preact-htm.js'), import('/shared/time.js')]);
+    const fh = createFreeHours({ h: P.h, render: P.render, useState: P.useState, useRef: P.useRef, useEffect: P.useEffect, useMemo: P.useMemo }, time);
+    grid?.unmount?.();
+    // the grid and, as its full size alternative (A11Y F-02), FreeHoursSummary: each block with Remove, and "Add a
+    // block" with selects, so no one needs to drag. Both are controlled by the same slots.
+    slots = [...(view.slots || [])];
+    const sumEl = $('#cf-blocks');
+    const base = { zone: view.zone, sessionMinutes: view.sessionMinutes };
+    const paintSummary = () => P.render(P.h(fh.FreeHoursSummary, { ...base, value: slots, onChange: change }), sumEl);
+    function change(next) { slots = next; grid.update({ value: next }); paintSummary(); hoursLine(); }
+    grid = fh.mount(el, { ...base, value: slots, onChange: change, onStatus: gridStatus });
+    paintSummary();
+  } catch (e) {
+    console.warn('[CONFIRM] grid', e);
+    el.innerHTML = '<p class="ln">The hours grid did not load. Refresh the page to try again.</p>';
+    $('#cf-go').disabled = true;
+  }
+}
+
+// summary from the grid (T13): [{ text, minutes, tooShort }]
+function listBlocks(summary) {
+  const list = Array.isArray(summary) ? summary : [];
+  $('#cf-blocks').innerHTML = list.map((b) => `<li><span>${esc(b.text)}</span>${b.tooShort ? '<span class="cf-short">Too short</span>' : `<span>${esc(hoursText(b.minutes))}</span>`}</li>`).join('');
+}
+const hoursText = (m) => (m % 60 ? `${m / 60} hours` : m === 60 ? '1 hour' : `${m / 60} hours`);
+
+function render() {
+  const v = view;
+  if (v.state === 'wrongPerson') return show('wrong');
+  if (v.state === 'ended') { $('#cf-ended').textContent = v.endedText ? `This offer ended on ${v.endedText}.` : 'This offer ended.'; return show('ended'); }
+  if (['facilitator', 'declined', 'left'].includes(v.state)) return show(v.state);
+  $('#cf-eyb').textContent = [v.cohort?.name, v.track?.name].filter(Boolean).join(' · ');
+  slots = [...(v.slots || [])];
+  hoursLine();
+  $('#cf-go').textContent = v.buttonLabel || 'Confirm my place';
+  if (v.state === 'confirm') {
+    $('#cf-deadline').textContent = v.deadline ? `Confirm by ${v.deadline.text}. Your place is held until then. You can change your hours later.` : '';
+  } else {
+    $('#cf-next').textContent = v.publishText ? `Your group and its time come on ${v.publishText}.` : 'Your group and its time come once groups are published.';
+    if (v.slackUrl) { $('#cf-slack-row').href = v.slackUrl; $('#cf-slack-row').hidden = false; }
+    $('#cf-leave-row').hidden = !v.canLeave;
+    $('#cf-save').hidden = !v.canEdit;
+  }
+  fillZones(v.zone);
+  show(v.state);
+  if (v.state === 'confirmed' && v.slackUrl) $('#cf-slack-row').hidden = false;
+  if (v.state === 'confirmed') $('#cf-leave-row').hidden = !v.canLeave;
+  $('#cf-more').hidden = v.state === 'confirmed' && !v.canLeave;
+  mountGrid();
+}
+
+async function load(extra = {}) {
+  try {
+    view = await call('confirmView', { offerId: OFFER || undefined, cohortId: OFFER ? undefined : COHORT || undefined, zone: BROWSER_ZONE, ...extra });
+    render();
+  } catch (e) {
+    const c = codeOf(e);
+    if (c === 'unauthenticated') return show('signin');
+    console.warn('[CONFIRM]', c);
+    show('error');
+  }
+}
+
+// the hours row: what is marked, or how long a block must be
+function hoursLine() {
+  const v = view;
+  if (!v) return;
+  const marked = slots.length / 2;
+  $('#cf-len').textContent = marked
+    ? `${hoursText(marked * 60)} a week marked, times in ${v.zoneAbbr || String(v.zone || '').replace(/_/g, ' ')}`
+    : `Classes are ${hoursText(v.sessionMinutes)}. Pick blocks of at least ${hoursText(v.sessionMinutes)}.`;
+}
+
+// ---------- the sheets ----------
+$('#cf-open').addEventListener('click', () => $('#cf-sheet').showModal());
+$('#cf-more').addEventListener('click', () => $('#cf-menu').showModal());
+for (const d of [$('#cf-sheet'), $('#cf-menu')]) {
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+}
+
+// ---------- actions ----------
+const busy = (btn, on) => { btn.disabled = on; btn.setAttribute('aria-busy', on ? 'true' : 'false'); };
+
+$('#cf-zone').addEventListener('change', async (e) => {
+  const zone = e.target.value;
+  const keep = slots;
+  view = await call('confirmView', { offerId: OFFER || undefined, cohortId: OFFER ? undefined : COHORT || undefined, zone: BROWSER_ZONE, zoneChoice: zone });
+  view.slots = keep;
+  render();
+});
+
+$('#cf-go').addEventListener('click', async (e) => {
+  alertMsg('');
+  busy(e.target, true);
+  try {
+    const r = await call('confirmPlace', { offerId: OFFER, slots, zone: view.zone });
+    view = { ...view, state: 'confirmed', publishText: r.publishText, slackUrl: r.slackUrl, slots, canLeave: true, canEdit: true };
+    render();
+  } catch (err) {
+    const c = codeOf(err);
+    if (c === 'ended') return load();
+    alertMsg(c, err?.message);
+  } finally { busy(e.target, false); e.target.disabled = !gridOk; }
+});
+
+$('#cf-save').addEventListener('click', async (e) => {
+  alertMsg('');
+  busy(e.target, true);
+  try {
+    await call('saveFreeHours', { cohortId: view.cohort.id, slots, zone: view.zone });
+    $('#cf-sheet').close();
+    toast('Your hours are saved.', null);
+  } catch (err) { alertMsg(codeOf(err), err?.message); } finally { busy(e.target, false); e.target.disabled = !gridOk; }
+});
+
+// the second screens
+$('#cf-decline').addEventListener('click', () => { $('#cf-menu').close(); show('decline'); });
+$('#cf-d-no').addEventListener('click', () => show('confirm'));
+$('#cf-leave-row').addEventListener('click', () => { $('#cf-menu').close(); show('leave'); });
+$('#cf-l-no').addEventListener('click', () => show('confirmed'));
+
+$('#cf-d-yes').addEventListener('click', async (e) => {
+  busy(e.target, true);
+  try {
+    hold = { ...(await call('declinePlace', { offerId: OFFER, secondScreen: true })), ids: { offerId: OFFER } };
+    show('declined');
+    toast('You declined your place.', hold);
+  } catch (err) { codeOf(err) === 'ended' ? load() : show('error'); } finally { busy(e.target, false); }
+});
+
+$('#cf-l-yes').addEventListener('click', async (e) => {
+  busy(e.target, true);
+  try {
+    hold = { ...(await call('leaveCourse', { cohortId: view.cohort.id, secondScreen: true })), ids: { cohortId: view.cohort.id } };
+    show('left');
+    toast('You left the course.', hold);
+  } catch { show('error'); } finally { busy(e.target, false); }
+});
+
+// the undo toast: T16's shared toast when it is there, this small one otherwise. The countdown is the server's number
+// of seconds; the server decides whether the undo still counts.
+let timer = 0;
+async function toast(text, h) {
+  try {
+    const U = await import('/cohort/undo.js');
+    if (h && typeof U.showUndo === 'function') return U.showUndo({ holdId: h.undoId, seconds: h.seconds, message: text, cancel: () => undo(h) });
+  } catch { /* the local toast below */ }
+  const t = $('#cf-toast');
+  clearInterval(timer);
+  $('#cf-undo').hidden = !h;
+  let left = h?.seconds || 4;
+  const paint = () => { $('#cf-toast-t').textContent = h ? `${text} Undo in ${left} ${left === 1 ? 'second' : 'seconds'}.` : text; };
+  paint();
+  t.hidden = false;
+  timer = setInterval(() => { left -= 1; if (left <= 0) { clearInterval(timer); t.hidden = true; hold = null; } else if (h) paint(); }, 1000);
+}
+async function undo(h) {
+  try {
+    await call('undoOnboarding', { undoId: h.undoId, ...h.ids });
+    $('#cf-toast').hidden = true;
+    clearInterval(timer);
+    hold = null;
+    await load();
+    return { ok: true }; // T16's toast reads { ok } / { reason: 'too-late' }
+  } catch (err) {
+    $('#cf-toast-t').textContent = MSG[codeOf(err)] || MSG['undo-ended'];
+    $('#cf-undo').hidden = true;
+    return { ok: false, reason: codeOf(err) === 'undo-ended' ? 'too-late' : codeOf(err) };
+  }
+}
+$('#cf-undo').addEventListener('click', () => hold && undo(hold));
+
+// ---------- review states (?mock=1) ----------
+// Sample answers shaped like the server's. The sample deadline is "3 days from now" written in the sample zone by the
+// browser only for review; live pages always show the server's text.
+const MOCK_START = H.dataset.cf; // the review state the page opened in (the live state changes as the person acts)
+function mockCall(name) {
+  const st = MOCK_START;
+  const sample = (ms) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date(ms)).replace(/,/, '') + ' IST';
+  const base = { cohort: { id: 'sample', name: 'Sample cohort' }, track: { id: 'technical', name: 'Technical AI Safety' }, sessionMinutes: 120, zone: 'Asia/Kolkata', zoneAbbr: 'IST', buttonLabel: 'Confirm, times in IST', undoSeconds: 10 };
+  const soon = Date.now() + 3 * 864e5;
+  if (name === 'confirmView') {
+    if (st === 'wrong') return { state: 'wrongPerson' };
+    if (st === 'ended') return { ...base, state: 'ended', endedText: sample(Date.now() - 864e5) };
+    if (['confirmed', 'leave'].includes(st)) return { ...base, state: 'confirmed', slots: ['tue-19:00', 'tue-19:30', 'tue-20:00', 'tue-20:30', 'tue-21:00', 'tue-21:30'], canLeave: true, canEdit: true, publishText: sample(soon + 3 * 864e5).split(' ').slice(0, 3).join(' '), slackUrl: '#' };
+    if (['facilitator', 'declined', 'left', 'signin', 'error'].includes(st)) return { ...base, state: st };
+    return { ...base, state: 'confirm', slots: [], deadline: { text: sample(soon) } };
+  }
+  if (name === 'confirmPlace') return { ok: true, publishText: null, slackUrl: '#' };
+  if (name === 'declinePlace' || name === 'leaveCourse') return { ok: true, undoId: 'mock', seconds: 10 };
+  return { ok: true };
+}
+
+if (MOCK) {
+  const st = H.dataset.cf;
+  await load();
+  if (st === 'decline' || st === 'leave') show(st);
+} else if (H.dataset.cf !== 'signin') {
+  await load();
+}
+  </script>

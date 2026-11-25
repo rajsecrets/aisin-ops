@@ -1,0 +1,18 @@
+---
+/*
+ * "Coming in a later release" (admin v2, task G18) for the Docs and Growth sections. Static: no browser script, so
+ * it reads the same in every review state (?mock=1&as=... are the shell's). Pages the coordinator adds
+ * (INTEGRATION-G18.md), for example src/astro/pages/admin-v2/docs.astro:
+ *   <AdminV2 title="Docs · AI Safety India Admin" page="admin-v2/docs.html" active="docs" base="../"><Later section="docs" /></AdminV2>
+ * Wireframe: later.view.js.
+ */
+import './calm.css';
+import './later.css';
+import { renderLater } from './later.view.js';
+
+interface Props {
+  section: 'docs' | 'growth';
+}
+const { section } = Astro.props;
+---
+<section class="lt-root" aria-labelledby="lt-h" set:html={renderLater(section)} />

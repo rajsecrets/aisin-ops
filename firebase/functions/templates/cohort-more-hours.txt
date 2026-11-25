@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+A few more free hours{{{name_comma}}}?
+
+None of the {{{track}}} groups with space meets in the free hours you shared. If you can add a few more, we will find you a group.
+
+Add free hours:
+{{{action_url}}}
+
+The grid shows every time in your zone.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

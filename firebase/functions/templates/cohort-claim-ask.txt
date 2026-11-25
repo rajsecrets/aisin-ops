@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Was {{{member}}} on the call{{{name_comma}}}?
+
+{{{member}}} did not send the feedback form for {{{group_name}}}, {{{when}}}, and says they were there. One tap confirms it or says no.
+
+Confirm or say no:
+{{{action_url}}}
+
+Please answer by {{{answer_by}}}. Not sure? Say so, and the team will decide.
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

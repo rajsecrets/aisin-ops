@@ -1,0 +1,13 @@
+---
+// AISIN Forms: /forms/answer.html (web/src/astro/forms/answer.client.js; approved design mockups/aisin-suite/v3/mix/screens/forms-*.html).
+import AdminApple from '../../layouts/AdminApple.astro';
+import '../../forms/forms.css';
+---
+<AdminApple title="Answer a form · AI Safety India" page="forms/answer.html" active="apps" heading="Forms" base="../" who="guest" suite="forms" back="/" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+<div class="fx" id="fx"><noscript><p class="fx-noscript">This form needs JavaScript to send your answers.</p></noscript></div>
+<script>
+  import { boot } from '../../forms/answer.client.js';
+  boot(document.getElementById('fx'));
+</script>
+</AdminApple>

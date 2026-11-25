@@ -1,0 +1,17 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+A correction{{{name_comma}}}.
+
+We changed your attendance for {{{session_label_lower}}} ({{{when}}}) to {{{mark_word}}}.{{#if reason}} {{{reason}}}{{/if}}
+
+{{#if count_line}}
+{{{count_line}}}
+
+{{/if}}
+See your attendance: open your course page: {{{course_url}}}.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

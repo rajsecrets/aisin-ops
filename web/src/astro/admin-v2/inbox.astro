@@ -1,0 +1,21 @@
+---
+/*
+ * Inbox (admin v2, 2.11): the old admin's form inboxes, Emails and Templates, brought into the calm shell (mockups/cohort-admin/apple-pass-2,
+ * DESIGN-LAWS.md) with the old data calls and sample data. Used from src/astro/pages/admin-v2/inbox.astro:
+ *   <AdminV2 title="Inbox · AI Safety India Admin" page="admin-v2/inbox.html" active="inbox" base="../"><X /></AdminV2>
+ * 2.12: one list of every message (Apple Mail), a pane beside it on a wide screen (inbox.css).
+ * WIREFRAME: inbox.view.js. Data, taps and review states: inbox.client.js (header comments).
+ */
+import './calm.css';
+import './inbox.kit.css';
+import './inbox.css';
+import './report/inbox-report.css';
+---
+<div id="inbox" class="kit-root">
+  <div class="cm-pg"><h1 class="cm-title">Inbox</h1><p class="cm-lead">Loading</p></div>
+  <noscript><p class="cm-empty">Inbox needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { boot } from './inbox.client.js';
+  boot(document.getElementById('inbox'));
+</script>

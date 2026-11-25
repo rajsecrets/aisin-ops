@@ -1,0 +1,20 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+About your request{{{name_comma}}}.
+
+We could not say yes to {{{request_line}}} this time. Everything else stays as it was.
+
+{{#if note}}
+FROM THE TEAM
+{{{note}}}
+
+{{/if}}
+{{#if requests_url}}
+You can see your requests in your account: {{{requests_url}}}.
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

@@ -1,0 +1,17 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Thank you{{{name_comma}}}.
+
+We cannot {{#if facilitator}}ask you to lead a group{{else}}offer you a place{{/if}} in {{{track}}} this time. We build small groups for the right mix and timing, so this is not a judgement of you.
+
+Please apply again for {{{next_cohort}}}. Tell us what has changed since.
+
+{{#if reading_url}}
+New to AI safety? Start with our free reading list: {{{reading_url}}}{{#if events_url}} and events: {{{events_url}}}{{/if}}.
+
+{{/if}}
+--
+You’re getting this because you applied for {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

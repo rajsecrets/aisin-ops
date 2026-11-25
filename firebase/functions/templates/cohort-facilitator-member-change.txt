@@ -1,0 +1,20 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{headline}}}{{{name_comma}}}.
+
+{{{line}}}
+
+{{#if note_line}}
+{{{note_line}}}
+
+{{/if}}
+{{#if action_url}}
+Open the group:
+{{{action_url}}}
+
+{{/if}}
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

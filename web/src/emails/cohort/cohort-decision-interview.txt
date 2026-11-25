@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Let’s talk{{{name_comma}}}.
+
+Thank you for applying {{#if facilitator}}to lead a group in{{else}}to{{/if}} {{{track}}}, {{{cohort}}}. Before we decide, we would like {{{call_line}}} with you.
+
+Please book a time{{#if book_by}} by {{{book_by}}}{{/if}}. The booking page shows the times in your zone.
+
+Book a call:
+{{{action_url}}}
+
+--
+You’re getting this because you applied for {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

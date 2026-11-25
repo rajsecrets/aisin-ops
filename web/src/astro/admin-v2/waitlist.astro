@@ -1,0 +1,69 @@
+---
+/*
+ * Admin v2 > People > Waitlist (task T15): one ranked list per track. The top Waiting person gets the next free place,
+ * only until the end of week 1 (owner B9; LOGIC 2.2, 2.3, E13 to E16). Design: the People screen of the approved deck
+ * (mockups/cohort-admin/screens.js "Waitlist 9, closed" tab; SPEC "People: Waitlist (ranked, drag to reorder, offer
+ * status)"), in the admin v2 shell's look.
+ *
+ * Used inside the admin v2 shell (src/astro/layouts/AdminV2.astro, task T05), from a page such as
+ * src/astro/pages/admin-v2/waitlist.astro:  <AdminV2 ... active="people"><Waitlist /></AdminV2>
+ * (the coordinator adds the page: INTEGRATION-T15.md).
+ *
+ * WIREFRAME (calm pass, mockups/cohort-admin/apple-pass-2: DESIGN-LAWS.md, DECLUTTER.md "Waitlist"; 600 column)
+ *   title Waitlist, one line (track, how it works) | More menu (Edit order, Close the list when asked, Waitlist settings)
+ *   segmented control: Technical AI Safety | AI Governance
+ *   one sentence and the one filled button, when the system asks (Offer places, Release places, Close the list)
+ *   ranked list: position, name, note as one line, offer status as one word; a row opens the person sheet
+ *     (Withdraw offer, Put back, Remove, each with its reason sheet)
+ *   Edit order: handles (drag or arrow keys), Cancel and Done; Done saves in place and offers Undo
+ *   Rules row (mode, reply window, offers until, seats): opens the rules sheet, with a link to Settings
+ * PHONE (<= 760): the same column, sheets from the bottom.
+ *
+ * Data and review states: waitlist.js (header comment). Review states: ?mock=1 &state=open|ask|paused|before|closed|empty
+ * &track=tech|gov &sheet=remove|withdraw|putBack. Props: cohortId (else the shell's cohort).
+ */
+import './calm.css';
+import './waitlist.css';
+
+interface Props {
+  cohortId?: string;
+}
+const { cohortId = '' } = Astro.props;
+---
+<section class="wl cm-pg" id="wl" aria-labelledby="wl-title" data-cohort={cohortId}>
+  <div class="cm-head wl-head">
+    <div><h1 id="wl-title" class="cm-title" tabindex="-1">Waitlist</h1><p class="cm-lead" id="wl-sub"></p></div>
+    <div id="wl-more"></div>
+  </div>
+  <div class="cm-seg wl-tabs" role="tablist" aria-label="Track" id="wl-tabs"></div>
+  <div id="wl-banner"></div>
+  <section class="cm-sec wl-sec" aria-labelledby="wl-list-h">
+    <h2 class="cm-label" id="wl-list-h">In rank order</h2>
+    <ol class="cm-group wl-list" id="wl-list" aria-describedby="wl-help"></ol>
+    <p class="cm-foot wl-help" id="wl-help" hidden>Drag a person by the handle, or focus the handle and use the up and down arrow keys. A live offer is never changed by a new order.</p>
+  </section>
+  <section class="cm-sec" aria-label="Waitlist rules"><div class="cm-group" id="wl-rules-row"></div></section>
+  <dialog class="cm-sheet wl-person" id="wl-person" aria-labelledby="wl-person-h"></dialog>
+  <dialog class="cm-sheet wl-rules" id="wl-rules" aria-labelledby="wl-rules-h"></dialog>
+  <dialog class="cm-sheet wl-sheet" id="wl-sheet" aria-labelledby="wl-sheet-h">
+    <form method="dialog" id="wl-sheet-f">
+      <div class="cm-grab" aria-hidden="true"></div>
+      <div class="cm-sheet-bar"><button class="cm-circ sm" type="button" data-act="sheet-cancel" aria-label="Close" id="wl-sheet-x"></button></div>
+      <h2 id="wl-sheet-h" tabindex="-1"></h2>
+      <p class="cm-lead" id="wl-sheet-p"></p>
+      <label class="cm-field" for="wl-reason"><span>Reason, kept in the log</span>
+      <textarea id="wl-reason" rows="3" maxlength="500" aria-required="true" aria-describedby="wl-err"></textarea></label>
+      <p class="wl-err" id="wl-err" role="alert" hidden></p>
+      <div class="cm-stack">
+        <button class="cm-btn fill" type="submit" id="wl-sheet-ok"></button>
+        <button class="cm-btn plain" type="button" data-act="sheet-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="cm-undo" id="wl-undo" role="status" hidden><span id="wl-undo-t"></span><button class="cm-btn plain" type="button" data-act="undo-order">Undo</button></div>
+  <div class="vh" id="wl-live" aria-live="polite"></div>
+</section>
+<script>
+  import { mountFromPage } from './waitlist.js';
+  mountFromPage();
+</script>

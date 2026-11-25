@@ -1,0 +1,17 @@
+---
+/*
+ * The kit catalogue (owner, 24 Nov 2026: "streamline all the processes so that we don't need to work everything from
+ * scratch"). Every shared element of web/src/astro/ui/ live with its options. Sample mode and the team only; not in
+ * the sidebar. Drawn by kit.client.js.
+ */
+import '../ui/parts.css';
+import './kit.css';
+---
+<div id="kit-v3" class="ax-kt-root">
+  <div class="ax-inner" aria-busy="true"><h1 class="kt-title">Kit</h1><p class="ax-group ax-empty">Loading the kit</p></div>
+  <noscript><p class="ax-empty">The kit needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { boot } from './kit.client.js';
+  boot();
+</script>

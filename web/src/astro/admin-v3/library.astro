@@ -1,0 +1,21 @@
+---
+/*
+ * The new Admin (v3), Library (docs/build/LIBRARY-PLAN.md; the design: mockups/m21c-library, round 5, the Apple loop).
+ * One session as a guided chapter: the readings as a shelf of covers, the questions one at a time, and the
+ * facilitator's view of who is ready. The drawing is ./library.view.js, the taps and the sources ./library.client.js,
+ * the sample ./library.mock.js, the units ./library.units.json, the styles ./library.css.
+ */
+import './parts/parts.css';
+import './library.css';
+---
+<div id="library-v3" class="lb-root">
+  <div class="ax-inner lb" aria-busy="true"><h1 class="vh">Library</h1><p class="ax-group ax-empty" role="status">Loading</p></div>
+  <noscript><p class="ax-empty">The Library needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from './library.client.js';
+  boot({ esc });
+</script>

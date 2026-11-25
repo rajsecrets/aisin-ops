@@ -1,0 +1,27 @@
+---
+/*
+ * Participant dashboard (task T27): Today, Course, Group and Me, in the zen look. A component, so the page the
+ * coordinator adds (see cohort-participant.INTEGRATION-T27.md) wraps it in the account layout.
+ *
+ *   cohort-participant.model.js    the view model, pure (tested: cohort-participant.test.mjs)
+ *   cohort-participant.view.js     the markup, pure
+ *   cohort-participant.data.js     the reads (Firestore with the participant rules, plus the participantDashboard callable)
+ *   cohort-participant.client.js   the browser side: tabs, live data or the ?mock=1 sample
+ *   cohort-participant.mock.js     fictional review states
+ *   cohort-participant.css         the styles, brand tokens only
+ *
+ * The browser never writes here. Review states: ?mock=1 &state=before|live|open|sent|missed|atrisk|outofreach|
+ * confirmed|notplaced|reflection|certified|left|none &zone=<IANA zone> #today|#course|#group|#me
+ */
+import './cohort-participant.css';
+
+interface Props {
+  cohortId?: string;
+}
+const { cohortId = '' } = Astro.props;
+---
+<div class="cp" id="cp-root" data-cohort={cohortId || undefined}><p class="cp-load" role="status">Loading your course</p></div>
+<noscript><p class="cp-load">This page needs JavaScript to show your course.</p></noscript>
+<script>
+  import './cohort-participant.client.js';
+</script>

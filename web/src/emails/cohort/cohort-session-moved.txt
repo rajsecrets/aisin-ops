@@ -1,0 +1,24 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{#if new_date}}A new date for {{{session_label_lower}}}{{else}}{{{session_label}}} has moved{{/if}}{{{name_comma}}}.
+
+{{#if new_date}}{{{group_name}}} did not meet last time, so {{{session_label_lower}}} has a new date.{{else}}{{{group_name}}} moved {{{session_label_lower}}} to a new time.{{/if}}
+
+New time: {{{when}}}
+{{#if was}}Was: {{{was}}}
+{{/if}}
+
+Google will update the invite in your calendar.
+
+Open my group:
+{{{action_url}}}
+
+{{#if switch_url}}
+The new time does not suit you? Join another {{{track}}} group that week: {{{switch_url}}}.
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

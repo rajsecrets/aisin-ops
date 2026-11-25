@@ -1,0 +1,116 @@
+---
+// Admin shell v2 (release 2.11, task T05): the layout every cohort admin page uses (Today, Cohorts, People, Times
+// and groups, Sessions, Feedback, Docs, Growth, Settings). It wraps Admin.astro (the staff head: fonts, brand.css,
+// robots, no site.css or site.js) and adds the frame: sidebar, top bar, the phone app bar and tab bar, and the layer
+// for the switcher, More, search and the menus (the calm pass, mockups/cohort-admin/apple-pass-2). The shell draws them in the browser (src/astro/admin-v2/shell.js) once it knows who
+// is signed in, into boxes whose sizes are fixed here, so nothing moves when it does.
+//
+//   <AdminV2 title="Today · AI Safety India Admin" page="admin-v2/today.html" active="today" base="../">
+//     <Fragment slot="head">...the page's own head...</Fragment>
+//     ...the page (listens for v2:ready, v2:cohort, v2:zone on document; window.aisinShell holds the state)...
+//   </AdminV2>
+//
+// Props: title, page (the built path, for the share block), active (one of NAV_KEYS in shell.js), base (the path back
+// to the site root, '../' for a page in admin-v2/), robots (default 'noindex, nofollow').
+// The browser modules this loads (shell.js, shell.icons.js, shell.mock.js, shared/time.js, shared/settings.js,
+// shared/schemas/cohort-limits.js) and admin-v2.css are published by the coordinator: INTEGRATION-T05.md.
+import { NAV_KEYS } from '../admin-v2/shell.js';
+import type { Base } from '../lib/links';
+import Admin from './Admin.astro';
+
+interface Props {
+  title: string;
+  page: string;
+  active: string;
+  base?: Base;
+  robots?: string;
+  // the new Admin (v3): the sections that have a v3 page. Given on the v3 pages only; it adds admin-v3.css and makes
+  // the shell link to /admin-v3/ for those sections.
+  v3?: string[];
+}
+const { title, page, active, base = '', robots = 'noindex, nofollow', v3 } = Astro.props;
+const v3Keys = Array.isArray(v3) ? v3.filter((k) => NAV_KEYS.includes(k)) : null;
+if (!NAV_KEYS.includes(active)) throw new Error(`AdminV2: active must be one of ${NAV_KEYS.join(', ')}, not ${active}`);
+const root = base || './';
+
+// Before first paint: the framed review sizes (?w=phone or ?w=tablet) and the narrow sidebar, so nothing jumps.
+// The review states are dropped on the live host, as the other admin pages do (v2.10 red team C1).
+const early = `(function () { var q = new URLSearchParams(location.search), d = document.documentElement;
+  if (/^(www\\.)?aisafetyindia\\.(org|com)\\.?$/i.test(location.hostname)) { q.delete('w'); q.delete('rail'); }
+  var w = q.get('w'); if (w === 'phone' || w === 'tablet') d.classList.add('is-framed', 'w-' + w);
+  var r = null; try { r = localStorage.getItem('aisi:v2:rail'); } catch (e) {}
+  if (q.get('rail') === '1' || r === '1') d.classList.add('v2-rail');${v3Keys ? " d.classList.add('v3');" : ''} })();`;
+
+// 2.12 (load speed): every module the shell and the live data need, asked for from the head, so the browser fetches
+// them all at once while the stylesheets load, instead of one import after another (the shell, then firebase-auth,
+// then the config, then the Firebase SDK, then firebase-team). The SDK version is firebase/firebase-auth.js SDK
+// (test/load-speed.test.mjs keeps them equal). Firestore gets its connection opened early too.
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
+const preload = [
+  'admin-v2/shell.js',
+  'admin-v2/shell.icons.js',
+  'esc.js',
+  'shared/time.js',
+  'shared/settings.js',
+  'shared/schemas/cohort-limits.js',
+  'vendor/lucide.js',
+  'vendor/lucide-names.js',
+  'vendor/lucide-paths.js',
+  'cohort/cache.js',
+  'firebase/firebase-cohort-shell.js',
+  'firebase/firebase-auth.js',
+  'firebase/firebase-config.js',
+  'firebase/firebase-team.js',
+]
+  .map((f) => `${root}${f}`)
+  .concat(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`));
+const preloadHtml = `<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>\n${preload.map((h) => `<link rel="modulepreload" href="${h}">`).join('\n')}`;
+
+// The shell itself, as a module: its helpers come in as deps (shell.js has no imports, so node --test loads it too)
+const boot = `
+import { mountShell, readReview${v3Keys ? ', useV3Pages' : ''} } from '${root}admin-v2/shell.js';
+import { icon } from '${root}admin-v2/shell.icons.js';
+import { esc } from '${root}esc.js';
+import * as time from '${root}shared/time.js';
+import * as settings from '${root}shared/settings.js';
+import * as limits from '${root}shared/schemas/cohort-limits.js';
+${v3Keys ? `useV3Pages(${JSON.stringify(v3Keys)});
+` : ''}const review = readReview(location.search, location.hostname);
+const now = () => Date.now();
+let source = null;
+if (review.mock) source = (await import('${root}admin-v2/shell.mock.js')).mockSource(review, { time, now });
+else {
+  try { source = (await import('${root}firebase/firebase-cohort-shell.js')).shellSource(); } catch (e) { source = null; }
+}
+mountShell(document, { review, base: '${root}', source, deps: { esc, time, settings, limits, icon, now } });
+`;
+---
+<Admin title={title} page={page} robots={robots} base={base} bodyClass="v2-body">
+  <Fragment slot="head">
+    <Fragment set:html={preloadHtml} />
+    <script is:inline set:html={early} />
+    <link rel="stylesheet" href={`${base}admin-v2.css`}>
+    {v3Keys && <link rel="stylesheet" href={`${base}admin-v3.css`}>}
+    <slot name="head" />
+  </Fragment>
+  <a class="v2-skip" href="#v2-content">Skip to the page</a>
+  <div class="v2-frame" id="v2-frame">
+    <div class="v2" id="v2" data-active={active} data-state="loading" aria-busy="true">
+      <aside class="v2-side" id="v2-side" aria-label="Admin menu"></aside>
+      <div class="v2-main">
+        <header class="v2-top">
+          <div class="v2-appbar" id="v2-appbar"></div>
+          <p class="v2-crumb" id="v2-crumb"></p>
+          <div class="v2-topr" id="v2-topr"></div>
+        </header>
+        <main class="v2-content" id="v2-content" tabindex="-1"><slot /></main>
+        <div class="v2-gate" id="v2-gate" hidden></div>
+      </div>
+      <nav class="v2-tabs" id="v2-tabs" aria-label="Main"></nav>
+      <div class="v2-scrim" id="v2-scrim" hidden></div>
+      <div class="v2-layer" id="v2-layer"></div>
+    </div>
+  </div>
+  <div class="vh" id="v2-live" aria-live="polite"></div>
+  <script type="module" is:inline set:html={boot} />
+</Admin>

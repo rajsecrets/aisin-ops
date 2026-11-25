@@ -1,0 +1,86 @@
+/* AISIN Docs, the list (/docs) in the Admin look (docs/build/ADMIN-V3-DOCS-STEP7-PLAN.md). Loaded by pages/docs.astro after the
+   Admin's own sheets and the suite frame's (suite.css). Light only. Satoshi (the Admin sets it); the one serif is the text of
+   a doc on the live card. Sizes 12, 14 (16 in a field on a touch screen) and 24. Weights 400, 500, 700. Spacing on 4px.
+   Every class starts with dl-; ax-, p- and suite- are the Admin's and the frame's parts this page sits in. Crimson is the one
+   main button (the Admin's p-button-primary and the frame's is-main), nothing here sets it. The two widths are 1000 and 760. */
+
+.dl { --dl-serif: "Libre Baskerville", Georgia, serif; max-width: var(--ax-w-list); font-synthesis: none; }
+
+/* ---------- the toolbar's part: one filled New, before the frame's own tools ---------- */
+.dl-bar { margin-left: auto; display: flex; align-items: center; gap: var(--ax-s2); }
+.dl-bar:not(:empty) + .ax-tools { margin-left: 0; }
+
+/* ---------- the search field: one, above the groups ---------- */
+.dl .dl-search { box-sizing: border-box; display: flex; align-items: center; gap: var(--ax-s2); height: var(--suite-touch); margin: 0; padding: 0 var(--ax-s3); border-radius: calc(var(--suite-touch) / 2); background: rgba(0, 0, 0, .06); color: var(--ax-label-2); }
+.dl .dl-search .ax-ic { flex: none; width: 16px; height: 16px; }
+.dl .dl-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; color: var(--ax-label); font: 400 14px/20px var(--f); -webkit-appearance: none; appearance: none; }
+.dl .dl-search input { --ax-ring: transparent; } /* the Admin draws its ring with !important from this value: the field is ringed once, on the pill (below) */
+.dl .dl-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; } /* its own blue cross is not one of our colours */
+.dl .dl-search input::placeholder { color: var(--ax-label-2); opacity: 1; }
+.dl .dl-search:focus-within { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dl .dl-search input:focus-visible { outline: none; } /* a transparent outline still counts as a second ring */
+@media (pointer: coarse) { .dl .dl-search input { font-size: 16px; } }
+
+/* ---------- the live card: your own doc this week ---------- */
+.dl .dl-prev { box-sizing: border-box; display: grid; gap: var(--ax-s1); padding: var(--ax-s3) var(--ax-pad); border-radius: var(--ax-radius); background: var(--ax-group); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07); color: var(--ax-label); text-decoration: none; }
+.dl .dl-prev:hover { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .06); }
+.dl .dl-prev:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dl .dl-prev-title { font: 500 14px/20px var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl .dl-prev-meta { color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+.dl .dl-prev-text { margin: var(--ax-s2) 0 0; color: var(--ax-label); font: 400 14px/20px var(--dl-serif); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.dl .dl-prev-text.is-none { color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+.dl .dl-prev-text[hidden], .dl .dl-prev-here[hidden] { display: none; }
+.dl .dl-prev-here { display: flex; align-items: center; gap: var(--ax-s2); margin-top: var(--ax-s2); color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+.dl .dl-prev-here i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ax-label); animation: dl-breathe 2.4s ease-in-out infinite; }
+@keyframes dl-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---------- the groups: the Admin's rows, 56px, name over one quiet line, one thing at the right end ---------- */
+.dl .ax-row b { font-size: 14px; }
+.dl .ax-row p { font-size: 12px; }
+.dl .ax-end { font-size: 12px; }
+.dl .ax-rowlink { box-sizing: border-box; width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.dl .ax-rowlink > div { flex: 1; min-width: 0; }
+.dl .ax-row b, .dl .ax-row p { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl .ax-gh { margin-left: var(--ax-pad); }
+.dl .dl-results > .ax-gh:first-child { margin-top: var(--ax-gap-label-top); }
+.dl .dl-all { min-height: var(--suite-touch); color: var(--ax-label-2); font: 500 14px/20px var(--f); }
+.dl .dl-gap { height: var(--ax-gap-group); }
+
+/* ---------- states ---------- */
+.dl .dl-state h2 { font: 700 24px/32px var(--f); letter-spacing: -.01em; }
+.dl .dl-skel { gap: var(--ax-s2); }
+.dl .dl-skel-card { height: 112px; border-radius: var(--ax-radius); background: #ECECEF; animation: suite-fade 2.4s ease-in-out infinite; }
+
+/* ---------- the New sheet (a dialog): one grouped list, one text button at the foot ---------- */
+.dl-new .suite-dialog-bar > .suite-btn { flex: none; }
+.dl-new .suite-dialog-body { background: var(--ax-bg); }
+.dl-new .ax-row { padding: var(--ax-row-pad) var(--ax-pad); }
+.dl-new .dl-line-in { display: flex; align-items: center; justify-content: space-between; gap: var(--ax-s3); width: 100%; min-height: var(--suite-touch); }
+.dl-new .dl-stack { display: block; }
+.dl-new .dl-weeks { display: flex; flex-wrap: wrap; gap: var(--ax-s2); margin-top: var(--ax-s2); }
+.dl-new .dl-wk { box-sizing: border-box; min-width: var(--suite-touch); height: var(--suite-touch); padding: 0 var(--ax-s2); border: 0; border-radius: calc(var(--suite-touch) / 2); background: rgba(0, 0, 0, .06); color: var(--ax-label); font: 500 14px/20px var(--f); cursor: pointer; }
+.dl-new .dl-wk:hover { background: rgba(0, 0, 0, .09); }
+.dl-new .dl-wk[aria-pressed="true"] { background: var(--ax-label); color: #FFFFFF; }
+.dl-new .dl-seg { display: inline-flex; padding: 2px; border-radius: calc(var(--suite-touch) / 2 + 2px); background: rgba(0, 0, 0, .06); }
+.dl-new .dl-seg button { box-sizing: border-box; min-height: calc(var(--suite-touch) - 4px); padding: 0 var(--ax-s3); border: 0; border-radius: calc(var(--suite-touch) / 2 - 2px); background: none; color: var(--ax-label); font: 500 14px/20px var(--f); cursor: pointer; }
+.dl-new .dl-seg button[aria-pressed="true"] { background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 1px 2px rgba(0, 0, 0, .08); }
+.dl-new .dl-popup { box-sizing: border-box; min-height: var(--suite-touch); padding: 0 var(--ax-s3); border: 0; border-radius: var(--ax-s2); background: rgba(0, 0, 0, .06); color: var(--ax-label); font: 500 14px/20px var(--f); }
+.dl-new .dl-foot { display: flex; padding-top: var(--ax-s4); }
+.dl-new .dl-textbtn { min-height: var(--suite-touch); padding: 0 var(--ax-s2); margin-left: calc(-1 * var(--ax-s2)); border: 0; border-radius: var(--ax-s2); background: none; color: var(--ax-label); font: 500 14px/20px var(--f); cursor: pointer; }
+.dl-new .dl-textbtn:hover { background: rgba(0, 0, 0, .05); }
+.dl-new .dl-textbtn:disabled { color: var(--ax-label-2); cursor: default; }
+.dl-new .dl-msg { margin: 0 0 var(--ax-s3); color: var(--ax-label); font: 500 14px/20px var(--f); }
+.dl-new .dl-msg[hidden] { display: none; }
+.dl-new :is(.dl-wk, .dl-seg button, .dl-textbtn, .dl-popup):focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dl-new[open] { animation: dl-rise .26s cubic-bezier(.25, .1, .25, 1) both; }
+@keyframes dl-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (pointer: coarse) { .dl-new .dl-popup { font-size: 16px; } }
+
+@media (max-width: 760px) {
+  .dl .ax-end { max-width: 50%; }
+  .dl-new[open] { animation-name: dl-up; }
+}
+@keyframes dl-up { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dl-prev-here i, .dl-skel-card, .dl-new[open] { animation: none; } }
+/* one title per screen (declutter 25 Nov): the big Docs title on the page is the one; the toolbar keeps New only */
+.ax-body:has(.dl) .ax-title { display: none; }

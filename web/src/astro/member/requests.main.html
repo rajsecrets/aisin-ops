@@ -1,0 +1,604 @@
+  <script>(() => { const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1', s = q.get('state'); h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.rq = !mock ? 'loading' : ['home', 'switch', 'track', 'next', 'done', 'fac', 'move', 'sub', 'notPlaced', 'signin', 'none', 'error'].includes(s) ? s : 'home'; })();</script>
+  <div class="rq cm wrap">
+    <nav class="cm-tabs" aria-label="Your course" data-nav="p">
+      <a href="/account/course#today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
+      <a href="/account/course#course"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span>Course</span></a>
+      <a href="/account/course#group" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Group</span></a>
+      <a href="/account/course#me"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span></a>
+    </nav>
+    <nav class="cm-tabs" aria-label="Facilitator" data-nav="f" hidden>
+      <a href="/account/facilitator#today" aria-current="page" ><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
+      <a href="/account/facilitator#groups"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Groups</span></a>
+      <a href="/account/facilitator#feedback"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>Feedback</span></a>
+      <a href="/account/settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span></a>
+    </nav>
+    <p class="rq-load" data-on="loading" role="status">Loading your course</p>
+
+    <section class="cm-col" data-on="signin" aria-labelledby="rq-si-h">
+      <h1 class="cm-title" id="rq-si-h">Sign in to change your group</h1>
+      <p class="cm-body">Sign in with the email you use for the course.</p>
+      <div class="cm-acts"><a class="cm-btn cm-fill" id="rq-signin" href="/signin">Sign in</a></div>
+    </section>
+
+    <section class="cm-col" data-on="none" aria-labelledby="rq-n-h">
+      <h1 class="cm-title" id="rq-n-h">Nothing to change here</h1>
+      <p class="cm-body">You have no place in this cohort. If you think that is wrong, <a href="mailto:contact@aisafetyindia.org">write to us</a>.</p>
+    </section>
+
+    <section class="cm-col" data-on="notPlaced" aria-labelledby="rq-np-h">
+      <h1 class="cm-title" id="rq-np-h">You do not have a group yet</h1>
+      <p class="cm-body">Pick a group first. Once you are in one, you can switch for a week or for good here.</p>
+      <div class="cm-acts"><a class="cm-btn cm-gray" id="rq-np-link" href="/account/choose-group">Choose a group</a></div>
+    </section>
+
+    <!-- participant: Cannot make it this week? (slide 47) -->
+    <section class="cm-col" data-on="home" aria-labelledby="rq-h-h">
+      <p class="cm-label" id="rq-h-eyb">Your group</p>
+      <h1 class="cm-title" id="rq-h-h">Cannot make it this week?</h1>
+      <p class="cm-body" id="rq-h-lead">Pick what fits. Your place in your group stays the same unless you change it for good.</p>
+      <div id="rq-week" class="cm-sec">
+        <p class="cm-head vh">Join another group this week</p>
+        <ul class="rq-opts cm-group" id="rq-hosts" aria-label="Groups meeting this week with space for visitors"></ul>
+        <p class="cm-body" id="rq-hosts-none" hidden></p>
+      </div>
+      <p class="a-alert cm-alert" id="rq-h-alert" role="alert" hidden></p>
+      <div class="cm-acts"><button type="button" class="cm-btn cm-fill" id="rq-book" hidden>Join this week</button></div>
+      <p class="cm-foot rq-wk" id="rq-week-track"></p>
+      <div class="cm-sec">
+        <p class="cm-head vh">Make a change</p>
+        <ul class="rq-list cm-group">
+          <li><button type="button" class="cm-row" id="rq-go-switch"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">Change my group for good</span></span><span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span></button></li>
+          <li id="rq-go-track-row" hidden><button type="button" class="cm-row" id="rq-go-track"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">Change my track</span></span><span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span></button></li>
+          <li id="rq-go-next-row"><button type="button" class="cm-row" id="rq-go-next"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">Move to the next cohort</span></span><span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span></button></li>
+        </ul>
+      </div>
+      <div id="rq-mine-wrap" class="cm-sec" hidden>
+        <p class="cm-head">Your requests</p>
+        <ul class="rq-reqs cm-group" id="rq-mine"></ul>
+      </div>
+    </section>
+
+    <!-- participant: a new group for good, with the G-S1 preview (slide 9) -->
+    <section class="cm-col" data-on="switch track" aria-labelledby="rq-s-h">
+      <button type="button" class="cm-btn cm-plain rq-back" data-back="home">Back</button>
+      <p class="cm-label" id="rq-s-eyb"></p>
+      <h1 class="cm-title" id="rq-s-h"><span data-on="switch">A new group for good</span><span data-on="track">Change your track</span></h1>
+      <p class="cm-body" data-on="switch">Groups in your own track. If the group has space, you move straight away. If it is full, the team looks at it.</p>
+      <p class="cm-small" id="rq-h-stay"></p>
+      <p class="cm-body" data-on="track">Another track always waits for the team. Your past classes keep counting.</p>
+      <ul class="rq-opts cm-group" id="rq-targets" aria-label="Groups to move to"></ul>
+      <p class="cm-body" id="rq-targets-none" hidden>No other group has a class still to come. You can <a href="mailto:contact@aisafetyindia.org">write to us</a>.</p>
+      <div class="rq-preview" id="rq-preview" aria-live="polite" hidden></div>
+      <div class="field cm-field">
+        <label for="rq-reason">Why you want to change</label>
+        <textarea class="input" id="rq-reason" maxlength="1000" required></textarea>
+      </div>
+      <p class="a-alert cm-alert" id="rq-s-alert" role="alert" hidden></p>
+      <button type="button" class="cm-btn cm-fill wide" id="rq-ask" disabled>Ask to change</button>
+    </section>
+
+    <!-- participant: the next cohort -->
+    <section class="cm-col" data-on="next" aria-labelledby="rq-x-h">
+      <button type="button" class="cm-btn cm-plain rq-back" data-back="home">Back</button>
+      <h1 class="cm-title" id="rq-x-h">Move to the next cohort</h1>
+      <p class="cm-body">We keep a place for you in the next cohort, so you join without applying again. You leave your group before its next class. The team says yes first.</p>
+      <div class="field cm-field">
+        <label for="rq-x-reason">Why you want to move</label>
+        <textarea class="input" id="rq-x-reason" maxlength="1000" required></textarea>
+      </div>
+      <p class="a-alert cm-alert" id="rq-x-alert" role="alert" hidden></p>
+      <div class="cm-acts"><button type="button" class="cm-btn cm-fill" id="rq-x-go">Ask for the next cohort</button><button type="button" class="cm-btn cm-gray" data-back="home">Stay in my group</button></div>
+    </section>
+
+    <section class="cm-col" data-on="done" aria-labelledby="rq-d-h">
+      <h1 class="cm-title" id="rq-d-h">Done</h1>
+      <p class="cm-body" id="rq-d-text"></p>
+      <div class="cm-acts"><button type="button" class="cm-btn cm-gray" data-back="reload">Back to my requests</button></div>
+    </section>
+
+    <!-- facilitator: my groups (slide 78) -->
+    <section class="cm-col" data-on="fac" aria-labelledby="rq-f-h">
+      <p class="cm-label" id="rq-f-eyb">Your groups</p>
+      <h1 class="cm-title" id="rq-f-h">Classes and cover</h1>
+      <p class="cm-lead">Move a class here, never in Google Calendar. If you cannot come, ask for a substitute.</p>
+      <div id="rq-asks-wrap" class="cm-sec" hidden>
+        <p class="cm-head">Asked of you</p>
+        <div class="cm-group" id="rq-asks"></div>
+      </div>
+      <div id="rq-fgroups"></div>
+      <div id="rq-fmine-wrap" class="cm-sec" hidden>
+        <p class="cm-head">Your requests</p>
+        <ul class="rq-reqs cm-group" id="rq-fmine"></ul>
+      </div>
+      <p class="a-alert cm-alert" id="rq-f-alert" role="alert" hidden></p>
+    </section>
+
+    <!-- facilitator: move one class -->
+    <section class="cm-col" data-on="move" aria-labelledby="rq-m-h">
+      <button type="button" class="cm-btn cm-plain rq-back" data-back="fac" id="rq-m-back">Back</button>
+      <p class="cm-label" id="rq-m-eyb"></p>
+      <h1 class="cm-title" id="rq-m-h">Move a class</h1>
+      <p class="cm-head rq-h2">Pick a new day</p>
+      <div class="rq-days" id="rq-days" role="group" aria-label="Days"></div>
+      <p class="cm-head rq-h2" id="rq-m-times-h">And a time</p>
+      <ul class="rq-opts cm-group" id="rq-times" aria-labelledby="rq-m-times-h"></ul>
+      <p class="cm-body" id="rq-times-none" hidden>No time that day works. It would clash with another group or put classes out of order. Pick another day.</p>
+      <p class="cm-foot rq-info" id="rq-m-last" hidden>This is the last session: moving it also moves the certificate check and when the Course reflection opens.</p>
+      <p class="cm-foot rq-info">Moved here, never in Google Calendar. The calendar event and the feedback form move with it. Google emails the group. A time not everyone is free for goes to the team first.</p>
+      <p class="a-alert cm-alert" id="rq-m-alert" role="alert" hidden></p>
+      <button type="button" class="cm-btn cm-fill wide" id="rq-m-go" disabled>Move session</button>
+    </section>
+
+    <!-- facilitator: need a substitute -->
+    <section class="cm-col" data-on="sub" aria-labelledby="rq-u-h">
+      <button type="button" class="cm-btn cm-plain rq-back" data-back="fac">Back</button>
+      <p class="cm-label" id="rq-u-eyb"></p>
+      <h1 class="cm-title" id="rq-u-h">Need a substitute</h1>
+      <p class="cm-body">Pick the classes you cannot lead. We ask your co-facilitator first. Then we ask other facilitators of the track who are free. Past facilitators are not asked.</p>
+      <fieldset class="rq-opts cm-group rq-fs" id="rq-u-list"><legend class="vh">Classes</legend></fieldset>
+      <div class="field cm-field">
+        <label for="rq-u-reason">A note for the team (optional)</label>
+        <textarea class="input" id="rq-u-reason" maxlength="1000"></textarea>
+      </div>
+      <p class="a-alert cm-alert" id="rq-u-alert" role="alert" hidden></p>
+      <button type="button" class="cm-btn cm-fill wide" id="rq-u-go" disabled>Send to the team</button>
+    </section>
+
+    <section class="cm-col" data-on="error" aria-labelledby="rq-e-h">
+      <h1 class="cm-title" id="rq-e-h">Something went wrong</h1>
+      <p class="cm-body">Refresh the page to try again. If it keeps happening, <a href="mailto:contact@aisafetyindia.org">write to us</a>.</p>
+    </section>
+
+    <dialog class="cm-asheet" id="rq-ses-sheet" aria-labelledby="rq-ses-t">
+      <div class="cm-ag"><p class="cm-ttl" id="rq-ses-t"></p><button type="button" data-pick="move">Move this class</button><button type="button" data-pick="sub">Need a substitute</button></div>
+      <div class="cm-ag"><button type="button" class="cm-cancel" data-pick="">Cancel</button></div>
+    </dialog>
+    <dialog class="cm-sheet" id="rq-ask-sheet" aria-labelledby="rq-ask-h">
+      <div class="cm-sheet-bar"><button type="button" class="cm-x" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+      <h2 id="rq-ask-h">Asked of you</h2>
+      <div id="rq-ask-body"></div>
+    </dialog>
+
+    <div class="cm-toast rq-toast" id="rq-toast" role="status" aria-live="polite" hidden><span id="rq-toast-t"></span><button type="button" class="tlink" id="rq-undo">Undo</button></div>
+  </div>
+  <script type="module">
+// /account/requests (task T26): a one-week switch, a new group for good, a track change, the next cohort; for
+// facilitators: move a session (only times that pass the clash checks are offered) and need a substitute. Every time
+// on the page comes from the server, written by shared/time.js in the person's zone with the zone's name; the browser
+// clock is never trusted. ?cohort=<id>; &view=week|switch|next; ?mock=1&state=<state> shows each state for review.
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const H = document.documentElement, MOCK = H.dataset.mode === 'mock', Q = new URLSearchParams(location.search);
+// ?kind=move|newDate|substitute&session=<id> (the facilitator dashboard and check-in links) opens that flow for the
+// session. Without ?cohort= the live page asks facilitatorDashboard which cohort is current (REVIEW-CODE-2 M5).
+let COHORT = Q.get('cohort') || (MOCK ? 'sample' : '');
+const KIND = Q.get('kind'), SESSION = Q.get('session');
+const MSG = {
+  'host-full': 'That group just filled. Here are the others.',
+  'visit-V3': 'You already have this class, or a visit booked for it.',
+  'visit-V4': 'Your own session has started. You can make it up only after it is marked missed.',
+  'switching-off': 'Joining another group for a week is off for this course.',
+  'already-asked': 'You already have a request waiting. Cancel it first to ask for something else.',
+  'preview-first': 'Pick a group to see what changes first.',
+  'track-closed': 'That track does not take changes.',
+  'no-sessions-left': 'That group has no class left.',
+  reason: 'Say in a few words why.',
+  stale: 'Someone changed this a moment ago. Here is the latest.',
+  started: 'That session has started.',
+  'move-M1': 'That is too soon. Pick a later time.',
+  'move-M2': 'That time is before the last class or after the next one.',
+  'move-M3': 'That clashes with another class you lead.',
+  'move-M4': 'That is outside the course dates.',
+  'move-M5': 'Pick a time on the hour or half hour.',
+  'not-yours': 'Only a facilitator of this group can do that.',
+  'undo-ended': 'The undo time has passed.',
+};
+const msg = (c) => MSG[c] || 'That did not work. Refresh the page to try again.';
+let view = null, picked = null, target = null, move = null, hold = null, kind = 'switch';
+
+function show(state) {
+  H.dataset.rq = state;
+  const fac = view?.state === 'facilitator' || ['fac', 'move', 'sub'].includes(state);
+  document.querySelectorAll('[data-nav]').forEach((n) => { n.hidden = n.dataset.nav !== (fac ? 'f' : 'p'); });
+  document.querySelectorAll('[data-on]').forEach((el) => { el.hidden = !el.dataset.on.split(' ').includes(state); });
+  const h = document.querySelector(`section[data-on~="${state}"] h1`);
+  if (h && state !== 'loading') { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+const alertIn = (id, code) => { const a = $(id); a.textContent = code ? msg(code) : ''; a.hidden = !code; };
+const busy = (btn, on) => { btn.disabled = on; btn.setAttribute('aria-busy', on ? 'true' : 'false'); };
+
+// ---------- the server (callables), or the review fake ----------
+let call;
+if (MOCK) {
+  call = async (name, data) => mockCall(name, data);
+} else {
+  const A = await import('/firebase/firebase-auth.js');
+  const { getFunctions, httpsCallable, connectFunctionsEmulator } = await import(`${A.SDK}/firebase-functions.js`);
+  const fns = getFunctions(A.app, 'asia-south1');
+  if (A.EMULATOR) connectFunctionsEmulator(fns, location.hostname, 5001);
+  call = async (name, data) => (await httpsCallable(fns, name, { timeout: 30000 })(data)).data;
+  const user = await new Promise((res) => { const off = A.auth.onAuthStateChanged((u) => { off(); res(u); }); });
+  if (!user) {
+    $('#rq-signin').href = `/signin?next=${encodeURIComponent(location.pathname + location.search)}`;
+    show('signin');
+  }
+}
+const codeOf = (e) => e?.details?.reason || e?.details?.code || e?.message || 'error';
+
+// ---------- participant ----------
+const CHEV = '<span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>';
+const TICK = '<span class="rq-on" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>';
+// a row you pick (calm pass): the radio is real, the row is the target, a tick shows the pick
+function radio(name, value, text, side, checked, disabled = false) {
+  const id = `${name}-${value}`;
+  return `<li class="rq-opt"><input type="radio" name="${esc(name)}" id="${esc(id)}" value="${esc(value)}"${checked ? ' checked' : ''}${disabled ? ' disabled' : ''}><label for="${esc(id)}"><span>${esc(text)}</span>${side ? `<span class="side">${esc(side)}</span>` : ''}${TICK}</label></li>`;
+}
+const chip = (r) => `<span class="cm-word rq-chip${['WaitingForTeam', 'Submitted', 'Open', 'Flagged'].includes(r.status) ? ' wait' : ['Effective', 'Done', 'Covered', 'Approved', 'Booked'].includes(r.status) ? ' ok' : ''}">${esc(r.statusText)}</span>`;
+function reqList(el, list) {
+  el.innerHTML = list.map((r) => `<li class="rq-req"><span><span class="t">${esc(r.title)}</span>${r.when ? `<span class="s">${esc(r.when)}</span>` : ''}</span><span class="rq-end">${chip(r)}${r.canCancel ? ` <button type="button" class="tlink" data-cancel="${esc(r.id)}">Cancel</button>` : ''}${r.canWithdraw ? ` <button type="button" class="tlink" data-withdraw="${esc(r.id)}">Cancel</button>` : ''}${r.canCancelSub ? ` <button type="button" class="tlink" data-cancelsub="${esc(r.id)}">Cancel</button>` : ''}</span></li>`).join('');
+}
+
+function renderHome() {
+  const v = view;
+  const day = v.next?.weekday ? { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }[v.next.weekday] : null;
+  $('#rq-h-eyb').textContent = [v.group?.name, v.next ? `Class ${v.next.number}` : null].filter(Boolean).join(' · ');
+  $('#rq-h-h').textContent = day ? `Cannot make ${day}?` : 'Cannot make it this week?';
+  $('#rq-h-lead').textContent = v.next ? `Your session: ${v.next.when}.` : 'Your group has no class left to change.';
+  $('#rq-h-stay').textContent = v.next ? `Your place in ${v.group?.name || 'your group'} stays the same unless you change it for good.` : '';
+  $('#rq-week-track').textContent = v.track?.name ? `${v.track.name} groups only.` : '';
+  const hosts = v.week?.hosts || [];
+  $('#rq-hosts').innerHTML = hosts.map((h, i) => radio('host', h.sessionId, `${h.groupName} · ${h.when}`, `${h.seatsFree} free`, i === 0)).join('');
+  const none = $('#rq-hosts-none');
+  none.hidden = hosts.length > 0;
+  none.textContent = v.week?.off ? 'Joining another group for a week is off for this course.' : v.week?.booked ? 'You already booked another group for this class.' : v.week?.credit ? 'This session already counts for you.' : 'No other group of your track has space for visitors in this class.';
+  picked = hosts[0]?.sessionId || null;
+  $('#rq-book').hidden = !hosts.length;
+  $('#rq-book').textContent = hosts[0] ? `Join ${hosts[0].groupName} this week` : 'Join this week';
+  $('#rq-go-track-row').hidden = !(v.tracks || []).length;
+  $('#rq-go-next-row').hidden = !v.nextCohort?.possible;
+  const live = (v.requests || []).filter((r) => r.live || r.canCancel);
+  $('#rq-mine-wrap').hidden = !live.length;
+  reqList($('#rq-mine'), live);
+  show('home');
+}
+
+$('#rq-hosts').addEventListener('change', (e) => {
+  picked = e.target.value;
+  const h = (view.week.hosts || []).find((x) => x.sessionId === picked);
+  $('#rq-book').textContent = h ? `Join ${h.groupName} this week` : 'Join this week';
+});
+
+$('#rq-book').addEventListener('click', async (e) => {
+  alertIn('#rq-h-alert', '');
+  busy(e.target, true);
+  try {
+    const r = await call('bookWeekSwitch', { cohortId: COHORT, hostSessionId: picked });
+    done(`You are booked into ${r.groupName} for this class, ${r.when}. Google sends you an invite with that group's Meet link. Send that group's feedback form in its window and it counts for you.`);
+  } catch (err) {
+    const c = codeOf(err);
+    alertIn('#rq-h-alert', c);
+    if (c === 'host-full') await load();
+  } finally { busy(e.target, false); }
+});
+
+function renderTargets() {
+  const v = view;
+  const list = kind === 'track' ? (v.trackTargets || []) : (v.targets || []);
+  $('#rq-s-eyb').textContent = [v.group?.name, v.track?.name].filter(Boolean).join(' · ');
+  $('#rq-targets').innerHTML = list.map((t) => radio('target', t.groupId, `${t.groupName} · ${t.when}`, t.full ? 'Full, the team looks' : `${t.seatsLeft} free`, false)).join('');
+  $('#rq-targets-none').hidden = list.length > 0;
+  $('#rq-preview').hidden = true;
+  $('#rq-ask').disabled = true;
+  target = null;
+  alertIn('#rq-s-alert', '');
+  show(kind);
+}
+
+// G-S1: what changes, before they confirm
+$('#rq-targets').addEventListener('change', async (e) => {
+  target = null;
+  $('#rq-ask').disabled = true;
+  try {
+    const p = await call('switchPreview', { cohortId: COHORT, toGroupId: e.target.value });
+    target = p;
+    const lost = p.notHeldForThem?.length ? ` Classes ${p.notHeldForThem.join(', ')} will not be held for you, so they never count against you.` : '';
+    const counted = p.alreadyCounted?.length ? ` Classes ${p.alreadyCounted.join(' to ')} already count for you.` : '';
+    $('#rq-preview').innerHTML = `<b>${esc(p.groupName)}</b> from class ${esc(p.fromSessionNumber)}, ${esc(p.firstSession)}.${esc(lost)}${esc(counted)} Your total: <b>${esc(p.heldForYou)} sessions</b> held for you; you may miss ${esc(p.maxMissed)}.${p.full ? ' This group is full, so the team will look at it. You can write to us.' : ''}`;
+    $('#rq-preview').hidden = false;
+    $('#rq-ask').disabled = false;
+    $('#rq-ask').textContent = p.full || p.trackChange ? 'Send to the team' : `Move to ${p.groupName}`;
+  } catch (err) { alertIn('#rq-s-alert', codeOf(err)); }
+});
+
+$('#rq-ask').addEventListener('click', async (e) => {
+  alertIn('#rq-s-alert', '');
+  if (!target) return;
+  const reason = $('#rq-reason').value.trim();
+  if (reason.length < 3) return alertIn('#rq-s-alert', 'reason');
+  busy(e.target, true);
+  try {
+    const r = await call(kind === 'track' ? 'askTrackChange' : 'askGroupSwitch', { cohortId: COHORT, toGroupId: target.groupId, reason, previewShown: true });
+    done(r.state === 'approved'
+      ? `You move to ${target.groupName} from class ${r.fromSessionNumber}, ${r.firstSession}. Google sends the new invite and a cancellation for the old one; our email has your new facilitator, the class doc and the Slack channel.`
+      : 'The team will look at it and tell you. You can write to us at contact@aisafetyindia.org.');
+  } catch (err) { alertIn('#rq-s-alert', codeOf(err)); } finally { busy(e.target, false); }
+});
+
+$('#rq-x-go').addEventListener('click', async (e) => {
+  alertIn('#rq-x-alert', '');
+  const reason = $('#rq-x-reason').value.trim();
+  if (reason.length < 3) return alertIn('#rq-x-alert', 'reason');
+  busy(e.target, true);
+  try {
+    const r = await call('askNextCohort', { cohortId: COHORT, reason });
+    done(r.state === 'approved' ? 'Your place is being kept for the next cohort. The team confirms it and emails you.' : 'The team will look at it and tell you. You stay in your group until then.');
+  } catch (err) { alertIn('#rq-x-alert', codeOf(err)); } finally { busy(e.target, false); }
+});
+
+function done(text) { $('#rq-d-text').textContent = text; show('done'); }
+
+$('#rq-go-switch').addEventListener('click', () => { kind = 'switch'; renderTargets(); });
+$('#rq-go-track').addEventListener('click', () => { kind = 'track'; renderTargets(); });
+$('#rq-go-next').addEventListener('click', () => show('next'));
+document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => (b.dataset.back === 'reload' ? load() : show(b.dataset.back))));
+
+// cancels and withdrawals in the request lists
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-cancel],[data-withdraw],[data-cancelsub]');
+  if (!b) return;
+  busy(b, true);
+  try {
+    if (b.dataset.cancel) {
+      const r = await call('cancelWeekSwitch', { requestId: b.dataset.cancel });
+      if (r.state === 'held') { hold = r; toast('Your visit is cancelled.', r); return; }
+    } else if (b.dataset.withdraw) await call('withdrawRequest', { requestId: b.dataset.withdraw });
+    else await call('cancelSubstitute', { requestId: b.dataset.cancelsub });
+    await load();
+  } catch (err) { alertIn(view?.state === 'facilitator' ? '#rq-f-alert' : '#rq-h-alert', codeOf(err)); busy(b, false); }
+});
+
+// ---------- facilitator ----------
+function renderFac() {
+  const v = view;
+  // sessions and cover in one list (DECLUTTER.md, Requests): a session row opens Move this session or Need a substitute
+  $('#rq-fgroups').innerHTML = (v.groups || []).map((g) => `<div class="cm-sec"><p class="cm-head">${esc(g.name)}</p><div class="cm-group">${g.sessions.map((s) => `<button type="button" class="cm-row" data-ses="${esc(s.sessionId)}" data-version="${esc(s.version)}" data-group="${esc(g.name)}" data-gid="${esc(g.id)}" aria-haspopup="dialog"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">Class ${esc(s.number)}</span><span class="cm-ts">${esc(s.when)}</span></span>${CHEV}</span></button>`).join('') || '<div class="cm-row"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">No session left.</span></span></span></div>'}</div></div>`).join('');
+  const asks = v.asks || [];
+  $('#rq-asks-wrap').hidden = !asks.length;
+  $('#rq-asks').innerHTML = asks.map((a, i) => `<button type="button" class="cm-row" data-ask="${i}" aria-haspopup="dialog"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${a.co ? 'Can you lead alone?' : 'Can you cover a class?'}</span><span class="cm-ts">${esc(a.sessions.map((s) => `Class ${s.number}, ${s.when}`).join('; '))}</span></span>${CHEV}</span></button>`).join('');
+  const live = (v.requests || []).filter((r) => r.live);
+  $('#rq-fmine-wrap').hidden = !live.length;
+  reqList($('#rq-fmine'), live);
+  show('fac');
+}
+
+// an ask opens its sheet: the question and its answers
+$('#rq-asks').addEventListener('click', (e) => {
+  const r = e.target.closest('[data-ask]');
+  if (!r) return;
+  const a = (view.asks || [])[Number(r.dataset.ask)];
+  if (!a) return;
+  $('#rq-ask-body').innerHTML = a.co
+    ? `<p class="cm-body">Your co-facilitator cannot come to ${esc(a.sessions.map((s) => `Class ${s.number} (${s.when})`).join(', '))}. Can you lead alone?</p><p class="a-alert cm-alert" id="rq-ask-alert" role="alert" hidden></p><div class="cm-acts"><button type="button" class="cm-btn cm-fill" data-co="${esc(a.requestId)}" data-yes="1">Yes, I lead alone</button><button type="button" class="cm-btn cm-gray" data-co="${esc(a.requestId)}" data-yes="0">No, find a substitute</button></div>`
+    : `<p class="cm-body">Can you cover a class in another group of your track?</p><p class="a-alert cm-alert" id="rq-ask-alert" role="alert" hidden></p><div class="cm-acts">${a.sessions.map((s, k) => `<button type="button" class="cm-btn ${k ? 'cm-gray' : 'cm-fill'}" data-accept="${esc(a.requestId)}" data-session="${esc(s.sessionId)}">I can cover it<span class="vh">: session ${esc(s.number)}, ${esc(s.when)}</span></button>`).join('')}</div>${a.sessions.length === 1 ? `<p class="cm-small">Class ${esc(a.sessions[0].number)}, ${esc(a.sessions[0].when)}</p>` : ''}`;
+  $('#rq-ask-sheet').showModal();
+});
+$('#rq-ask-sheet').addEventListener('click', (e) => { if (e.target === $('#rq-ask-sheet') || e.target.closest('[data-close]')) $('#rq-ask-sheet').close(); });
+
+let sesPick = null;
+$('#rq-fgroups').addEventListener('click', (e) => {
+  const r = e.target.closest('[data-ses]');
+  if (!r) return;
+  sesPick = { sessionId: r.dataset.ses, version: Number(r.dataset.version), group: r.dataset.group, groupId: r.dataset.gid };
+  $('#rq-ses-t').textContent = `${r.dataset.group}, ${r.querySelector('.cm-tt').textContent}`;
+  $('#rq-ses-sheet').showModal();
+});
+$('#rq-ses-sheet').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pick]');
+  if (!b && e.target !== $('#rq-ses-sheet')) return;
+  $('#rq-ses-sheet').close();
+  const p = sesPick;
+  if (!b || !b.dataset.pick || !p) return;
+  if (b.dataset.pick === 'move') { move = { sessionId: p.sessionId, version: p.version, group: p.group, startAt: null }; await loadMove(); }
+  else {
+    renderSub(p.groupId);
+    const box = document.getElementById(`sub-${p.sessionId}`);
+    if (box) { box.checked = true; $('#rq-u-go').disabled = false; }
+  }
+});
+
+$('#rq-ask-body').addEventListener('click', async (e) => {
+  const co = e.target.closest('[data-co]');
+  const ac = e.target.closest('[data-accept]');
+  if (!co && !ac) return;
+  const b = co || ac;
+  busy(b, true);
+  try {
+    if (co) await call('substituteCoAnswer', { requestId: co.dataset.co, yes: co.dataset.yes === '1' });
+    else await call('acceptSubstitute', { requestId: ac.dataset.accept, sessionId: ac.dataset.session });
+    $('#rq-ask-sheet').close();
+    toast(co && co.dataset.yes === '1' ? 'Thank you. You lead alone that week.' : ac ? 'Thank you. You are added as co-host for that class.' : 'We ask the other facilitators.', null);
+    await load();
+  } catch (err) { alertIn('#rq-ask-alert', codeOf(err)); busy(b, false); }
+});
+
+async function loadMove(date) {
+  alertIn('#rq-m-alert', '');
+  try {
+    const o = await call('moveOptions', { sessionId: move.sessionId, date });
+    move.options = o;
+    move.startAt = null;
+    $('#rq-m-eyb').textContent = `Now ${o.now}`;
+    $('#rq-m-h').textContent = `Move Class ${o.number}`;
+    $('#rq-days').innerHTML = o.days.map((d) => `<button type="button" class="rq-day" data-date="${esc(d.date)}" aria-pressed="${d.date === o.date}"${d.any ? '' : ' disabled'}>${esc(d.label.split(' ')[0])}<br>${esc(d.label.split(' ')[1] || '')}</button>`).join('');
+    $('#rq-m-times-h').textContent = `And a time, in ${o.zoneAbbr}`;
+    $('#rq-times').innerHTML = o.times.map((t) => radio('time', t.startAt, t.when.replace(/ \(.*/, ''), t.allFree ? `All ${t.total} free` : `${t.free} of ${t.total} free`, false)).join('');
+    $('#rq-times-none').hidden = o.times.length > 0;
+    $('#rq-m-last').hidden = !o.lastSession;
+    $('#rq-m-go').disabled = true;
+    $('#rq-m-go').textContent = 'Move session';
+    if (H.dataset.rq !== 'move') show('move');
+  } catch (err) { alertIn(H.dataset.rq === 'move' ? '#rq-m-alert' : '#rq-f-alert', codeOf(err)); }
+}
+$('#rq-days').addEventListener('click', (e) => { const d = e.target.closest('[data-date]'); if (d && !d.disabled) loadMove(d.dataset.date); });
+$('#rq-times').addEventListener('change', (e) => {
+  const t = move.options.times.find((x) => x.startAt === e.target.value);
+  move.startAt = t?.startAt || null;
+  move.allFree = !!t?.allFree;
+  $('#rq-m-go').disabled = !t;
+  $('#rq-m-go').textContent = t ? (t.allFree ? `Move to ${t.date}` : `Ask the team: ${t.date}`) : 'Move session';
+});
+$('#rq-m-go').addEventListener('click', async (e) => {
+  busy(e.target, true);
+  try {
+    const r = await call('moveSession', { sessionId: move.sessionId, startAt: move.startAt, version: move.version });
+    if (r.state === 'waiting') done(`${r.notFree} ${r.notFree === 1 ? 'person is' : 'people are'} not free then, so the team decides. We tell you when they do.`);
+    else if (r.state === 'held') { hold = r; toast('Class moved.', r); await load(); }
+    else done(`Class moved to ${r.when}. Google emails the group, and the feedback form opens at the new start.`);
+  } catch (err) {
+    const c = codeOf(err);
+    alertIn('#rq-m-alert', c);
+    if (c === 'stale') await load();
+  } finally { busy(e.target, false); }
+});
+
+function renderSub(groupId) {
+  const g = (view.groups || []).find((x) => x.id === groupId);
+  move = { groupId };
+  $('#rq-u-eyb').textContent = g?.name || '';
+  const list = $('#rq-u-list');
+  list.querySelectorAll('.rq-opt').forEach((n) => n.remove());
+  list.insertAdjacentHTML('beforeend', (g?.sessions || []).map((s) => `<div class="rq-opt"><input type="checkbox" id="sub-${esc(s.sessionId)}" value="${esc(s.sessionId)}"><label for="sub-${esc(s.sessionId)}"><span>Class ${esc(s.number)} · ${esc(s.when)}</span>${TICK}</label></div>`).join(''));
+  $('#rq-u-go').disabled = true;
+  alertIn('#rq-u-alert', '');
+  show('sub');
+}
+$('#rq-u-list').addEventListener('change', () => { $('#rq-u-go').disabled = !$('#rq-u-list').querySelector('input:checked'); });
+$('#rq-u-go').addEventListener('click', async (e) => {
+  const ids = [...$('#rq-u-list').querySelectorAll('input:checked')].map((i) => i.value);
+  busy(e.target, true);
+  try {
+    const r = await call('askSubstitute', { sessionIds: ids, reason: $('#rq-u-reason').value.trim() || null });
+    done(r.stage === 'askCo' ? 'We asked your co-facilitator whether they can lead alone. If not, we ask the other facilitators of your track.' : 'We asked the facilitators of your track who are free then. The team sees it too, and steps in if nobody can.');
+  } catch (err) { alertIn('#rq-u-alert', codeOf(err)); } finally { busy(e.target, false); }
+});
+
+// ---------- load ----------
+// open the flow the link asked for, once: Move (and a new date after Not held, which is a move of that session) or
+// Need a substitute, for the session named in the address
+let opened = false;
+async function openAsked() {
+  if (opened || !SESSION || !['move', 'newDate', 'substitute'].includes(KIND)) return;
+  opened = true;
+  const g = (view.groups || []).find((x) => (x.sessions || []).some((s) => s.sessionId === SESSION));
+  const s = g?.sessions.find((x) => x.sessionId === SESSION);
+  if (!g || !s) return;
+  if (KIND === 'substitute') {
+    renderSub(g.id);
+    const box = document.getElementById(`sub-${SESSION}`);
+    if (box) { box.checked = true; $('#rq-u-go').disabled = false; }
+    return;
+  }
+  move = { sessionId: s.sessionId, version: Number(s.version), group: g.name, startAt: null };
+  await loadMove();
+}
+
+async function load() {
+  try {
+    if (!COHORT && !MOCK) {
+      const fd = await call('facilitatorDashboard', {}).catch(() => null);
+      COHORT = (fd?.cohorts || []).find((c) => c.current)?.id || fd?.cohorts?.[0]?.id || '';
+      if (!COHORT) return show('none');
+    }
+    view = await call('requestsView', { cohortId: COHORT });
+    if (view.state === 'participant') {
+      const v = Q.get('view');
+      renderHome();
+      if (v === 'switch') { kind = 'switch'; renderTargets(); } else if (v === 'next') show('next');
+    } else if (view.state === 'facilitator') { renderFac(); await openAsked(); }
+    else if (view.state === 'notPlaced') { $('#rq-np-link').href = `/account/choose-group?cohort=${encodeURIComponent(COHORT)}`; show('notPlaced'); }
+    else show('none');
+  } catch (e) {
+    const c = codeOf(e);
+    if (c === 'unauthenticated' || c === 'sign-in') return show('signin');
+    console.warn('[REQUESTS]', c);
+    show('error');
+  }
+}
+
+// the undo toast: T16's shared toast when it is there, this small one otherwise. The countdown is the server's.
+let timer = 0;
+async function toast(text, h) {
+  try {
+    const U = await import('/cohort/undo.js');
+    if (h && typeof U.showUndo === 'function') return U.showUndo({ holdId: h.holdId, seconds: h.seconds, message: text, cancel: () => undo(h) });
+  } catch { /* the local toast below */ }
+  const t = $('#rq-toast');
+  clearInterval(timer);
+  $('#rq-undo').hidden = !h;
+  let left = h?.seconds || 4;
+  const paint = () => { $('#rq-toast-t').textContent = h ? `${text} Undo in ${left} ${left === 1 ? 'second' : 'seconds'}.` : text; };
+  paint();
+  t.hidden = false;
+  timer = setInterval(() => { left -= 1; if (left <= 0) { clearInterval(timer); t.hidden = true; hold = null; load(); } else if (h) paint(); }, 1000);
+}
+async function undo(h) {
+  try {
+    await call('cancelUndo', { holdId: h.holdId });
+    $('#rq-toast').hidden = true;
+    clearInterval(timer);
+    hold = null;
+    await load();
+    return { ok: true }; // T16's toast reads { ok } / { reason: 'too-late' }
+  } catch (err) {
+    $('#rq-toast-t').textContent = MSG['undo-ended'];
+    $('#rq-undo').hidden = true;
+    return { ok: false, reason: 'too-late', code: codeOf(err) };
+  }
+}
+$('#rq-undo').addEventListener('click', () => hold && undo(hold));
+
+// ---------- review states (?mock=1) ----------
+// Sample answers shaped like the server's (functions/src/cohort/requests.js view, switchPreview, moveOptions).
+function mockCall(name) {
+  const st = H.dataset.rq;
+  const fac = ['fac', 'move', 'sub'].includes(st);
+  if (name === 'requestsView') {
+    if (st === 'notPlaced') return { state: 'notPlaced' };
+    if (st === 'none' || st === 'signin' || st === 'error') return { state: 'none' };
+    if (fac) return {
+      state: 'facilitator', zone: 'Asia/Kolkata', zoneAbbr: 'IST',
+      groups: [{ id: 'gA', name: 'Group A', sessions: [4, 5, 6].map((n, i) => ({ sessionId: `s${n}`, number: n, version: 1, when: `Tue ${8 + i * 7} Dec, 7:00 pm IST` })) }],
+      asks: [{ requestId: 'r9', co: false, sessions: [{ sessionId: 'c5', number: 5, when: 'Thu 17 Dec, 7:30 pm IST' }] }],
+      requests: [{ id: 'r1', kind: 'substitute', status: 'Open', statusText: 'Asking', title: 'Substitute for session 6', live: true, canCancelSub: true }],
+    };
+    return {
+      state: 'participant', zone: 'Asia/Kolkata', zoneAbbr: 'IST', track: { id: 'technical', name: 'Technical AI Safety' }, group: { id: 'gA', name: 'Group A' },
+      next: { sessionId: 's3', number: 3, when: 'Tue 1 Dec, 7:00 pm IST', weekday: 'Tue' },
+      week: { hosts: [{ sessionId: 'b3', groupName: 'Group B', when: 'Wed 2 Dec, 8:00 pm IST', seatsFree: 2 }, { sessionId: 'c3', groupName: 'Group C', when: 'Thu 3 Dec, 7:30 pm IST', seatsFree: 1 }] },
+      targets: [{ groupId: 'gB', groupName: 'Group B', when: 'Wed 2 Dec, 8:00 pm IST', seatsLeft: 1, full: false }, { groupId: 'gC', groupName: 'Group C', when: 'Thu 3 Dec, 7:30 pm IST', seatsLeft: 0, full: true }],
+      tracks: [], nextCohort: { possible: true },
+      requests: [{ id: 'r2', kind: 'switchWeek', status: 'Booked', statusText: 'Booked', title: 'Class 2 with Group C', when: 'Thu 26 Nov, 7:30 pm IST', live: true, canCancel: false }],
+    };
+  }
+  if (name === 'switchPreview') return { groupId: 'gB', groupName: 'Group B', fromSessionNumber: 3, notHeldForThem: [], alreadyCounted: [], heldForYou: 6, maxMissed: 1, firstSession: 'Wed 2 Dec, 8:00 pm IST', full: false };
+  if (name === 'moveOptions') return { number: 4, now: 'Tue 8 Dec, 7:00 pm IST', zoneAbbr: 'IST', date: '2026-12-09', lastSession: false, days: ['Mon 7', 'Tue 8', 'Wed 9', 'Thu 10', 'Fri 11', 'Sat 12'].map((l, i) => ({ date: `2026-12-${String(7 + i).padStart(2, '0')}`, label: l, any: i !== 1 })), times: [['19:00', 8], ['20:30', 7], ['18:00', 5]].map(([t, f]) => ({ startAt: `2026-12-09T${t}:00+05:30`, when: `${Number(t.slice(0, 2)) - 12}:${t.slice(3)} pm IST`, date: `Wed 9 Dec, ${Number(t.slice(0, 2)) - 12}:${t.slice(3)} pm IST`, free: f, total: 8, allFree: f === 8 })) };
+  if (name === 'bookWeekSwitch') return { state: 'booked', groupName: 'Group B', when: 'Wed 2 Dec, 8:00 pm IST' };
+  if (name === 'askGroupSwitch') return { state: 'approved', fromSessionNumber: 3, firstSession: 'Wed 2 Dec, 8:00 pm IST' };
+  if (name === 'moveSession') return { state: 'moved', when: 'Wed 9 Dec, 7:00 pm IST' };
+  if (name === 'askSubstitute') return { state: 'open', stage: 'askPool' };
+  return { state: 'ok' };
+}
+
+if (MOCK) {
+  const st = H.dataset.rq;
+  await load();
+  if (st === 'switch') { kind = 'switch'; renderTargets(); }
+  if (st === 'next') show('next');
+  if (st === 'move') { move = { sessionId: 's4', version: 1 }; await loadMove(); }
+  if (st === 'sub') renderSub('gA');
+  if (st === 'done') done('You are booked into Group B for this class, Wed 2 Dec, 8:00 pm IST.');
+  if (['signin', 'error'].includes(st)) show(st);
+} else if (H.dataset.rq !== 'signin') {
+  await load();
+}
+  </script>

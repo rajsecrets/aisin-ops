@@ -1,0 +1,249 @@
+/* The free hours grid (task T13, src/static/cohort/free-hours.js). Approved design: deck slides 19 and 20
+   (mockups/cohort-admin/deck-x-hours.*). Brand tokens from brand.css only, plus one local tint for night rows.
+   No motion at all, so nothing to switch off for prefers-reduced-motion. */
+/* dark mode (brand.css): crimson TEXT, icons and rings use --red-on-dark; fills stay --red */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.fh {
+  --fhg-row: 14px;            /* one half hour; the whole day fits on a laptop screen, as in the mockup */
+  --fhg-gutter: 58px;         /* hour labels */
+  --fhg-night: #E6E1D7;       /* night rows, from the approved mockup */
+  font-family: var(--sans);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+:root[data-theme="dark"] .fh { --fhg-night: #2B2522; }
+.fh.fhg-compact { --fhg-row: 16px; --fhg-gutter: 50px; }
+
+/* ---------- the grid: one CSS grid, rows are display: contents so cells, labels and blocks share the tracks ---------- */
+.fhg-grid {
+  display: grid;
+  grid-template-columns: var(--fhg-gutter) repeat(var(--fhg-cols, 7), minmax(0, 1fr));
+  grid-template-rows: auto repeat(48, var(--fhg-row));
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fhg-r { display: contents; }
+
+.fhg-dh, .fhg-corner {
+  padding: 0 0 10px;
+  text-align: center;
+  font-size: var(--t-meta);
+  font-weight: 700;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+}
+.fhg-zone { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--red-tx, var(--red)); }
+:root[data-theme="dark"] .fhg-zone { color: var(--red-on-dark); }
+.fhg-corner { text-align: right; padding-right: 8px; align-self: end; }
+
+/* hour labels sit on the line where the hour starts; touching them scrolls the page (the cells take the drag) */
+.fhg-rh { position: relative; touch-action: pan-y; }
+.fhg-rh .fhg-t {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fhg-r:nth-child(2) .fhg-t { transform: none; } /* 00:00 stays inside the grid */
+.fhg-moon {
+  position: absolute;
+  right: 44px;
+  top: 0;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  fill: var(--ink-3);
+}
+.fhg-compact .fhg-moon { right: 40px; }
+.fhg-r:nth-child(2) .fhg-moon { transform: none; }
+
+/* cells: full hour lines solid, half hour lines lighter, night shaded */
+.fhg-c {
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  touch-action: none;
+  cursor: cell;
+}
+.fhg-c.fhg-half { border-bottom-color: var(--line); }
+.fhg-r .fhg-c:nth-child(2) { border-left: 1px solid var(--line); }
+.fhg-c.fhg-n { background: var(--fhg-night); }
+.fhg-c.off { cursor: not-allowed; }
+.fhg-disabled .fhg-c { cursor: default; }
+.fhg-c:focus { outline: none; }
+.fhg-c:focus-visible {
+  position: relative;
+  z-index: 3;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--card);
+  background: transparent;
+}
+
+/* blocks over the cells; they never take the pointer */
+.fhg-blk {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  margin: 1px 3px;
+  min-width: 0;
+  border-radius: 7px;
+  background: var(--red);
+  color: #fff;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow: visible;
+  box-shadow: 0 2px 6px rgba(155, 28, 46, .25);
+}
+.fhg-blk b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fhg-blk > span:not(.fhg-tip):not(.vh) { opacity: .88; }
+.fhg-blk.fhg-sm { padding-block: 0; justify-content: center; }
+.fhg-blk.fhg-cont { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: 0; }
+.fhg-blk.warn {
+  background: var(--red-soft);
+  color: var(--red-tx, var(--red));
+  box-shadow: none;
+  outline: 2px dashed var(--warning);
+  outline-offset: -2px;
+}
+:root[data-theme="dark"] .fhg-blk.warn { color: var(--red-on-dark); }
+
+/* "Too short" tip above the block just painted */
+.fhg-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 180px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(28, 26, 23, .25);
+  z-index: 4;
+}
+.fhg-tip b { display: block; color: var(--warning-bg); font-weight: 700; }
+.fhg-tip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--ink);
+}
+
+/* ---------- phone: day tabs and one day ---------- */
+.fhg-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.fhg-tab {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2);
+  font: 700 var(--t-meta)/1 var(--sans);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fhg-tab.on { background: var(--red); color: #fff; box-shadow: none; }
+.fhg-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
+.fhg-dot.warn { background: var(--warning); }
+.fhg-tab.on .fhg-dot { background: #fff; }
+.fhg-dayhead { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: var(--t-small); }
+.fhg-hint { margin: 0; font-size: var(--t-meta); color: var(--ink-3); }
+
+/* ---------- legend ---------- */
+.fhg-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--t-meta); color: var(--ink-2); }
+.fhg-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.fhg-key { width: 18px; height: 12px; border-radius: 3px; }
+.fhg-key.f { background: var(--red); }
+.fhg-key.w { background: var(--red-soft); outline: 2px dashed var(--warning); outline-offset: -2px; }
+.fhg-key.n { background: var(--fhg-night); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ---------- the summary list and "Add a block" ---------- */
+.fhg-sum { background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow-card); display: flex; flex-direction: column; font-family: var(--sans); }
+.fhg-sum > .fhg-chip { margin: 12px 16px; align-self: flex-start; }
+.fhg-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 9px; border-radius: var(--r-pill); }
+.fhg-chip.ok { background: var(--success-bg); color: var(--success); }
+.fhg-chip.none { background: var(--paper-2); color: var(--ink-2); }
+.fhg-chip.warn { background: var(--warning-bg); color: var(--warning); }
+.fhg-cdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.fhg-none { margin: 0; padding: 0 16px 14px; font-size: var(--t-small); color: var(--ink-3); }
+.fhg-list { list-style: none; margin: 0; padding: 0; }
+.fhg-list li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px; border-top: 1px solid var(--line); font-size: var(--t-small); }
+.fhg-lab { flex: 1; min-width: 0; }
+.fhg-val { color: var(--ink-3); }
+.fhg-rm {
+  min-height: 32px;
+  min-width: 44px;
+  border: 0;
+  background: none;
+  padding: 4px 6px;
+  color: var(--red-tx, var(--red));
+  font: 600 var(--t-meta)/1 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+:root[data-theme="dark"] .fhg-rm { color: var(--red-on-dark); }
+.fhg-add { border-top: 1px solid var(--line); }
+.fhg-add summary { min-height: 44px; display: flex; align-items: center; padding: 0 16px; font-size: var(--t-small); font-weight: 700; color: var(--red-tx, var(--red)); cursor: pointer; }
+:root[data-theme="dark"] .fhg-add summary { color: var(--red-on-dark); }
+.fhg-addrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 0 16px 16px; }
+.fhg-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+/* the kit menu button (ui/select.js), never a native select */
+.fhg-field .pt-pick {
+  min-width: 96px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--field-border);
+  background: var(--field);
+  color: var(--ink);
+  font: 500 14px var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------- Windows high contrast: keep blocks and night visible without colour ---------- */
+@media (forced-colors: active) {
+  .fhg-blk { border: 2px solid CanvasText; background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .fhg-blk.warn { border-style: dashed; background: Canvas; color: CanvasText; outline: none; }
+  .fhg-c.fhg-n { background: repeating-linear-gradient(135deg, Canvas 0 4px, GrayText 4px 5px); forced-color-adjust: none; }
+  .fhg-tab.on { outline: 2px solid CanvasText; }
+}
+
+/* phone: the day name and zone sit above the grid, so its own header row is for screen readers only */
+.fhg-compact .fhg-dh, .fhg-compact .fhg-corner { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fhg-compact .fhg-grid { border-top: 1px solid var(--line); }
+
+/* the rule: a marked day with no block as long as a session (owner answer 2). Words and a dot, never colour alone. */
+.fhg-warns { list-style: none; margin: 12px 16px 0; padding: 0; display: grid; gap: 6px; }
+.fhg-warn { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.4; color: var(--warning); }
+.fhg-warn b { font-weight: 600; }
+.fhg-dh .fhg-dot { display: inline-block; margin-left: 4px; vertical-align: middle; }

@@ -1,0 +1,11 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Thank you for offering{{{name_comma}}}.
+
+{{{group_name}}} moved {{{session_label_lower}}} to {{{when}}}, a time you are not free, so you no longer need to cover it. Google will take it off your calendar.
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

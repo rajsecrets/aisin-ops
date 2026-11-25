@@ -1,0 +1,180 @@
+/* The new Admin (v3): THE GRID. One set of numbers and one frame for all 14 pages (owner, 20 Nov 2026: "build the
+   gridlines, vertical and horizontal, and have the icons and the elements at the fixed places").
+   The plan and the reasons: docs/build/ADMIN-V3-GRID-PLAN.md. Loaded right after admin-v3.css, so it wins over it.
+
+   The rules, in short:
+   1. Every space is a step of 4px; 8px is the normal step. Hairlines (1px and under) and the 2px half step inside a
+      control are the only other values.
+   2. Vertical lines, counted from the left of the main area: the sidebar button at 16, the card edge at 48, the text
+      line at 60 (toolbar title, section labels, text in a card), the text of a row with an icon at 100, and the right
+      gutter 24 from the right edge. The toolbar's last control and the page both end on that right gutter.
+   3. A page is 720px wide (lists and forms) or 980px wide (tables). Never its own width.
+   4. A row is 44px (one line) or 56px (two lines). Icons sit in a 28px box at the text line; the glyph is 16px.
+   5. A section label is 12px, medium, grey, 28px under what is above it and 8px over its card.
+   6. Cards have 12px corners, sit 16px apart, and a new group starts 28px down.
+
+   The pages use these properties and do not repeat the numbers (web/src/astro/admin-v3/grid.test.mjs checks the page
+   files; web/tools/grid-check.mjs measures the built pages in a browser). */
+:root {
+  /* the steps */
+  --ax-s1: 4px; --ax-s2: 8px; --ax-s3: 12px; --ax-s4: 16px; --ax-s5: 20px; --ax-s6: 24px; --ax-s7: 28px; --ax-s8: 32px;
+  /* the toolbar */
+  --ax-bar-h: 52px;        /* its height, on every page */
+  --ax-bar-pad: 16px;      /* the sidebar button starts here */
+  --ax-ctl: 36px;          /* every control in the toolbar: round buttons, capsules, the main button, tabs, search */
+  --ax-ctl-in: 28px;       /* a word button inside a capsule */
+  --ax-icon-bar: 16px;     /* a glyph in the toolbar */
+  /* the vertical lines */
+  --ax-gutter-l: 48px;     /* the card edge */
+  --ax-gutter-r: 24px;     /* the right gutter, for the page and for the toolbar */
+  --ax-pad: 12px;          /* from a card's edge to its text: 48 + 12 = 60, the text line, under the toolbar title */
+  --ax-top: 8px;           /* the first thing on a page starts this far under the toolbar */
+  --ax-bottom: 24px;
+  /* the two widths */
+  --ax-w-list: 720px;      /* lists and forms */
+  --ax-w-table: 980px;     /* tables */
+  /* rows */
+  --ax-row-1: 44px;        /* a row with one line */
+  --ax-row-2: 56px;        /* a row with two lines (8 + 20 + 20 + 8) */
+  --ax-row-head: 32px;     /* the head row of a table */
+  --ax-row-s: 32px;        /* a person inside a group card (a board, not a list) */
+  --ax-row-pad: 8px;
+  --ax-line: 20px;         /* the line height of a line of text in a row */
+  --ax-icon-box: 28px;     /* the box an icon sits in, at the text line */
+  --ax-icon: 16px;         /* the glyph inside it */
+  --ax-chev: 12px;         /* the chevron at the end of a row */
+  --ax-row-gap: 12px;      /* icon to text: 60 + 28 + 12 = 100 */
+  /* labels, groups, cards */
+  --ax-gap-label-top: 28px;
+  --ax-gap-label-bottom: 8px;
+  --ax-gap-group: 28px;    /* a new group with no label */
+  --ax-gap-card: 16px;     /* two cards of one group, side by side or stacked */
+  --ax-gap-note: 8px;      /* a quiet note under its card */
+  --ax-radius: 12px;
+  /* a list beside a reading pane (Email, Applications) */
+  --ax-split: 300px;       /* the list column */
+  --ax-split-s: 260px;     /* the list column in a narrow window */
+  --ax-pane-pad: 24px;     /* the reading pane's own inset */
+}
+
+/* ---------- the toolbar: one height, the title at one place, the last control on the right gutter ---------- */
+.ax-bar { height: var(--ax-bar-h); padding: 0 var(--ax-gutter-r) 0 var(--ax-bar-pad); gap: var(--ax-s2); }
+.ax-sidetoggle, .ax-bar > .ax-back { margin-left: 0; } /* 16 + 36 + 8 = 60: the title is on the text line */
+/* One left edge (audit 25 Nov): with the sidebar open the toggle is hidden, so the toolbar keeps its place and the title
+   still starts on the text line (60), over the page's own titles and the text in its cards. A Back arrow takes the
+   toggle's place, so its title lands on 60 too. */
+html:not(.ax-folded):not(.ax-overlay) .ax-bar:not(:has(> .ax-back, > .suite-back, > .suite-slot, > .suite-teamback)) { padding-left: calc(var(--ax-gutter-l) + var(--ax-pad)); }
+.ax-title { font-size: 17px; line-height: 24px; } /* the toolbar title: one of the "plus titles" sizes, recorded here */
+/* parts with nothing in them take no room, so no stray gap moves a control off its line */
+.ax-bar > :is(.ax-sub, .v2-crumb):empty { display: none; }
+html:not(.ax-folded):not(.ax-overlay) .ax-bar > .ax-tools:not(:has(> :not(#v2-pqb))) { display: none; }
+/* every control is 36px tall; a word button inside a capsule is 28px */
+.ax-bar .p-toolbar-circle { width: var(--ax-ctl); height: var(--ax-ctl); }
+.ax-bar .p-toolbar-group { height: var(--ax-ctl); }
+.ax-bar .p-toolbar-btn:not(.p-toolbar-circle) { height: var(--ax-ctl-in); min-height: var(--ax-ctl-in); }
+.ax-body .ax-bar .p-button { height: var(--ax-ctl); min-height: var(--ax-ctl); margin: 0; padding: 0 var(--ax-s4); border-radius: calc(var(--ax-ctl) / 2); }
+.ax-bar .p-toolbar-circle .ax-ic, .ax-bar .p-toolbar-btn .ax-ic, .ax-tools .ax-ic { width: var(--ax-icon-bar); height: var(--ax-icon-bar); }
+
+/* ---------- the page: the card edge at 48, the right gutter at 24, the first thing 8 under the toolbar ---------- */
+.ax-content { padding: var(--ax-top) var(--ax-gutter-r) var(--ax-bottom) var(--ax-gutter-l); }
+/* a narrow window keeps the same lines (the menu already slides over the page), so the title stays over the text */
+@container v2 (max-width: 1000px) { .ax-content { padding-left: var(--ax-gutter-l); } }
+.ax-inner { max-width: var(--ax-w-list); }
+.ax-inner h1 { line-height: 32px; }
+.ax-lead { margin-top: var(--ax-s1); line-height: var(--ax-line); }
+/* a paragraph or a small heading that sets no line of its own keeps the 4 px rhythm (20, not 14 x 1.4 = 19.6); zero
+   specificity, so a page's own line height still wins */
+:where(.ax-content) :where(p, h3) { line-height: max(var(--ax-line), 1.25em); }
+
+/* ---------- section labels: one size, one weight, one colour, one gap above and below ---------- */
+.ax-body .ax-gh { margin: var(--ax-gap-label-top) var(--ax-pad) var(--ax-gap-label-bottom); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ax-label-2); }
+.ax-body .ax-inner > .ax-gh:first-child, .ax-body .ax-inner > h1.vh:first-child + .ax-gh { margin-top: 0; } /* a label that opens the page sits on the top line */
+
+/* ---------- cards and tiles: one corner, one gap ---------- */
+.ax-group { border-radius: var(--ax-radius); }
+.ax-empty { padding: var(--ax-pad); line-height: var(--ax-line); }
+.ax-tiles { margin-top: 0; gap: var(--ax-gap-card); }
+.ax-tile { padding: var(--ax-pad); border-radius: var(--ax-radius); row-gap: var(--ax-s2); }
+.ax-tile b { line-height: 28px; }
+.ax-tile span { line-height: var(--ax-line); }
+.ax-tile i { width: var(--ax-icon-box); height: var(--ax-icon-box); padding: calc((var(--ax-icon-box) - var(--ax-icon)) / 2); }
+.ax-cols { gap: 0 var(--ax-gap-card); }
+.ax-btn { margin-top: var(--ax-s3); }
+
+/* ---------- rows: 44 with one line, 56 with two; the icon in a 28 box at the text line, the text at 100 ---------- */
+.ax-row, .ax-rowlink { box-sizing: border-box; min-height: var(--ax-row-1); padding: var(--ax-row-pad) var(--ax-pad); gap: var(--ax-row-gap); }
+.ax-row:has(> .ax-rowlink) { min-height: 0; padding: 0; }
+.ax-body .ax-row b { line-height: var(--ax-line); }
+.ax-body .ax-row p { margin-top: 0; line-height: var(--ax-line); }
+.ax-rowlink > i { width: var(--ax-icon-box); height: var(--ax-icon-box); padding: calc((var(--ax-icon-box) - var(--ax-icon)) / 2); }
+.ax-row + .ax-row::before { left: calc(var(--ax-pad) + var(--ax-icon-box) + var(--ax-row-gap)); } /* the line starts where the text starts */
+.ax-row.plain + .ax-row.plain::before { left: var(--ax-pad); }
+.ax-end { gap: var(--ax-s2); }
+.ax-end .ax-ic { width: var(--ax-chev); height: var(--ax-chev); }
+.ax-live { gap: var(--ax-s1); }
+.ax-notnow { height: 28px; padding: 0 var(--ax-s3); border-radius: 999px; }
+
+/* ================= the grid overlay: review mode only =================
+   The layer is made by layouts/AdminApple.astro only when the page is in review mode (?mock=1, never on the live
+   host), and shown with ?grid=1 or Control+Shift+G. It sits over the main area, does not scroll and ignores the
+   pointer. Lines, from the left: the card edge (48), the text line (60), the text of a row with an icon (100), the
+   right edge of the column (720 or 980) and the right gutter (24). Across: the foot of the toolbar, then one faint
+   line every 8px. The tint is the crimson of the brand, thin enough to read the page through it. */
+/* One left edge (audit 25 Nov): every page fills the area from the card edge (48) to the right gutter, so the column the
+   overlay draws is that whole area; the toolbar title, the page titles and the text in the cards share the 60 line. */
+.ax { --ax-col: 100%; }
+.ax-gridlay { display: none; }
+html.ax-grid .ax-gridlay {
+  --g-line: rgba(155, 28, 46, .34); --g-soft: rgba(155, 28, 46, .16); --g-faint: rgba(155, 28, 46, .07); --g-band: rgba(155, 28, 46, .04);
+  --g-x: var(--ax-gutter-l); --g-w: min(var(--ax-col), calc(100% - var(--ax-gutter-l) - var(--ax-gutter-r))); --g-title-h: 100%;
+  display: block; position: absolute; inset: 0; z-index: 25; pointer-events: none; overflow: hidden;
+  background:
+    linear-gradient(var(--g-line), var(--g-line)) 0 var(--ax-bar-h) / 100% 1px no-repeat,                                       /* the foot of the toolbar */
+    linear-gradient(var(--g-line), var(--g-line)) calc(var(--ax-gutter-l) + var(--ax-pad)) 0 / 1px var(--g-title-h) no-repeat,   /* the text line, from the title down */
+    linear-gradient(var(--g-soft), var(--g-soft)) var(--ax-bar-pad) 0 / 1px var(--ax-bar-h) no-repeat,                          /* the sidebar button */
+    linear-gradient(var(--g-line), var(--g-line)) calc(100% - var(--ax-gutter-r)) 0 / 1px 100% no-repeat,                       /* the right gutter */
+    linear-gradient(var(--g-band), var(--g-band)) 100% 0 / var(--ax-gutter-r) 100% no-repeat;
+}
+/* the 8px rhythm, counted from the foot of the toolbar */
+html.ax-grid .ax-gridlay::before { content: ""; position: absolute; left: 0; right: 0; top: var(--ax-bar-h); bottom: 0;
+  background: repeating-linear-gradient(to bottom, var(--g-faint) 0, var(--g-faint) 1px, transparent 1px, transparent var(--ax-s2)); }
+/* the column: its two edges, and inside it the text line of a row with an icon */
+html.ax-grid .ax-gridlay::after { content: ""; position: absolute; top: var(--ax-bar-h); bottom: 0; left: var(--g-x); width: var(--g-w); box-sizing: border-box;
+  border-left: 1px solid var(--g-line); border-right: 1px solid var(--g-line);
+  background:
+    linear-gradient(var(--g-soft), var(--g-soft)) calc(var(--ax-pad) + var(--ax-icon-box) + var(--ax-row-gap) - 1px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--g-band), var(--g-band)); }
+/* a list beside a reading pane (a page that draws .sx; Decisions shares the Applications row but is not split): the list's edge and text (8, 20), the divide, then the pane's column and its text */
+html.ax-grid .ax:has(.sx) .ax-gridlay {
+  --g-split: var(--ax-split); --g-pane: var(--ax-pane-pad); --g-title-h: var(--ax-bar-h);
+  --g-x: calc(var(--g-split) + var(--g-pane)); --g-w: min(var(--ax-w-list), calc(100% - var(--g-split) - var(--g-pane) - var(--g-pane)));
+  background:
+    linear-gradient(var(--g-line), var(--g-line)) 0 var(--ax-bar-h) / 100% 1px no-repeat,
+    linear-gradient(var(--g-line), var(--g-line)) calc(var(--ax-gutter-l) + var(--ax-pad)) 0 / 1px var(--g-title-h) no-repeat,
+    linear-gradient(var(--g-soft), var(--g-soft)) var(--ax-bar-pad) 0 / 1px var(--ax-bar-h) no-repeat,
+    linear-gradient(var(--g-line), var(--g-line)) var(--ax-s2) var(--ax-bar-h) / 1px 100% no-repeat,                              /* the list's rows */
+    linear-gradient(var(--g-line), var(--g-line)) calc(var(--ax-s2) + var(--ax-pad)) var(--ax-bar-h) / 1px 100% no-repeat,        /* the list's text */
+    linear-gradient(var(--g-line), var(--g-line)) var(--g-split) var(--ax-bar-h) / 1px 100% no-repeat;                           /* the divide */
+}
+html.ax-grid .ax:has(.sx) .ax-gridlay::after {
+  background: linear-gradient(var(--g-line), var(--g-line)) calc(var(--ax-pad) - 1px) 0 / 1px 100% no-repeat, linear-gradient(var(--g-band), var(--g-band)); }
+@container v2 (max-width: 1000px) {
+  html.ax-grid .ax:has(.sx) .ax-gridlay { --g-split: var(--ax-split-s); --g-pane: var(--ax-s4); }
+}
+@container v2 (max-width: 620px) { /* the two columns stack: only the toolbar's lines and the rhythm stay */
+  html.ax-grid .ax:has(.sx) .ax-gridlay::after { display: none; }
+  html.ax-grid .ax:has(.sx) .ax-gridlay { --g-split: -8px; }
+}
+
+/* One scale for the whole Admin (24 Nov 2026). The Puppertino parts bring their own 13px, weight 510 and odd corners:
+   this block, loaded last, puts them on the same scale as our own parts. Sizes 12, 14, 24. Weights 400, 500, 700.
+   Corners 8 (a control), 12 (a card), a full pill for a control that is 28 or 36 tall. */
+.ax .p-toolbar-btn, .ax .p-toolbar-text-btn, .ax .ap-tab, .ax .ap-n { font-size: 14px; font-weight: 500; }
+.ax .p-toolbar-group, .ax .p-toolbar-btn, .ax .p-button, .ax .dl-search { border-radius: 999px; }
+.ax .p-sidebar.p-sidebar-floating { border-radius: 12px; }
+.ax .p-sidebar-row, .ax .pv-btn { border-radius: 8px; }
+
+/* Balance (M1, approved 24 Nov 2026): a page's column is centred in the page area, so a 720 or 980 column never sits
+   left with empty space on the right. Zero specificity: a page that sets its own margin still wins. The space left
+   and right differs only by the toolbar's two gutters (48 and 24), within the 24 px the Balance guard allows. */
+:where(.ax-content) > * { margin-inline: auto; }

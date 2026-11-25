@@ -1,0 +1,12 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Thank you for asking{{{name_comma}}}.
+
+We have {{{request_line}}}. The team will look at it and write to you. Until then, nothing changes: keep joining your group as usual.
+
+Want to add something? Just reply to this email.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.

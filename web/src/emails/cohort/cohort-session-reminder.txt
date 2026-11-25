@@ -1,0 +1,14 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{session_label}}} starts in {{{starts_in}}}{{{name_comma}}}.
+
+{{{group_name}}}, {{{when}}}.
+
+Join the call:
+{{{join_url}}}
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone.

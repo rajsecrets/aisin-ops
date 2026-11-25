@@ -1,0 +1,71 @@
+{
+  "rules": {
+    "live": {
+      "$s": {
+        "now": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.token.presenter === true",
+          ".validate": "newData.hasChildren(['slideId', 'type', 'open']) && newData.child('slideId').isString() && newData.child('slideId').val().length <= 40 && (newData.child('type').val() === 'choice' || newData.child('type').val() === 'words') && newData.child('open').isBoolean() && (!newData.hasChild('n') || (newData.child('type').val() === 'choice' && newData.child('n').isNumber() && newData.child('n').val() % 1 === 0 && newData.child('n').val() >= 2 && newData.child('n').val() <= 425)) && (!newData.hasChild('reveal') || newData.child('reveal').isBoolean()) && (!newData.hasChild('signin') || (newData.child('type').val() === 'choice' && newData.child('signin').isBoolean()))"
+        },
+        "a": {
+          "$slide": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('live/' + $s + '/now/slideId').val() === $slide && root.child('live/' + $s + '/now/open').val() === true && (root.child('live/' + $s + '/now/signin').val() !== true || auth.provider !== 'anonymous')",
+              ".validate": "newData.hasChildren(['at']) && newData.child('at').val() === now && ((root.child('live/' + $s + '/now/type').val() === 'choice' && newData.child('o').isNumber() && newData.child('o').val() >= 0 && newData.child('o').val() < (root.child('live/' + $s + '/now/n').exists() ? root.child('live/' + $s + '/now/n').val() : 4) && newData.child('o').val() % 1 === 0 && !newData.hasChild('w')) || (root.child('live/' + $s + '/now/type').val() === 'words' && newData.child('w').isString() && newData.child('w').val().length >= 1 && newData.child('w').val().length <= 140 && !newData.hasChild('o')))",
+              "at": {
+                ".validate": true
+              },
+              "o": {
+                ".validate": true
+              },
+              "w": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "t": {
+          "$slide": {
+            ".read": "auth != null",
+            "$opt": {
+              ".write": "auth != null && !root.child('live/' + $s + '/a/' + $slide + '/' + auth.uid).exists() && newData.parent().parent().parent().child('a/' + $slide + '/' + auth.uid + '/o').val() + '' === $opt",
+              ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+            }
+          }
+        },
+        "count": {
+          "$slide": {
+            ".read": "auth != null",
+            ".write": "auth != null && !root.child('live/' + $s + '/a/' + $slide + '/' + auth.uid).exists() && newData.parent().parent().child('a/' + $slide + '/' + auth.uid + '/at').exists()",
+            ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+          }
+        },
+        "w": {
+          "$slide": {
+            ".read": "auth != null",
+            ".write": false
+          }
+        },
+        "q": {
+          "$slide": {
+            ".read": "auth != null",
+            ".write": false
+          }
+        },
+        "hide": {
+          "$slide": {
+            ".read": "auth != null",
+            ".write": "auth != null && auth.token.presenter === true",
+            "$k": {
+              ".validate": "newData.isBoolean() && $k.length <= 80"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,204 @@
+/* The new Admin (v3), Inbox, in the Apple look: mockups/admin-desk/apple-inbox (and its thread and compose extras),
+   with the fixes of REVIEW-APPLE.md and MINIMALISM-GUIDE.md: every pane scrolls, the toolbar is one main action with
+   its word and a More menu, the mailboxes are a picker in the list column (not in the sidebar), one list row style
+   (split.css), crimson only for Send. Weights 400, 500 and 700 only. Never edits admin-v3.css or split.css;
+   everything here is scoped to Inbox. */
+
+.ib3, .ib3-bar, .ib3-toast, .ib3-ask { --ax-label-2: #515154; }
+.ib3-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ib3-state { padding: 20px 4px; color: var(--ax-label-2); font-size: 14px; }
+
+/* ---------- the toolbar: one main action and More, on the right ---------- */
+.ax-bar:has(.ib3-bar) .ax-tools { margin-left: 0; }
+.ib3-bar { flex: 1; min-width: 0; display: flex; justify-content: flex-end; }
+.ib3-tools { display: flex; align-items: center; gap: 8px; }
+.ib3-tools .p-toolbar-btn { min-height: 28px; }
+.ib3-tools .p-toolbar-btn .ax-ic, .ib3-tools .p-toolbar-circle .ax-ic { width: 16px; height: 16px; }
+.ib3-word { gap: 8px; font: 500 14px var(--f); }
+.ib3-tools button:disabled { color: var(--ax-label-3); cursor: default; }
+.ib3-tools button:focus-visible { outline: 3px solid rgba(155, 28, 46, .35); outline-offset: 1px; }
+/* the More menu: a popover (the top layer, so the bar never cuts it); the page puts it under its button */
+.ib3-menu { position: fixed; inset: auto; margin: 0; min-width: 176px; padding: 4px; border: 0; border-radius: 8px; background: #fff; color: var(--ax-label);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 10px 30px rgba(0, 0, 0, .18); }
+.ib3-menu button { display: block; width: 100%; min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ax-label); font: 400 14px var(--f); text-align: left; cursor: pointer; }
+.ib3-menu button:hover, .ib3-menu button:focus-visible { background: rgba(0, 0, 0, .06); outline: none; }
+
+/* ---------- the list column: the picker, the search, the rows ---------- */
+.ib3-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--ax-bg); border-right: .5px solid var(--ax-sep); }
+.ib3-col > .sx-list { flex: 1; min-height: 0; border-right: 0; }
+.ib3-head { display: grid; gap: 8px; padding: 8px 8px 0; }
+.ib3-pick { display: flex; align-items: center; gap: 8px; }
+.ib3-pick .ib3-box { flex: 1; min-width: 0; }
+/* New email: the round pen button of apple-inbox-compose */
+.ib3-new { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--ax-label);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .12); cursor: pointer; }
+.ib3-new .ax-ic { width: 15px; height: 15px; }
+.ib3-new:hover { background: #FAFAFA; }
+.ib3-new[aria-pressed="true"] { background: rgba(0, 0, 0, .06); box-shadow: none; }
+.ib3-new:focus-visible { outline: 3px solid rgba(155, 28, 46, .35); outline-offset: 1px; }
+.ib3-box { position: relative; display: block; }
+.ib3-box .pt-pick { width: 100%; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: rgba(0, 0, 0, .06); font: 500 14px var(--f); }
+.ib3-box .pt-pick:hover { background: rgba(0, 0, 0, .09); }
+.ib3-q { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12); color: var(--ax-label-2); }
+.ib3-q .ax-ic { width: 13px; height: 13px; flex: none; }
+.ib3-q input { flex: 1; min-width: 0; border: 0; background: none; font: 400 14px var(--f); color: var(--ax-label); outline: none; }
+.ib3-q:focus-within { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.ib3-note { margin: 4px 16px 0; font-size: 12px; color: var(--ax-label-2); }
+/* the mailbox not connected yet: a calm card above the form messages, and the same words in the pane */
+.ib3-off.sm { margin: 8px 8px 4px; padding: 12px 12px; border-radius: var(--ax-radius); background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08); font-size: 12px; color: var(--ax-label-2); }
+.ib3-off.sm b { display: block; font-size: 14px; color: var(--ax-label); margin-bottom: 2px; }
+.ib3-off.sm .ib3-tlink { margin-top: 8px; display: inline-block; }
+.ib3-off h1 { font-size: 17px; font-weight: 700; color: var(--ax-label); }
+.ib3-off h1:focus { outline: none; }
+.ib3-off p { line-height: 1.5; }
+.ib3-older { display: block; margin: 8px auto 12px; min-height: 28px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .06); color: var(--ax-label); font: 500 12px var(--f); cursor: pointer; }
+.ib3-older:disabled { color: var(--ax-label-2); cursor: default; }
+.ib3-tlink { border: 0; background: none; padding: 0 2px; color: var(--ax-label); font-family: var(--f); font-weight: 500; font-size: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* ---------- the reading pane ---------- */
+.ib3-empty { display: grid; place-items: center; align-content: center; gap: 8px; min-height: 60%; text-align: center; color: var(--ax-label-2); font-size: 14px; max-width: 420px; margin: 0 auto; }
+.ib3-letter, .ib3-conv { max-width: var(--ax-w-list); }
+.ib3-from { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding-bottom: 16px; border-bottom: .5px solid var(--ax-sep); }
+.ib3-from h1, .ib3-from b { display: block; font-size: 14px; line-height: var(--ax-line); font-weight: 700; }
+.ib3-from h1:focus, .ib3-conv h1:focus { outline: none; }
+.ib3-from > div { min-width: 0; }
+.ib3-sj { font-size: 14px; overflow-wrap: anywhere; }
+.ib3-to { font-size: 12px; color: var(--ax-label-2); overflow-wrap: anywhere; }
+.ib3-from time { font-size: 12px; color: var(--ax-label-2); white-space: nowrap; }
+.ib3-av { width: 40px; height: 40px; border-radius: 50%; background: #E3E3E8; color: var(--ax-label-2); font-style: normal; font-weight: 500; font-size: 15px; display: grid; place-items: center; }
+.ib3-body { padding-top: 20px; }
+.ib3-text { font-size: 14px; line-height: 1.55; max-width: 64ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* the frame drops underlines on every link (admin-v3.css .ax-body a); a link inside a message keeps one */
+.ib3 .sx-pane a.ib3-link { color: var(--ax-label); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(0, 0, 0, .45); }
+.ib3 .sx-pane a.ib3-link:hover { text-decoration-color: currentColor; }
+.ib3-qa + .ib3-qa { margin-top: 16px; }
+.ib3-ql { font-size: 12px; font-weight: 500; color: var(--ax-label-2); margin-bottom: 2px; }
+.ib3-small { margin-top: 12px; font-size: 12px; color: var(--ax-label-2); }
+.ib3-kvs { border-radius: 12px; background: var(--ax-bg); }
+.ib3-kv { position: relative; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 12px 12px; font-size: 14px; line-height: var(--ax-line); }
+.ib3-kv + .ib3-kv::before { content: ""; position: absolute; left: 12px; right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.ib3-kv span { color: var(--ax-label-2); }
+.ib3-kv p { overflow-wrap: anywhere; }
+.ib3-known { margin-top: 24px; padding: 12px 12px; border-radius: var(--ax-radius); background: var(--ax-bg); font-size: 12px; color: var(--ax-label-2); display: flex; gap: 8px; align-items: center; }
+.ib3-known .ax-ic { width: 14px; height: 14px; flex: none; }
+
+/* attachments: each saved as a file on a click */
+.ib3-files { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ib3-file { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; max-width: 320px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ax-bg);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08); color: var(--ax-label); font: 500 12px var(--f); cursor: pointer; }
+.ib3-file:hover { background: #EDEDF0; }
+.ib3-file:disabled { color: var(--ax-label-2); cursor: progress; }
+.ib3-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib3-file small { color: var(--ax-label-2); font-size: 12px; white-space: nowrap; }
+.ib3-file .ax-ic { width: 14px; height: 14px; flex: none; color: var(--ax-label-2); }
+
+/* a conversation: cards, oldest first */
+.ib3-conv h1 { font-size: 17px; line-height: 24px; font-weight: 700; padding: 0; overflow-wrap: anywhere; }
+.ib3-n { font-size: 12px; line-height: 16px; color: var(--ax-label-2); padding-bottom: 12px; }
+.ib3-card { border-radius: 12px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .10); padding: var(--ax-pad); }
+.ib3-card + .ib3-card { margin-top: var(--ax-gap-card); }
+.ib3-card.mine { background: #FAF9F9; }
+.ib3-card:has(.ib3-fold) { padding: 0; }
+.ib3-fold { display: block; width: 100%; padding: var(--ax-pad); border: 0; border-radius: 12px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ib3-fold:hover { background: rgba(0, 0, 0, .025); }
+.ib3-fold:focus-visible { outline: 3px solid rgba(155, 28, 46, .35); outline-offset: -2px; }
+.ib3-from.sm { grid-template-columns: 32px minmax(0, 1fr) auto; border: 0; padding: 0; }
+.ib3-from.sm .ib3-av { width: 32px; height: 32px; font-size: 12px; }
+.ib3-card .ib3-body { padding-top: 12px; }
+.ib3-one { font-size: 12px; line-height: 16px; color: var(--ax-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib3-tag { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; background: rgba(0, 0, 0, .06); color: var(--ax-label-2); font-size: 12px; font-weight: 500; line-height: 16px; vertical-align: 1px; }
+
+/* ---------- the composer: a sheet over the dimmed pane ---------- */
+.sx-pane:has(.ib3-dim) { padding: 0; background: #EDEDF0; }
+.ib3-dim { min-height: 100%; display: flex; align-items: safe center; justify-content: center; padding: 24px; }
+.ib3-sheet { width: min(560px, 100%); background: #fff; border-radius: 12px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 18px 50px rgba(0, 0, 0, .18); overflow: hidden; }
+.ib3-sheet header { display: flex; align-items: center; gap: 8px; padding: 12px 16px 12px 16px; border-bottom: .5px solid var(--ax-sep); }
+.ib3-sheet header b { font-size: 14px; font-weight: 700; }
+.ib3-sheet header span { margin-left: auto; display: flex; gap: 8px; }
+.ib3-pill { min-height: 30px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .06); color: var(--ax-label); font: 500 14px var(--f); cursor: pointer; }
+.ib3-pill:hover { background: rgba(0, 0, 0, .09); }
+.ib3-pill.go { background: var(--aisin); color: #fff; }
+.ib3-pill.go:hover { background: #86182A; }
+.ib3-pill:disabled { background: rgba(0, 0, 0, .06); color: var(--ax-label-2); cursor: progress; }
+.ib3-pill:focus-visible { outline: 3px solid rgba(155, 28, 46, .35); outline-offset: 1px; }
+.ib3-fld { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; min-height: 40px; padding: 4px 16px; font-size: 14px; border-bottom: .5px solid var(--ax-sep); }
+.ib3-fld > span { color: var(--ax-label-2); }
+.ib3-fld > div { overflow-wrap: anywhere; }
+.ib3-fld .pt-pick { justify-self: start; height: 32px; padding: 0 4px 0 8px; margin-left: -8px; background: none; }
+.ib3-fld .pt-pick:hover { background: rgba(0, 0, 0, .05); }
+.ib3-fld input { width: 100%; min-height: 30px; border: 0; background: none; font: 400 14px var(--f); color: var(--ax-label); outline: none; }
+.ib3-fld:focus-within { box-shadow: inset 3px 0 0 var(--aisin); }
+.ib3-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: rgba(0, 0, 0, .06); color: var(--ax-label); font-weight: 500; font-style: normal; }
+.ib3-write { display: block; width: 100%; min-height: 200px; padding: 16px 16px; border: 0; resize: vertical; font: 400 14px/1.55 var(--f); color: var(--ax-label); outline: none; }
+.ib3-check { display: flex; align-items: center; gap: 8px; padding: 0 16px 8px; font-size: 14px; }
+.ib3-check input { accent-color: var(--aisin); width: 16px; height: 16px; }
+.ib3-err { margin: 0 16px 8px; padding: 8px 12px; border-radius: 8px; background: rgba(155, 28, 46, .08); color: var(--aisin); font-size: 14px; }
+.ib3-cfoot { padding: 0 16px 16px; }
+.ib3-cfoot .ib3-small:first-child { margin-top: 0; }
+
+/* ---------- the question before a step that cannot be undone, and the toast ---------- */
+.ib3-ask { width: min(340px, calc(100vw - 32px)); padding: 20px; border: 0; border-radius: 12px; background: #fff; color: var(--ax-label); box-shadow: 0 18px 50px rgba(0, 0, 0, .22); font: 400 14px/1.45 var(--f); text-align: center; }
+.ib3-ask::backdrop { background: rgba(0, 0, 0, .2); }
+.ib3-ask h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+.ib3-ask p { margin: 0; color: var(--ax-label-2); }
+.ib3-ask-b { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ib3-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px);
+  padding: 12px 16px; border-radius: 12px; background: rgba(30, 30, 32, .92); color: #fff; font: 500 14px var(--f); box-shadow: 0 8px 28px rgba(0, 0, 0, .2); }
+.ib3-toast[hidden] { display: none; }
+.ib3-toast .ib3-tlink { color: #fff; }
+
+/* ---------- narrow windows and phones (split.css stacks the two columns) ---------- */
+@container v2 (max-width: 760px) {
+  .ib3-col { border-right: 0; }
+  .ax-bar:has(.ib3-bar) .ax-sub { display: none; }
+  .ib3-dim { padding: 12px; }
+  .ib3-kv { grid-template-columns: 1fr; gap: 2px; }
+  .ib3-from time { grid-column: 2; }
+}
+
+/* ---------- Email v2 (mockups/m4-email-v2, approved 24 Nov 2026) ---------- */
+/* a face for every person, never letters; our own mail shows Maithili's face */
+img.ib3-av { display: block; flex: none; background: #F7F5F0; object-fit: cover; }
+.ib3-from .pt-nm { font: inherit; }
+/* the reply sits in place under the conversation: never a sheet over the page */
+.ib3-sheet.ib3-inline { width: auto; max-width: var(--ax-w-list); margin: 16px auto 32px; box-shadow: 0 0 0 1.5px var(--ax-label), 0 8px 24px rgba(0, 0, 0, .06); animation: ib3-rise .24s cubic-bezier(.2, .8, .2, 1); }
+@keyframes ib3-rise { from { opacity: 0; transform: translateY(8px); } }
+.ib3-inline header { gap: 12px; }
+.ib3-inline header > span:last-child { margin-left: 0; }
+.ib3-kind { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: #F0F0F3; margin-left: 0 !important; }
+.ib3-kind button { min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--ax-label-2); font: 500 12px var(--f); cursor: pointer; }
+.ib3-kind button[aria-pressed="true"] { background: #fff; color: var(--ax-label); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.ib3-saved { margin-left: auto !important; font-size: 12px; color: var(--ax-label-2); }
+.ib3-write[contenteditable] { min-height: 168px; overflow-wrap: anywhere; cursor: text; }
+.ib3-write[contenteditable]:empty::before { content: attr(data-ph); color: var(--ax-label-2); pointer-events: none; }
+.ib3-write p { margin: 0 0 8px; }
+.ib3-write ul, .ib3-write ol { margin: 0 0 8px; padding-left: 24px; }
+.ib3-write blockquote { margin: 0 0 8px; padding-left: 12px; border-left: 2px solid var(--ax-sep, #E6E6EA); color: var(--ax-label-2); }
+.ib3-write a { color: var(--ax-label); text-decoration: underline; text-underline-offset: 2px; }
+/* the formatting row: one slim grey row under the words, quiet until it is used */
+.ib3-fmt { display: flex; align-items: center; gap: 2px; padding: 4px 12px; border-top: .5px solid var(--ax-sep); }
+.ib3-fb { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--ax-label-2); display: grid; place-items: center; cursor: pointer; }
+.ib3-fb:hover { background: rgba(0, 0, 0, .05); color: var(--ax-label); }
+.ib3-fb[aria-pressed="true"] { background: rgba(0, 0, 0, .08); color: var(--ax-label); }
+.ib3-fb svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ib3-fb:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 0; }
+.ib3-lnk { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; }
+.ib3-lnk[hidden] { display: none; }
+.ib3-lnk input { width: 240px; min-height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: #F0F0F3; font: 400 12px var(--f); color: var(--ax-label); outline: none; }
+.ib3-lnk input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--aisin); }
+.ib3-cfoot { display: flex; align-items: flex-end; gap: 16px; padding-top: 12px; }
+.ib3-cfoot > p { flex: 1; min-width: 0; }
+.ib3-send { margin-left: auto; display: flex; align-items: center; gap: 12px; flex: none; }
+.ib3-kb { font-size: 12px; color: var(--ax-label-2); }
+/* under a message: the saved replies and the quiet Reply box */
+.ib3-replyin { max-width: var(--ax-w-list); margin: 16px auto 32px; }
+.ib3-sugs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ib3-sug { min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--ax-sep, #E6E6EA); color: var(--ax-label); font: 500 12px var(--f); cursor: pointer; transition: box-shadow .16s ease; }
+.ib3-sug:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, .2); }
+.ib3-sugn { font-size: 12px; color: var(--ax-label-2); }
+.ib3-rclosed { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); color: var(--ax-label-2); font: 400 14px var(--f); text-align: left; cursor: text; }
+.ib3-rclosed:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, .14); }
+.ib3-rclosed svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* one focus ring per field (owner, 24 Nov 2026): the box around this search shows the ring, so the text inside does not add the Admin's outline too */
+.ax-body .ib3-q input:focus-visible { outline: none !important; }

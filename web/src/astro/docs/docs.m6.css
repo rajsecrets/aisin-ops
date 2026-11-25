@@ -1,0 +1,52 @@
+/* ===================== M6, approved 24 Nov 2026: the doc as a calm page (mockups/m6-docs-v2) =====================
+   A cream page (White in the More menu), one centred reading column, the title on the page in Libre Baskerville 400,
+   sections as quiet serif headings instead of white cards, a face beside each person, Satoshi for what people write,
+   tools that appear on hover (and on keyboard focus, and always on touch), and the quiet scroll pill. */
+.dx.dd-page { --dd-cream: #F7F5F0; --dd-serif: var(--serif, "Libre Baskerville", Georgia, serif); }
+/* the frame paints the window and its main area: on the doc page both take the paper colour (the sidebar keeps its own) */
+html:has(.dd-page[data-paper="cream"]) :is(.ax-win, .ax-main, .ax-content) { background: #F7F5F0; }
+html:has(.dd-page[data-paper="white"]) :is(.ax-win, .ax-main, .ax-content) { background: #FFFFFF; }
+.dd-page .dd-lay { justify-content: center; }
+.dd-page .dd-doc { max-width: 680px; margin: 0 auto; padding: 40px 0 96px; }
+.dd-page .dd-banners { max-width: 680px; margin-left: auto; margin-right: auto; }
+
+/* the head: one grey line, then the title */
+.dd-page .dd-meta { margin: 0 0 8px; color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+.dd-title { margin: 0 0 24px; color: var(--ax-label); font: 400 40px/48px var(--dd-serif); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.dd-title:focus { outline: none; }
+
+/* no white cards: the page itself is the paper */
+.dd-page .dd-card { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.dd-page .dd-main .part-slot .ProseMirror { font-family: var(--dd-serif); font-size: 18px; line-height: 32px; }
+.dd-page .dd-group { margin-top: 48px; }
+.dd-page .dd-label { margin: 0 0 8px; color: var(--ax-label); font: 400 24px/32px var(--dd-serif); gap: 8px; }
+.dd-page .dd-label-ic { width: 16px; height: 16px; color: var(--ax-label-2); }
+.dd-page .dd-priv .dd-label { font: 500 12px/16px var(--f); color: var(--ax-label-2); }
+.dd-page .dd-priv .dd-card { padding: 16px 20px; border-radius: 12px; background: rgba(0, 0, 0, .035); }
+.dd-page .dd-quiet { margin: 0 0 16px; color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+
+/* each person: a face and a quiet name, their words in Satoshi under it, no lines between people */
+.dd-page .dd-rows { padding: 0; }
+.dd-page .dd-row { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; padding: 16px 0; }
+.dd-page .dd-row + .dd-row { border-top: 0; }
+.dd-page .dd-row > .dd-name { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 0 0 4px; }
+.dd-page .dd-row > .part-slot { grid-column: 2; }
+.dd-face { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #EDE9E1; object-fit: cover; }
+.dd-page .dd-row .part-slot .ProseMirror { font-family: var(--f); font-size: 15px; line-height: 24px; }
+
+/* presence and other tools wait until wanted: hover, keyboard focus, always on touch */
+.dd-page .dd-here { opacity: 0; transition: opacity .16s ease; }
+.dd-page .dd-row:hover .dd-here, .dd-page .dd-row:focus-within .dd-here, .dd-page .dd-main:hover .dd-here, .dd-page .dd-main:focus-within .dd-here { opacity: 1; }
+@media (hover: none) { .dd-page .dd-here { opacity: 1; } }
+
+/* the quiet scroll pill (parts/scrollbars.js): native bars hidden, a thin pill only while scrolling */
+.pt-scroll { scrollbar-width: none; }
+.pt-scroll::-webkit-scrollbar { display: none; }
+.pt-sbar { position: fixed; z-index: 70; top: 0; left: 0; width: 5px; border-radius: 999px; background: rgba(0, 0, 0, .32); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.pt-sbar.pt-show { opacity: 1; transition-duration: .1s; }
+@media (prefers-reduced-motion: reduce) { .pt-sbar, .dd-page .dd-here { transition: none; } }
+
+@media (max-width: 760px) {
+  .dd-page .dd-doc { padding: 24px 0 64px; }
+  .dd-title { font-size: 32px; line-height: 40px; }
+}

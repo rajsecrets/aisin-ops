@@ -1,0 +1,24 @@
+---
+/*
+ * The /app install page (task G8): how to install on iPhone, Android and a computer, what the app does, and
+ * reminders on or off for this device. Approved look: mockups/cohort-admin/zen-phone.html and the app slides of the
+ * deck (74 "Install the app", 76 "The participant app"); SPEC 9 "The installable app". A component: the page the
+ * coordinator adds (src/astro/pages/app.astro, see firebase/functions/src/cohort/INTEGRATION-G8.md) wraps it in a
+ * bare layout with the app manifest (/app/manifest.webmanifest) and theme-color.
+ *
+ *   app-install.view.js    the markup, pure (app-install.test.mjs); the wireframe is at its top
+ *   app-install.client.js  the browser side: T29's /app/install.js, /app/push.js, /app/register.js; ?mock=1&state=
+ *   app-install.css        brand tokens only
+ *
+ * The first paint is the full page with a Checking card (no script needed to read how to install); the script then
+ * fits the card, the reminders block and the order of the columns to this device.
+ */
+import './app-install.css';
+import { page } from './app-install.view.js';
+
+const first = page({ install: 'checking', push: 'checking', device: 'desktop' });
+---
+<div class="apl" id="apl-root" data-state="first" set:html={first}></div>
+<script>
+  import './app-install.client.js';
+</script>

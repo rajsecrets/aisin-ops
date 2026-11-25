@@ -1,0 +1,262 @@
+/* Cohort setup (T09, light settings pass 2.12): the cohorts, a cohort's one grouped list with a search field, each
+   value changed right on its row, and the panel kept for settings with several parts (CONTROL-GUIDE.md). brand.css tokens only; the shared pieces (title, rows, buttons, More menu,
+   sheets, Undo toast) are in calm.css. Laws: mockups/cohort-admin/apple-pass-2/DESIGN-LAWS.md.
+   TYPE desktop 40 title / 15 rows / 13 small; phone 32 / 17 / 14; the panel's title 22.
+   Crimson only for what you can press (the one filled button, links, Back, Done, Reset). Section labels are gray
+   small capitals. Statuses are words; "Changed" is a small gray word. Switches and checks are ink. */
+/* dark mode (brand.css): crimson TEXT, icons and rings use --red-on-dark; fills stay --red */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.cs { min-height: 100%; }
+.cs-pg { margin-top: 24px; padding-bottom: 96px; }
+.cs-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0 0 12px -12px; }
+.cs-back { gap: 4px; padding: 0 12px 0 6px; }
+.cs-back .cs-i { width: 20px; height: 20px; }
+.cs-pg .cm-head { align-items: flex-end; }
+.cs-pg .cm-head .cm-lead .cm-word { margin-right: 6px; }
+.cs-i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cs-more .cm-circ .cs-i { width: 20px; height: 20px; }
+.cs-seg2 { margin-top: 24px; }
+.cs-pg :focus-visible, .cs-panel :focus-visible, .cs-dialog :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cs-pg .cm-row:focus-visible, .cs-panel .cm-row:focus-visible { outline-offset: -2px; }
+
+.cs-note { margin: 16px 0 0; padding: 0; }
+.cs-meta { color: var(--ink-2); font-size: 13px; line-height: 18px; }
+.cs-help { color: var(--ink-2); font-size: 13px; line-height: 18px; margin: 8px 16px 0; }
+.cs-pad { padding: 12px 16px; margin: 0; }
+.cs-err { color: var(--error); font-size: 13px; line-height: 18px; display: block; }
+.cs-err:empty { display: none; }
+.cs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cs-load { margin-top: 6px; }
+.cs-empty { margin-top: 32px; }
+.cs-gate { margin-top: 40px; }
+.cs-gate p { color: var(--ink-2); }
+.cs-offrow .cm-tt { color: var(--ink-3); }
+
+/* section labels: gray small capitals, never crimson (law 11) */
+.cs-cap { margin: 0; padding: 0 16px 8px; font: 500 13px/18px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.cs-pg .cm-sec.cs-sec { margin-top: 28px; }
+.cs-pg .cs-body > .cs-sec:first-child { margin-top: 24px; }
+
+.cm-row .cm-val { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* a status is a word (law 10), never crimson (law 11) */
+.cs-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: var(--ink-2); white-space: nowrap; }
+.cs-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.cs-chip.ok { color: var(--success); }
+.cs-chip.info { color: var(--info); }
+.cs-chip.warn { color: var(--warning); }
+.cs-chip.red { color: var(--error); }
+
+/* timeline of what follows from the dates */
+.cs-tl .cm-row.off .cm-tt, .cs-tl .cm-row.off .cm-val { color: var(--ink-3); font-weight: 400; }
+
+/* ---------- the panel: a right side panel on a desktop, a sheet from the bottom on a phone ---------- */
+dialog.cs-panel { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(440px, 100vw); height: 100%; max-height: none; padding: 0; border-radius: 24px 0 0 24px;
+  display: none; flex-direction: column; overflow: hidden; }
+dialog.cs-panel[open] { display: flex; }
+.cs-p-in { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.cs-p-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 6px 8px 0 4px; flex: none; }
+.cs-p-bar .cs-back { max-width: 70%; overflow: hidden; text-overflow: ellipsis; }
+.cs-done { font-weight: 700; }
+.cs-p-b { flex: 1 1 auto; overflow-y: auto; padding: 4px 24px 40px; overscroll-behavior: contain; }
+.cs-panel #cs-p-h { margin: 0; font: 400 22px/28px var(--serif); color: var(--ink); }
+.cs-panel #cs-p-h:focus { outline: none; }
+.cs-panel .cm-lead.cs-p-lead { margin-top: 6px; }
+.cs-panel .cm-group { margin-top: 20px; background: var(--cm-fill); }
+.cs-panel .cm-foot { margin-top: 8px; }
+.cs-panel .cs-cap { margin-top: 28px; font: 500 13px/18px var(--sans); letter-spacing: .06em; color: var(--ink-2); }
+.cs-panel .cm-field { margin-top: 20px; }
+.cs-panel .cm-field + .cm-group { margin-top: 20px; }
+.cs-psec .cs-cap { margin-top: 28px; }
+.cs-psec .cm-group { margin-top: 0; }
+.cs-foot0 { margin-top: 0 !important; }
+.cs-p-err { margin: 12px 16px 0; }
+.cs-preview { margin: 12px 16px 0; font-size: 13px; line-height: 18px; color: var(--ink); }
+.cs-empty-g:empty { display: none; }
+.cs-panel .cm-undo { position: absolute; bottom: 20px; }
+
+/* ---------- the cohort page: search, rows with their control on the row, areas that open in place ---------- */
+.cs-search { margin-top: 20px; }
+.cs-search .cs-i { width: 16px; height: 16px; }
+.cs-search input::-webkit-search-cancel-button { cursor: pointer; }
+.cs-none { margin-top: 24px; }
+/* a row with its control: the title may take two lines, the detail one */
+.cs-ir .cm-rb { padding-top: 8px; padding-bottom: 8px; min-height: 52px; box-sizing: border-box; }
+.cs-ir .cm-tt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cs-ir .cm-ts.cs-err { color: var(--error); }
+/* an area that opens in place: the chevron turns down, its rows sit under it, indented */
+.cs-area .cm-chev { transition: transform .15s var(--ease); }
+.cs-area[aria-expanded="true"] .cm-chev { transform: rotate(90deg); }
+.cs-area:disabled { cursor: default; color: inherit; }
+.cs-area:disabled:hover { background: none; }
+.cm-group > .cs-sub > .cm-rb, .cm-group > .cs-sub > .cm-row { padding-left: 16px; }
+.cm-group > li.cs-sub { padding-left: 16px; }
+.cm-group > li.cs-sub > .cm-row { padding-left: 0; }
+/* a picker on the row: the value in gray with the kit menu's chevron (ui/select.js), never the browser's list */
+.cs-pop { position: relative; flex: none; display: inline-flex; align-items: center; max-width: 60%; color: var(--ink-2); }
+.cs-pop .pt-pick { font: inherit; color: inherit; background: none; border: 0; border-radius: 10px; height: auto; min-height: 44px; min-width: 44px; padding: 0 6px 0 10px; max-width: 100%; }
+.cs-pop .pt-pick:hover { background: var(--cm-fill); }
+.cs-pop .pt-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.cs-pop .pt-pick-ph { color: inherit; }
+/* inline edit: the name sits on its row as plain text until you type */
+.cs-inl { flex: 0 1 60%; min-width: 0; min-height: 44px; font: inherit; color: var(--ink-2); text-align: right; background: none; border: 0; border-radius: 10px; padding: 0 10px; }
+.cs-inl:hover { background: var(--cm-fill); }
+.cs-inl:focus { color: var(--ink); background: var(--field); box-shadow: inset 0 0 0 1px var(--field-border); outline: none; text-align: left; }
+.cs-inl:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+/* date and time on the row: a light pill, the browser's own picker */
+.cs-ir .cs-date, .cs-ir .cs-time, .cs-panel .cs-ir .cs-time { flex: none; border: 0; background: var(--cm-fill-2); color: var(--ink); min-height: 44px; padding: 0 10px; }
+.cs-date { width: auto; }
+/* a track's own value: Reset sits after the control */
+.cs-lv { display: flex; align-items: center; }
+.cs-lv > .cm-rb { flex: 1; min-width: 0; }
+
+
+.cs-reset { flex: none; align-self: center; margin-right: 4px; }
+
+/* a compact stepper: 44 px targets, the number between */
+.cs-step { display: inline-flex; align-items: center; gap: 2px; flex: none; background: var(--cm-fill-2); border-radius: 12px; padding: 0 2px; }
+.cs-sb { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.cs-sb:hover { background: var(--cm-fill); }
+.cs-sb[aria-disabled="true"] { color: var(--ink-3); opacity: .45; cursor: default; }
+.cs-sb .cs-i { width: 18px; height: 18px; }
+.cs-step .cs-num { width: 3.6em; min-height: 44px; padding: 4px 2px; text-align: center; border: 0; background: none; font: 500 15px/1 var(--sans); color: var(--ink);
+  font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.cs-num::-webkit-inner-spin-button, .cs-num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.cs-out { min-width: 5.5em; text-align: center; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cs-in { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--field-border); border-radius: 10px; padding: 8px 10px; min-height: 44px; box-sizing: border-box; }
+.cs-time { width: 8em; flex: none; }
+.cs-in:disabled { color: var(--ink-3); background: transparent; }
+
+/* a segmented picker of real radio inputs */
+.cs-segr { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
+.cs-segw { display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--cm-fill-2); }
+.cs-segw label { flex: 1 1 0; min-width: 0; position: relative; }
+.cs-segw input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.cs-segw span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; border-radius: 10px; font: 500 13px/1.1 var(--sans);
+  color: var(--ink-2); text-align: center; }
+.cs-segw input:checked + span { background: var(--cm-raised, var(--card)); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(28,26,23,.14); }
+:root[data-theme="dark"] .cs-segw input:checked + span { background: color-mix(in srgb, var(--ink) 18%, var(--card)); }
+.cs-segw input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* group size: one bar, three handles (each a real range input) */
+.cs-range { --thumb: 26px; margin: 24px 4px 0; padding: 0 calc(var(--thumb) / 2); }
+.cs-rnums { position: relative; height: 40px; }
+.cs-rn { position: absolute; left: var(--at); transform: translateX(-50%); display: grid; justify-items: center; font-size: 13px; line-height: 16px; color: var(--ink-2); white-space: nowrap; }
+.cs-rn b { font: 700 15px/20px var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.cs-rnums-b .cs-rn { grid-template-rows: auto auto; }
+.cs-rnums-b .cs-rn b { order: 2; }
+.cs-rbar { position: relative; height: 44px; margin: 0 calc(var(--thumb) / -2); }
+.cs-rtrack { position: absolute; left: calc(var(--thumb) / 2); right: calc(var(--thumb) / 2); top: 19px; height: 6px; border-radius: 3px; background: var(--cm-fill-2); }
+.cs-rfill { position: absolute; left: var(--lo); right: calc(100% - var(--hi)); top: 0; bottom: 0; border-radius: 3px; background: var(--ink); }
+.cs-r { position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; pointer-events: none; }
+.cs-r:focus { outline: none; }
+.cs-r::-webkit-slider-runnable-track { height: 44px; background: none; }
+.cs-r::-moz-range-track { height: 44px; background: none; }
+.cs-r::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 44px; height: 44px; margin-left: calc((var(--thumb) - 44px) / 2); border: 0; cursor: grab;
+  background: radial-gradient(circle, var(--paper) 0 9px, var(--ink) 9.5px 13px, transparent 13.5px); }
+.cs-r::-moz-range-thumb { pointer-events: auto; width: 26px; height: 26px; border-radius: 50%; border: 4px solid var(--ink); background: var(--paper); cursor: grab; box-sizing: border-box; }
+.cs-r:focus-visible::-webkit-slider-thumb { background: radial-gradient(circle, var(--paper) 0 9px, var(--ink) 9.5px 13px, var(--focus) 13.5px 16px, transparent 16.5px); }
+.cs-r:focus-visible::-moz-range-thumb { outline: 3px solid var(--focus); outline-offset: 1px; }
+.cs-r-groupTarget::-webkit-slider-thumb { background: radial-gradient(circle, var(--ink) 0 13px, transparent 13.5px); }
+.cs-r-groupTarget:focus-visible::-webkit-slider-thumb { background: radial-gradient(circle, var(--ink) 0 13px, var(--focus) 13.5px 16px, transparent 16.5px); }
+.cs-r-groupTarget::-moz-range-thumb { background: var(--ink); }
+.cs-rnums .cs-rn-groupMin, .cs-rnums .cs-rn-groupMax { top: 0; }
+
+/* quiet hours on a 24 hour bar */
+.cs-day { margin: 20px 4px 0; }
+.cs-daybar { position: relative; height: 12px; border-radius: 6px; background: var(--cm-fill-2); overflow: hidden; }
+.cs-quiet { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.cs-send { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1px; background: var(--info); }
+.cs-dayh { display: flex; justify-content: space-between; font-size: 13px; line-height: 18px; color: var(--ink-3); margin-top: 4px; }
+
+/* switches are ink, so the one filled button stays the only crimson fill (law 2) */
+.cs-sw .cm-rb { padding-top: 4px; padding-bottom: 4px; }
+.cs-switch { flex: none; width: 52px; height: 44px; border: 0; background: none; position: relative; cursor: pointer; padding: 0; }
+.cs-switch::before { content: ""; position: absolute; left: 3px; top: 8px; width: 46px; height: 28px; border-radius: 14px; background: var(--cm-fill-2); box-shadow: inset 0 0 0 1px var(--field-border); }
+.cs-switch span { position: absolute; top: 11px; left: 6px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s var(--ease); }
+.cs-switch[aria-checked="true"]::before { background: var(--ink); box-shadow: none; }
+.cs-switch[aria-checked="true"] span { transform: translateX(18px); background: var(--paper); }
+.cs-switch:disabled { opacity: .5; cursor: default; }
+
+/* the More menu: nothing of it is laid out while it is closed */
+.cs-more:not([open]) > .cm-menu { display: none; }
+.cs-pg .cm-seg button { min-height: 44px; }
+
+/* the Undo toast */
+.cs-undo .cs-undo-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(56vw, 360px); }
+.cs-undo { --cm-tx: var(--red-tx, var(--red)); font-family: var(--sans); }
+
+/* ---------- the dialogs: New cohort, Duplicate, the running guard, Go live ---------- */
+.cs-dialog h2 { font-family: var(--serif); font-weight: 400; margin: 0; color: var(--ink); }
+dialog.cs-dialog { width: min(560px, calc(100vw - 32px)); padding: 0; }
+.cs-dialog[open] { display: flex; flex-direction: column; }
+.cs-sh-h { display: flex; align-items: center; gap: 12px; padding: 20px 24px 8px; }
+.cs-sh-h h2 { font-size: 22px; line-height: 28px; flex: 1; min-width: 0; }
+.cs-dl-b { padding: 12px 24px 8px; overflow-y: auto; flex: 1 1 auto; }
+.cs-dl-b > p { color: var(--ink-2); }
+.cs-dl-b > p:first-child { margin-top: 0; }
+.cs-sh-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px 24px; }
+.cs-group { background: var(--cm-fill); border-radius: 16px; overflow: hidden; }
+.cs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px 10px 16px; min-height: 52px; box-shadow: inset 0 1px 0 var(--cm-sep); }
+.cs-row:first-child { box-shadow: none; }
+.cs-row.cs-col { flex-direction: column; align-items: stretch; gap: 8px; }
+.cs-lab { color: var(--ink); font-weight: 500; }
+.cs-row > .cs-lab { flex: 1 1 auto; }
+.cs-row > .cs-in:not(textarea) { margin-left: auto; max-width: 260px; }
+.cs-row.cs-col > .cs-in { margin-left: 0; max-width: none; }
+.cs-seg { display: inline-flex; background: var(--cm-fill); border-radius: 10px; padding: 2px; gap: 2px; flex-wrap: nowrap; flex: none; }
+.cs-seg button { font: 500 13px/1 var(--sans); color: var(--ink-2); background: none; border: 0; border-radius: 8px; padding: 0 12px; min-height: 44px; min-width: 44px; cursor: pointer; }
+.cs-seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(28,26,23,.12); }
+.cs-copy { margin-top: 24px; }
+.cs-copy .cs-cap { margin: 0; }
+.cs-copy ul { list-style: none; margin: 0; padding: 0 16px; }
+.cs-copy li { padding: 6px 0 6px 22px; position: relative; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.cs-copy li::before { position: absolute; left: 0; font-weight: 700; }
+.cs-copy li.y::before { content: "\2713"; color: var(--success); }
+.cs-copy li.w::before { content: "\2026"; color: var(--warning); }
+.cs-copy li.n { color: var(--ink-3); }
+.cs-copy li.n::before { content: "\00B7"; }
+.cs-dl-b > .cs-help { margin: 12px 16px 0; }
+.cs-fs { border: 0; padding: 0; margin: 16px 0 0; }
+.cs-fs legend { font-weight: 700; margin-bottom: 8px; }
+.cs-fs label { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+.cs-fs input { width: 18px; height: 18px; accent-color: var(--ink); }
+.cs-plist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.cs-prev { background: var(--cm-fill); border-radius: 16px; padding: 12px 16px; }
+.cs-prev p { margin: 0; }
+
+@container v2 (max-width: 760px) {
+  .cs-pg { margin-top: 4px; }
+  .cs-bar { margin: 0 0 8px -8px; }
+  .cs-pg .cm-head { flex-wrap: wrap; align-items: flex-start; }
+  .cs-pg .cm-head > .cm-btn { flex: 1 1 100%; }
+  .cs-cap, .cs-meta, .cs-help, .cs-err { font-size: 14px; line-height: 19px; }
+  .cs-cap { padding: 0 20px 8px; }
+}
+@media (max-width: 760px) {
+  dialog.cs-panel { inset: auto 0 0 0; width: 100%; height: auto; max-height: calc(100dvh - 40px); margin: 0; border-radius: 28px 28px 0 0; padding: 0; font-size: 17px; }
+  dialog.cs-panel .cm-grab { display: block; margin: 8px auto 0; }
+  .cs-p-bar { min-height: 48px; padding-top: 0; }
+  .cs-p-b { padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
+  .cs-panel :is(.cm-lead, .cm-foot, .cs-cap, .cs-preview, .cs-err, .cs-rn, .cs-dayh, .cm-ts) { font-size: 14px; line-height: 19px; }
+  .cs-panel .cs-segw span { font-size: 14px; }
+  .cs-panel .cm-btn { width: auto; min-height: 44px; }
+  .cs-num, .cs-rn b { font-size: 17px; }
+  .cs-panel .cm-field > span { font-size: 14px; }
+  dialog.cs-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 24px); margin: auto 8px 8px; border-radius: 32px; padding: 0; }
+  .cs-sh-h { padding: 16px 20px 4px; }
+  .cs-dl-b { padding: 8px 20px; }
+  .cs-sh-f { padding: 12px 20px 24px; }
+  .cs-sh-f .cm-btn { flex: 1 1 0; width: auto; }
+  .cs-dialog .cs-row:not(.cs-col) { flex-wrap: wrap; }
+  .cs-dialog .cs-row > .cs-in:not(textarea) { max-width: none; flex: 1 1 100%; margin-left: 0; }
+  .cs-dialog :is(.cs-help, .cs-meta, .cs-copy li, .cs-err) { font-size: 14px; line-height: 19px; }
+  .cs-dialog .cs-seg button { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .cs-switch span, .cs-area .cm-chev { transition: none; } }
+@media (forced-colors: active) {
+  .cs-switch::before, .cs-segw span, .cs-step, .cs-pop .pt-pick, .cs-date { border: 1px solid CanvasText; }
+  .cs-switch[aria-checked="true"] span { forced-color-adjust: none; background: Highlight; }
+  .cs-rfill, .cs-quiet { background: Highlight; }
+}

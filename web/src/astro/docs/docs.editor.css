@@ -1,0 +1,60 @@
+/* AISIN Docs, the text a person writes and the small bar that formats it (docs/build/ADMIN-V3-DOCS-STEP9-PLAN.md).
+   Imported on the doc page after docs.doc.css; every selector is one class heavier than the old rules it replaces,
+   so it wins in any order. Text: Libre Baskerville 16/24 with its real italic and bold, never a leaned Satoshi.
+   Bar: flat white, light shadow, grey icons. Light only. The two named widths are 760 (PHONE) and 1000 (NARROW). */
+
+.dx { --suite-serif: "Libre Baskerville", Georgia, serif; }
+
+/* ---------- the text ---------- */
+.dx .part-slot .ProseMirror { position: relative; outline: none; min-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; caret-color: var(--ax-label); color: var(--ax-label); font-family: var(--suite-serif); font-size: 16px; line-height: 24px; font-weight: 400; font-style: normal; font-synthesis: none; }
+.dx .part-slot .ProseMirror p { margin: 0 0 12px; }
+.dx .part-slot .ProseMirror > :last-child { margin-bottom: 0; }
+.dx .part-slot .ProseMirror h2 { margin: 20px 0 4px; font-family: var(--suite-serif); font-size: 20px; line-height: 28px; font-weight: 700; }
+.dx .part-slot .ProseMirror h3 { margin: 16px 0 4px; font-family: var(--suite-serif); font-size: 16px; line-height: 24px; font-weight: 700; }
+.dx .part-slot .ProseMirror ul, .dx .part-slot .ProseMirror ol { margin: 0 0 12px; padding-left: 24px; }
+.dx .part-slot .ProseMirror li p { margin: 0 0 4px; }
+.dx .part-slot .ProseMirror strong, .dx .part-slot .ProseMirror b { font-weight: 700; }
+/* the one italic of the whole suite: the real Libre Baskerville italic, in the doc text only */
+.dx .part-slot .ProseMirror em, .dx .part-slot .ProseMirror i { font-style: italic; text-decoration: none; }
+.dx .part-slot .ProseMirror a { color: var(--ax-label); text-decoration: underline; text-decoration-color: var(--ax-label-2); text-underline-offset: 3px; }
+.dx .part-slot .ProseMirror .bad-link { color: var(--ax-label-2); text-decoration: line-through; }
+.dx .part-slot .ProseMirror .anchor { background: #ECECEF; border-bottom: 0; cursor: pointer; }
+.dx .part-slot .ProseMirror .anchor.on { background: #ECECEF; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--ax-label); text-underline-offset: 3px; }
+.dx .part-slot.is-empty .ProseMirror::before { content: attr(data-placeholder); position: absolute; left: 0; top: 0; color: var(--ax-label-2); pointer-events: none; }
+.dx .part-err { color: var(--ax-label-2); font-family: var(--f); font-size: 12px; line-height: 16px; font-weight: 500; }
+
+/* ---------- the format bar: a small flat white popover ---------- */
+.dx .dd-fmt [hidden] { display: none !important; }
+.dx .fmt.dd-fmt { position: absolute; left: var(--fx, 0px); top: var(--fy, 0px); z-index: 30; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: 8px; background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 4px 16px rgba(0, 0, 0, .12); backdrop-filter: none; -webkit-backdrop-filter: none; opacity: 0; transform: translateY(4px); visibility: hidden; pointer-events: none; transition: opacity .16s var(--ax-ease), transform .16s var(--ax-ease), visibility 0s linear .16s; }
+.dx .fmt.dd-fmt.on { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity .16s var(--ax-ease), transform .16s var(--ax-ease), visibility 0s; }
+.dx .dd-fmt .dd-fmt-btns { display: flex; align-items: center; gap: 2px; }
+.dx .dd-fmt .dd-fmt-b[data-cmd] { box-sizing: border-box; display: grid; place-items: center; width: var(--suite-touch); height: var(--suite-touch); padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ax-label-2); cursor: pointer; }
+.dx .dd-fmt .dd-fmt-b .ic { display: grid; place-items: center; }
+.dx .dd-fmt .dd-fmt-b .ic svg { width: 18px; height: 18px; }
+.dx .dd-fmt .dd-fmt-b[aria-pressed="true"] { background: rgba(0, 0, 0, .08); color: var(--ax-label); }
+@media (hover: hover) { .dx .dd-fmt .dd-fmt-b[data-cmd]:hover { background: rgba(0, 0, 0, .06); color: var(--ax-label); } }
+.dx .dd-fmt .dd-fmt-b:focus-visible, .dx .dd-fmt .dd-fmt-add:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+.dx .dd-fmt .sep.dd-fmt-sep { width: .5px; height: 24px; margin: 0 4px; background: rgba(60, 60, 67, .18); }
+
+/* the link field replaces the buttons: one field and Add */
+.dx .dd-fmt .fmt-link.dd-fmt-link { display: flex; align-items: center; gap: 4px; padding: 0 0 0 4px; }
+.dx .dd-fmt .dd-fmt-in { box-sizing: border-box; width: 240px; height: var(--suite-touch); margin: 0; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .06); color: var(--ax-label); font-family: var(--f); font-size: 16px; line-height: 24px; font-weight: 400; }
+.dx .dd-fmt .dd-fmt-in:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+.dx .dd-fmt .dd-fmt-add { box-sizing: border-box; height: var(--suite-touch); padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ax-label); font-family: var(--f); font-size: 14px; line-height: 20px; font-weight: 700; cursor: pointer; }
+@media (hover: hover) { .dx .dd-fmt .dd-fmt-add:hover { background: rgba(0, 0, 0, .06); } }
+
+/* ---------- the touch row: the same buttons, fixed above the keyboard (the script sets only --kb) ---------- */
+.dx .kbrow.dd-fmt { display: none; }
+@media (max-width: 760px) {
+  .dx .fmt.dd-fmt { display: none; }
+  .dx .kbrow.dd-fmt { position: fixed; left: 8px; right: 8px; bottom: var(--kb, calc(16px + env(safe-area-inset-bottom))); z-index: 50; box-sizing: border-box; display: flex; justify-content: center; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: 8px; background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 4px 16px rgba(0, 0, 0, .12); opacity: 0; transform: translateY(4px); visibility: hidden; pointer-events: none; transition: opacity .16s var(--ax-ease), transform .16s var(--ax-ease), visibility 0s linear .16s; }
+  .dx .kbrow.dd-fmt.on { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity .16s var(--ax-ease), transform .16s var(--ax-ease), visibility 0s; }
+  .dx .kbrow.dd-fmt:not(.on) { visibility: hidden; }
+  .dx .kbrow .dd-fmt-btns { width: 100%; justify-content: space-between; }
+  .dx .kbrow .dd-fmt-b[data-cmd] { width: 44px; height: 44px; }
+  .dx .kbrow .dd-fmt-btns .dd-fmt-sep { flex: none; }
+  .dx .kbrow .fmt-link.dd-fmt-link { width: 100%; }
+  .dx .kbrow .dd-fmt-in { flex: 1; width: auto; min-width: 0; height: 44px; }
+  .dx .kbrow .dd-fmt-add { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .dx .fmt.dd-fmt, .dx .kbrow.dd-fmt { transition: none; transform: none; } }

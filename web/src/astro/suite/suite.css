@@ -1,0 +1,72 @@
+/* The suite frame and its shared parts (docs/build/ADMIN-V3-SUITE-PLAN.md, step 1). Loaded only by a page that passes
+   `who` to layouts/AdminApple.astro, after the Admin's own sheets, so the 14 Admin pages never carry it.
+   Rules: every class starts with suite- (brand.css has bare .btn, .empty and .glass that must not leak in), light only,
+   Satoshi only (the Admin sets it), sizes 12, 14, 17 and 24, weights 400, 500 and 700, spacing on 4px, three inks and
+   crimson only on the one main button. The two named widths are written once in suite.size.js: 760 is PHONE here. */
+
+/* ---------- the touch size: 36px for a mouse, 44px for a finger and on the participants' phone screens ---------- */
+:root { --suite-touch: 36px; }
+@media (pointer: coarse) { :root { --suite-touch: 44px; } }
+@media (max-width: 760px) { .ax[data-guest] { --suite-touch: 44px; } }
+
+/* ---------- the frame ---------- */
+.ax[data-who] { font-synthesis: none; }
+/* a person who is not on the team: no sidebar, no phone tab bar; the page is one column on the Admin's own lines */
+.ax[data-guest] :is(.ax-side, .ax-tabs) { display: none; }
+/* the back control sits in the toggle's place (16 + 36 + 8 = 60), so the title lands on the text line */
+.ax[data-who] .suite-back { display: none; }
+.ax[data-guest] .suite-back { display: inline-flex; align-items: center; justify-content: center; flex: none; margin: 0; color: var(--ax-label); }
+.suite-slot { display: block; flex: none; width: var(--ax-ctl); height: var(--ax-ctl); }
+/* one title per screen (declutter, 25 Nov): a guest has no sidebar, so no empty slot where its button would be, and the
+   page's own title is the only one (docs.css and forms.css do the same for the team's Docs, Forms and Slides pages) */
+.ax[data-guest] .suite-slot, .ax[data-guest] .ax-title { display: none; }
+/* the team's depth 2 Back link: it takes the text line and the title follows it (the Orgs pattern of the grid plan) */
+.ax[data-who] .suite-teamback { display: none; }
+.ax[data-who]:not([data-guest]):not([data-state="loading"]) .suite-teamback { display: inline-flex; align-items: center; gap: 2px; flex: none; min-height: var(--ax-ctl-in); padding: 0 var(--ax-s2); margin-left: calc(-1 * var(--ax-s2)); border-radius: 8px; color: var(--ax-label); font: 500 14px/20px var(--f); }
+.suite-teamback:hover { background: rgba(0, 0, 0, .05); }
+.suite-teamback .ax-ic { width: var(--ax-chev); height: var(--ax-chev); }
+.suite-back:focus-visible, .suite-teamback:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+/* while the person is being found out there is nothing of the sidebar to toggle yet */
+.ax[data-who="either"][data-state="loading"] .ax-sidetoggle { visibility: hidden; }
+/* a kept team menu is never shown before the person is known (it would show the last person's name to someone who is not on
+   the team); the team's sidebar appears once the team check is true. Beats the kept-menu rule in admin-v3.css. */
+.ax-cached .ax[data-who="either"][data-state="loading"] .ax-side, .ax-cached .ax[data-who="either"][data-state="loading"] .ax-side > * { visibility: hidden; }
+
+/* ---------- buttons inside the suite's parts ---------- */
+.ax-body .suite-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: var(--suite-touch); padding: 0 var(--ax-s4); border: 0; border-radius: calc(var(--suite-touch) / 2); background: rgba(0, 0, 0, .06); color: var(--ax-label); font: 500 14px/20px var(--f); text-decoration: none; cursor: pointer; }
+.ax-body .suite-btn:hover { background: rgba(0, 0, 0, .09); }
+.ax-body .suite-btn.is-main, .ax-body .suite-btn.is-main:hover { background: var(--aisin); color: #FFFFFF; }
+.suite-btn:focus-visible, .suite-toast-act:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+
+/* ---------- the dialog: a flat white sheet, Cancel at the left, one verb at the right (opens with showModal) ---------- */
+.suite-dialog { box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 64px); padding: 0; border: 0; border-radius: 12px; background: #FFFFFF; color: var(--ax-label); font: 400 14px/20px var(--f); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 24px 64px rgba(0, 0, 0, .22); overflow: auto; }
+.suite-dialog::backdrop { background: rgba(0, 0, 0, .25); }
+.suite-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ax-s2); padding: var(--ax-s3) var(--ax-s4); border-bottom: .5px solid var(--ax-sep); font: 700 14px/20px var(--f); }
+.suite-dialog-bar > b { font-weight: 700; flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suite-dialog-body { padding: var(--ax-s4); font: 400 14px/20px var(--f); }
+@media (max-width: 760px) {
+  .suite-dialog { width: 100%; max-width: none; margin: auto 0 0; border-radius: 12px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}
+
+/* ---------- the toast: bottom centre, ink on white or white on ink, no colour, no icon; role="status" ---------- */
+.suite-toast { position: fixed; left: 50%; bottom: calc(var(--ax-s6) + env(safe-area-inset-bottom)); z-index: 60; box-sizing: border-box; display: flex; align-items: center; gap: var(--ax-s3); max-width: min(480px, calc(100vw - 32px)); padding: var(--ax-s3) var(--ax-s4); border-radius: 12px; background: var(--ax-label); color: #FFFFFF; font: 400 14px/20px var(--f); transform: translateX(-50%); box-shadow: 0 8px 28px rgba(0, 0, 0, .22); animation: suite-in .2s ease-out both; }
+.suite-toast[hidden] { display: none; }
+.suite-toast-act { min-height: var(--suite-touch); padding: 0 var(--ax-s2); border: 0; border-radius: 8px; background: none; color: #FFFFFF; font: 700 14px/20px var(--f); cursor: pointer; }
+@keyframes suite-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- the empty state: a title, one quiet line, one button where there is a next step ---------- */
+.suite-empty { box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: var(--ax-s2); max-width: var(--ax-w-list); padding: var(--ax-s8) 0; }
+.suite-empty h1 { font: 700 24px/32px var(--f); letter-spacing: -.01em; }
+.suite-empty h1:focus { outline: none; } /* the focus moves here for a screen reader, with no box drawn */
+.suite-empty p { color: var(--ax-label-2); font: 400 14px/20px var(--f); }
+.ax-body .suite-empty .suite-btn { margin-top: var(--ax-s2); }
+
+/* ---------- the skeleton: grey rows in the shape of the list, in the same place, a slow fade ---------- */
+.suite-skel { display: flex; flex-direction: column; gap: var(--ax-s2); max-width: var(--ax-w-list); }
+.suite-skel-row { height: var(--ax-row-1); border-radius: var(--ax-radius); background: #ECECEF; animation: suite-fade 2.4s ease-in-out infinite; }
+.suite-w-1 { width: 25%; }
+.suite-w-2 { width: 50%; }
+.suite-w-3 { width: 75%; }
+.suite-w-4 { width: 100%; }
+@keyframes suite-fade { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .suite-skel-row, .suite-toast { animation: none; } }

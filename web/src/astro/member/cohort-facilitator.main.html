@@ -1,0 +1,377 @@
+  <script>(() => { const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1'; h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.fd = 'loading'; })();</script>
+  <div class="fd cm wrap">
+    <nav class="cm-tabs" aria-label="Facilitator">
+      <a href="/account/facilitator#today" aria-current="page" data-tab-link="today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
+      <a href="/account/facilitator#groups" data-tab-link="groups"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Groups</span></a>
+      <a href="/account/facilitator#feedback" data-tab-link="feedback"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>Feedback</span></a>
+      <a href="/account/settings" data-tab-link="me"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span></a>
+    </nav>
+    <p class="fd-load" data-on="loading" role="status">Loading your groups</p>
+
+    <section class="cm-col" data-on="signin" aria-labelledby="fd-si-h">
+      <h1 class="cm-title" id="fd-si-h">Sign in to see your groups</h1>
+      <p class="cm-body">Sign in with the email you facilitate with.</p>
+      <div class="cm-acts"><a class="cm-btn cm-fill" id="fd-signin" href="/signin">Sign in</a></div>
+    </section>
+
+    <section class="cm-col" data-on="error" aria-labelledby="fd-x-h">
+      <h1 class="cm-title" id="fd-x-h">Something went wrong</h1>
+      <p class="cm-body">Refresh the page to try again. If it keeps happening, <a href="mailto:contact@aisafetyindia.org">write to us</a>.</p>
+    </section>
+
+    <div id="fd-body" data-on="view" aria-live="polite"></div>
+
+    <!-- No on a due check-in: the other answers (calm pass, as on the check-in page) -->
+    <dialog class="cm-asheet" id="fd-no" aria-labelledby="fd-no-t">
+      <div class="cm-ag"><p class="cm-ttl" id="fd-no-t">What happened instead?</p><a class="fd-opt" id="fd-no-moved" href="#">Moved to another day</a><a class="fd-opt" id="fd-no-not" href="#">Not held</a></div>
+      <div class="cm-ag"><button type="button" class="cm-cancel" data-close>Cancel</button></div>
+    </dialog>
+    <div class="cm-toast fd-toast" id="fd-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+  <script type="module">
+// /account/facilitator (task T28): the facilitator dashboard. All my groups, the check-in that is due, who came (read
+// from the feedback forms) and the nameless digest. Everything comes from the server
+// (cohort-facilitator.server.js, callable facilitatorDashboard { cohortId?, zone }): times are already written in the
+// facilitator's own zone with the zone name, and names of who sent a form appear only after that week's digest (X20).
+// The one tap Held calls T25's checkIn { sessionId, result }; Moved and Not held open the check-in page.
+// ?mock=1&state=dashboard|calm|lowshare|empty|pool|ended|not|signin|error shows each state with made up people.
+
+// --- view start (pure: cohort-facilitator.test.mjs loads this part on its own) ---
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SYM = { d: '✓', o: '✓', x: '×', p: '…', w: '·', h: '·', n: '·', f: '' };
+const MARK_NAMES = [['d', 'Sent the form'], ['o', 'In another group'], ['x', 'Missed'], ['p', 'Form still open'], ['h', 'Counted, goes into the feedback summary without names'], ['n', 'Not held or not counted']];
+
+export const ERRORS = {
+  'too-early': 'The check-in opens 15 minutes before the class ends.',
+  'too-late': 'The time to check in has passed. The team will sort it out.',
+  'deadline-passed': 'The time to check in has passed. The team will sort it out.',
+  'not-yours': 'Only a facilitator of this class can check it in.',
+  'already': 'This class is already checked in.',
+  'team-decided': 'The team has already decided this class.',
+  'moved-done': 'This class was moved, so there is nothing to check in.',
+  'not-open': 'This class cannot be checked in now.',
+  'low-share': 'Few forms came in for this class. Press Held again to confirm it was held.',
+};
+export const errorText = (code) => ERRORS[code] || 'That did not save. Please try again.';
+
+const g = (x) => `data-g="${esc(x)}"`;
+const CHEV = '<span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>';
+const CHECK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+const btn = (a, fill) => `<a class="cm-btn ${fill ? 'cm-fill' : 'cm-gray'}" href="${esc(a.href)}"${a.external ? ' rel="noopener" target="_blank"' : ''}>${esc(a.label)}</a>`;
+const rowA = (title, sub, href, attrs = '') => `<a class="cm-row" href="${esc(href)}"${attrs}><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(title)}</span>${sub ? `<span class="cm-ts">${esc(sub)}</span>` : ''}</span>${CHEV}</span></a>`;
+const rowB = (title, sub, attrs) => `<button type="button" class="cm-row"${attrs}><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(title)}</span>${sub ? `<span class="cm-ts">${esc(sub)}</span>` : ''}</span>${CHEV}</span></button>`;
+const cell = (c) => `<span class="fd-cell ${esc(c.mark)}" aria-hidden="true">${SYM[c.mark] ?? ''}</span><span class="vh">${esc(c.label)}</span>`;
+
+export function switchHtml(groups) {
+  if (!groups || groups.length < 2) return '';
+  // phones read the short label ("A · Tue", "Both"); screen readers always hear the full one
+  const opts = [...groups.map((x) => [x.id, x.label, x.label.replace(/^Group\s+/i, '')]), ['all', groups.length === 2 ? 'Both my groups' : 'All my groups', groups.length === 2 ? 'Both' : 'All']];
+  return `<div class="fd-sw" role="group" aria-label="Show a group">${opts.map(([id, label, short]) => `<button type="button" class="fd-seg" data-show="${esc(id)}" aria-pressed="${id === 'all' ? 'true' : 'false'}"><span class="fd-long">${esc(label)}</span><span class="fd-short" aria-hidden="true">${esc(short)}</span></button>`).join('')}</div>`;
+}
+
+// the check-in that is due is the page title (calm pass, checkin.html): one filled Yes, a gray No that opens the
+// other answers; the form count and why there are no ticks live in Groups
+export function dueHtml(d, top = true) {
+  const low = d.lowShare ? ` data-low="${esc(d.lowShare)}"` : '';
+  const when = String(d.when || '');
+  return `<section class="fd-due" ${g(d.groupId)} aria-labelledby="fd-due-${esc(d.sessionId)}">`
+    + `<p class="cm-label">Check-in due, ${esc(d.title)}</p>`
+    + (top ? `<h1 class="cm-title" id="fd-h" tabindex="-1">Did the class happen?</h1>` : `<h2 class="cm-title fd-h2" id="fd-due-${esc(d.sessionId)}">Did the class happen?</h2>`)
+    + (top ? `<span class="vh" id="fd-due-${esc(d.sessionId)}">Did ${esc(d.title)} happen?</span>` : '')
+    + `<p class="cm-lead">${esc(when.charAt(0).toUpperCase() + when.slice(1))}</p>`
+    + `<div class="cm-acts"><button type="button" class="cm-btn cm-fill" data-held="${esc(d.sessionId)}"${low}>${CHECK}Yes, it was held</button>`
+    + `<button type="button" class="cm-btn cm-gray" data-no="${esc(d.sessionId)}" data-moved="${esc(d.moved)}" data-notheld="${esc(d.notHeld)}" aria-haspopup="dialog">No</button></div>`
+    + `<div class="fd-ask" data-ask="${esc(d.sessionId)}" hidden><p class="fd-ask-q"></p><div class="cm-acts"><button type="button" class="cm-btn cm-fill" data-yes="${esc(d.sessionId)}">Yes, it was held</button><a class="cm-btn cm-gray" href="${esc(d.notHeld)}">No, it was not</a></div></div>`
+    + (d.late ? `<p class="cm-foot fd-warn">${esc(d.late)}</p>` : '')
+    + `<p class="a-alert cm-alert" data-err="${esc(d.sessionId)}" role="alert" hidden></p></section>`;
+}
+
+// a next session's sheet: Join first, then the doc, the guide, Move and Need a substitute as rows (DECLUTTER: More)
+function sheetHtml(n) {
+  const [first, ...rest] = n.actions || [];
+  const join = first && first.kind === 'primary' ? first : null;
+  const rows = [...(join ? rest : n.actions || [])].map((a) => rowA(a.label, '', a.href, a.external ? ' rel="noopener" target="_blank"' : ''));
+  if (n.move) rows.push(rowA('Move this class', 'Here, never in Google Calendar. Only times that suit everyone.', n.move));
+  return `<dialog class="cm-sheet" id="fd-s-${esc(n.sessionId)}" aria-labelledby="fd-s-${esc(n.sessionId)}-h">`
+    + `<div class="cm-sheet-bar"><button type="button" class="cm-x" data-close aria-label="Close">${X}</button></div>`
+    + `<h2 id="fd-s-${esc(n.sessionId)}-h">${esc(n.title)}</h2><p class="cm-small">${esc(n.meta)}</p>`
+    + (n.groupTime ? `<p class="cm-small">${esc(n.groupTime)}</p>` : '')
+    + (join ? `<div class="cm-acts">${btn(join, true)}</div>` : '')
+    + (rows.length ? `<div class="cm-sec"><div class="cm-group">${rows.join('')}</div></div>` : '')
+    + (n.visitors?.length ? `<p class="cm-foot">Visiting this week: ${n.visitors.map(esc).join('; ')}</p>` : '')
+    + `</dialog>`;
+}
+
+// the next session as the page (nothing due): when it is, Join as the one filled button, More opens the sheet
+export function nextHtml(n, top = false) {
+  const [first] = n.actions || [];
+  const join = first && first.kind === 'primary' ? first : null;
+  if (!top) return rowB(n.covering ? `Covering: ${n.title}` : n.title, n.rel, ` ${g(n.groupId)} data-sheet="fd-s-${esc(n.sessionId)}" aria-haspopup="dialog"`);
+  return `<section class="fd-next" ${g(n.groupId)}><p class="cm-label">${esc(`${n.covering ? 'Covering' : 'Next class'}, ${String(n.rel || '').replace(/^In /, 'in ')}`)}</p>`
+    + `<h1 class="cm-title" id="fd-h" tabindex="-1">${esc(n.title)}</h1><p class="cm-lead">${esc(n.meta)}</p>`
+    + (n.groupTime ? `<p class="cm-lead">${esc(n.groupTime)}</p>` : '')
+    + `<div class="cm-acts">${join ? btn(join, true) : ''}<button type="button" class="cm-btn cm-gray" data-sheet="fd-s-${esc(n.sessionId)}" aria-haspopup="dialog">More</button></div></section>`;
+}
+
+export function gridHtml(a) {
+  const head = a.cols.map((c) => `<th scope="col"${c.title ? ` title="${esc(c.title)}"` : ''}>${esc(c.label)}${c.count ? `<small>${esc(c.count)}</small>` : ''}</th>`).join('');
+  const rows = a.rows.length
+    ? a.rows.map((r) => `<tr${r.risk ? ' class="risk"' : ''}><th scope="row" class="n">${esc(r.name)}${r.zone ? ` <small>${esc(r.zone)}</small>` : ''}${r.risk ? ' <span class="cm-word warn">At risk</span>' : ''}</th>${r.cells.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')
+    : `<tr><td colspan="${a.cols.length + 1}" class="cm-small">No members yet.</td></tr>`;
+  return `<div class="fd-grp" ${g(a.groupId)}><div class="fd-gh"><span class="cm-tt">${esc(a.name)}</span><span class="cm-ts">${esc([a.track, a.when].filter(Boolean).join(' · '))}</span></div>`
+    + `<div class="fd-scroll"><table class="fd-tb"><caption class="vh">Who came to ${esc(a.name)}, from feedback forms</caption><thead><tr><th scope="col"><span class="vh">Member</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
+    + a.notes.map((x) => `<p class="cm-small fd-note">${esc(x)}</p>`).join('') + `</div>`;
+}
+
+export const legendHtml = () => `<div class="fd-leg">${MARK_NAMES.map(([k, t]) => `<span><span class="fd-cell ${k}" aria-hidden="true">${SYM[k]}</span>${esc(t)}</span>`).join('')}</div>`;
+
+export function digestHtml(dg) {
+  const items = dg.items.map((d) => `<div class="cm-row fd-fb" ${g(d.groupId)}><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(d.title)}</span><span class="cm-ts">${esc(d.meta)}${d.facilitation ? ` · How well it was run: ${esc(d.facilitation)} of 10` : ''}</span>`
+    + (d.themes?.length ? `<span class="fd-th">${d.themes.map((t) => `<span class="cm-word ${t.tone === 'warn' ? 'warn' : 'ok'}">${esc(t.text)}</span>`).join('')}</span>` : '')
+    + d.quotes.map((q) => `<span class="fd-q">${esc(q)}</span>`).join('') + `</span>${d.value ? `<span class="cm-val fd-sc">${esc(d.value)}<small> of 10</small></span>` : ''}</span></div>`).join('');
+  const waiting = dg.waiting.map((w) => `<p class="cm-foot" ${g(w.groupId)}>${esc(w.text)}</p>`).join('');
+  const none = !dg.items.length && !dg.waiting.length && dg.on ? '<p class="cm-body">No feedback summary yet. The first one comes after your first class.</p>' : '';
+  return `${items ? `<div class="cm-group">${items}</div>` : ''}${waiting}${none}${dg.nextText ? `<p class="cm-foot">${esc(dg.nextText)}</p>` : ''}`
+    + `<p class="cm-foot fd-rule"><b>Why nameless.</b> A summary goes out only when ${esc(dg.min)} or more people answered. Names are never shown.</p>`;
+}
+
+const STATES = {
+  empty: ['Your groups are not ready yet', 'Your groups, their times and members show here once the team publishes them.'],
+  pool: ['You are a stand-by facilitator', 'You have no group of your own this cohort. We ask you when a group needs a substitute, and those classes show here.'],
+  ended: ['This cohort has ended for you', 'Thank you for facilitating. If this looks wrong, write to us.'],
+  notFacilitator: ['You do not facilitate a group', 'This page is for facilitators. Your own course is on your account page.'],
+};
+
+// three panels, one tab each (Today, Groups, Feedback); Me is the account settings page. Today is the check-in that is
+// due, else the next session; the other sessions are rows that open their sheet.
+export function viewHtml(v, tab = 'today') {
+  const cohorts = v.cohorts?.length > 1 ? `<nav class="fd-cohorts" aria-label="Cohorts">${v.cohorts.map((c) => `<a href="${esc(c.href)}"${c.current ? ' aria-current="page"' : ''}>${esc(c.name)}</a>`).join('')}</nav>` : '';
+  const hi = `<p class="cm-small fd-hi"><span class="fd-face" id="fd-face"></span><span id="fd-hello">${esc(v.hello)}</span></p>`;
+  if (v.state !== 'dashboard') {
+    const [h, p] = STATES[v.state] || STATES.notFacilitator;
+    return `<section class="fd-card">${hi}<p class="cm-label">${esc(v.eyebrow)}</p><h1 class="cm-title" id="fd-h" tabindex="-1">${esc(h)}</h1><p class="cm-body">${esc(p)}</p>${v.state === 'notFacilitator' ? '<div class="cm-acts"><a class="cm-btn cm-gray" href="/account">Your account</a></div>' : ''}</section>`;
+  }
+  const [lead, ...moreDue] = v.due;
+  const top = lead ? dueHtml(lead, true) : v.next[0] ? nextHtml(v.next[0], true) : `<h1 class="cm-title" id="fd-h" tabindex="-1">No more classes to run</h1>`;
+  const rest = lead ? v.next : v.next.slice(1);
+  const checked = v.checked.map((c) => `<a class="cm-row fd-done" ${g(c.groupId)} href="${esc(c.href)}"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(c.action)}</span><span class="cm-ts">${esc(c.text)}</span></span>${CHEV}</span></a>`).join('');
+  const rows = `${moreDue.map((d) => rowA(`Check-in due, ${d.title}`, d.when, d.page || d.moved.replace(/&result=[^&]*/, ''))).join('')}${checked}${rest.map((n) => nextHtml(n)).join('')}`;
+  const today = `<section class="fd-panel" data-panel="today" aria-label="Today"${tab === 'today' ? '' : ' hidden'}>${hi}${top}${rows ? `<div class="cm-sec"><div class="cm-group">${rows}</div></div>` : ''}</section>`;
+  const groups = `<section class="fd-panel" data-panel="groups" aria-labelledby="fd-g-h"${tab === 'groups' ? '' : ' hidden'}><p class="cm-label">${esc(v.eyebrow)}</p><h2 class="cm-title" id="fd-g-h" tabindex="-1">Your groups</h2>${cohorts}${switchHtml(v.groups)}`
+    + `<div class="cm-sec"><p class="cm-head group-h">Who came · from feedback forms</p><div class="cm-group fd-att">${v.attendance.map(gridHtml).join('')}${legendHtml()}</div><p class="cm-foot">No attendance to tick: each person's feedback form counts them.</p></div></section>`;
+  const feedback = `<section class="fd-panel" data-panel="feedback" aria-labelledby="fd-f-h"${tab === 'feedback' ? '' : ' hidden'}><p class="cm-label">Feedback · nameless</p><h2 class="cm-title" id="fd-f-h" tabindex="-1">Feedback</h2><div class="cm-sec">${digestHtml(v.digest)}</div></section>`;
+  return `${today}${groups}${feedback}${v.next.map(sheetHtml).join('')}`;
+}
+// --- view end ---
+
+const $ = (s) => document.querySelector(s);
+const H = document.documentElement, MOCK = H.dataset.mode === 'mock', Q = new URLSearchParams(location.search);
+const COHORT = Q.get('cohort');
+const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+let view = null;
+
+function show(state) {
+  H.dataset.fd = state;
+  document.querySelectorAll('[data-on]').forEach((el) => { el.hidden = !el.dataset.on.split(' ').includes(state); });
+}
+
+let call;
+let UID = null; // the signed-in person, for the tab cache (never in review states)
+let CACHE = null;
+if (MOCK) {
+  call = async (name, data) => mockCall(name, data);
+} else {
+  try {
+    const A = await import('/firebase/firebase-auth.js');
+    const cacheP = import('/cohort/cache.js').catch(() => null);
+    const { getFunctions, httpsCallable, connectFunctionsEmulator } = await import(`${A.SDK}/firebase-functions.js`);
+    const fns = getFunctions(A.app, 'asia-south1');
+    if (A.EMULATOR) connectFunctionsEmulator(fns, location.hostname, 5001);
+    call = async (name, data) => (await httpsCallable(fns, name, { timeout: 30000 })(data)).data;
+    const user = await new Promise((res) => { const off = A.auth.onAuthStateChanged((u) => { off(); res(u); }); });
+    if (!user) {
+      $('#fd-signin').href = `/signin?next=${encodeURIComponent(location.pathname + location.search)}`;
+      call = null;
+    } else { UID = user.uid; CACHE = await cacheP; }
+  } catch (e) {
+    console.warn('[FACILITATOR] firebase', e);
+    call = undefined;
+  }
+}
+const codeOf = (e) => e?.details?.code || e?.message || 'error';
+
+async function face() {
+  const el = $('#fd-face');
+  if (!el || !view?.seed) return;
+  try {
+    const A = await import('/cohort/avatar.js');
+    el.innerHTML = A.avatarImg(view.seed, { name: view.hello, size: 44 });
+    A.upgradeAvatars(el);
+  } catch { /* no face: the name says it */ }
+}
+
+function filter(id) {
+  document.querySelectorAll('.fd-seg').forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === id ? 'true' : 'false'));
+  document.querySelectorAll('#fd-body .fd-panel[data-panel="groups"] [data-g]').forEach((el) => { el.hidden = id !== 'all' && el.dataset.g !== id; });
+}
+
+// the tabs: #today, #groups, #feedback switch at once (no motion); Me is the account settings page
+const TABS = ['today', 'groups', 'feedback'];
+const tabNow = () => (TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today');
+function showTab(tab, focus) {
+  document.querySelectorAll('.fd-panel').forEach((p) => { p.hidden = p.dataset.panel !== tab; });
+  document.querySelectorAll('.cm-tabs [data-tab-link]').forEach((a) => { if (a.dataset.tabLink === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (focus) document.querySelector(`.fd-panel[data-panel="${tab}"] .cm-title`)?.focus({ preventScroll: true });
+}
+document.querySelector('.cm-tabs').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-tab-link]');
+  if (!a || !TABS.includes(a.dataset.tabLink) || H.dataset.fd !== 'view') return;
+  e.preventDefault();
+  history.pushState(null, '', `#${a.dataset.tabLink}`);
+  showTab(a.dataset.tabLink, true);
+});
+window.addEventListener('popstate', () => showTab(tabNow(), true));
+
+function render() {
+  $('#fd-body').innerHTML = viewHtml(view, tabNow());
+  show('view');
+  showTab(tabNow(), false);
+  const h = $('#fd-h');
+  if (h && tabNow() === 'today') h.focus({ preventScroll: true });
+  face();
+}
+
+async function load(useCache = false) {
+  if (call === null) return show('signin');
+  if (!call) return show('error');
+  try {
+    const ask = () => call('facilitatorDashboard', { cohortId: COHORT || undefined, zone: ZONE });
+    if (useCache && CACHE && UID && !MOCK) {
+      // 2.12: what this tab showed last time at once (cohort/cache.js: one person per tab), then the fresh answer
+      view = await CACHE.paint(`facilitator:${COHORT || '-'}:${ZONE}`, UID, ask, (d, o) => {
+        if (!o.same) { view = d; render(); }
+      });
+    } else {
+      view = await ask();
+      render();
+    }
+  } catch (e) {
+    if (codeOf(e) === 'unauthenticated') return show('signin');
+    console.warn('[FACILITATOR]', codeOf(e));
+    show('error');
+  }
+}
+
+let timer = 0;
+function toast(text) {
+  const t = $('#fd-toast');
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { t.hidden = true; }, 4000);
+}
+
+// T25 checkin.js submitCheckIn { sessionId, result, confirmLow }: refusals come back as an error whose details.code is
+// the reason (too-early, deadline-passed, ...), or as { ask: 'lowFormShare' } / { refused } without an error.
+const lowConfirmed = new Set();
+async function held(sessionId, btnEl, confirmLow = false) {
+  const err = document.querySelector(`[data-err="${CSS.escape(sessionId)}"]`);
+  err.hidden = true;
+  btnEl.disabled = true;
+  btnEl.setAttribute('aria-busy', 'true');
+  try {
+    const r = await call('submitCheckIn', { sessionId, result: 'Held', confirmLow: confirmLow || lowConfirmed.has(sessionId) });
+    if (r?.ask || r?.refused) {
+      if (r.ask) lowConfirmed.add(sessionId);
+      err.textContent = errorText(r.ask ? 'low-share' : r.refused);
+      err.hidden = false;
+      return;
+    }
+    toast('Checked in: held. Thank you.');
+    await load();
+  } catch (e) {
+    err.textContent = errorText(codeOf(e));
+    err.hidden = false;
+  } finally {
+    btnEl.disabled = false;
+    btnEl.setAttribute('aria-busy', 'false');
+  }
+}
+
+// No on a due check-in opens the other answers; a session row or More opens its sheet
+$('#fd-no').addEventListener('click', (e) => { if (e.target === $('#fd-no') || e.target.closest('[data-close], a')) $('#fd-no').close(); });
+$('#fd-body').addEventListener('click', (e) => {
+  const seg = e.target.closest('.fd-seg');
+  if (seg) return filter(seg.dataset.show);
+  const no = e.target.closest('[data-no]');
+  if (no) {
+    $('#fd-no-moved').href = no.dataset.moved;
+    $('#fd-no-not').href = no.dataset.notheld;
+    return $('#fd-no').showModal();
+  }
+  const op = e.target.closest('[data-sheet]');
+  if (op) return document.getElementById(op.dataset.sheet)?.showModal();
+  const dlg = e.target.closest('dialog');
+  if (dlg && (e.target === dlg || e.target.closest('[data-close]'))) return dlg.close();
+  const h = e.target.closest('[data-held]');
+  if (h) {
+    // G-A4: few forms came in, so ask once before saving Held
+    if (h.dataset.low) {
+      const ask = document.querySelector(`[data-ask="${CSS.escape(h.dataset.held)}"]`);
+      ask.querySelector('.fd-ask-q').textContent = h.dataset.low;
+      ask.hidden = false;
+      ask.querySelector('[data-yes]').focus();
+      return;
+    }
+    return held(h.dataset.held, h);
+  }
+  const y = e.target.closest('[data-yes]');
+  if (y) return held(y.dataset.yes, y, true);
+});
+
+// ---------- review states (?mock=1) ----------
+// Made up people and texts shaped like the server's answer. Dates are worked out from today, in IST, only for review;
+// live pages always show the server's words.
+function mockCall(name) {
+  const st = Q.get('state') || 'dashboard';
+  if (name === 'submitCheckIn') return { ok: true };
+  if (st === 'signin') { call = null; throw Object.assign(new Error('unauthenticated'), { details: { code: 'unauthenticated' } }); }
+  if (st === 'error') throw new Error('error');
+  const day = (n, hhmm) => {
+    const d = new Date(Date.now() + n * 864e5);
+    const f = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(d).replace(',', '');
+    return `${f}, ${hhmm} IST`;
+  };
+  const base = { zone: 'Asia/Kolkata', zoneAbbr: 'IST', hello: 'Hi Priya', eyebrow: 'Facilitator · Sample cohort · Technical AI Safety', cohorts: [], seed: 'Kabir' }; // Priya's cast seed, the same face as the header (member/data.ts MOCK_FACE)
+  if (st === 'empty') return { ...base, state: 'empty' };
+  if (st === 'pool') return { ...base, state: 'pool' };
+  if (st === 'ended') return { ...base, state: 'ended' };
+  if (st === 'not') return { ...base, state: 'notFacilitator', hello: 'Hi Ananya', eyebrow: '' };
+  const cols = (shown, extra) => [1, 2, 3, 4, 5, 6].map((k) => (k <= shown ? { k, label: `S${k}`, state: 'shown' } : k === shown + 1 && extra ? { k, label: `S${k}`, state: 'counts', count: extra } : { k, label: `S${k}`, state: 'future' }));
+  const C = { d: ['d', 'Sent the form'], o: ['o', 'In another group'], x: ['x', 'Missed'], h: ['h', 'Shown in the next feedback summary, without names'], f: ['f', 'Not yet'] };
+  const row = (name, zone, s, risk) => ({ name, zone, risk: !!risk, cells: [...(s + 'ffffff').slice(0, 6)].map((k) => ({ mark: C[k][0], label: C[k][1] })) });
+  const low = st === 'lowshare';
+  const due = st === 'calm' ? [] : [{ sessionId: 'mA3', groupId: 'gA', title: 'Group A · Class 3', when: 'ended 9:00 pm IST', formLine: low ? 'Feedback form open until 1:00 am IST. 1 of 8 sent so far.' : 'Feedback form open until 1:00 am IST. 5 of 8 sent so far.', late: '', lowShare: low ? 'Only 1 of 8 sent the form. Was it held?' : '', moved: '/account/checkin?session=mA3&result=Moved', notHeld: '/account/checkin?session=mA3&result=Not%20held', page: '/account/checkin?session=mA3' }];
+  return {
+    ...base,
+    state: 'dashboard',
+    track: 'Technical AI Safety',
+    groups: [{ id: 'gA', label: 'Group A · Tue' }, { id: 'gC', label: 'Group C · Thu' }],
+    due,
+    checked: st === 'calm' ? [{ groupId: 'gA', text: `Group A · Class 3: checked in as held. You can change it until ${day(1, '1:00 am')}.`, href: '/account/checkin?session=mA3', action: 'Change' }] : [],
+    next: [{ sessionId: 'mC3', groupId: 'gC', covering: false, rel: 'In 2 days', title: `Group C · ${day(2, '7:30 pm')}`, groupTime: '', meta: 'Class 3 · Technical AI Safety · 8 people · 2 hours · with Nisha V.', visitors: ['Sneha P., visitor from Group B'], actions: [{ label: 'Join as co-host', href: '#join', kind: 'primary' }, { label: 'Class doc', href: '#doc', kind: 'ghost' }, { label: 'Facilitator guide, week 3', href: '#guide', kind: 'ghost' }, { label: 'Need a substitute', href: '/account/requests?kind=substitute&session=mC3&cohort=mock-cohort', kind: 'line' }], move: '/account/requests?kind=move&session=mC3&cohort=mock-cohort' },
+      { sessionId: 'mA4', groupId: 'gA', covering: false, rel: 'In 7 days', title: `Group A · ${day(7, '7:00 pm')}`, groupTime: '', meta: 'Class 4 · Technical AI Safety · 8 people · 2 hours', visitors: [], actions: [{ label: 'Join as co-host', href: '#join', kind: 'primary' }, { label: 'Need a substitute', href: '/account/requests?kind=substitute&session=mA4&cohort=mock-cohort', kind: 'line' }], move: '/account/requests?kind=move&session=mA4&cohort=mock-cohort' }],
+    attendance: [
+      { groupId: 'gA', name: 'Group A', track: 'Technical', when: 'Tue 7:00 pm IST', cols: cols(2, low ? '1 of 8' : '5 of 8'), rows: [row('Ananya K.', 'IST', 'doh'), row('Dev N.', 'IST', 'ddh'), row('Harsh R.', 'IST', 'ddh'), row('Lina M.', 'GMT', 'odh'), row('Nikhil J.', 'IST', 'ddh'), row('Om S.', 'IST', 'ddh'), row('Tara B.', 'IST', 'dxh', 1), row('Yash K.', 'PKT', 'ddh')], notes: [`Class 3: ${low ? '1 of 8' : '5 of 8'} sent the form so far. Open until 1:00 am IST.`] },
+      { groupId: 'gC', name: 'Group C', track: 'Technical', when: 'Thu 7:30 pm IST · with Nisha V.', cols: cols(2), rows: [row('Aditya V.', 'IST', 'dd'), row('Arjun P.', 'IST', 'dx', 1), row('Divya R.', 'IST', 'dd'), row('Farhan Q.', 'IST', 'dd'), row('Kabir M.', 'IST', 'dd'), row('Pooja N.', 'IST', 'od'), row('Ritu S.', 'IST', 'xd', 1), row('Sneha P.', 'IST', 'dd')], notes: [] },
+    ],
+    digest: { on: true, min: 4, nextText: `Next digest: ${day(5, '10:00 am')}.`, waiting: [], items: [
+      { groupId: 'gA', title: 'Group A · Class 2', value: '8.6', facilitation: '9.0', meta: `6 answers · sent ${day(-2, '10:00 am')}`, themes: [{ text: 'Clear explanations', tone: 'ok' }, { text: 'Reading came late', tone: 'warn' }], quotes: ['Could we get the reading a day earlier?', 'The breakout was the best part.'] },
+      { groupId: 'gC', title: 'Group C · Class 2', value: '8.2', facilitation: '8.7', meta: `7 answers · sent ${day(-2, '10:00 am')}`, themes: [{ text: 'Lively debate', tone: 'ok' }, { text: 'Ran over time', tone: 'warn' }], quotes: ['More time for the case study, please.'] },
+    ] },
+  };
+}
+
+await load(true);
+  </script>

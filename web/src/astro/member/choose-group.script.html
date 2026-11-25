@@ -1,0 +1,208 @@
+<script type="module">
+// /account/choose-group (task T19, R11): a Not placed participant picks one of the groups of their own track that still
+// has a seat. Everything the page shows comes from the server (firebase/functions/src/cohort/notplaced.js):
+//   notPlacedChoices { cohortId } -> { state: choose | waiting | team | placed | none, choices, pickBy, track }
+//   notPlacedPick { cohortId, groupId } -> { state: placed | waiting, firstSession }
+// Times arrive already written in the person's own zone, with the zone name. The page never works out a seat or a
+// time itself. ?mock=1&state=choose|waiting|team|placed|none|error|seat-gone shows each state with made up groups (review only).
+
+// --- view start (pure: test/cohort-choose-group.test.mjs loads this part on its own) ---
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const VIEW_CHECK = '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+export const ERRORS = {
+  'seat-gone': 'That group just filled up. Please pick another one.',
+  'not-a-choice': 'That group is no longer open to you. Please pick another one.',
+  'other-track': 'That group is in another track. Please pick one of these.',
+  'group-closed': 'That group is no longer taking people. Please pick another one.',
+  'no-sessions-left': 'That group has no classes left. Please pick another one.',
+  'already-picked': 'You have already picked a group. The team will confirm it.',
+  'wrong-state': 'You do not need to choose a group right now.',
+  'sign-in': 'Please sign in again.',
+  'verify-email': 'Please verify your email first. Open the link we emailed you.',
+};
+export const errorText = (reason) => ERRORS[reason] || 'Something went wrong. Please try again.';
+
+const seats = (n) => (n === 1 ? '1 space left' : `${n} spaces left`);
+
+const CHEV = '<span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>';
+
+// one choice as a row you can pick (calm pass): the group, its time and one status word. The seats show only when two
+// or fewer are left; the full count, the first session and a late start are on the next screen, Check your choice.
+export function choiceHtml(c, i) {
+  const e = esc;
+  const detail = [c.when, c.fromSessionNumber > 1 ? `From session ${c.fromSessionNumber} of ${c.sessionCount}` : '', c.seatsLeft <= 2 ? seats(c.seatsLeft) : ''].filter(Boolean).map(e).join(' · ');
+  const fits = c.fits ? '<span class="cg-fits">Fits your free hours</span> · ' : '';
+  return `<div class="cg-li" role="listitem"><label class="cg-opt" for="cg-${i}"><input type="radio" name="cg" id="cg-${i}" value="${e(c.groupId)}">`
+    + `<span class="cg-tx"><b>${e(c.name)}</b><span class="cg-when">${fits}${detail}</span></span><span class="cg-on" aria-hidden="true">${VIEW_CHECK}</span></label></div>`;
+}
+
+// the whole body for a view from notPlacedChoices (or after a pick)
+export function viewHtml(v, { error = '' } = {}) {
+  const e = esc;
+  const account = '<div class="cm-acts"><a class="cm-btn cm-gray" href="/account" data-acc>Go to your account</a></div>';
+  const alert = error ? `<p class="a-alert cm-alert" role="alert">${e(error)}</p>` : '';
+  switch (v?.state) {
+    case 'choose': {
+      const track = v.track ? ` ${e(v.track)}` : '';
+      const by = v.pickBy ? ` Please choose by ${e(v.pickBy)}.` : '';
+      return `<p class="cm-lead lede">These are the${track} groups with a free seat.${by}</p>${alert}`
+        + `<form id="cg-form" novalidate><fieldset class="cg-list"><legend class="vh">Groups you can join</legend><div role="list">${v.choices.map(choiceHtml).join('')}</div></fieldset>`
+        + '<div class="cm-acts"><button type="submit" class="cm-btn cm-fill" id="cg-go">Choose this group</button></div>'
+        + '<p class="cm-foot">Your free hours did not match a group, so pick the time that suits you best. Times are in your time zone.</p></form>';
+    }
+    case 'confirm': {
+      const c = v.choice;
+      const late = c.fromSessionNumber > 1 ? `You join from class ${e(c.fromSessionNumber)} of ${e(c.sessionCount)}. The sessions before it do not count against you. ` : '';
+      return `<p class="cm-lead lede">Join <b>${e(c.name)}</b>, ${e(c.when)}?</p>${alert}`
+        + '<div class="cm-acts"><button type="button" class="cm-btn cm-fill" id="cg-yes">Yes, join</button><button type="button" class="cm-btn cm-gray" id="cg-no">Back</button></div>'
+        + `<div class="cm-sec"><div class="cm-group"><div class="cm-row"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">First class</span><span class="cm-ts">${e(c.firstSession)}</span></span><span class="cm-val">${e(seats(c.seatsLeft))}</span></span></div></div>`
+        + `<p class="cm-foot body">${late}Your first class is ${e(c.firstSession)}. You can ask to switch later if your week changes.</p></div>`;
+    }
+    case 'placed': {
+      const first = v.firstSession ? ` Your first class is ${e(v.firstSession)}.` : '';
+      const name = v.name ? `You are in ${e(v.name)}.` : 'You are in a group.';
+      return `<p class="cm-lead lede">${name}${first} We have emailed you the details, and the classes will show in your calendar.</p>${account}`;
+    }
+    case 'waiting':
+      return `<p class="cm-lead lede">Thanks, we have your choice. The team will confirm your place and email you.</p>${account}`;
+    case 'team':
+      return '<p class="cm-lead lede">We are finding you a group. The team is looking at the times and will email you.</p>'
+        + `<div class="cm-sec"><div class="cm-group"><a class="cm-row" href="/account/confirm${v.cohortQuery || ''}"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">Your free hours changed?</span><span class="cm-ts">Update them</span></span>${CHEV}</span></a></div></div>${account}`;
+    case 'error':
+      return `<p class="a-alert cm-alert" role="alert">${e(error || errorText(''))}</p><div class="cm-acts"><button type="button" class="cm-btn cm-gray" id="cg-retry">Try again</button></div>`;
+    default:
+      return `<p class="cm-lead lede">You do not need to choose a group right now.</p>${account}`;
+  }
+}
+// --- view end ---
+
+const H = document.documentElement;
+const MOCK = H.dataset.mode === 'mock';
+const Q = new URLSearchParams(location.search);
+const COHORT = /^[A-Za-z0-9_-]{1,100}$/.test(Q.get('cohort') || '') ? Q.get('cohort') : '';
+const body = document.getElementById('cg-body');
+const heading = document.getElementById('cg-h');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let view = null;
+const MOCK_STATE = H.dataset.state;
+let MOCK_FAIL = MOCK && MOCK_STATE === 'seat-gone';
+
+// review only: made up groups, times written in this browser's zone with its short name
+function mockView(state) {
+  const fmt = (days, h, m) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    d.setHours(h, m, 0, 0);
+    const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    // one time zone word everywhere: India is IST (the browser would write GMT+5:30)
+    const zone = d.getTimezoneOffset() === -330 ? 'IST' : (d.toLocaleTimeString('en-US', { timeZoneName: 'short' }).split(' ').pop() || '');
+    const time = `${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(' AM', ' am').replace(' PM', ' pm')} ${zone}`;
+    const weekday = d.toLocaleDateString('en-GB', { weekday: 'long' });
+    return { first: `${day}, ${time}`, when: `${weekday}s, ${time}` };
+  };
+  const a = fmt(2, 19, 0), b = fmt(5, 10, 0), c = fmt(3, 20, 30);
+  const choices = [
+    { groupId: 'mB', name: 'Group B', when: a.when, firstSession: a.first, fits: true, seatsLeft: 1, fromSessionNumber: 1, sessionsLeft: 6, sessionCount: 6 },
+    { groupId: 'mE', name: 'Group E', when: b.when, firstSession: b.first, fits: false, seatsLeft: 3, fromSessionNumber: 1, sessionsLeft: 6, sessionCount: 6 },
+    { groupId: 'mF', name: 'Group F', when: c.when, firstSession: c.first, fits: false, seatsLeft: 2, fromSessionNumber: 2, sessionsLeft: 5, sessionCount: 6 },
+  ];
+  if (state === 'placed') return { state, name: 'Group B', firstSession: a.first };
+  // 'seat-gone' shows the choices, then the pick fails as if the seat had just gone
+  return { state: ['choose', 'seat-gone'].includes(state) ? 'choose' : state, choices, track: 'Technical AI Safety', pickBy: fmt(3, 23, 59).first, cohortQuery: '' };
+}
+
+let call = null;
+async function api(name, data) {
+  if (MOCK) {
+    await wait(500);
+    if (name === 'notPlacedChoices') {
+      if (MOCK_STATE === 'error') throw new Error('mock-error');
+      return mockView(MOCK_STATE);
+    }
+    if (MOCK_FAIL) { MOCK_FAIL = false; throw new Error('seat-gone'); }
+    return { state: 'placed', firstSession: view.choice?.firstSession };
+  }
+  if (!call) {
+    const A = await import('/firebase/firebase-auth.js');
+    const [{ getFunctions, httpsCallable }, { onAuthStateChanged }] = await Promise.all([
+      import(`${A.SDK}/firebase-functions.js`),
+      import(`${A.SDK}/firebase-auth.js`),
+    ]);
+    const user = await new Promise((res) => { const off = onAuthStateChanged(A.auth, (u) => { off(); res(u); }); });
+    if (!user) {
+      location.href = `/signin?next=${encodeURIComponent(location.pathname + location.search)}`;
+      return new Promise(() => {});
+    }
+    const fns = getFunctions(A.app, 'asia-south1');
+    call = async (n, d) => (await httpsCallable(fns, n, { timeout: 30000 })(d)).data;
+  }
+  return call(name, data);
+}
+// a function error carries the server's short reason in its message (notplaced.js NotPlacedError)
+const reasonOf = (e) => (e && typeof e.message === 'string' && /^[a-z-]{2,30}$/.test(e.message) ? e.message : e?.details?.reason || '');
+
+function show(v, opts = {}) {
+  view = v;
+  body.innerHTML = viewHtml(v, opts);
+  body.removeAttribute('aria-busy');
+  H.dataset.state = v.state;
+  heading.textContent = v.state === 'placed' ? 'Your group' : v.state === 'confirm' ? 'Check your choice' : 'Choose your group';
+  const eyb = document.getElementById('cg-eyb');
+  if (eyb) eyb.textContent = v.track || (v.back && v.back.track) || '';
+  wire(opts);
+}
+
+async function load(opts = {}) {
+  body.setAttribute('aria-busy', 'true');
+  try {
+    if (!COHORT && !MOCK) return show({ state: 'none' });
+    const v = await api('notPlacedChoices', { cohortId: COHORT });
+    show({ ...v, cohortQuery: COHORT ? `?cohort=${encodeURIComponent(COHORT)}` : '' }, opts);
+  } catch (e) {
+    show({ state: 'error' }, { error: errorText(reasonOf(e)) });
+  }
+  if (opts.focus !== false) heading.focus();
+}
+
+function wire({ picked = '' } = {}) {
+  const form = document.getElementById('cg-form');
+  if (form) {
+    if (picked) { const r = [...form.querySelectorAll('input[name="cg"]')].find((x) => x.value === picked); if (r) r.checked = true; }
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const r = form.querySelector('input[name="cg"]:checked');
+      if (!r) {
+        show(view, { error: 'Please pick a group first.' });
+        body.querySelector('input[name="cg"]')?.focus();
+        return;
+      }
+      const choice = view.choices.find((c) => c.groupId === r.value);
+      show({ state: 'confirm', choice, back: view });
+      heading.focus();
+    });
+  }
+  document.getElementById('cg-no')?.addEventListener('click', () => { show(view.back, { picked: view.choice.groupId }); heading.focus(); });
+  document.getElementById('cg-retry')?.addEventListener('click', () => load());
+  const yes = document.getElementById('cg-yes');
+  if (yes) {
+    yes.addEventListener('click', async () => {
+      if (yes.hasAttribute('aria-busy')) return;
+      yes.setAttribute('aria-busy', 'true');
+      yes.classList.add('is-loading');
+      const { choice } = view;
+      try {
+        const r = await api('notPlacedPick', { cohortId: COHORT, groupId: choice.groupId });
+        show(r.state === 'placed' ? { state: 'placed', name: choice.name, firstSession: r.firstSession || choice.firstSession } : { state: 'waiting' });
+        heading.focus();
+      } catch (e) {
+        // the seat may have gone: fetch the live list again and say why
+        await load({ error: errorText(reasonOf(e)), focus: false });
+        heading.focus();
+      }
+    });
+  }
+}
+
+load({ focus: false });
+</script>

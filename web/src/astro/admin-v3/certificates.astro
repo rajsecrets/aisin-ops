@@ -1,0 +1,22 @@
+---
+/*
+ * The new Admin (v3), Certificates, in the Apple look (owner approved 18 Nov 2026, mockups/admin-desk/apple-certificates).
+ * The same data as admin v2 Certificates (admin-v2/certificates.client.js mockApi, liveApi), drawn by
+ * admin-v3/certificates.view.js and run by admin-v3/certificates.client.js. Styles: ./certificates.css, admin-v3.css.
+ */
+import './parts/parts.css';
+import './certificates.css';
+import './sessions.kit.css'; // the confirm sheet and the toast with Undo
+import './nextstep.css'; // the crimson Issue certificates button
+---
+<div id="certificates" class="ax-ce-root">
+  <div class="ax-inner ax-ce" aria-busy="true"><h1 class="vh">Certificates</h1><p class="ax-ce-lead">Loading the certificates</p></div>
+  <noscript><p class="ax-empty">Certificates need JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from './certificates.client.js';
+  boot({ esc });
+</script>

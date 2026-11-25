@@ -1,0 +1,69 @@
+/* The new Admin (v3), Groups (mockups/admin-desk/apple-groups.src.html, with the fixes of REVIEW-APPLE.md).
+   Loaded only on this page, after admin-v3.css; it adds to the shared groups and never changes them.
+   Grey text at .62 (review shared fix 1). Class times are grey (label 2); crimson only for a person who needs a look (fix 12). */
+.ax-gp, .ax-gp-bar, .ax-gp-bar ~ .ax-tools { --ax-label-2: #515154; }
+
+/* the toolbar: Suggest again as a glass capsule, before the frame's search */
+.ax-gp-bar { margin-left: auto; display: flex; align-items: center; }
+.ax-gp-bar + .ax-tools { margin-left: 0; }
+.ax-gp-tools .p-toolbar-btn { min-height: 28px; font: 500 14px var(--f); color: var(--ax-label); white-space: nowrap; }
+.ax-gp-tools .p-toolbar-btn:disabled { color: var(--ax-label-2); cursor: default; }
+
+/* the cards: three across on a laptop, as drawn; the window scrolls (fix 7) */
+/* three across, as drawn (four at 1440 made the cards narrow and the leads wrap); the cards of a row share one height,
+   and the first card starts on the shared top line, set by the frame's padding (review shared fix 9) */
+.ax-cards { margin-top: 0; display: grid; grid-template-columns: repeat(3, round(down, calc((100% - 2 * var(--ax-gap-card)) / 3), 1px)); /* whole pixels (audit 25 Nov) */ gap: var(--ax-gap-card); align-items: stretch; }
+@container v2 (max-width: 1100px) { .ax-cards { grid-template-columns: repeat(2, round(down, calc((100% - var(--ax-gap-card)) / 2), 1px)); } }
+@container v2 (max-width: 600px) { .ax-cards { grid-template-columns: minmax(0, 1fr); } }
+.ax-gcard { overflow: visible; position: relative; }
+.ax-gcard.over { box-shadow: 0 0 0 2px var(--ax-label-2); }
+.ax-gcard header { position: relative; display: flex; align-items: baseline; gap: 8px; padding: 12px 12px 4px; }
+.ax-gcard h2 { font-size: 14px; line-height: var(--ax-line); font-weight: 700; }
+/* the group's name opens its side peek; the button's hit area is the whole header (audit 25 Nov: nothing was clickable) */
+.ax-gc-open { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ax-gc-open::after { content: ""; position: absolute; inset: 0; border-radius: 12px 12px 0 0; }
+.ax-gc-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ax-gc-open.pt-on { text-decoration: underline; }
+.ax-gcard header span { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--ax-label-2); text-align: right; } /* review: times in grey, crimson only for a person */
+.ax-gc-lead { padding: 0 12px 8px; font-size: 12px; line-height: 16px; color: var(--ax-label-2); }
+.ax-gc-lead.warn { color: var(--aisin); font-weight: 500; }
+
+/* one person: a face (never initials, 24 Nov 2026) and the short name */
+.ax-gc-m { list-style: none; margin: 0; padding: 0; }
+.ax-gc-m > li { position: relative; }
+.ax-gc-m > li::before { content: ""; position: absolute; left: 12px; right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.ax-m { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--ax-row-s); padding: 4px 12px; border: 0; background: none; font: 400 14px var(--f); color: var(--ax-label); text-align: left; }
+a.ax-m { cursor: pointer; text-decoration: none; }
+a.ax-m > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.ax-m:hover, a.ax-m[aria-expanded="true"] { background: rgba(0, 0, 0, .04); }
+.ax-m .pt-face { flex: none; }
+.ax-m.flag { color: var(--aisin); font-weight: 500; }
+.ax-m.flag i { background: var(--aisin); }
+.ax-m.more { color: var(--ax-label-2); }
+.ax-gcard > .ax-gc-m > li:last-child .ax-m { border-radius: 0 0 12px 12px; }
+
+/* Move to: a small panel under the card's people */
+.ax-gc-menu { margin: 0 8px 8px; padding: 8px; border-radius: 8px; background: #F5F5F7; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .08); }
+.ax-gc-menu > p { padding: 2px 8px 4px; font-size: 12px; font-weight: 500; color: var(--ax-label-2); }
+.ax-mv { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; font: 400 14px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; }
+.ax-mv:hover, .ax-mv:focus-visible { background: rgba(0, 0, 0, .06); }
+.ax-mv b { font-weight: 500; }
+.ax-mv span { font-size: 12px; color: var(--ax-label-2); }
+.ax-mv.quiet { color: var(--ax-label-2); }
+.ax-mv-none { padding: 4px 8px; font-size: 12px; color: var(--ax-label-2); }
+
+.ax-gp-say:empty { display: none; }
+.ax-gp-say { margin: 12px 12px 0; font-size: 14px; font-weight: 500; color: var(--ax-label); }
+.ax-gp-foot { margin: var(--ax-gap-note) var(--ax-pad) 0; font-size: 12px; color: var(--ax-label-2); }
+.ax-gp-btn { min-height: 28px; margin-top: 12px; }
+
+/* the side peek of a group (ui/peek.js frame): the name, two quiet lines, everyone, then Open the class */
+.ax-gpk { display: grid; font-size: 14px; line-height: 20px; }
+.ax-gpk h2 { margin: 0 0 4px; font-size: 24px; line-height: 32px; font-weight: 700; }
+.ax-gpk h2:focus { outline: none; }
+.ax-gpk-q { font-size: 12px; line-height: 16px; color: #515154; }
+.ax-gpk-q.warn { color: var(--aisin); font-weight: 500; }
+.ax-gpk h4 { margin: 24px 0 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: #515154; }
+.ax-gpk .ax-m { padding: 4px 0; border-radius: 8px; }
+.ax-gpk .ax-gc-m > li::before { left: 0; }
+.ax-gpk-go { justify-self: start; margin-top: 24px; min-height: 32px; text-decoration: none; }

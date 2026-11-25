@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Your place is still waiting{{{name_comma}}}.
+
+We are holding a place for you in {{{track}}}, {{{cohort}}} until {{{reply_by}}}.
+
+Confirm my place:
+{{{action_url}}}
+
+After that it goes to the next person on the list. Cannot take it? Say so on the same page.
+
+--
+You’re getting this because you are on the waitlist for {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

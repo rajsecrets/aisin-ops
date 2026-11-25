@@ -1,0 +1,22 @@
+---
+/*
+ * The new Admin (v3), Groups, in the Apple look (owner approved 18 Nov 2026, mockups/admin-desk/apple-groups).
+ * Admin v2's "Times and groups": the same data, callables and rules (admin-v2/groups.api.js, groups.mock.js,
+ * groups.model.js); the drawing is admin-v3/groups.view.js, the taps admin-v3/groups.client.js, styles groups.css.
+ */
+import './parts/parts.css';
+import './groups.css';
+import './sessions.kit.css'; // the toast with Undo, and the confirm sheet
+import './nextstep.css'; // the Next line and the crimson Publish groups button
+---
+<div id="groups-v3" class="ax-gp-root">
+  <div class="ax-gp" aria-busy="true"><h1 class="vh">Groups</h1><p class="ax-group ax-empty">Loading the groups</p></div>
+  <noscript><p class="ax-empty">Groups needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from './groups.client.js';
+  boot({ esc });
+</script>

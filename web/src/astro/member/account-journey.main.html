@@ -1,0 +1,38 @@
+
+  <script>(() => {  const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state', 'step', 'demo', 'as', 'owner', 'gate', 'empty', 'cert'].forEach(k => q.delete(k)); const s = q.get('state'), h = document.documentElement, mock = q.get('mock') === '1'; h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.state = !mock ? (window.__accState || (() => { try { const tab = sessionStorage.getItem('aisin:account:tab'); if (!tab || !localStorage.getItem('aisi:user')) return ''; const o = JSON.parse(localStorage.getItem('aisin:account:v1') || 'null'); if (!o || o.uid !== tab || Date.now() - o.at > 12096e5) return ''; const a = o.data && o.data.application; return { received: 'received', review: 'review', shortlisted: 'review', interview: 'interview', accepted: 'accepted', waitlist: 'waitlist', rejected: 'rejected' }[a && a.status !== 'withdrawn' ? a.status : ''] || 'none'; } catch (e) { return ''; } })() || 'loading') : ['received', 'review', 'interview', 'accepted', 'waitlist', 'rejected', 'none'].includes(s) ? s : 'review'; if (mock && q.get('cert') === '1') h.dataset.cert = '1'; })();</script>
+  <div class="acc"><div class="wrap g12">
+    <aside class="acc-side" aria-label="Your account">
+      <div class="who"><span class="av" aria-hidden="true"></span><span><b>Priya Sharma</b><small><span class="role-a">Applicant</span><span class="role-m">Member</span></small></span></div>
+      <nav aria-label="Account pages"><span class="pill" data-i="2" aria-hidden="true"></span><ul class="toc"><li><a data-acc href="/account">Today</a></li><li><a data-acc href="/account/application">Application</a></li><li><a data-acc href="/account/journey" aria-current="page">Journey</a></li><li><a data-acc href="/account/settings">Account</a></li></ul></nav>
+    </aside>
+    <div class="acc-main">
+      <nav class="seg" id="acc-pages" aria-label="Account pages"><span class="pill" data-i="2" aria-hidden="true"></span><ul><li><a data-acc href="/account">Today</a></li><li><a data-acc href="/account/application">Application</a></li><li><a data-acc href="/account/journey" aria-current="page">Journey</a></li><li><a data-acc href="/account/settings">Account</a></li></ul></nav>
+      <div class="acc-skel" aria-hidden="true"><i class="sk sk-s"></i><i class="sk sk-h"></i><i class="sk sk-card"></i><i class="sk sk-t"></i><i class="sk sk-row"></i><i class="sk sk-row"></i></div>
+      <section class="acc-sec" id="journey" aria-labelledby="j-h">
+        <h1 id="j-h">Your journey</h1>
+        <div class="st" data-on="received review interview waitlist rejected none">
+          <article class="card" aria-labelledby="j-pre">
+            <p class="k">Course progress</p>
+            <h2 class="ct" id="j-pre">Starts when you join a cohort</h2>
+            <p class="ln">Once you have a place, your six weeks and your certificate show here.</p>
+            <div class="next-act"><span class="st" data-on="none"><a class="btn btn-secondary btn-sm" href="/apply">Apply now<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></span><span class="st" data-on="received review interview waitlist rejected"><a class="btn btn-secondary btn-sm" href="/account/application">See your application<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></span></div>
+          </article>
+        </div>
+        <div class="st" data-on="accepted">
+          <article class="card" aria-labelledby="wk-t">
+            <p class="k" id="wk-k">Technical AI Safety</p>
+            <h2 class="ct" id="wk-t">Starts Monday 9 November</h2>
+            <p class="ln" id="wk-l">6 weeks, with a live class and a lab every week.</p>
+            <div class="wmeter" id="wk-m" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+          <h2 class="sub-h">Week by week</h2>
+          <ol class="group steps" id="weeks" aria-label="Week by week"><li class="row"><span class="mk"></span><span class="tx"><b>Week 1: The technical challenge with AI</b><small>Making AI go well</small></span><span></span></li><li class="row"><span class="mk"></span><span class="tx"><b>Week 2: Training safer models</b><small>Reinforcement learning and RLHF</small></span><span></span></li><li class="row"><span class="mk"></span><span class="tx"><b>Week 3: Detecting danger</b><small>Evals, red teaming and safeguards</small></span><span></span></li><li class="row"><span class="mk"></span><span class="tx"><b>Week 4: Understanding AI</b><small>Mechanistic interpretability</small></span><span></span></li><li class="row"><span class="mk"></span><span class="tx"><b>Week 5: Minimising harm</b><small>Robustness, alignment and jailbreaks</small></span><span></span></li><li class="row"><span class="mk"></span><span class="tx"><b>Week 6: Start contributing</b><small>Open research problems and safety career pathways</small></span><span></span></li></ol>
+          <h2 class="sub-h">Your certificate</h2>
+          <a class="group hubrow" id="cert-yes" hidden><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.3" r="6.2"/><circle cx="12" cy="9.3" r="2.6"/><path d="M8.6 14.5L7.3 21.3l4.7-2.4 4.7 2.4-1.3-6.8"/></svg></span><span class="tx"><b>Certificate of completion</b><small>View, download and share it</small></span><span class="ch"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a>
+          <div class="group hubrow" id="cert-no"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.3" r="6.2"/><circle cx="12" cy="9.3" r="2.6"/><path d="M8.6 14.5L7.3 21.3l4.7-2.4 4.7 2.4-1.3-6.8"/></svg></span><span class="tx"><b>Certificate of completion</b><small>Issued when you finish the six weeks.</small></span><span class="ch"></span></div>
+        </div>
+      </section>
+    </div>
+  </div></div>
+  
+

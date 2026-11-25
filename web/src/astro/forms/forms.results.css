@@ -1,0 +1,36 @@
+/* AISIN Forms, the results (F7): one 720 column. One big number first (24), one quiet line, then one grouped list per question:
+   the bars are rows (a grey fill behind the name and the percent, the top option's fill darker and its words in ink).
+   Shared parts: forms.css. */
+.fx .fx-rhead { display: grid; gap: 0; margin-bottom: 4px; padding: 0 12px; }
+.fx .fx-bignum { font: 700 24px/32px var(--f); letter-spacing: -.01em; }
+.fx .fx-biglbl { color: var(--fx-ink); font: 400 14px/20px var(--f); }
+.fx .fx-stateline { margin-top: 4px; }
+.fx .fx-rhead .fx-q + .fx-q { margin-top: 4px; }
+.fx .fx-rhead .fx-err { margin: 8px 0 0; }
+.fx .fx-rqh { padding-top: 12px; padding-bottom: 12px; }
+.fx .fx-rqh h2 { font: 500 14px/20px var(--f); }
+.fx .fx-row[hidden] { display: none; }
+.fx .fx-barrow { isolation: isolate; }
+.fx .fx-fill { position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: var(--w, 0%); background: var(--fx-fill); }
+.fx .fx-barrow.is-top .fx-fill { background: #DADADF; }
+.fx .fx-barrow.is-top .fx-rt { font-weight: 500; }
+.fx .fx-barrow .fx-end b { font-weight: 500; color: var(--fx-ink); }
+.fx .fx-showall { color: var(--fx-grey); }
+.fx .fx-emptyh { font: 700 24px/32px var(--f); letter-spacing: -.01em; }
+
+/* the Responses grid (mockups/m10-forms): wider than a list, dense rows from the kit's table, a view switch above it */
+.fx .fx-colwide { max-width: 1120px; }
+.fx .fx-vbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
+.fx .fx-gridbox { border-radius: 12px; overflow: auto; background: var(--fx-card); box-shadow: 0 0 0 1px var(--fx-hair); }
+.fx .fx-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.fx .fx-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx .fx-later { padding: 12px; }
+/* the side peek of one answer (the kit's floating panel; its inside is ours) */
+.fx-peek { display: grid; gap: 20px; padding: 4px 24px 32px; font: 400 14px/20px var(--f, "Satoshi", sans-serif); color: #1D1D1F; }
+.fx-peek .fx-phead { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; box-shadow: inset 0 -1px 0 rgba(60, 60, 67, .12); }
+.fx-peek .fx-pname { font: 700 24px/32px var(--f, "Satoshi", sans-serif); }
+.fx-peek .fx-q { color: #515154; font-size: 12px; line-height: 16px; }
+.fx-peek .fx-pq { display: grid; gap: 8px; }
+.fx-peek .fx-pql { font-size: 12px; line-height: 16px; font-weight: 500; color: #515154; }
+.fx-peek .fx-pqa { display: flex; flex-wrap: wrap; gap: 4px; }
+.fx-peek .fx-ans { font-size: 16px; line-height: 24px; }

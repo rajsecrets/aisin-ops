@@ -1,0 +1,106 @@
+---
+/*
+ * The new Admin (v3), Settings, "Seen as it arrives" (owner approved 25 Nov 2026, mockups/m24-settings v1 plus
+ * variation 3's history; docs/build/ADMIN-V3-DESIGN-FIX-PLAN.md row M24). Same data, saves and review states as admin
+ * v2 Settings (admin-v2/settings.client.js); the drawing is admin-v3/settings.view.js and settings.stage.js, the tiles,
+ * the live preview and What changed run in settings.tiles.client.js, styles in ./settings.css.
+ * In the Cohorts tile: the Applications switch for the chosen cohort (applications.switch.client.js, mountForShell),
+ * made once and moved back into the view's slot after every draw of the page.
+ */
+import './settings.css';
+import '../ui/colour.css';
+import './applications.css';
+import './parts/parts.css';
+---
+<section id="settings-v2" class="ax-st-root" data-auth="/firebase/firebase-auth.js" data-region="asia-south1">
+  <div class="ax-inner ax-st" aria-busy="true"><h1 class="vh">Settings</h1><p class="ax-st-lead">Loading the settings</p></div>
+  <noscript><p class="ax-empty">Settings need JavaScript.</p></noscript>
+</section>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from '../admin-v2/settings.client.js';
+  import { allowed, reviewOf, waitShell } from '../admin-v2/inbox.kit.js';
+  import { gateHtml, needPower, wrapTab } from './plain.js';
+  import * as views from './settings.view.js';
+  import { mountForShell } from './applications.switch.client.js';
+  import { mountPrefs } from './settings.prefs.client.js';
+  import { showToast } from './parts/toast.js';
+  import { bindLinkMenu } from '../ui/ctx.js';
+  import { mountCohorts } from './settings.cohorts.client.js';
+  import cohortMock from '../admin-v2/cohort-setup.mock.json';
+  import { mountTiles, memoryStore } from './settings.tiles.client.js';
+  import { SAMPLE, sampleHistory } from './settings.tiles.mock.js';
+  import staffMock from './team.mock.js';
+
+  // Settings opens for the people the sidebar's Settings row opens for: Settings, Emails, Automations or Invite
+  // operators. Anyone else gets one plain line and the page is never built (admin-v2/shell.js PAGES: settings).
+  const POWERS = ['settings', 'automations', 'emails', 'inviteOperators'];
+
+  // the Applications switch for the cohort chosen in the sidebar: made again whenever the cohort changes (the frame's
+  // v2:cohort), and kept in the view's slot after each draw of the page
+  const root = document.getElementById('settings-v2');
+  // right click a row that goes to another page (owner rule 9): Open, a new tab, Copy link
+  if (root) bindLinkMenu(root, '[data-ctx="row"]');
+  const R = reviewOf(location.search, location.hostname);
+  let host = null;
+  let fallback = null;
+  const place = () => {
+    const slot = root?.querySelector(`#${views.APPS_SLOT}`);
+    if (!slot) return;
+    if (!fallback && !slot.contains(host)) fallback = slot.innerHTML; // the link to Applications, for no cohort
+    if (host && !slot.contains(host)) slot.replaceChildren(host);
+    if (!host && fallback != null && slot.firstElementChild?.classList.contains('ap-switch')) slot.innerHTML = fallback;
+  };
+  const mount = (shell) => {
+    const next = document.createElement('div');
+    next.className = 'ap-switch ax-st-apps';
+    host = mountForShell(next, shell, { esc, mock: R.mock }) ? next : null;
+    place();
+  };
+  // Tab stays inside an open sheet (they say aria-modal, so the page behind must not take focus). The sheet is the
+  // visible .st-panel; the first and last control wrap round. The page behind is inert already (.st-main).
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !root) return;
+    const panel = root.querySelector('.st-panel:not([hidden])');
+    if (!panel) return;
+    const items = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.getClientRects().length);
+    const to = wrapTab(items, document.activeElement, e.shiftKey);
+    if (!to) return;
+    e.preventDefault();
+    to.focus();
+  });
+
+  waitShell().then((shell) => {
+    if (!allowed(window.aisinShell || shell, POWERS)) {
+      if (root) root.innerHTML = gateHtml('Settings', needPower('Settings'));
+      return;
+    }
+    // one storage for the tiles and the sheets: memory in the sample, this browser's on the site
+    const store = R.mock ? memoryStore() : globalThis.localStorage;
+    // the sample: replies go to the sample mailbox's reply-to, as its mail sender says (sample only)
+    if (R.mock) store.setItem('aisin.v3.formSending', JSON.stringify({ replyTo: 'hello@example.org' }));
+    const toast = (t, undo) => showToast(t, undo ? { undo } : {});
+    const sh = window.aisinShell || shell;
+    // the Team tile: the sample's team, or (an admin on the site) the team as firebase-team.js lists it
+    const loadTeam = R.mock
+      ? async () => [...staffMock.members.map((m) => ({ uid: m.uid, name: m.name, email: m.email, role: m.role, you: m.uid === staffMock.who.uid })), ...staffMock.invites.map((i) => ({ uid: '', name: i.name, email: i.email, role: i.role, invited: true }))]
+      : sh?.me?.role === 'admin'
+        ? async () => {
+            const T = await import('/firebase/firebase-team.js');
+            const { members = [], invites = [] } = await T.listTeam();
+            return [...members.map((m) => ({ uid: m.uid, name: m.name || '', email: m.email || '', role: m.role, photo: m.photo || '', you: m.uid === sh.me.uid })), ...invites.map((i) => ({ uid: '', name: i.name || '', email: i.email, role: i.role, invited: true }))];
+          }
+        : null;
+    const tiles = mountTiles(root, { mock: R.mock, store, toast, sample: R.mock ? SAMPLE : null, log: R.mock ? sampleHistory() : [], loadTeam });
+    boot({ esc, views: tiles.wrap(views) });
+    const q = new URLSearchParams(location.search);
+    mountCohorts(root, { esc, mock: R.mock ? cohortMock : null, as: q.get('as') === 'operator' ? 'operator' : 'admin', fail: q.get('fail') === '1', toast: (t) => showToast(t), eager: true, onLoad: (list) => tiles.cohorts(list) });
+    mountPrefs(root, { esc, mock: R.mock, store, group: false, onChange: () => tiles.refresh(), toast });
+    mount(window.aisinShell || shell);
+    if (root) new MutationObserver(place).observe(root, { childList: true, subtree: true });
+    document.addEventListener('v2:cohort', (e) => mount(window.aisinShell || e.detail));
+  });
+</script>

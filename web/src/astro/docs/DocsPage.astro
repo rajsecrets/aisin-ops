@@ -1,0 +1,39 @@
+---
+/*
+ * AISIN Docs pages (web/src/astro/pages/docs.astro, docs/doc.astro, docs/open.astro). Approved design:
+ * mockups/aisin-suite/v3/docs. Data: docs/build/DOCS-DATA.md and the AISIN DOCS rules. Review states with ?mock=1
+ * (docs.mock.js). No site header: Docs draws its own top line (the A style, paper under glass).
+ *   view: 'list' | 'doc' | 'join'
+ */
+import Bare from '../layouts/Bare.astro';
+import '../ui/parts.css';
+import './docs.css';
+import './docs.list.css';
+import './docs.doc.css';
+import './docs.panel.css';
+import './docs.sheet.css';
+
+interface Props {
+  view: 'list' | 'doc' | 'join';
+}
+const { view } = Astro.props;
+const titles = { list: 'Docs · AI Safety India', doc: 'Doc · AI Safety India', join: 'Opening a shared doc · AI Safety India' };
+const page = { list: 'docs.html', doc: 'docs/doc.html', join: 'docs/join.html' }[view];
+---
+<Bare title={titles[view]} description="Your cohort's session docs: the reading, the prompt and everyone's notes, written together." page={page} robots="noindex, nofollow" base={view === 'list' ? '' : '../'}>
+  <meta slot="head" name="referrer" content="no-referrer">
+  <div class="dx" id="dx-root" data-view={view}>
+    {view === 'list' && <main class="wrap" id="dx-list"></main>}
+    {view !== 'list' && <header class="topbar"></header>}
+    {view !== 'list' && <div class="banners" role="region" aria-label="Notices"></div>}
+    {view !== 'list' && <main class="lay"></main>}
+  </div>
+  <script>
+    import { startDoc, startList, startJoin } from './docs.client.js';
+    const root = document.getElementById('dx-root');
+    const v = root?.dataset.view;
+    if (v === 'list') startList(root);
+    else if (v === 'doc') startDoc(root);
+    else if (v === 'join') startJoin(root);
+  </script>
+</Bare>

@@ -1,0 +1,21 @@
+---
+/*
+ * The new Admin (v3), Decisions: M8 variation C, Large title (owner, 24 Nov 2026; mockups/m8-variations view C). The
+ * applications are admin v2's data (watchApplications, watchReviews, moveSteps); the letters are the same callables as
+ * before (decisionsOverview, previewDecisionBatch, sendDecisionBatch, undoDecisionBatch). The drawing is
+ * admin-v3/decisions.view.js over the shared parts (parts/), the taps admin-v3/decisions.client.js.
+ */
+import './applications.css';
+import './parts/parts.css';
+import './decisions.css';
+---
+<div id="decisions" class="dc-root">
+  <div class="ap-state" aria-busy="true"><p>Loading the decisions</p></div>
+  <noscript><p class="ap-state">Decisions needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { boot } from './decisions.client.js';
+  boot();
+</script>

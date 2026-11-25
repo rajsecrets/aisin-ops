@@ -1,0 +1,19 @@
+AI Safety India
+
+Thank you for applying, {{{first_name}}}.
+
+We can’t offer you a place in {{{track}}}, {{{cohort}}}. We had more strong applications than places, and this was a hard call.
+
+There are other ways in. Career advising is a one-to-one call about your next step in AI safety.
+
+Book career advising:
+{{{action_url}}}
+
+Reading groups and talks are open to everyone. See upcoming events:
+https://aisafetyindia.org/events
+
+You’re welcome to apply for a future cohort.
+
+--
+You’re getting this because you applied for {{{track}}}.
+Questions? Write to contact@aisafetyindia.org.

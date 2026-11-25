@@ -1,0 +1,96 @@
+
+  /* ---------- our own forms (#8): one card recipe for all four (the Apply pattern) ---------- */
+  .fm-sec .g12 { align-items: start; }
+  .fm { grid-column: 1 / 9; background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-card); padding: 48px; min-width: 0; }
+  .fm-side { grid-column: 9 / 13; position: sticky; top: 104px; display: grid; gap: 16px; justify-items: start; }
+  .fm-side h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.3; }
+  .fm-side p { margin: 0; color: var(--ink-2); font-size: var(--t-small); max-width: 22em; text-wrap: pretty; }
+  .fm .meter { display: flex; align-items: center; gap: 12px; margin: 0 0 32px; font-size: var(--t-meta); font-weight: 600; color: var(--ink-3); }
+  .fm .meter[hidden] { display: none; }
+  .fm .meter ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+  .fm .meter li { width: 24px; height: 4px; border-radius: 4px; background: var(--line); }
+  .fm .meter li.on { background: var(--ink); }
+  .fm .saved { margin-left: auto; min-width: 72px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-weight: 500; color: var(--ink-3); opacity: 0; transition: opacity .2s; }
+  .fm .saved.on { opacity: 1; }
+  .fm .meter.one { justify-content: flex-end; margin-bottom: 8px; min-height: 18px; }
+  .fm .saved svg { width: 14px; height: 14px; }
+  .fm .st-t { margin: 0; font-family: var(--serif-display); font-weight: 400; font-size: 2.125rem; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; outline: none; }
+  .fm .sub { margin: 12px 0 0; color: var(--ink-2); text-wrap: pretty; }
+  .fm .form { margin-top: 32px; }
+  .fm .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .fm .field { align-content: start; }
+  .fm .field .hint { margin-top: 0; }
+  .fm .field:has(.wc) { grid-template-columns: 1fr auto; }
+  .fm .field:has(.wc) > :not(.hint):not(.wc) { grid-column: 1 / -1; }
+  .fm .field:has(.wc) > .hint { grid-column: 1; }
+  .fm .field:has(.wc) > .wc { grid-column: 2; align-self: start; }
+  .fm .field:has(.wc) > .error { grid-column: 1 / -1; }
+  .fm .opt-l { font-weight: 400; color: var(--ink-3); }
+  .grp { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+  .grp legend { padding: 0; margin-bottom: 8px; font-size: var(--t-small); font-weight: 600; color: var(--ink); }
+  .grp .error { display: flex; gap: 8px; align-items: center; font-size: var(--t-meta); font-weight: 500; color: var(--error); }
+  .tiles { display: grid; gap: 8px; }
+  .tiles.c2, .tiles.c4 { grid-template-columns: 1fr 1fr; }
+  .tiles.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .opt { position: relative; display: grid; grid-template-columns: 1fr 24px; align-items: start; gap: 8px; cursor: pointer; transition: background-color .15s; }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.125rem; line-height: 1.3; }
+  .opt small { display: block; margin-top: 2px; font-size: var(--t-small); color: var(--ink-3); text-wrap: pretty; }
+  .opt .tick { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--field-border); display: grid; place-items: center; color: transparent; transition: background-color .15s, border-color .15s; }
+  .opt .tick svg { width: 14px; height: 14px; }
+  .opt:has(input[type=checkbox]) .tick { border-radius: 7px; }
+  .opt:has(input:checked) .tick { background: var(--red); border-color: var(--red); color: var(--card); }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .tiles .opt { min-height: 80px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+  .tiles .opt:hover { border-color: var(--ink-3); }
+  .tiles .opt:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .opts { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card); }
+  .opts .opt { align-items: center; min-height: 64px; padding: 12px 20px; border-top: 1px solid var(--line); }
+  .opts .opt:first-child { border-top: 0; }
+  .opts .opt:hover { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+  .opts .opt:has(input:focus-visible) { outline-offset: -2px; }
+  .grp.invalid .tiles .opt, .grp.invalid .opts { border-color: var(--error); }
+  .wc { justify-self: end; font-size: var(--t-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .wc.over { color: var(--error); }
+  .fm .textarea { min-height: 144px; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .fm .error, .grp .error { margin: 0; }
+  .fm .field .check { font-weight: 400; color: var(--ink-2); }
+  .fm .field .check a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  /* the privacy notice above Send (v2.7, CHANGES.md F6): in place of the required consent tick */
+  .fm .fm-notice { margin: 0; font-size: var(--t-small); line-height: 1.5; color: var(--ink-2); }
+  .fm .fm-notice a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  .a-alert { margin: 24px 0 -8px; padding: 16px 20px; border-radius: 12px; background: var(--error-bg); color: var(--error); font-size: var(--t-small); font-weight: 500; outline: none; }
+  .a-alert b { display: block; font-weight: 700; }
+  .a-alert ul { margin: 8px 0 0; padding-left: 20px; }
+  .a-alert a { color: var(--error); text-underline-offset: 3px; }
+  .a-alert p { margin: 4px 0 0; font-weight: 400; }
+  .fm-actions { display: flex; align-items: center; gap: 16px; margin-top: 32px; }
+  .fm-actions .btn { min-height: 52px; padding-inline: 28px; }
+  /* sent: the closing band asks for the form again, so it steps aside; the standard gap before the footer comes back (v2) */
+  .fm-sent .p-end { display: none; }
+  body.fm-sent main:has(> .p-end) + .footer { margin-top: var(--gap); }
+  .done-mark { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--success-bg); color: var(--success); margin-bottom: 24px; }
+  .done-mark svg { width: 24px; height: 24px; }
+  .ap-next { list-style: none; margin: 32px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .ap-next li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .ap-next b { font-family: var(--serif-display); font-weight: 400; font-size: 1.5rem; line-height: 1.3; color: var(--ink-3); }
+  .ap-next strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.4; }
+  .ap-next span span { color: var(--ink-2); font-size: var(--t-small); }
+  .ref { margin: 16px 0 0; font-size: var(--t-meta); color: var(--ink-3); }
+  .fm [data-step][hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .fm [data-step]:not([hidden]) { animation: fm-in .25s var(--ease); } }
+  @keyframes fm-in { from { opacity: 0; transform: translateY(8px); } }
+  .fm-only { padding-top: 96px; }
+  @media (max-width: 960px) {
+    .fm, .fm-side { grid-column: 1 / -1; }
+    .fm-side { position: static; }
+    .fm { border: 0; box-shadow: none; background: transparent; padding: 0; border-radius: 0; }
+    .fm .st-t { font-size: 1.75rem; }
+    .fm .two, .tiles.c2, .tiles.c3, .tiles.c4 { grid-template-columns: 1fr; }
+    .tiles .opt { min-height: 64px; padding: 12px 16px; align-items: center; }
+    .fm-actions { position: sticky; bottom: 0; z-index: 66; margin: 32px -20px 0; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--paper); box-shadow: 0 -1px 0 var(--line); flex-wrap: wrap; }  /* 66: above the tab bar (65), so a stuck Send bar is never covered by it */
+    .fm-actions .btn-primary { flex: 1 1 auto; justify-content: center; }
+    .fm-only { padding-top: 48px; }
+    html { scroll-padding-bottom: 120px; }
+  }

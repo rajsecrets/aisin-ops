@@ -1,0 +1,13 @@
+---
+// Meet: /meet/book?page=<name>, a booking page (advising, office hours) as a guest sees it (web/src/astro/meet/guest.client.js).
+// A guest page: no Admin file, no account. The confirmation is signed by the voice setting (Maithili by default).
+import AdminApple from '../../layouts/AdminApple.astro';
+---
+<AdminApple title="Book a time · AI Safety India" page="meet/book.html" active="calendar" heading="Book a time" base="../" who="guest" suite="forms" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+<div id="mt-root"><noscript><p>Booking needs JavaScript.</p></noscript></div>
+<script>
+  import { bootBook } from '../../meet/guest.client.js';
+  bootBook(document.getElementById('mt-root'));
+</script>
+</AdminApple>

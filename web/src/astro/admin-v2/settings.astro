@@ -1,0 +1,23 @@
+---
+/*
+ * Admin Settings (admin v2, task G18, calm pass: one row per area, each form one tap away): the organisation (home zone, the team's addresses for test mode), the
+ * connectors with their status and the owner steps (slide 69), and links to Team (T10) and the cohort settings (T09).
+ *
+ * Used inside the admin v2 shell (src/astro/layouts/AdminV2.astro, T05) from a page the coordinator adds
+ * (INTEGRATION-G18.md), for example src/astro/pages/admin-v2/settings.astro:
+ *   <AdminV2 title="Settings · AI Safety India Admin" page="admin-v2/settings.html" active="settings" base="../"><Settings /></AdminV2>
+ *
+ * WIREFRAME: settings.view.js (header comment). Data, saves and review states: settings.client.js.
+ */
+import './calm.css';
+import './settings.css';
+---
+<section id="settings-v2" class="st-root" data-auth="/firebase/firebase-auth.js" data-region="asia-south1">
+  <div class="cm-pg st-pg"><section class="st-view"><h1>Settings</h1><p class="cm-lead">Loading the settings</p></section></div>
+  <noscript><p class="cm-empty">Settings need JavaScript.</p></noscript>
+</section>
+<script>
+  import { esc } from '../../static/esc.js';
+  import { boot } from './settings.client.js';
+  boot({ esc });
+</script>

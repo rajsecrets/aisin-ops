@@ -1,0 +1,17 @@
+---
+/*
+ * The new Admin (v3), the Setup assistant (owner approved mockups/m17-setup round 2 on 24 Nov 2026). It opens by itself
+ * the first time an owner lands on Today (layouts/AdminApple.astro, settings.setup.js isFirstRun) and from Settings,
+ * Setup assistant at any time. The page file (pages/admin-v3/setup.astro) holds the root element; this part loads the
+ * styles and the code: ./setup.view.js draws, ./setup.client.js listens and saves through the Settings code.
+ */
+import '../ui/parts.css';
+import '../ui/colour.css';
+import './setup.css';
+---
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { boot } from './setup.client.js';
+  boot();
+</script>

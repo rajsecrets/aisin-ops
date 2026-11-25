@@ -1,0 +1,26 @@
+---
+// AISIN Docs: one doc (/docs/doc?id=<docId>; /docs/<docId> once Hosting rewrites it here). Inside the Admin frame
+// (docs/build/ADMIN-V3-DOCS-STEP8-PLAN.md): the team has the sidebar, everyone else one column and a back control.
+// The page frame for the later steps: article#dx-doc inside .dd-lay, then aside#dx-side (the right edge); the editor
+// and format bar sheet (step 9) and the panel sheet (step 10) are imported here after docs.doc.css.
+import AdminApple from '../../layouts/AdminApple.astro';
+import '../../docs/docs.css';
+import '../../docs/docs.doc.css';
+import '../../docs/docs.editor.css';
+import '../../docs/docs.panel.css';
+import '../../docs/docs.sheet.css';
+import '../../docs/docs.m6.css';
+import '../../docs/docs.desk.css';
+import '../../ui/parts.css';
+---
+<AdminApple title="Doc · AI Safety India" page="docs/doc.html" active="apps" heading="Docs" base="../" who="either" suite="docs" back="/docs" teamBack="/docs" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+  <div class="dx dd-page" id="dx-root" data-view="doc">
+    <div class="dd-banners" role="region" aria-label="Notices"></div>
+    <div class="dd-lay"></div>
+  </div>
+  <script>
+    import { startDoc } from '../../docs/docs.doc.client.js';
+    startDoc(document.getElementById('dx-root'));
+  </script>
+</AdminApple>

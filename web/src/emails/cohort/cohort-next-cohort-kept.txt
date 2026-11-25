@@ -1,0 +1,18 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Your place is kept{{{name_comma}}}.
+
+You have a place in {{{track}}}, {{{next_cohort}}}, without applying again. We will write before it starts.
+
+We have taken you out of your group in {{{cohort}}} from your next session, and Google will send the calendar cancellations.
+
+{{#if next_url}}
+See my place:
+{{{next_url}}}
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

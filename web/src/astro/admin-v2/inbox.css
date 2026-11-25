@@ -1,0 +1,56 @@
+/* Inbox (2.12): one list of every message, Apple Mail style (inbox.view.js WIREFRAME). brand.css tokens only; the
+   calm pieces are calm.css and inbox.kit.css. Three type sizes: 40 / 15 / 13 (phone 32 / 17 / 14). Crimson only for
+   what you can press (the swipe's Done button is one). The pane beside the list opens at 900 px of content width
+   (inbox.client.js sets .is-split). */
+
+/* ---------- the filter: All, then each form, scrolling sideways ---------- */
+.ib-fbar { margin-top: 12px; }
+.ib-filter { scroll-snap-type: x proximity; }
+.ib-filter button { position: relative; min-width: 48px; scroll-snap-align: start; white-space: nowrap; }
+.ib-n { margin-left: 4px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ib-fnote { margin: 16px 4px 0; }
+
+/* ---------- a row: the person and the time / the form and one line of the message ---------- */
+.ib-li { position: relative; }
+.ib-row { padding-left: 24px; background-color: var(--cm-raised); z-index: 1; touch-action: pan-y; transition: transform .2s ease; }
+:is(a, button, label).cm-row.ib-row:hover { background: linear-gradient(var(--cm-fill), var(--cm-fill)), var(--cm-raised); }
+.ib-row[aria-current="true"] { background: linear-gradient(var(--cm-fill-2), var(--cm-fill-2)), var(--cm-raised); }
+.ib-row .cm-rb { padding-top: 10px; padding-bottom: 10px; }
+.ib-l1 { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ib-l1 .cm-tt { flex: 1; min-width: 0; }
+.ib-li.is-new .cm-tt { font-weight: 700; }
+.ib-dot { position: absolute; left: 9px; top: 21px; width: 8px; height: 8px; border-radius: 50%; background: var(--info); }
+.ib-t, .ib-st { flex: none; font-size: 13px; line-height: 18px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ib-l2 { margin-top: 2px; }
+.ib-form { display: inline-block; padding: 0 6px; margin-right: 2px; border-radius: 6px; background: var(--cm-fill); color: var(--ink-2); font-weight: 500; }
+
+/* swipe left on a touch screen: Done (or Reopen) waits under the row */
+.ib-swipe { position: absolute; inset: 0; display: flex; justify-content: flex-end; }
+.ib-li:not(.is-swiping):not(.is-open) .ib-swipe { visibility: hidden; }
+.ib-li.is-swiping .ib-row { transition: none; }
+.ib-sw { width: 96px; border: 0; background: var(--red); color: #fff; font: 500 15px/1 var(--sans); cursor: pointer; }
+.ib-sw:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+
+/* ---------- the message: the reply row of buttons under the title ---------- */
+.ib-bar { gap: 4px; }
+.ib-acts { margin-top: 16px; }
+.ib-acts > .cm-btn { min-width: 132px; }
+
+/* ---------- a wide screen: the list on the left, the message beside it ---------- */
+.ib-split.is-split { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); gap: 24px; align-items: start; max-width: 1240px; margin: 0 auto; }
+.ib-split.is-split .ib-pg { max-width: none; margin: 8px 0 48px; }
+.ib-split:not(.is-split) > .ib-pane { display: none; }
+.ib-pane { position: sticky; top: 8px; margin: 8px 0 24px; max-height: calc(100dvh - 40px); overflow-y: auto; padding: 6px 24px 24px; border-radius: 20px;
+  background: var(--card); color: var(--ink); font-size: 15px; line-height: 1.4; box-shadow: 0 0 0 .5px var(--line); }
+:root[data-theme="dark"] .ib-pane { background: color-mix(in srgb, var(--card) 93%, var(--ink)); }
+.ib-pane .cm-sheet-bar { position: sticky; top: 0; z-index: 2; }
+.ib-none { margin: 30vh 0; text-align: center; color: var(--ink-2); }
+
+@container v2 (max-width: 760px) {
+  .ib-t, .ib-st { font-size: 14px; line-height: 19px; }
+  .ib-dot { top: 23px; }
+}
+/* a sheet is outside the container: the phone's small size for the question labels too (law 5) */
+@media (max-width: 760px) { .kit-sheet .kit-ql { font-size: 14px; line-height: 19px; } }
+@media (prefers-reduced-motion: reduce) { .ib-row { transition: none; } }
+@media (forced-colors: active) { .ib-dot { forced-color-adjust: none; } .ib-row[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; } }

@@ -1,0 +1,22 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{groups_line}}}{{{name_comma}}}.
+
+Here is who you lead and when. Each member got their own email with the time in their zone.
+
+{{#each groups}}- {{{name}}}: {{{when}}}{{#if who}}, {{{who}}}{{/if}}
+  Open the group: {{{url}}}
+{{/each}}
+
+Google will send the calendar invites with the Meet link. Accept them so every session shows in your calendar.
+
+Open my groups:
+{{{action_url}}}
+
+Each session has its own doc, ready before the call. Before every session you will get a short email with the doc and the check-in link.
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

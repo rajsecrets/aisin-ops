@@ -1,0 +1,23 @@
+---
+// 2.11 cohort system: /account/course (task T27), the participant dashboard in the account layout. The same head,
+// header and share card as the other account pages (views/MemberPage.astro), with the component as the page.
+import InfoLayout from '../../layouts/InfoLayout.astro';
+import { auth } from '../../lib/css';
+import { share } from '../../lib/page';
+import { APP, shareBlock } from '../../lib/share';
+import Participant from '../../member/cohort-participant.astro';
+import { accountCss, MOCK_NAME } from '../../member/data';
+
+const title = 'Your course · AI Safety India';
+const description = 'Your AI Safety India course: the next session, your certificate, every week, your group and the changes you can make.';
+// 2.12 (load speed): the Firebase glue, the SDK and the shared cache this page imports one after another, asked for from
+// the head so they load at once (the same list views/MemberPage.astro gives the other cohort pages). The SDK version is
+// firebase/firebase-auth.js SDK (test/load-speed.test.mjs keeps them equal).
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
+const preload = ['/firebase/firebase-auth.js', '/firebase/firebase-config.js', '/cohort/cache.js', '/cohort/avatar.js']
+  .concat(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`))
+  .map((h) => `\n<link rel="modulepreload" href="${h}">`)
+  .join('');
+const card = `${shareBlock({ ...share('account', title), url: `${APP}/account/course` }, { title, description })}\n<meta name="robots" content="noindex, nofollow">${preload}`;
+---
+<InfoLayout page="account/course.html" base="../" account={MOCK_NAME} site title={title} description={description} share={card} style={auth + accountCss}><Participant /></InfoLayout>

@@ -1,0 +1,21 @@
+---
+/*
+ * People gallery (Community), member side: 4 Photo cards, the profile panel, consent at cohort start and end, open
+ * views and the protections (approved 24 Nov 2026, mockups/m18-people; rules: docs/build/PEOPLE-PROTECTION-RULES.md).
+ *
+ *   people-gallery.model.js    who may see whom, filters, the daily cap, the watermark, the automation signals (pure)
+ *   people-gallery.view.js     the markup, from the kit's parts (pure)
+ *   people-gallery.data.js     the live reads and the viewer's own writes (opted in profiles only)
+ *   people-gallery.client.js   the browser side, live or the ?mock=1 sample
+ *   people-gallery.mock.js     the fictional sample
+ *   people-gallery.css         the styles, kit tokens only
+ */
+import '../ui/parts.css';
+import './people-gallery.css';
+---
+<div class="pg" id="pg-root" data-nosnippet><p class="pg-msg" role="status">Loading Community</p></div>
+<noscript><p class="pg-msg">Community needs JavaScript.</p></noscript>
+<script>
+  import { start } from './people-gallery.client.js';
+  start(document.getElementById('pg-root'));
+</script>

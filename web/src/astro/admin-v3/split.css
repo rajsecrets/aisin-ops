@@ -1,0 +1,63 @@
+/* The new Admin (v3), the Apple look: ONE list and reading pane, as in Mail (split.view.js). Applications now, Inbox
+   later. From mockups/admin-desk/apple-applications with the review's fixes (REVIEW-APPLE.md): the list on the grey
+   ground and the reading pane white (as Inbox draws it), both scroll, one row style (8px corners, 300px list).
+   Selection is a quiet grey, as Mail draws an inactive list: crimson stays for time and the one main button. */
+
+/* the page fills the window's main area; the two columns scroll on their own */
+.ax-content:has(.sx) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+/* only the page that holds the split grows; anything else the frame puts in the main area keeps its own size */
+.ax-content:has(.sx) > :has(.sx) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ax-content:has(.sx) > :not(:has(.sx)) { flex: none; }
+.sx { --ax-label-2: #515154; flex: 1; min-height: 0; display: grid; grid-template-columns: var(--ax-split) minmax(0, 1fr); border-top: .5px solid var(--ax-sep); }
+
+/* the list */
+.sx-list { background: var(--ax-bg); border-right: .5px solid var(--ax-sep); padding: 8px 8px; overflow-y: auto; overscroll-behavior: contain; }
+.sx-rows { list-style: none; margin: 0; padding: 0; }
+.sx-rows > li { position: relative; }
+.sx-rows > li + li::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: .5px; background: var(--ax-sep); }
+.sx-rows > li:has(.sel)::before, .sx-rows > li:has(.sel) + li::before { display: none; }
+.sx-row { position: relative; display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--ax-label); font: 400 14px/1.4 var(--f); text-align: left; cursor: pointer; }
+.sx-row:hover:not(.sel) { background: rgba(0, 0, 0, .035); }
+.sx-row.sel { background: rgba(0, 0, 0, .09); }
+.sx-row:focus-visible { outline: 3px solid rgba(155, 28, 46, .35); outline-offset: -2px; }
+.sx-row b { display: flex; gap: 8px; font-size: 14px; line-height: var(--ax-line); font-weight: 500; }
+.sx-row b span { margin-left: auto; flex: none; font-weight: 400; font-size: 12px; color: var(--ax-label-2); }
+.sx-row p { margin: 0; font-size: 12px; line-height: 16px; color: var(--ax-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-row p.k { color: var(--ax-label); }
+.sx-dot { position: absolute; left: 2px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--ax-graphite); }
+.sx-none { padding: 16px 12px; color: var(--ax-label-2); font-size: 14px; }
+
+/* a list column with a head that stays (the search field) over the list (split.view.js colHtml, findHtml) */
+.sx-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--ax-bg); border-right: .5px solid var(--ax-sep); }
+.sx-col > .sx-list { flex: 1; min-height: 0; border-right: 0; }
+.sx-head { flex: none; display: grid; gap: 8px; padding: 8px 8px 0; }
+.sx-find { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12); color: var(--ax-label-2); }
+.sx-find .ax-ic { flex: none; width: 13px; height: 13px; }
+.sx-find input { flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; color: var(--ax-label); font: 400 14px var(--f); outline: none; }
+.sx-find input::placeholder { color: var(--ax-label-2); opacity: 1; }
+.sx-find:focus-within { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.sx-more { display: block; width: 100%; min-height: var(--ax-row-1); margin-top: 0; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ax-label); font: 500 14px var(--f); text-align: left; cursor: pointer; }
+.sx-more:hover { background: rgba(0, 0, 0, .035); }
+.sx-more:focus-visible { outline: 3px solid rgba(155, 28, 46, .35); outline-offset: -2px; }
+
+/* the reading pane */
+.sx-pane { background: var(--ax-group); padding: var(--ax-pane-pad) var(--ax-pane-pad) 32px; overflow-y: auto; overscroll-behavior: contain; min-width: 0; }
+.sx-pane:focus { outline: none; }
+
+/* phones are being drawn separately: until then the two columns stack, each still scrolls */
+@container v2 (max-width: 1000px) { .sx { grid-template-columns: var(--ax-split-s) minmax(0, 1fr); } .sx-pane { padding: 16px 16px 24px; } }
+@container v2 (max-width: 620px) {
+  .sx { grid-template-columns: 1fr; grid-template-rows: minmax(0, 40%) minmax(0, 1fr); }
+  .sx-list { border-right: 0; border-bottom: .5px solid var(--ax-sep); }
+  .sx-col { border-right: 0; border-bottom: .5px solid var(--ax-sep); }
+  .sx-col > .sx-list { border-bottom: 0; }
+  .sx-pane { padding: 16px 16px 24px; }
+}
+
+/* a face beside the row (Email, approved M4 v2): the words move right, the face sits at the top left */
+.sx-row.sx-hasface { padding-left: 52px; }
+.sx-face { position: absolute; left: 12px; top: 10px; width: 28px; height: 28px; }
+.sx-face img, .sx-face svg { display: block; width: 28px; height: 28px; border-radius: 50%; }
+
+/* one focus ring per field (owner, 24 Nov 2026): the box around this search shows the ring, so the text inside does not add the Admin's outline too */
+.ax-body .sx-find input:focus-visible { outline: none !important; }

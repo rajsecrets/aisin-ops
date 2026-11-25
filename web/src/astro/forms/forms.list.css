@@ -1,0 +1,27 @@
+/* AISIN Forms, the home (mockups/m10-forms, the calm Live card, approved 24 Nov 2026): one cream card for the open form,
+   then every form in the kit's compact table. The column is 720 like every Forms list. */
+.fx .fx-home { display: grid; gap: 0; }
+.fx .fx-hero { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 32px; align-items: end; padding: 24px; border-radius: 12px; background: var(--fx-cream); box-shadow: 0 0 0 1px var(--fx-hair); transition: box-shadow .16s ease; }
+.fx .fx-hero:hover { box-shadow: 0 0 0 1px var(--fx-hair), 0 8px 24px rgba(0, 0, 0, .06); }
+.fx .fx-hmain { display: grid; gap: 8px; min-width: 0; }
+.fx .fx-hst { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--fx-grey); }
+.fx .fx-ring { width: 16px; height: 16px; flex: none; transform: rotate(-90deg); }
+.fx .fx-ring circle { fill: none; stroke: var(--fx-hair); stroke-width: 2.4; }
+.fx .fx-ring .fx-ring-on { stroke: var(--fx-ink); stroke-linecap: round; }
+.fx .fx-htitle { font: 400 24px/32px var(--fx-serif); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.fx .fx-hbig { margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--fx-grey); }
+.fx .fx-hbig b { font-size: 24px; line-height: 32px; font-weight: 700; color: var(--fx-ink); }
+.fx .fx-hside { display: grid; gap: 8px; align-content: end; }
+.fx .fx-hone { font-size: 14px; line-height: 20px; color: var(--fx-grey); }
+.fx .fx-hone b { font-weight: 700; color: var(--fx-ink); }
+.fx .fx-hfaces { display: flex; margin-top: 8px; }
+.fx .fx-hfaces .pt-face { box-shadow: 0 0 0 2px var(--fx-cream); }
+.fx .fx-hfaces .pt-face + .pt-face { margin-left: -4px; }
+.fx .fx-hnew { font-size: 12px; line-height: 16px; color: var(--fx-grey); }
+.fx .fx-home > .fx-label { margin: 28px 0 8px; }
+.fx .fx-tablebox { border-radius: 12px; overflow: hidden; background: var(--fx-card); box-shadow: 0 0 0 1px var(--fx-hair); }
+.fx .fx-h1 { margin: 8px 0 16px; font: 700 24px/32px var(--f); letter-spacing: -.01em; }
+.fx .fx-h1:focus { outline: none; }
+.fx .fx-tname { display: inline-block; font-weight: 500; line-height: 20px; }
+.fx .fx-tname:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .fx .fx-hero { grid-template-columns: 1fr; gap: 16px; } }

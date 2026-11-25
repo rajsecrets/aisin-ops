@@ -1,0 +1,82 @@
+/* AISIN Forms, the builder (F2 to F6): a 720 column of groups, one group per question; the settings of the selected question
+   are a column of 360 (320 in a window under 1400, set as --fx-panel by fx.frame.js) beside it when the main area is 1040 wide or more (data-panel="column", set by fx.frame.js), otherwise a
+   sheet (the same dialog, opened with showModal). Settings and the confirms are dialogs. Shared parts: forms.css. */
+.fx .fx-build { display: grid; grid-template-columns: minmax(0, 720px); gap: 24px; align-items: start; max-width: 720px; margin-inline: auto; }
+.fx [data-panel="column"] .fx-build { grid-template-columns: minmax(0, 720px) var(--fx-panel, 320px); max-width: calc(744px + var(--fx-panel, 320px)); }
+.fx .fx-form { min-width: 0; }
+/* the long answer preview takes the card's width (it was squeezed to 24 px beside nothing) */
+.fx .fx-rtpreview > .pt-rt { flex: 1; min-width: 0; }
+
+/* the form's own fields: plain, at the left edge */
+.fx .fx-fhead { display: grid; gap: 4px; margin-bottom: 8px; padding: 0 12px; }
+.fx .fx-ttl { font: 700 24px/32px var(--f); letter-spacing: -.01em; }
+.fx .fx-purpose, .fx .fx-qlabel { field-sizing: content; min-height: 20px; overflow: hidden; }
+.fx .fx-closes { justify-self: start; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.fx .fx-closes:hover { text-decoration: underline; }
+
+/* a part: its quiet label, then its questions, 16 apart */
+.fx .fx-sec { margin: 28px 12px 8px; }
+.fx .fx-sec:first-of-type { margin-top: 20px; }
+.fx .fx-sec .fx-in { color: var(--fx-grey); font: 500 12px/16px var(--f); }
+.fx .fx-qgroup + .fx-qgroup { margin-top: 16px; }
+.fx .fx-qgroup.is-sel { box-shadow: 0 0 0 1.5px var(--fx-ink); }
+.fx .fx-qgroup.is-drop { box-shadow: inset 0 2px 0 var(--fx-ink); } /* where a dragged question lands */
+.fx .fx-qgroup[draggable="true"] { cursor: grab; }
+.fx .fx-qrow { align-items: flex-start; min-height: 56px; }
+.fx .fx-qlabel { font-weight: 500; }
+.fx .fx-kind { display: block; }
+.fx .fx-addopt .fx-ic { width: 20px; height: 20px; padding: 2px; color: var(--fx-grey); }
+.fx .fx-row > .fx-ib.is-plain { width: var(--fx-touch); height: var(--fx-touch); margin: -8px -8px -8px 0; background: none; }
+.fx .fx-row > .fx-ib.is-plain:hover { background: rgba(0, 0, 0, .05); }
+.fx .fx-ib.is-plain .fx-ic { width: 12px; height: 12px; color: var(--fx-grey); }
+.fx .fx-row:has(input:focus-visible) { outline: 2px solid var(--fx-ink); outline-offset: -2px; }
+.fx .fx-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.fx .fx-problems { margin-bottom: 16px; }
+.fx .fx-problems .fx-err { margin: 0 12px 8px; }
+.fx .fx-saved, #v2-topr .fx-saved { white-space: nowrap; }
+.fx .fx-saved:empty, #v2-topr .fx-saved:empty { display: none; }
+
+/* the settings of the selected question: a column, or a sheet */
+.fx .fx-insp:not([open]) { display: none; }
+.fx [data-panel="column"] .fx-insp { position: sticky; top: 8px; display: block; width: auto; height: calc(100dvh - 72px); overflow-y: auto; /* a side pane the full height of the window, as in Keynote, not a menu */ margin: 0; border-radius: 0; background: none; box-shadow: none; }
+.fx [data-panel="column"] .fx-insp .fx-ibar { padding: 0 12px 8px; border: 0; }
+.fx [data-panel="column"] .fx-insp .fx-ibar b { text-align: left; font: 500 12px/16px var(--f); color: var(--fx-grey); }
+.fx [data-panel="column"] .fx-insp .fx-iclose { display: none; }
+.fx [data-panel="column"] .fx-insp .fx-dbody { padding: 0; background: none; }
+.fx .fx-idnote { margin: 0 12px 16px; }
+.fx .fx-lbl { flex: 1; min-width: 0; }
+.fx .fx-num { flex: none; width: 96px; text-align: right; }
+.fx .fx-pop, .fx .fx-when { flex: none; width: auto; text-align: right; }
+.fx .fx-help { min-height: 60px; }
+.fx .fx-gap { margin-top: 16px; }
+.fx .fx-col2 { flex-direction: column; align-items: stretch; gap: 4px; }
+.fx .fx-who .fx-row { cursor: pointer; }
+.fx .fx-sform .fx-dbody { max-height: calc(100dvh - 160px); overflow: auto; }
+@media (max-width: 760px) {
+  .fx .fx-saved, #v2-topr .fx-saved { display: none; }
+}
+
+/* our own menus instead of the browser's select (owner, 24 Nov 2026: no native dropdowns in a designed panel) */
+.fx .fx-insp .fx-menubtn, .fx .fx-menubtn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 4px 8px 4px 12px; border: 0; border-radius: 8px; background: var(--fx-fill); color: var(--fx-ink); font: 500 14px/20px var(--f); text-align: left; }
+.fx .fx-insp .fx-menubtn:hover, .fx .fx-menubtn:hover { background: #E2E2E6; }
+.fx .fx-insp .fx-menubtn .fx-ic, .fx .fx-menubtn .fx-ic { width: 16px; height: 16px; flex: none; color: var(--fx-grey); }
+/* logic: "Show this question when ..." as full width stacked rows; the question's text wraps, never cut */
+.fx .fx-insp .fx-logic .fx-row { padding-top: 8px; padding-bottom: 8px; }
+.fx .fx-insp .fx-jseg { width: 100%; }
+.fx .fx-insp .fx-jseg a { flex: 1; justify-content: center; }
+.fx .fx-insp .fx-rule { display: grid; gap: 8px; padding: 12px; box-shadow: inset 0 1px 0 var(--fx-hair); }
+.fx .fx-insp .fx-rtop { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.fx .fx-insp .fx-qbtn { width: 100%; }
+.fx .fx-insp .fx-qbtn span { white-space: normal; overflow-wrap: anywhere; }
+.fx .fx-insp .fx-rbot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fx .fx-insp .fx-valbtn { background: none; box-shadow: inset 0 0 0 1px var(--fx-hair); }
+.fx .fx-insp .fx-rin { flex: 1; min-width: 120px; padding: 4px 12px; min-height: 32px; border-radius: 8px; background: var(--fx-fill); }
+.fx .fx-insp .fx-addrule { color: var(--fx-grey); gap: 8px; }
+.fx .fx-logicmark { color: var(--fx-grey); }
+.fx .fx-whenbtn { cursor: pointer; font: inherit; color: inherit; }
+.fx .fx-whenbtn:focus-visible { outline: 2px solid var(--ink, #1d1d1f); outline-offset: 2px; }
+
+/* one focus ring per field (owner, 24 Nov 2026): a row that holds a field rings once (the row), and a selected question
+   card rings once (the card): the text inside never adds a second ring */
+.fx .fx-row .fx-in:focus-visible { outline: none !important; }
+.fx .fx-qgroup.is-sel .fx-in:focus-visible { outline: none !important; }

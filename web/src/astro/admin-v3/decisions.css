@@ -1,0 +1,129 @@
+/* The new Admin (v3), Decisions: M8 variation C, Large title (owner, 24 Nov 2026; mockups/m8-variations view C).
+   The table, peek, menu and toast are the shared parts (parts/parts.css). Satoshi only on this page. The send alert
+   and the held toast are applications.css. */
+
+.dc-root { --ax-label-2: #515154; font-family: var(--f); }
+
+/* the page: the track as a large title, one line, the capsules, the table */
+.dk { max-width: none; margin: 0; padding: 32px var(--ax-pad) 96px; } /* fills the area: the title on 60, under the toolbar title (audit 25 Nov) */
+.dk-head { margin-bottom: 16px; }
+.dk-h1 { margin: 0; font: inherit; }
+.dk-title { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 0 -8px; padding: 0 8px; height: 40px; border: 0; border-radius: 8px; background: none;
+  color: var(--ax-label); font: 700 28px/40px var(--f); letter-spacing: -0.01em; cursor: pointer; }
+.dk-title:hover, .dk-title[aria-expanded="true"] { background: rgba(0, 0, 0, .04); }
+.dk-title:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dk-chev { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--ax-label-3); }
+.dk-sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ax-label-2); font-variant-numeric: tabular-nums; }
+.dk-seat { display: inline; padding: 4px; margin: -4px; /* a 28 px tall target inside the 20 px line */ border: 0; border-radius: 4px; background: none; font: inherit; color: var(--ax-label); cursor: text;
+  text-decoration: underline dotted transparent; text-underline-offset: 3px; }
+.dk-seat:hover { background: rgba(0, 0, 0, .05); text-decoration-color: var(--ax-label-3); }
+.dk-seat:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 1px; }
+.dk-seatv { color: var(--ax-label); }
+.dk-seatin { width: 56px; height: 24px; padding: 0 4px; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 0 0 2px var(--ax-label);
+  font: 500 14px var(--f); color: var(--ax-label); font-variant-numeric: tabular-nums; outline: 0; }
+
+.dk-caps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.dk-cap { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .05);
+  color: var(--ax-label-2); font: 500 12px var(--f); cursor: pointer; }
+.dk-cap span { font-weight: 400; color: var(--ax-label-2); font-variant-numeric: tabular-nums; }
+.dk-cap:hover { color: var(--ax-label); background: rgba(0, 0, 0, .08); }
+.dk-cap[aria-pressed="true"] { background: var(--ax-label); color: #fff; }
+.dk-cap[aria-pressed="true"] span { color: rgba(255, 255, 255, .7); }
+.dk-cap:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dk-foot { margin: 16px 0 0; font-size: 12px; color: var(--ax-label-2); }
+.dk-note { margin: 0 0 16px; font-size: 14px; color: var(--ax-label); }
+
+/* the rows: plain names, the status pill, Next to read tinted */
+.dk .pt-table { --pt-row: 36px; }
+.dk-nm { font-weight: 500; vertical-align: middle; }
+.dk-nil { font-style: normal; color: var(--ax-label-2); }
+.dk-next { margin-left: 8px; font-style: normal; font-size: 12px; font-weight: 500; color: var(--aisin); vertical-align: middle; }
+.dk .pt-row.dk-row-next > * { background: #FBF5F6; }
+.dk-st { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; background: rgba(0, 0, 0, .05); font-size: 12px; color: var(--ax-label); }
+.dk-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ax-label-3); }
+.dk-st-received::before, .dk-st-review::before { background: var(--ax-label); }
+.dk-st-shortlisted::before, .dk-st-interview::before { background: var(--aisin); }
+/* one status ink: no green and no orange (minimalism guide 4); accepted is ink, waitlist a hollow ink ring */
+.dk-st-accepted::before { background: var(--ax-label); }
+.dk-st-waitlist::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ax-label); }
+.dk-st-rejected::before, .dk-st-withdrawn::before { background: #AEAEB2; }
+
+/* the toolbar: the cohort pop up beside the title, the search, Send, more */
+.dk-coh { display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 4px 0 8px; border: 0; border-radius: 8px; background: none;
+  color: var(--ax-label-2); font: 400 14px var(--f); cursor: pointer; }
+.dk-coh:hover, .dk-coh[aria-expanded="true"] { background: rgba(0, 0, 0, .05); color: var(--ax-label); }
+.dk-coh:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 1px; }
+.dk-acts { gap: 8px; }
+.dk-find input { width: 200px; height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .05); font: 400 14px var(--f); color: var(--ax-label); outline: 0; }
+.dk-find input:focus { background: #fff; outline-offset: 2px; }
+
+/* the side peek: the body scrolls, the four decisions stay pinned at the bottom (owner, 24 Nov 2026) */
+.dk-peek .pt-pk-body { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.dk-pk { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dk-pk-in { flex: 1; min-height: 0; overflow: auto; padding: 24px 28px 32px; }
+.dk-pk-ft { flex: none; display: grid; gap: 12px; padding: 12px 16px; background: var(--ax-group); box-shadow: inset 0 1px 0 var(--ax-sep); }
+.dk-pk-dec, .dk-vds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* Your read (the Verdict): a quiet row above Decide; a given verdict stays pressed and the row locks */
+.dk-yr { display: grid; gap: 8px; }
+.dk-yrh { margin: 0; font: 600 13px/1.3 var(--f); color: var(--ax-label); }
+.dk-yrh span { font-weight: 400; color: var(--ax-label-2); }
+.dk-vd { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ax-sep); font: 500 13px var(--f); color: var(--ax-label); cursor: pointer; }
+.dk-vd kbd { font: 500 12px var(--f); color: var(--ax-label-2); }
+.dk-vd:hover:not(:disabled) { background: rgba(0, 0, 0, .05); }
+.dk-vd:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dk-vd:disabled { color: var(--ax-label-3); cursor: default; }
+.dk-vd[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ax-label); color: var(--ax-label); }
+.dk-vnote { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ax-bg, #fff); box-shadow: inset 0 0 0 1px var(--ax-sep); font: 400 13px var(--f); color: var(--ax-label); min-width: 0; }
+.dk-vnote:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 1px; }
+.dk-split { margin-left: 8px; font: italic 500 12px var(--f); color: var(--ax-label-2); }
+.dk-dec { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .05);
+  color: var(--ax-label); font: 500 14px var(--f); cursor: pointer; white-space: nowrap; }
+.dk-dec kbd { font: 500 12px var(--f); color: var(--ax-label-2); }
+.dk-dec:hover:not(:disabled) { background: var(--ax-label); color: #fff; }
+.dk-dec:hover:not(:disabled) kbd { color: rgba(255, 255, 255, .7); }
+.dk-dec:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dk-dec:disabled { color: var(--ax-label-3); cursor: default; }
+.dk-dec.dk-now { box-shadow: inset 0 0 0 1.5px var(--ax-label); color: var(--ax-label); }
+.dk-who { display: flex; align-items: center; gap: 12px; }
+.dk-who > div { flex: 1; min-width: 0; }
+.dk-pkh { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; }
+.dk-who p { margin: 0; font-size: 14px; color: var(--ax-label-2); }
+.dk-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 24px 0 0; }
+.dk-facts dt { font-size: 12px; color: var(--ax-label-2); }
+.dk-facts dd { margin: 0; font-size: 14px; }
+.dk-links { margin: 16px 0 0; font-size: 14px; }
+.dk-links a { color: var(--ax-label); text-decoration-color: var(--ax-label-3); text-underline-offset: 3px; }
+.dk-qa { margin-top: 24px; }
+.dk-qa h3, .dk-reads h3 { margin: 0 0 4px; font-size: 12px; font-weight: 500; color: var(--ax-label-2); }
+.dk-qa p { margin: 0; font-size: 15px; line-height: 24px; white-space: pre-wrap; }
+.dk-reads { margin-top: 32px; padding-top: 16px; box-shadow: inset 0 1px 0 var(--ax-sep); }
+.dk-need { margin: 0 0 12px; font-size: 14px; color: var(--ax-label-2); }
+.dk-read { display: flex; gap: 12px; margin-top: 12px; }
+.dk-read > div { flex: 1; min-width: 0; }
+.dk-rw { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 14px; }
+.dk-rw span { color: var(--ax-label-2); font-variant-numeric: tabular-nums; }
+.dk-rn { margin: 4px 0 0; font-size: 14px; }
+.dk-rc { margin: 4px 0 0; font-size: 12px; color: var(--ax-label-2); }
+
+/* the alerts (the letters) */
+.dc-h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 500; }
+.dc-line { margin-top: 8px !important; }
+.dc-send .ap-kvs { margin-top: 12px; }
+.dc-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 14px; }
+.dc-check input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--aisin); flex: none; }
+.dc-type { display: block; margin-top: 16px; font-size: 14px; }
+.dc-err { min-height: 18px; margin-top: 8px !important; font-size: 12px; color: var(--ax-label); }
+.dc-err:empty { min-height: 0; }
+
+@media (max-width: 760px) {
+  .dk { padding-top: 24px; }
+  .dk-find input { width: 140px; }
+  .dk-pk-dec, .dk-vds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* the peek opens under the toolbar, so Search and Send stay in reach */
+
+/* one focus ring per field (owner, 24 Nov 2026): the search draws its own ring, so it does not add the Admin's outline too */
+/* Send letters shows only when a track has letters to send (audit 25 Nov: a greyed button with no reason) */
+.ax-bar .dk-acts .ap-main[hidden] { display: none; }

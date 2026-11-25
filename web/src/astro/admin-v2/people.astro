@@ -1,0 +1,28 @@
+---
+/*
+ * Admin People and Attendance (admin v2, task T30). Approved design: mockups/cohort-admin/slides/slide-37.png (People),
+ * slide-38.png (Attendance) and slide-39.png (One person, the whole story). Wireframe: people.view.js (header comment).
+ *
+ * Used inside the admin v2 shell (src/astro/layouts/AdminV2.astro, task T05), from the page the coordinator adds
+ * (INTEGRATION-T30.md), src/astro/pages/admin-v2/people.astro:
+ *   <AdminV2 title="People · AI Safety India Admin" page="admin-v2/people.html" active="people" base="../">
+ *     <People />
+ *   </AdminV2>
+ * Props: cohortId (optional; the shell's switcher otherwise). Data and review states: people.client.js.
+ */
+import './calm.css';
+import './people.css';
+
+interface Props {
+  cohortId?: string;
+}
+const { cohortId = '' } = Astro.props;
+---
+<section id="people-v2" class="pp-root" data-cohort={cohortId || undefined} aria-label="People">
+  <div class="cm-pg pp-pg"><header class="cm-head pp-head"><div><h1>People</h1><p class="cm-lead">Loading the people of this cohort</p></div></header></div>
+  <noscript><p class="cm-empty">The People screen needs JavaScript.</p></noscript>
+</section>
+<script>
+  import { mountFromPage } from './people.client.js';
+  mountFromPage();
+</script>

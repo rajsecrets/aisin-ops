@@ -1,0 +1,7 @@
+# A1 integration
+
+- New power `peopleView` ("See people"): `OPERATOR.powers` (20 now) and `OPERATOR.offByDefault` in shared/schemas/cohort-limits.js. Off in every preset. people.server.js (source in src/astro/admin-v2, copy generated) refuses any operator without it ("Ask an admin for People access."); people screen shows that calm line.
+- To do by the shell owner: `src/astro/admin-v2/shell.js` NAV row `people` powers must become `['peopleView']` (and the phone tab). To do by the cast owner: `firebase/scripts/cast/build.mjs` power `all` should skip `OPERATOR.offByDefault` (the sim does it in test/sim-cohort/lib/cast.mjs). firestore.rules still lets `people`/`groups` holders read `members/` directly: tighten to `peopleView` if the browser must be shut too.
+- Free hours: free-hours.js exports `dayWarnings`, `canSubmit`, `canSubmitSlots`; the grid takes `onStatus({canSubmit, warnDays})`. The confirm page (T14, not mine) should disable `#cf-go` from it and show `e.message` of `no-usable-block` (now plain, with the session length). `durationWords` added to shared/time.js.
+- Emails: names.js (new) used by notplaced, requests, attendance, checkin. Not-held, missed and feedback-reminder templates accept optional `facilitators`; senders for missed and feedback-reminder do not pass them yet (plain fallback words).
+- Known, not mine: raw colour check fails in team.css/people.css and member css; sim 01 Haziq grouping step (10 Not placed) and sim 03 day 45 eligibility fail without my changes involved.

@@ -1,0 +1,31 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Meet your group{{{name_comma}}}.
+
+You are in {{{group_name}}} for {{{track}}}{{#if facilitator}}, led by {{{facilitator}}}{{/if}}.
+
+Group: {{{group_name}}}
+{{#if facilitator}}Led by: {{{facilitator}}}
+{{/if}}Every week: {{{weekly_time}}}
+First session: {{{first_session}}}
+
+{{#if from_line}}
+You join from {{{from_line}}}. Sessions before then do not count against you.
+
+{{/if}}
+Google will send you the calendar invite with the Meet link. Accept it so every session shows in your calendar.
+
+{{#if slack_url}}
+Your group also has a Slack channel: join it here: {{{slack_url}}}.
+
+{{/if}}
+Open my group:
+{{{action_url}}}
+
+This time stopped working for you? Ask for a switch from your group page.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

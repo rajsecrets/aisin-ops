@@ -1,0 +1,18 @@
+---
+/*
+ * Applications (admin v2, 2.11): the old admin's review queue, with two reviews each, brought into the calm shell (mockups/cohort-admin/apple-pass-2,
+ * DESIGN-LAWS.md) with the old data calls and sample data. Used from src/astro/pages/admin-v2/applications.astro:
+ *   <AdminV2 title="Applications · AI Safety India Admin" page="admin-v2/applications.html" active="applications" base="../"><X /></AdminV2>
+ * WIREFRAME: applications.view.js. Data, taps and review states: applications.client.js (header comments).
+ */
+import './calm.css';
+import './inbox.kit.css';
+---
+<div id="applications" class="kit-root">
+  <div class="cm-pg"><h1 class="cm-title">Applications</h1><p class="cm-lead">Loading</p></div>
+  <noscript><p class="cm-empty">Applications needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { boot } from './applications.client.js';
+  boot(document.getElementById('applications'));
+</script>

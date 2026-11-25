@@ -1,0 +1,29 @@
+---
+/*
+ * Cohort setup (task T09): create a cohort, edit its tracks with their overrides, and change its settings (rules,
+ * windows, automations with their modes). A content block for the Admin v2 shell (T05, layouts/AdminV2.astro): the
+ * page that shows it wraps it in the shell, for example src/astro/pages/admin-v2/cohort-setup.astro (see
+ * INTEGRATION-T09.md). Everything visible is drawn by cohort-setup.view.js in the browser, from the cohort records.
+ *
+ * WIREFRAME (calm pass, mockups/cohort-admin/apple-pass-2: DESIGN-LAWS.md, DECLUTTER.md "Cohorts setup")
+ *   bar: Back (on a cohort page) | the one More menu (Duplicate a cohort, Test mode, Dry runs)
+ *   title (40 desktop, 32 phone) + one line                       | New cohort (the one filled button, Cohorts only)
+ *   Cohorts: List or Timeline; running and planned cohorts as rows (name, dates, one status word); past behind Show all
+ *   a cohort: disclosure rows Name and dates, Tracks, Rules, Certificate | Windows, Automations, Test mode
+ *   Rules, Windows, Automations: Settings for All tracks | a track (the track picker), then inset groups of fields
+ *   save bar only when something changed: "3 changes not saved"  Cancel  Save changes
+ * PHONE: the same pages in one column; rows stack label over control; sheets and dialogs rise from the bottom.
+ */
+import './calm.css';
+import './cohort-setup.css';
+---
+<div class="cs" data-cohort-setup>
+  <noscript><p class="cm-empty">The cohort settings need JavaScript.</p></noscript>
+</div>
+<script>
+  import mock from './cohort-setup.mock.json';
+  import { mount } from './cohort-setup.view.js';
+
+  const root = document.querySelector('[data-cohort-setup]');
+  if (root instanceof HTMLElement) mount(root, { mock });
+</script>

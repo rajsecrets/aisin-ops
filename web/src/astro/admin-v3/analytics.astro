@@ -1,0 +1,18 @@
+---
+/*
+ * The new Admin (v3), Website analytics, in the Apple look (owner approved 18 Nov 2026, mockups/admin-desk/apple-analytics).
+ * The same data and gate as admin v2 Analytics (analyticsDaily, admins only); the periods, the line and the three
+ * export files are this page's (admin-v3/analytics.view.js, analytics.csv.js, analytics.client.js, analytics.css).
+ */
+import './analytics.css';
+---
+<div id="analytics-v3" class="ax-an-root">
+  <div class="ax-inner ax-an" aria-busy="true"><h1 class="vh">Website analytics</h1><p class="ax-group ax-empty">Loading the counts</p></div>
+  <noscript><p class="ax-empty">Website analytics needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { boot } from './analytics.client.js';
+  boot(document.getElementById('analytics-v3'));
+</script>

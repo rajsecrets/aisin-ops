@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email templates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1C1A17; --paper: #F5F3EE; --card: #FFFFFF; --grey: #6B665E; --hair: #E2DED6;
+  --thumb: #FFFFFF; --track: #E9E6DF; --bezel: #2A2723; --mail: #F5F3EE;
+  --serif: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+html[data-theme="dark"] {
+  --ink: #F5F3EE; --paper: #121110; --card: #1C1A17; --grey: #B4AEA5; --hair: #34302B;
+  --thumb: #3A3631; --track: #26231F; --bezel: #3A3631; --mail: #121110;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 0 40px; }
+
+header.top { padding-top: 72px; padding-bottom: 40px; }
+h1 { font: 400 42px/1.15 var(--serif); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.lede { margin: 16px 0 0; color: var(--grey); max-width: 640px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 32px; }
+.ctl { display: flex; flex-direction: column; gap: 8px; }
+.ctl-label { font-size: 13px; color: var(--grey); }
+.seg { display: inline-flex; background: var(--track); border-radius: 999px; padding: 3px; }
+.seg button { appearance: none; border: 0; background: transparent; color: var(--ink); font: 500 15px/1 var(--sans); padding: 11px 18px; border-radius: 999px; cursor: pointer; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--thumb); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.seg button:focus-visible { outline: 2px solid #9B1C2E; outline-offset: 2px; }
+
+section.tpl { padding: 56px 0; border-top: 1px solid var(--hair); }
+.tpl-head { display: grid; grid-template-columns: 64px 1fr; gap: 0 16px; margin-bottom: 28px; }
+.num { font: 400 24px/32px var(--serif); color: var(--grey); }
+.tpl-head h2 { font: 400 24px/32px var(--serif); margin: 0; }
+.meta { grid-column: 2; margin: 8px 0 0; font-size: 15px; line-height: 22px; color: var(--grey); }
+.meta b { color: var(--ink); font-weight: 600; }
+.fields { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.fields code { font: 13px/1 ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--track); padding: 6px 8px; border-radius: 6px; }
+
+.frames { display: grid; grid-template-columns: minmax(0, 1fr) 399px; gap: 32px; align-items: start; }
+.desk { background: var(--card); border: 1px solid var(--hair); border-radius: 14px; overflow: hidden; }
+.desk-bar { padding: 16px 24px; border-bottom: 1px solid var(--hair); font-size: 14px; line-height: 20px; }
+.desk-bar .from { font-weight: 600; }
+.desk-bar .subj { margin-top: 2px; }
+.desk-bar .pre { color: var(--grey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame-label { font-size: 13px; color: var(--grey); margin: 0 0 10px; }
+.phone { width: 399px; border: 12px solid var(--bezel); border-radius: 48px; overflow: hidden; background: var(--bezel); }
+.phone-bar { height: 28px; background: var(--mail); display: flex; align-items: center; justify-content: center; font: 600 14px/1 var(--sans); color: var(--ink); }
+iframe { display: block; width: 100%; border: 0; min-height: 560px; background: #F5F3EE; }
+.phone iframe { width: 375px; }
+
+.plain { display: none; background: var(--card); border: 1px solid var(--hair); border-radius: 14px; max-width: 760px; }
+.plain pre { margin: 0; padding: 28px 32px 32px; font: 14px/22px ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+body.mode-text .frames { display: none; }
+body.mode-text .plain { display: block; }
+
+.end { margin: 0; padding-top: 56px; padding-bottom: 80px; border-top: 1px solid var(--hair); color: var(--grey); font-size: 15px; }
+
+@media (max-width: 1000px) {
+  .frames { grid-template-columns: 1fr; }
+  .desk-col { display: none; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  header.top { padding-top: 48px; padding-bottom: 32px; }
+  h1 { font-size: 34px; }
+  .tpl-head { grid-template-columns: 40px 1fr; gap: 0 8px; }
+  .num, .tpl-head h2 { font-size: 20px; line-height: 28px; }
+  .phone { width: 100%; border: 0; border-radius: 0; background: transparent; }
+  .phone-bar { display: none; }
+  .phone iframe { width: 100%; }
+  .controls { gap: 16px; }
+  .seg button { padding: 10px 14px; }
+  .plain pre { padding: 20px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <h1 id="title">Transactional emails</h1>
+  <p class="lede" id="lede">One structure: logo, one headline, a few short lines, one button. Sample data is filled in.</p>
+  <div class="controls">
+    <div class="ctl"><span class="ctl-label" id="l-set">Emails</span>
+      <div class="seg" role="group" aria-labelledby="l-set" data-key="set">
+        <button type="button" data-v="site" aria-pressed="true">Site and forms</button><button type="button" data-v="cohort" aria-pressed="false">Cohort</button>
+      </div></div>
+    <div class="ctl" id="zone-ctl" hidden><span class="ctl-label" id="l-zone">Reader&#8217;s time zone</span>
+      <div class="seg" role="group" aria-labelledby="l-zone" data-key="zone">
+        <button type="button" data-v="india" aria-pressed="true">India</button><button type="button" data-v="london" aria-pressed="false">London</button>
+      </div></div>
+    <div class="ctl"><span class="ctl-label" id="l-theme">Appearance</span>
+      <div class="seg" role="group" aria-labelledby="l-theme" data-key="theme">
+        <button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button>
+      </div></div>
+    <div class="ctl"><span class="ctl-label" id="l-font">Headline font</span>
+      <div class="seg" role="group" aria-labelledby="l-font" data-key="font">
+        <button type="button" data-v="web" aria-pressed="true">Libre Baskerville</button><button type="button" data-v="georgia" aria-pressed="false">Georgia fallback</button>
+      </div></div>
+    <div class="ctl"><span class="ctl-label" id="l-ver">Version</span>
+      <div class="seg" role="group" aria-labelledby="l-ver" data-key="mode">
+        <button type="button" data-v="html" aria-pressed="true">HTML</button><button type="button" data-v="text" aria-pressed="false">Plain text</button>
+      </div></div>
+  </div>
+</header>
+
+<main id="list" class="wrap"></main>
+
+<footer class="wrap"><p class="end">How these plug into Firebase: see README.md in this folder. The cohort emails are written by cohort/make-cohort.mjs and filled here by cohort/make-preview.mjs (data.mjs and Handlebars, as the mailer does).</p></footer>
+
+<script src="cohort/preview.js"></script>
+<script>
+const BASE = {
+  first_name: 'Asha', track: 'Technical AI Safety', cohort: 'Cohort 2',
+  start_date: 'Monday 12 January 2027', confirm_by: 'Friday 5 December', decision_date: 'Friday 28 November',
+  action_url: 'https://aisafetyindia.org/applications', unsubscribe_url: 'https://aisafetyindia.org/unsubscribe'
+};
+const facts = rows => rows.map(([label, value], i) => ({ label, value, first: i === 0 }));
+const STATUS = 'https://aisafetyindia.org/admin-v2/analytics';
+const ADV = { first_name: 'Priya', type_label: 'advising request', ref: 'ADV-4K7Q', summary_label: 'You asked about',
+  summary: 'I have an offer for a software role and a place on a research fellowship shortlist. I cannot tell which builds more towards interpretability work.' };
+const T = [
+  { file: 'received', name: 'Application received', when: 'An application is submitted (status: received).',
+    fields: ['first_name', 'track', 'cohort', 'decision_date', 'action_url'] },
+  { file: 'interview-invite', name: 'Interview invite', when: 'A reviewer asks the applicant for a call (status: under review).',
+    fields: ['first_name', 'track', 'cohort', 'action_url'], data: { action_url: 'https://cal.com/aisafetyindia/interview' } },
+  { file: 'accepted', name: 'Accepted', when: 'Status moves to accepted.',
+    fields: ['first_name', 'track', 'cohort', 'start_date', 'confirm_by', 'action_url'] },
+  { file: 'waitlist', name: 'Waitlist', when: 'Status moves to waitlisted.',
+    fields: ['first_name', 'track', 'cohort', 'start_date', 'action_url'] },
+  { file: 'rejected', name: 'Not offered a place', when: 'Status moves to declined.',
+    fields: ['first_name', 'track', 'cohort', 'action_url'], data: { action_url: 'https://aisafetyindia.org/career-advising' } },
+  { file: 'reminder', name: 'Reminder: event', when: 'Scheduled, the day before an event.',
+    fields: ['subject', 'title', 'when', 'where', 'note', 'action_label', 'action_url', 'unsubscribe_url'],
+    data: { subject: 'Reading group tomorrow.', title: 'Reading group tomorrow.', when: 'Thursday 23 October, 6:30 pm', where: 'Delhi',
+            note: 'This week: cameras, consent and AI.', action_label: 'View event', action_url: 'https://aisafetyindia.org/events' } },
+  { file: 'reminder', name: 'Reminder: deadline', when: 'Scheduled, two days before applications close. Same template, no place.',
+    fields: ['subject', 'title', 'when', 'note', 'action_label', 'action_url', 'unsubscribe_url'],
+    data: { subject: 'Applications close on Friday.', title: 'Applications close on Friday.', when: 'Friday 31 October, 11:59 pm IST', where: '',
+            note: 'Finish your application for Technical AI Safety, Cohort 2 before then.', action_label: 'Finish your application' } },
+  { file: 'reminder', name: 'Reminder: started, a week left', when: 'A week before applications close, to people who started the form and not submitted (v2.9).',
+    fields: ['subject', 'title', 'when', 'note', 'action_label', 'action_url', 'unsubscribe_url'],
+    data: { subject: '[Action needed] 1 week left to finish your Cohort 2 application', title: '1 week left to finish your application.',
+            when: 'Applications close Saturday 7 November, 11:59 pm IST', where: '',
+            note: 'Hi Priya, your application to Cohort 2 (Fundamentals of Safe AI) is started but not yet submitted. Your answers are saved on the device you started on, so open this link there to carry on where you left off. Short, plain answers are fine; please write them yourself.',
+            action_label: 'Finish your application', action_url: 'https://aisafetyindia.org/apply' } },
+  { file: 'reminder', name: 'Reminder: started, closing day', when: 'The morning of the closing day, to people who started the form and not submitted (v2.9).',
+    fields: ['subject', 'title', 'when', 'note', 'action_label', 'action_url', 'unsubscribe_url'],
+    data: { subject: '[Action needed] Last day to finish your Cohort 2 application', title: 'Today is the last day to finish your application.',
+            when: 'Applications close tonight, Saturday 7 November, 11:59 pm IST', where: '',
+            note: 'Hi Priya, your application to Cohort 2 (Fundamentals of Safe AI) is started but not yet submitted. Your answers are saved on the device you started on, so open this link there to carry on where you left off.',
+            action_label: 'Finish your application', action_url: 'https://aisafetyindia.org/apply' } },
+  { file: 'reminder', name: 'Reminder: not started, closing day', when: 'The morning of the closing day, to people with an account and no application (v2.9).',
+    fields: ['subject', 'title', 'when', 'note', 'action_label', 'action_url', 'unsubscribe_url'],
+    data: { subject: 'Last day to apply to Cohort 2', title: 'Applications close today.',
+            when: 'Applications close tonight, Saturday 7 November, 11:59 pm IST', where: '',
+            note: 'Hi Priya, you made an account with AI Safety India but have not applied to Cohort 2 yet. Today is the last day.',
+            action_label: 'Apply to Cohort 2', action_url: 'https://aisafetyindia.org/apply' } },
+  { file: 'form-received-advising', name: 'Form received: advising', when: 'A career advising form is sent (submissions, type advising).',
+    fields: ['first_name', 'type_label', 'ref', 'summary_label', 'summary'], data: ADV },
+  { file: 'form-received-volunteer', name: 'Form received: volunteer', when: 'A volunteer form is sent.',
+    fields: ['first_name', 'type_label', 'ref', 'summary_label', 'summary'], data: { ...ADV, ref: 'VOL-8M2D', summary_label: 'You told us', summary: 'I run a reading group at my college and can give four hours a week to events.' } },
+  { file: 'form-received-project', name: 'Form received: project', when: 'A project proposal is sent.',
+    fields: ['first_name', 'type_label', 'ref', 'summary_label', 'summary'], data: { ...ADV, ref: 'PRJ-3QWT', summary_label: 'Your question', summary: 'Do Hindi safety evaluations catch the same failures as English ones?' } },
+  { file: 'form-received-org', name: 'Form received: organisation', when: 'An organisation is added.',
+    fields: ['first_name', 'type_label', 'ref', 'summary_label', 'summary'], data: { ...ADV, ref: 'ORG-7HJK', summary_label: 'You described it as', summary: 'A student group on AI policy in Pune.' } },
+  { file: 'form-new', name: 'Team notice', when: 'Any new form submission or application (to the team inbox).',
+    fields: ['type_label', 'headline', 'name', 'first_name', 'received_at', 'facts', 'excerpt_label', 'excerpt', 'action_label', 'action_url', 'full_in', 'preview'],
+    data: { type_label: 'advising request', headline: 'New advising request.', name: 'Priya Raghavan', first_name: 'Priya', received_at: '20 October, 10:42 IST',
+      facts: facts([['Email', 'priya.raghavan@example.com'], ['Based in', 'Pune, India'], ['Stage', 'Early career'], ['Side', 'Technical'], ['Reference', 'ADV-4K7Q']]),
+      excerpt_label: 'Where are you stuck?', excerpt: 'I have an offer for a software role and a place on a research fellowship shortlist. I cannot tell which builds more towards interpretability...',
+      action_label: 'Open in Inbox', action_url: 'https://aisafetyindia.org/admin-v2/inbox#f/advising', full_in: 'the Inbox', preview: 'Early career, Technical.' } },
+  { file: 'uptime-site-down', name: 'Uptime: site down', when: 'Two failed uptime checks in a row; a reminder every 6 hours.',
+    fields: ['site', 'since', 'lead', 'facts', 'status_url', 'preview'],
+    data: { site: 'aisafetyindia.org', since: '14:05', lead: 'aisafetyindia.org has not answered since 14:05 IST. Visitors see an error page.', preview: 'Down since 14:05. Two checks failed in a row.',
+      facts: facts([['Since', 'Tuesday 20 October, 14:05 IST'], ['Checks', '2 failed in a row, 5 minutes apart'], ['Error', '502 Bad Gateway from the homepage'], ['Events feed', 'Also unreachable']]), status_url: STATUS } },
+  { file: 'uptime-luma-stale', name: 'Uptime: events feed stale', when: 'healthz reports a Luma refresh older than 2 hours.',
+    fields: ['site', 'lead', 'facts', 'status_url', 'preview'],
+    data: { site: 'aisafetyindia.org', lead: 'The site has not refreshed events from Luma for 3 hours. It still shows the last events it fetched, so nothing looks broken yet.', preview: 'No Luma refresh for 3 hours. Cached events still showing.',
+      facts: facts([['Last refresh', 'Tuesday 20 October, 11:30 IST'], ['Expected', 'Every 30 minutes'], ['Error', 'Luma answered 429 Too many requests'], ['Site', 'Up']]), status_url: STATUS } },
+  { file: 'uptime-back-up', name: 'Uptime: back up', when: 'The first passing check after an incident.',
+    fields: ['site', 'subject_what', 'title', 'lead', 'facts', 'status_url', 'preview'],
+    data: { site: 'aisafetyindia.org', subject_what: 'aisafetyindia.org', title: 'The site is back up.', lead: 'aisafetyindia.org is answering again. Nothing more to do unless you want to find the cause.', preview: 'Back after 25 minutes.',
+      facts: facts([['Down for', '25 minutes'], ['From', '14:05 to 14:30 IST, Tuesday 20 October'], ['Failed checks', '5'], ['Events feed', 'Refreshed at 14:31']]), status_url: STATUS } },
+  { file: 'verify-email', name: 'Verify email', when: 'Someone signs up with email and password.',
+    fields: ['first_name', 'action_url'], data: { action_url: 'https://aisafetyindia.org/__/auth/action?mode=verifyEmail&oobCode=SAMPLE' } },
+  { file: 'reset-password', name: 'Reset password', when: 'Someone asks for a password reset.',
+    fields: ['action_url'], data: { action_url: 'https://aisafetyindia.org/__/auth/action?mode=resetPassword&oobCode=SAMPLE' } }
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// A small Handlebars subset: {{#each list}}...{{/each}}, {{#if x}}...{{else}}...{{/if}}, {{{raw}}}, {{escaped}}.
+function merge(tpl, d, escape = true) {
+  tpl = tpl.replace(/\{\{#each (\w+)\}\}([\s\S]*?)\{\{\/each\}\}/g, (m, k, inner) => (d[k] || []).map(item => merge(inner, { ...d, ...item }, escape)).join(''));
+  tpl = tpl.replace(/\{\{#if (\w+)\}\}([\s\S]*?)\{\{\/if\}\}/g, (m, k, inner) => { const [yes, no = ''] = inner.split('{{else}}'); return d[k] ? yes : no; });
+  tpl = tpl.replace(/\{\{\{(\w+)\}\}\}/g, (m, k) => d[k] != null ? d[k] : m);
+  return tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => d[k] != null ? (escape ? esc(d[k]) : d[k]) : m);
+}
+
+const state = { theme: 'light', font: 'web', mode: 'html', set: 'site', zone: 'india' };
+const cache = {};
+const get = async f => cache[f] ??= (await fetch(f)).text();
+const COHORT = window.COHORT_PREVIEW || { zones: [], emails: [] };
+
+function prepare(html) {
+  html = html.replaceAll('https://aisafetyindia.org/logo/', '../static/logo/')
+             .replaceAll('https://aisafetyindia.org/emails/img/', 'img/')
+             .replace('<head>', '<head><base target="_blank">');
+  if (state.theme === 'dark') html = html.replace('@media (prefers-color-scheme: dark)', '@media all');
+  if (state.font === 'georgia') html = html.replace(/<!--\[if !mso\]><!--><link[^>]+fonts\.googleapis[^>]+>(<link[^>]+>)?<!--<!\[endif\]-->/, '').replaceAll("'Libre Baskerville',", '');
+  return html;
+}
+
+function fit(frame) {
+  const d = frame.contentDocument; if (!d || !d.body) return;
+  const h = d.documentElement.scrollHeight; if (h) frame.style.height = h + 'px';
+}
+function load(frame, html) {
+  frame.onload = () => {
+    fit(frame);
+    try { new ResizeObserver(() => fit(frame)).observe(frame.contentDocument.body); } catch (e) {}
+  };
+  frame.srcdoc = html;
+}
+const preOf = html => ((html.match(/opacity:0;[^>]*>([^<]*?)(&#8199;|<)/) || [])[1] || '').replace(/&#8217;/g, '’').replace(/&amp;/g, '&');
+
+function section(i, name, metaHtml, chips) {
+  const s = document.createElement('section');
+  s.className = 'tpl';
+  s.innerHTML = `
+      <div class="tpl-head">
+        <div class="num">${String(i + 1).padStart(2, '0')}</div>
+        <h2>${esc(name)}</h2>
+        <p class="meta">${metaHtml}</p>
+        <div class="fields">${chips}</div>
+      </div>
+      <div class="frames">
+        <div class="desk-col"><p class="frame-label">Desktop</p>
+          <div class="desk"><div class="desk-bar"><div class="from">AI Safety India</div><div class="subj"></div><div class="pre"></div></div>
+          <iframe title="${esc(name)}, desktop preview" loading="lazy"></iframe></div></div>
+        <div class="phone-col"><p class="frame-label">Phone</p>
+          <div class="phone"><div class="phone-bar"></div><iframe title="${esc(name)}, phone preview" loading="lazy"></iframe></div></div>
+      </div>
+      <div class="plain"><pre></pre></div>`;
+  return s;
+}
+
+async function build() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const cohort = state.set === 'cohort';
+  document.getElementById('zone-ctl').hidden = !cohort;
+  document.getElementById('title').textContent = cohort ? 'Cohort emails' : 'Transactional emails';
+  document.getElementById('lede').textContent = cohort
+    ? `${COHORT.emails.length} emails for the cohort system, filled with made-up sample facts. Every time is written in the reader’s zone with its name, and in the group’s zone too when it differs. Switch the zone to see a reader in London.`
+    : 'One structure: logo, one headline, a few short lines, one button. Sample data is filled in.';
+  if (cohort) {
+    if (!COHORT.emails.length) { list.innerHTML = '<p class="lede">cohort/preview.js is missing. Run: node src/emails/cohort/make-preview.mjs</p>'; return; }
+    for (const [i, e] of COHORT.emails.entries()) {
+      const s = section(i, e.title, `<b>Sent when</b> ${esc(e.when)}<br><b>Files</b> cohort/${e.name}.html, cohort/${e.name}.txt<br><b>Subject</b> <span class="subj-line"></span>`, `<code>${esc(e.name)}</code>`);
+      s._e = e;
+      list.appendChild(s);
+    }
+  } else {
+    for (const [i, t] of T.entries()) {
+      const d = { ...BASE, ...(t.data || {}) };
+      const raw = await get(t.file + '.html');
+      const subject = merge((raw.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '', d, false);
+      const s = section(i, t.name, `<b>Subject</b> ${esc(subject)}<br><b>Sent when</b> ${esc(t.when)}<br><b>Files</b> ${t.file}.html, ${t.file}.txt`, t.fields.map(f => `<code>{{${f}}}</code>`).join(''));
+      s.querySelector('.subj').textContent = subject;
+      s.querySelector('.pre').textContent = merge(preOf(raw), d, false);
+      s._t = t; s._d = d;
+      list.appendChild(s);
+    }
+  }
+  await render();
+}
+
+async function render() {
+  document.documentElement.dataset.theme = state.theme;
+  document.body.classList.toggle('mode-text', state.mode === 'text');
+  for (const s of document.querySelectorAll('section.tpl')) {
+    if (s._e) {
+      const e = s._e, z = state.zone;
+      s.querySelector('.subj').textContent = e.subject[z];
+      s.querySelector('.subj-line').textContent = e.subject[z];
+      s.querySelector('.pre').textContent = preOf(e.html[z]);
+      if (state.mode === 'text') s.querySelector('pre').textContent = 'Subject: ' + e.subject[z] + '\n\n' + e.text[z];
+      else for (const f of s.querySelectorAll('iframe')) load(f, prepare(e.html[z]));
+      continue;
+    }
+    const t = s._t, d = s._d;
+    if (state.mode === 'text') {
+      const txt = await get(t.file + '.txt');
+      const subject = merge((await get(t.file + '.html')).match(/<title>([\s\S]*?)<\/title>/)[1], d, false);
+      s.querySelector('pre').textContent = 'Subject: ' + subject + '\n\n' + merge(txt, d, false);
+    } else {
+      const html = prepare(merge(await get(t.file + '.html'), d));
+      for (const f of s.querySelectorAll('iframe')) load(f, html);
+    }
+  }
+}
+
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  state[seg.dataset.key] = b.dataset.v;
+  if (seg.dataset.key === 'set') { try { history.replaceState(null, '', b.dataset.v === 'cohort' ? '#cohort' : '#'); } catch (x) {} build(); }
+  else render();
+}));
+addEventListener('resize', () => document.querySelectorAll('iframe').forEach(fit));
+if (location.hash === '#cohort') {
+  state.set = 'cohort';
+  document.querySelectorAll('[data-key="set"] button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === 'cohort')));
+}
+build();
+</script>
+</body>
+</html>

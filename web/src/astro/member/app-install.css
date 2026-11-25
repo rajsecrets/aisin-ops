@@ -1,0 +1,121 @@
+/* The /app install page (task G8). Calm pass (mockups/cohort-admin/apple-pass-2 DESIGN-LAWS.md, DECLUTTER.md: App
+   install): one sentence, Install as the one filled button, then three rows that open in place (Reminders, What the app
+   does, How to install). Cream paper, Baskervville only at 40px and up, Libre Baskerville below, Satoshi for text,
+   crimson only for the label, the buttons and the links. Brand tokens only (src/styles/brand.css). No motion. */
+.apl {
+  --apl-fill: color-mix(in srgb, var(--ink) 5%, transparent);
+  --apl-fill-2: color-mix(in srgb, var(--ink) 9%, transparent);
+  --apl-sep: color-mix(in srgb, var(--ink) 11%, transparent);
+  --apl-link: var(--red);
+  min-height: 100dvh; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.4;
+}
+:root[data-theme="dark"] .apl { --apl-fill: color-mix(in srgb, var(--ink) 7%, transparent); --apl-fill-2: color-mix(in srgb, var(--ink) 12%, transparent); --apl-sep: color-mix(in srgb, var(--ink) 10%, transparent); --apl-link: var(--red-on-dark); }
+.apl *, .apl *::before, .apl *::after { box-sizing: border-box; }
+.apl .vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.apl-ic { width: 1em; height: 1em; flex: none; vertical-align: -0.15em; }
+.apl-loading { padding: 40px; color: var(--ink-3); }
+
+/* top line */
+.apl-top { display: flex; align-items: center; gap: var(--s-4); padding: 12px 40px; }
+.apl-ctx { font-family: var(--serif); font-size: 15px; color: var(--ink-3); }
+.apl-back { margin-left: auto; color: var(--apl-link); font-size: 15px; font-weight: 500; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.apl-back:hover { text-decoration: underline; }
+
+/* one column of 600px */
+.apl-page { width: min(600px, calc(100% - 32px)); margin: 40px auto 0; padding-bottom: var(--s-8); }
+.apl-k { margin: 0; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--apl-link); }
+.apl-h { font-family: var(--serif-display); font-weight: 400; line-height: 46px; letter-spacing: -.012em; font-size: 40px; margin: 6px 0 0; color: var(--ink); }
+.apl-h:focus { outline: none; }
+.apl-lede { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.apl-h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--sans); font-weight: 500; font-size: 15px; color: var(--ink); }
+.apl-h2 .apl-ic { color: var(--ink-3); }
+.apl-k2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 15px; }
+.apl-h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-family: var(--sans); font-weight: 500; font-size: 15px; color: var(--ink); }
+.apl-p { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.apl-small { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.apl-small:empty { display: none; }
+
+/* the action for this device: no box, the button and at most two short rows */
+.apl-slot { margin-top: 24px; }
+.apl-card { background: none; padding: 0; }
+.apl-slot:is([data-install="prompt"], [data-install="checking"], [data-install="ios-hint"]) .apl-h2 { display: none; }
+.apl-card .apl-h2 { margin-bottom: 8px; }
+.apl-card .apl-p { margin-top: 0; }
+.apl-ok { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--success-bg); color: var(--success); }
+.apl-two { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 16px; overflow: hidden; }
+.apl-two li { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; }
+.apl-two li + li { box-shadow: inset 0 1px 0 var(--apl-sep); }
+.apl-two .apl-ic { color: var(--ink-3); margin-left: 4px; }
+.apl-n { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--apl-fill-2); color: var(--ink-2); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* buttons: one filled, the other gray */
+.apl-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.apl-card .apl-acts { margin-top: 0; }
+.apl-card .apl-p + .apl-acts { margin-top: 16px; }
+.apl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border-radius: var(--r-pill); border: 0; font: 700 15px/1 var(--sans); text-decoration: none; cursor: pointer; }
+.apl-go { background: var(--red); color: #fff; }
+.apl-go:hover { background: var(--red-hover); }
+.apl-2 { background: var(--apl-fill); color: var(--ink); }
+.apl-2:hover { background: var(--apl-fill-2); }
+/* one filled button per view: while Install is on the page, the reminders Turn on is gray */
+.apl:has(.apl-go[data-act="install"]) .apl-go[data-act="push-on"] { background: var(--apl-fill); color: var(--ink); }
+.apl-btn:focus-visible, .apl-back:focus-visible, .apl-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.apl-btn[disabled] { opacity: .6; cursor: default; }
+
+/* the three rows that open in place */
+.apl-group { margin-top: 40px; background: var(--card); border-radius: 16px; overflow: hidden; }
+.apl-more + .apl-more { box-shadow: inset 0 1px 0 var(--apl-sep); }
+.apl-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 12px 14px 12px 16px; cursor: pointer; background: none; border: 0; font: inherit; color: var(--ink); text-align: left; }
+.apl-row:hover { background: var(--apl-fill); }
+.apl-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.apl-rt b { font-weight: 500; }
+.apl-rt span { font-size: 13px; line-height: 18px; color: var(--ink-2); margin-top: 1px; }
+.apl-chev { color: var(--ink-3); display: flex; }
+.apl-row[aria-expanded="true"] .apl-chev { transform: rotate(90deg); }
+.apl-m-push .apl-row[aria-expanded="true"] .apl-rt span { display: none; } /* the status line inside says it once */
+.apl-body[hidden] { display: none; }
+.apl-body > section { padding: 0 16px 16px; }
+
+/* reminders */
+.apl-push > .apl-h2 { display: none; }
+.apl-push > .apl-p { margin-top: 0; }
+.apl-status { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-weight: 500; font-size: 13px; color: var(--ink-2); }
+.apl-status.is-on { color: var(--success); }
+.apl-status:focus { outline: none; }
+
+/* what the app does */
+.apl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.apl-list li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; }
+.apl-li-ic { display: grid; place-items: center; width: 24px; height: 24px; color: var(--ink-3); }
+.apl-list b { display: block; font-weight: 500; font-size: 15px; }
+.apl-list div span { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+
+/* how to install, this device first */
+.apl-cols { display: grid; gap: 16px; }
+.apl-col { padding: 0; }
+.apl-col + .apl-col { padding-top: 16px; box-shadow: inset 0 1px 0 var(--apl-sep); }
+.apl-mine { font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.apl-browser { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.apl-steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.apl-steps li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: 15px; line-height: 1.45; }
+.apl-steps li > span:last-child { padding-top: 2px; }
+.apl-steps .apl-ic { color: var(--ink-3); }
+
+/* phones: 32 / 17 / 14, Libre Baskerville under 40px, full width buttons */
+@media (max-width: 899.98px) {
+  .apl { font-size: 17px; }
+  .apl-top { padding: 8px 16px 0; min-height: 44px; }
+  .apl-page { width: auto; margin: 24px 0 0; padding: 0 16px 64px; }
+  .apl-h { font-family: var(--serif); font-size: 32px; line-height: 38px; letter-spacing: -.02em; }
+  .apl-k, .apl-lede, .apl-p, .apl-small, .apl-rt span, .apl-list div span, .apl-browser, .apl-status, .apl-mine, .apl-n { font-size: 14px; line-height: 19px; }
+  .apl-h2, .apl-h3, .apl-list b, .apl-steps li { font-size: 17px; }
+  .apl-acts { display: grid; }
+  .apl-acts .apl-btn { width: 100%; min-height: 50px; font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apl * { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  .apl-group, .apl-two { border: 1px solid CanvasText; }
+}

@@ -1,0 +1,21 @@
+---
+/*
+ * The new Admin (v3), Classes: a week strip and class tickets (mockup M2, approved 24 Nov 2026: mockups/m2-classes).
+ * Same data, review states and cohort switch as admin v2 Sessions (admin-v2/sessions.client.js mountSessions, with its
+ * views option); only the drawing differs (admin-v3/sessions.view.js, styles in sessions.css beside it).
+ */
+import './parts/parts.css';
+import './sessions.css';
+import './sessions.kit.css';
+---
+<div id="sessions-v3" class="ax-ss-root">
+  <div class="ax-inner ax-ss" aria-busy="true"><h1 class="vh">Classes</h1><p class="ax-group ax-empty">Loading this week</p></div>
+  <noscript><p class="ax-empty">Classes needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from './sessions.client.js';
+  boot({ esc });
+</script>

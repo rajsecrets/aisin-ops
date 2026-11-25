@@ -1,0 +1,22 @@
+---
+/*
+ * The new Admin (v3), Inbox, in the Apple look (owner approved 18 Nov 2026, mockups/admin-desk/apple-inbox, with the
+ * fixes of REVIEW-APPLE.md). Real email from the organisation's mailbox (the adminMail callable, owners and admins
+ * only: inbox.mail.js) and the website form messages (admin v2's data: admin-v2/inbox.client.js mockApi and liveApi),
+ * in one Mail layout over the shared list and reading pane (split.view.js). The drawing is inbox.view.js, the taps
+ * inbox.client.js, the review state's mailbox inbox.mock.js.
+ */
+import './parts/parts.css';
+import './split.css';
+import './inbox.css';
+---
+<div id="inbox3" class="ib3">
+  <p class="ib3-state" aria-busy="true">Loading the inbox</p>
+  <noscript><p class="ib3-state">Inbox needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { boot } from './inbox.client.js';
+  boot();
+</script>

@@ -1,0 +1,8 @@
+/* The new Admin (v3), Apps. Only this page's parts; the frame, the grouped list and its rows are admin-v3.css.
+   No new colours: the icon is the quiet ink (--ax-label-2), never a crimson tile, and "Coming" is the row's own
+   quiet end text. One reading width, the same as Settings. */
+.ax-apps { max-width: var(--ax-w-list); }
+.ax-apps > h1 + .ax-group { margin-top: 0; }
+/* the icon is a 16 glyph centred in a 28 box, as on every page, so the names start at 100 */
+.ax-apps .ax-row > i.ax-apps-ic, .ax-apps .ax-rowlink > i.ax-apps-ic { width: var(--ax-icon-box); height: var(--ax-icon-box); padding: calc((var(--ax-icon-box) - var(--ax-icon)) / 2); box-sizing: border-box; flex: none; border-radius: 0; background: none; color: var(--ax-label-2); }
+.ax-apps .ax-row > div { min-width: 0; }

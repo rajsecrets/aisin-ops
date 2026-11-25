@@ -1,0 +1,15 @@
+AI Safety India
+
+{{{title}}}
+
+When: {{{when}}}
+{{#if where}}Where: {{{where}}}
+{{/if}}
+{{{note}}}
+
+{{{action_label}}}:
+{{{action_url}}}
+
+You’re getting this because you have an account with AI Safety India.
+Unsubscribe from reminders: {{{unsubscribe_url}}}
+Questions? Write to contact@aisafetyindia.org.

@@ -1,0 +1,76 @@
+/* The six screens brought in from the old admin (2.11): Forms, Inbox, Analytics, Applications, Certificates,
+   Organisations. brand.css tokens only; the shared pieces are calm.css. Three type sizes per view (40 / 15 / 13,
+   phone 32 / 17 / 14; a sheet uses 22 for its title). Crimson only for what you can press. */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.kit-bar { margin-top: 20px; max-width: 100%; }
+.kit-q { margin-top: 12px; }
+.kit-back { margin: 0 0 4px -12px; min-height: 44px; }
+.kit-back::before { content: ""; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-right: 2px; }
+.kit-filters { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.kit-pad { padding: 12px 16px; }
+.kit-gap { margin-top: 12px; }
+.kit-qa + .kit-qa { margin-top: 14px; }
+.kit-qa p, .kit-qa ul { margin: 4px 0 0; overflow-wrap: anywhere; }
+.kit-qa ul { padding-left: 20px; }
+.kit-ql { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-2); }
+.kit-qa .kit-ql { margin: 0; }
+.kit-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; font-size: 15px; }
+.kit-check input, .cm-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--red); flex: none; }
+.kit-err { font-size: 13px; color: var(--error); }
+.kit-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
+.kit-step > span:last-child { display: flex; gap: 4px; }
+.kit-step svg { width: 16px; height: 16px; position: relative; }
+.kit-prev { margin-top: 8px; padding: 14px 16px; border-radius: 12px; background: var(--cm-fill); white-space: pre-wrap; font-size: 15px; line-height: 1.5; max-height: 360px; overflow: auto; overflow-wrap: anywhere; }
+.kit-prev b { font-weight: 500; }
+.kit-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.kit-table th, .kit-table td { text-align: left; padding: 8px 6px; box-shadow: inset 0 -1px 0 var(--cm-sep); vertical-align: top; }
+.kit-table th { font-weight: 500; color: var(--ink-2); }
+.kit-table .n { text-align: right; white-space: nowrap; }
+dialog.kit-sheet.wide { width: min(680px, calc(100% - 32px)); }
+.kit-sheet .cm-sec { margin-top: 24px; }
+.kit-sheet .cm-sec > .cm-label { padding-left: 0; font: 700 13px/18px var(--sans); color: var(--cm-tx); }
+.kit-sheet .cm-group { margin-top: 0; }
+.kit-sheet .cm-sec .cm-group, .kit-sheet > .cm-group { margin-top: 8px; }
+.kit-sheet .cm-foot { padding: 0; }
+.kit-sheet .cm-row .cm-tt, .kit-sheet .cm-row .cm-ts { white-space: normal; }
+
+/* Applications: the rubric */
+.ap-crit { display: grid; gap: 6px; margin-bottom: 12px; }
+.ap-crit .cm-seg button { min-width: 44px; }
+
+/* Analytics */
+.an-cw { margin-top: 16px; }
+.an-chart { width: 100%; height: auto; display: block; }
+.an-chart .an-v { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.an-chart .an-s { fill: var(--ink-3); opacity: .55; }
+.an-chart .an-grid { stroke: var(--cm-sep, var(--line)); stroke-width: 1; }
+.an-chart .an-ax { fill: var(--ink-2); font: 11px var(--sans); }
+.an-chart .an-mk circle { fill: var(--card); stroke: var(--ink-2); stroke-width: 1.25; }
+.an-chart .an-mk text { fill: var(--ink); font: 700 10px var(--sans); }
+.an-marks { margin: 12px 0 0; padding-left: 20px; font-size: 13px; color: var(--ink-2); }
+.an-tbl { margin-top: 12px; }
+.an-tbl > summary { list-style: none; display: inline-flex; margin-left: -12px; }
+.an-tbl > summary::-webkit-details-marker { display: none; }
+.an-rk { margin-top: 12px; }
+.an-rk .an-bar { width: 32%; }
+.an-rk .an-bar i { display: block; height: 8px; margin-top: 5px; border-radius: 4px; background: var(--ink-3); opacity: .5; }
+
+/* Forms: the preview of a step */
+.fm-pv { display: grid; gap: 16px; margin-top: 12px; padding: 16px; border-radius: 12px; background: var(--cm-fill); }
+.fm-pq { display: grid; gap: 6px; }
+.fm-pq .fm-pl { font-weight: 500; }
+.fm-pq :is(input, .pt-pick, textarea) { min-height: 40px; border: 1px solid var(--field-border); border-radius: 8px; background: var(--field); font: inherit; }
+
+/* Certificates: the certificate, scaled to the sheet (certificate.css draws it) */
+.ce-prev { margin-top: 12px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 .5px var(--line); }
+
+@container v2 (max-width: 760px) {
+  .kit-check, .kit-prev { font-size: 17px; }
+  .kit-ql, .kit-table, .an-marks { font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .kit-sheet .cm-sec > .cm-label { font-size: 14px; line-height: 19px; }
+  dialog.kit-sheet.wide { width: calc(100% - 16px); }
+  .kit-sheet .kit-check, .kit-sheet .kit-prev { font-size: 17px; }
+}

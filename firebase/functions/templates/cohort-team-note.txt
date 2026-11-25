@@ -1,0 +1,13 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+A note from the team{{{name_comma}}}.
+
+{{#each lines}}{{#if gap}}
+{{/if}}{{{line}}}
+{{/each}}
+
+--
+You’re getting this because you take part in {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

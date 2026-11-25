@@ -1,0 +1,112 @@
+/* The new Admin (v3), the Setup assistant (owner approved mockups/m17-setup round 2, 24 Nov 2026). Loaded only on this
+   page, after the kit (ui/parts.css, ui/colour.css). One white card in the middle of the page, one step per screen, the
+   serif title as in the mockup. Light only. Steps of 4px. The focus ring is the Admin's one ring. */
+.su { --su-ink: var(--ax-label, #1d1d1f); --su-grey: var(--ax-label-2, #6e6e73); --su-faint: var(--ax-label-3, #aeaeb2); --su-hair: #E6E6EA;
+  --su-serif: "Libre Baskerville", "Libre Baskerville Fallback", Georgia, serif;
+  display: flex; justify-content: center; padding: 32px 0 96px; color: var(--su-ink); font-size: 14px; line-height: 20px; }
+:where(.su) :where(p, h1, ul) { margin: 0; } /* no weight: every part below sets its own */
+/* the card's serif title is the page's title: the frame's small title steps aside, as on Advising */
+body:has(.su-card) .ax-bar .ax-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.su-card { box-sizing: border-box; width: 100%; max-width: calc(var(--ax-w-list) - 160px); padding: 40px; border-radius: 16px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 8px 32px rgba(0, 0, 0, .06); }
+.su-h { margin: 16px 0 8px; font: 400 32px/40px var(--su-serif); letter-spacing: -.01em; outline: 0; }
+.su-h:focus-visible { outline: 0 !important; }
+.su-lead { margin: 0 0 24px; color: var(--su-grey); }
+.su-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--c, #9B1C2E); color: #fff; }
+.su-mark svg { width: 20px; height: 20px; }
+.su-prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.su-prog i { height: 4px; border-radius: 999px; background: rgba(0, 0, 0, .08); }
+.su-prog i.on { background: var(--su-ink); }
+.su-of { margin-top: 8px; font-size: 12px; color: var(--su-grey); }
+.su-check { list-style: none; padding: 0; display: grid; gap: 8px; margin: 0 0 32px; }
+.su-check li { display: grid; grid-template-columns: 20px auto 1fr; gap: 8px; align-items: center; min-height: 28px; }
+.su-check li b { font-weight: 500; text-align: right; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 8px; min-width: 0; overflow-wrap: anywhere; }
+.su-tick { width: 20px; height: 20px; color: #2F6B3A; }
+.su-sum { margin-bottom: 24px; }
+.su-sw { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--c, transparent); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.su-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 32px; }
+.su-btn { min-width: 88px; justify-content: center; }
+/* weights 400, 500, 700 only: the kit button computed 510 here (audit 25 Nov) */
+.su .p-button { font-size: 14px; font-weight: 500; }
+a.su-btn { text-decoration: none; }
+.su a.p-button-primary, .su a.p-button-primary:visited { color: #fff; }
+.su-later { padding: 8px 0; border: 0; background: none; font: 500 14px var(--f); color: var(--su-grey); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--su-faint); }
+.su-later:hover { color: var(--su-ink); }
+.su-note { font-size: 12px; line-height: 16px; color: var(--su-grey); }
+.su-a { color: var(--su-ink); text-decoration: underline; text-underline-offset: 2px; }
+.su-label { margin: 24px 0 8px; font-weight: 500; }
+.su-form .pt-field { margin-bottom: 16px; }
+.su-form #su-brand-l { margin-top: 24px; margin-bottom: 4px; }
+.su-form #su-brand-l + .su-note { margin-bottom: 12px; }
+.su-problem { margin-top: 16px; font-weight: 500; color: #A62B2B; }
+
+/* who signs: three choices, then the persona's name, gender and face, then how a message reads */
+.su-vopts { display: grid; gap: 8px; }
+.su-vopt { display: grid; gap: 2px; padding: 12px 16px; border: 0; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--su-hair); text-align: left; cursor: pointer; font: 400 14px var(--f); color: var(--su-ink); }
+.su-vopt b { font-weight: 500; }
+.su-vopt small { font-size: 12px; color: var(--su-grey); }
+.su-vopt[aria-checked="true"] { box-shadow: inset 0 0 0 1.5px var(--su-ink); }
+.su-vbox { margin-top: 16px; padding: 16px; border-radius: 12px; background: #F5F5F7; }
+.su-vbox .pt-field { margin-bottom: 0; }
+.su-vbox .pt-finput { background: #fff; }
+.su-vbox .su-label { margin-top: 16px; }
+.su-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 16px; background: rgba(0, 0, 0, .05); }
+.su-seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; font: 500 14px var(--f); color: var(--su-grey); cursor: pointer; }
+.su-seg button[aria-checked="true"] { background: #fff; color: var(--su-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.su-avs { display: grid; grid-template-columns: repeat(8, 40px); gap: 8px; }
+.su-avs button { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.su-avs button img { display: block; width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 2px #F5F5F7, 0 0 0 2px transparent; transition: box-shadow .15s; }
+.su-avs button[aria-checked="true"] img { box-shadow: 0 0 0 2px #F5F5F7, 0 0 0 4px var(--su-ink); }
+.su-avs button:focus-visible { border-radius: 50%; }
+.su-prev { margin-top: 24px; padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--su-hair); }
+.su-prev-k { margin-bottom: 8px; font-size: 12px; color: var(--su-grey); }
+.su-prev-line { display: flex; align-items: center; gap: 12px; }
+.su-prev-line img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.su-pmark { width: 40px; height: 40px; flex: none; border-radius: 8px; background: var(--su-ink); }
+.su-pmark.su-pme { border-radius: 50%; background: #E8E8ED; }
+.su-prev-mail { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--su-hair); }
+.su-prev-mail p { color: var(--su-grey); }
+.su-prev-mail .su-prev-sig { margin-top: 8px; color: var(--su-ink); font-weight: 500; }
+.su-prev-sig span { font-weight: 400; color: var(--su-grey); }
+.su-prev-from { margin-top: 8px; font-size: 12px; color: var(--su-faint); }
+
+/* programs: one row each, its live Tonal pill, the colour picker opens under the row */
+.su-trows { list-style: none; padding: 0; display: grid; gap: 8px; }
+.su-trow { padding: 8px 8px 8px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--su-hair); }
+.su-trh { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.su-trh .su-pill { margin-right: auto; }
+.su-colbtn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px; border: 0; border-radius: 999px; background: none; font: 500 14px var(--f); color: var(--su-grey); cursor: pointer; }
+.su-colbtn:hover, .su-colbtn[aria-expanded="true"] { background: rgba(0, 0, 0, .05); color: var(--su-ink); }
+.su-colbtn i { width: 16px; height: 16px; border-radius: 50%; background: var(--c, transparent); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.su-x { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--su-grey); cursor: pointer; }
+.su-x svg { width: 16px; height: 16px; }
+.su-x:hover { background: rgba(0, 0, 0, .05); color: var(--su-ink); }
+.su-tcp { padding: 12px 0 4px; }
+.su-add { display: flex; gap: 8px; margin-top: 8px; }
+.su-add .pt-finput { flex: 1; min-width: 0; height: 40px; }
+.su-add .su-btn { height: 40px; }
+.su-zone { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--su-hair); }
+.su-zone b { display: block; font-weight: 500; }
+.su-zone small { font-size: 12px; color: var(--su-grey); }
+.su-tz { margin-top: 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--su-hair); overflow: hidden; }
+.su-tz .su-tzq { height: 40px; border-radius: 0; box-shadow: inset 0 -1px 0 var(--su-hair); background: #fff; }
+.su-tz .su-tzq:focus { box-shadow: inset 0 -1px 0 var(--su-hair); }
+.su-tz:focus-within { outline: 2px solid var(--ax-ring, #1d1d1f); outline-offset: 0; } /* one ring: the box, not the search line inside it */
+.su-tzl { max-height: 240px; overflow: auto; padding: 4px; }
+.su-tzl button { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 12px; width: 100%; padding: 8px 12px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; font: 400 14px var(--f); color: var(--su-ink); }
+.su-tzl button:hover { background: #F5F5F7; }
+.su-tzl button[aria-selected="true"] b::after { content: " (current)"; font-weight: 400; color: var(--su-grey); }
+.su-tzl b { font-weight: 500; }
+.su-tzl small { grid-column: 1; font-size: 12px; color: var(--su-grey); }
+.su-tzl span { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 12px; color: var(--su-grey); font-variant-numeric: tabular-nums; }
+.su-tzn { padding: 8px 12px; }
+
+@media (max-width: 599px) {
+  .su { padding: 16px 0 64px; }
+  .su-card { padding: 24px; border-radius: 12px; }
+  .su-h { font-size: 24px; line-height: 32px; }
+  .su-avs { grid-template-columns: repeat(4, 40px); }
+  .su-zone { flex-direction: column; align-items: flex-start; }
+  .su-add .pt-finput, .su-tz .su-tzq { height: 48px; font-size: 16px; }
+  .su-add .su-btn { height: 48px; }
+}

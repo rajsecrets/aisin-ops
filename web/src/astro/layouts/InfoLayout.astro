@@ -1,0 +1,12 @@
+---
+// Type B, the information page (paper header): Page with the shared kit CSS first in the page's <style>
+// (kit.css, then forms.css on pages with a form, then the page's own rules: the order the generators use).
+import { forms, kit } from '../lib/css';
+import Page, { type Props as PageProps } from './Page.astro';
+
+export interface Props extends PageProps {
+  form?: boolean; // the page has one of our forms (forms.css)
+}
+const { form = false, style = '', ...rest } = Astro.props;
+---
+<Page {...rest} style={kit + (form ? forms : '') + style}><Fragment slot="ld"><slot name="ld" /></Fragment><slot name="head" slot="head" /><slot /></Page>

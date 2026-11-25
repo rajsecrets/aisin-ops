@@ -1,0 +1,24 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Hi{{{name_comma}}}.
+
+You completed {{{attended}}} of {{{total}}} sessions. The certificate needs {{{needed}}}, so we cannot send one this time.
+
+{{#if next_url}}
+You are welcome in {{{next_cohort}}} without applying again.
+
+Keep my place for {{{next_cohort}}}:
+{{{next_url}}}
+
+{{else}}
+You are welcome to apply again for a later cohort.
+
+Apply again:
+{{{reapply_url}}}
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

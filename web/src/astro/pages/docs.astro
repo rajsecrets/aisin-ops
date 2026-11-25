@@ -1,0 +1,18 @@
+---
+// AISIN Docs: the list of docs (/docs), inside the Suite frame (docs/build/ADMIN-V3-DOCS-STEP7-PLAN.md).
+// The team sees it with the Admin sidebar (Suite part, Docs selected); a participant or facilitator who is not on the team
+// sees the same page with no sidebar, one column and a back control to the site home. Review states: ?mock=1 (docs.mock.js).
+import AdminApple from '../layouts/AdminApple.astro';
+import '../docs/docs.list.css';
+import '../docs/docs.home.css';
+import '../ui/parts.css';
+---
+<AdminApple title="Docs · AI Safety India" page="docs.html" active="apps" heading="Docs" base="/" who="either" suite="docs" back="/">
+  <meta slot="head" name="referrer" content="no-referrer">
+  <div class="dl" id="dl-root"></div>
+  <script>
+    import { startList } from '../docs/docs.list.client.js';
+    const root = document.getElementById('dl-root');
+    if (root) startList(root);
+  </script>
+</AdminApple>

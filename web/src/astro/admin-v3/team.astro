@@ -1,0 +1,22 @@
+---
+/*
+ * The new Admin (v3), Team, in the Apple look (owner approved 18 Nov 2026, mockups/admin-desk/apple-team).
+ * The people are a row of faces, as in Family Sharing; pick one and their powers are switches, with "All powers" for
+ * the full list. Same calls, rules and review states as admin v2 Team (admin-v2/team.client.js liveApi and mockApi,
+ * team.logic.js) plus firebase/firebase-team.js for owners, admins, reviewers and invites. The taps are
+ * ./team.client.js, the drawing ./team.view.js, the styles ./team.css.
+ */
+import './parts/parts.css'; // the kit: menus, the kit select, the toast
+import './team.css';
+---
+<section id="team-v3" class="tm-root" aria-label="Team" data-home-zone="Asia/Kolkata">
+  <div class="ax-inner tm" aria-busy="true"><h1 class="vh">Team</h1><p class="ax-group ax-empty" role="status">Loading the team</p></div>
+  <noscript><p class="ax-empty">Team needs JavaScript.</p></noscript>
+</section>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from './team.client.js';
+  boot({ esc });
+</script>

@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Your reflection is open again{{{name_comma}}}.
+
+The Course reflection closed before we got yours, so we opened it again just for you, until {{{open_until}}}. Send it and your certificate is issued.
+
+Write my Course reflection:
+{{{action_url}}}
+
+This link is yours alone. Please do not share it.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

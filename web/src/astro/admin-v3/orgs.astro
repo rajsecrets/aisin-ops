@@ -1,0 +1,19 @@
+---
+/*
+ * The new Admin (v3), Organisations, in the Apple look (owner approved 18 Nov 2026, mockups/admin-desk/apple-orgs).
+ * Admin v2's Organisations: the same sources, gate and rules (admin-v2/orgs.client.js, orgs.view.js); the drawing is
+ * admin-v3/orgs.view.js, the taps admin-v3/orgs.client.js, styles orgs.css. The parts not drawn open on /admin-v2/orgs.
+ */
+import './orgs.css';
+---
+<div id="orgs-v3" class="ax-og-root">
+  <div class="ax-inner ax-og" aria-busy="true"><h1 class="vh">Organisations</h1><p class="ax-group ax-empty">Loading the directory</p></div>
+  <noscript><p class="ax-empty">Organisations needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { watchGates } from './gate.next.js'; // Ask an admin: who, with a link, and Back to Today (basics lesson 10)
+  watchGates(document);
+  import { esc } from '../../static/esc.js';
+  import { boot } from './orgs.client.js';
+  boot({ esc });
+</script>

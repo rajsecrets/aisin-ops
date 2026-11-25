@@ -1,0 +1,65 @@
+---
+// The staff pages' shell (admin, admin-settings, admin-certificates, admin-orgs; decision D8: English only). The head
+// is the one the admin generators write today: meta, title, the share block, robots, icon, the admin font set (no
+// Anek Devanagari), brand.css. Each page then adds its own head (the layout-mode script before first paint,
+// admin.css, certificate.css, its <style>) in the head slot, and its whole <body> in the default slot: Phase 6 wraps
+// the pages with their scripts unchanged (no rewrite). No site.css, no site.js, no header or footer.
+import type { Base as BasePath } from '../lib/links';
+import { APP, SITE, shareBlock } from '../lib/share';
+
+interface Props {
+  title: string;
+  page: string; // admin.html ...
+  robots?: string; // the page's own robots line: 'noindex' (admin, settings) or 'noindex, nofollow' (certificates, orgs)
+  base?: BasePath;
+  bodyClass?: string;
+  htmlClass?: string; // the new Admin (v3): Puppertino's p-light-mode, so it never follows the computer's dark setting
+}
+const { title, page, robots = 'noindex', base = '', bodyClass, htmlClass } = Astro.props;
+// written raw: an expression attribute would turn each & of the font URL into &amp;
+// the two brand fonts only: Libre Baskerville here, Satoshi below (owner rule, 9 Nov 2026)
+const serifs = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">`;
+// admin pages have no description: tools/og-tags.py uses the site's default; their card is the homepage's
+const description = 'AI Safety India builds the AI safety ecosystem in India: courses, research and community.';
+const share = shareBlock(
+  { url: `${APP}/${page}`, image: `${SITE}/og/index.jpg`, imageAlt: 'Building the AI safety ecosystem in India.' },
+  { title, description },
+);
+// 2.12 (load speed): on the admin v2 pages the four font stylesheets go AFTER the head slot. The slot holds an inline
+// script (the layout mode, before first paint), and a script waits for every stylesheet above it, so with the fonts
+// above it the whole page waited for Google Fonts and Fontshare. brand.css still comes first and admin.css after it (the
+// cascade is unchanged; the fonts define @font-face only). The old admin pages keep their head byte for byte.
+const v2 = page.startsWith('admin-v2/') || page.startsWith('admin-v3/');
+const fontLinks = `${serifs}
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700&display=swap">`;
+// the service worker, as /app registers it (app/register.js startApp): the admin v2 pages are app files, the cache is
+// keyed to the release version and every release bumps it. After load, so it never competes with the page.
+const register = `window.addEventListener('load', function () { import('/app/register.js').then(function (m) { return m.startApp(); }).catch(function () {}); });`;
+---
+<Fragment set:html="<!doctype html>" />
+<html lang="en-IN" class={htmlClass || undefined}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<Fragment set:html={share} />
+<meta name="robots" content={robots}>
+<link rel="icon" href={`${base}logo/favicon.svg`} type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+{!v2 && <Fragment set:html={fontLinks} />}
+<link rel="stylesheet" href={`${base}brand.css`}>
+<slot name="head" />
+{v2 && <Fragment set:html={fontLinks} />}<!-- ld -->
+<slot name="ld" />
+<!-- /ld -->
+</head>
+<body class={bodyClass || undefined}>
+<slot />
+{v2 && <script is:inline type="module" set:html={register} />}
+</body>
+</html><Fragment set:html={'\n'} />

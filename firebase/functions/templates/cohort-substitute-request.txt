@@ -1,0 +1,24 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{headline}}}{{{name_comma}}}?
+
+{{{requester}}} cannot lead {{{group_name}}} for the {{{sessions_word}}} below. {{#if alone}}You co-facilitate this group, so we are asking you first.{{else}}You lead {{{track}}} groups and look free then, so we thought of you.{{/if}}
+
+{{#each sessions}}- {{{name}}}: {{{when}}}{{#if who}}, {{{who}}}{{/if}}
+  Answer for this session: {{{url}}}
+{{/each}}
+
+{{#if answer_by}}
+Please answer by {{{answer_by}}}.
+
+{{/if}}
+Say yes or no:
+{{{action_url}}}
+
+If you say yes, you get the calendar invite, the session doc and the check-in. Cannot help? Say no on the same page.
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

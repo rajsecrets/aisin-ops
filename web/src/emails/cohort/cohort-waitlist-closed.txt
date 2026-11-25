@@ -1,0 +1,23 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Thank you for waiting{{{name_comma}}}.
+
+The waitlist for {{{track}}}, {{{cohort}}} has now closed, and no place opened up for you this time. We are sorry.
+
+Groups only take new people in the first week, so we cannot offer more places now.
+
+{{#if next_url}}
+We would love to see you in {{{next_cohort}}}.
+
+Apply for {{{next_cohort}}}:
+{{{next_url}}}
+
+{{else}}
+Please apply again for a later cohort.
+
+{{/if}}
+--
+You’re getting this because you are on the waitlist for {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

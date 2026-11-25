@@ -1,0 +1,197 @@
+/* The new Admin (v3), People and one person (owner approved 18 Nov 2026, mockups/admin-desk/apple-people and
+   apple-person, with the REVIEW-APPLE.md fixes: darker grey text, readable initials, round dots with missed in
+   crimson, 28px text buttons, ink for plain times). Satoshi only, always light. The shared ax- classes are in
+   src/styles/admin-v3.css; everything here is pv- and scoped to this screen. */
+.pv-root { --ax-label-2: #515154; }
+.pv-root .ax-inner.pv-wide { max-width: var(--ax-w-table); }
+.pv-root .ax-inner.pv-narrow { max-width: var(--ax-w-list); }
+body > .pp-say { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- the toolbar: tabs beside the title; on a person, Back and Write to ---------- */
+.ax-bar #ax-sub:has(.pv-seg, .pv-back) { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; color: var(--ax-label); }
+.ax-bar.pv-person .ax-title { display: none; }
+.pv-seg { display: inline-flex; padding: var(--ax-s1); border-radius: 8px; background: rgba(0, 0, 0, .06); margin-left: 8px; }
+.pv-segb { min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: 500 12px var(--f); color: var(--ax-label); cursor: pointer; }
+.pv-segb.on { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); font-weight: 500; }
+.pv-segb:not(.on):hover { background: rgba(0, 0, 0, .04); }
+/* the list opened narrowed (a Certificates tile): its words, and a cross that shows everyone again */
+.pv-chip { display: inline-flex; align-items: center; gap: 2px; min-height: 28px; padding: 0 2px 0 12px; border-radius: 999px; background: rgba(0, 0, 0, .06); font: 500 12px var(--f); color: var(--ax-label); white-space: nowrap; }
+.pv-chipx { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ax-label-2); cursor: pointer; }
+.pv-chipx:hover { background: rgba(0, 0, 0, .08); color: var(--ax-label); }
+.pv-chipx .ax-ic { width: 12px; height: 12px; }
+.pv-back { display: inline-flex; align-items: center; gap: 2px; min-height: 28px; padding: 0 8px; margin-left: -8px; border-radius: 8px; font-weight: 500; color: var(--ax-label); }
+.pv-back:hover { background: rgba(0, 0, 0, .05); }
+.pv-back .ax-ic { width: 12px; height: 12px; }
+.pv-acts { margin-left: auto; display: flex; gap: 8px; }
+.ax-body .pv-btn { min-height: 28px; display: inline-flex; align-items: center; padding: 0 12px; margin: 0; font: 500 14px var(--f); }
+.ax-body .pv-acts .pv-btn:not(.p-button-primary) { color: var(--ax-label); }
+.ax-body .pv-btn.p-button-primary { color: #fff; }
+
+/* ---------- People: one table ---------- */
+.pv-table .pp-li { position: relative; }
+.pv-tr { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 120px minmax(0, 1fr); gap: 12px; align-items: center; min-height: var(--ax-row-1); padding: 8px 12px; position: relative; font-size: 14px; line-height: var(--ax-line); }
+a.pv-tr:hover { background: rgba(0, 0, 0, .025); }
+.pv-table > li + li .pv-tr::before, .pv-table > .pv-h + li .pv-tr::before { content: ""; position: absolute; left: 12px; right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.pv-tr.pv-h { min-height: var(--ax-row-head); line-height: 16px; font-size: 12px; font-weight: 500; color: var(--ax-label-2); }
+.pv-tr > span { color: var(--ax-label-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-tr b { font-weight: 500; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pv-tr b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-tr b i { width: 24px; height: 24px; border-radius: 50%; background: #E3E3E8; color: #fff; font-style: normal; font-size: 12px; font-weight: 500; display: grid; place-items: center; flex: none; }
+.pv-foot { margin: var(--ax-gap-note) var(--ax-pad) 0; font-size: 12px; color: var(--ax-label-2); }
+.pv-more { margin: 12px 12px 0; }
+.pv-root .pv-need { color: var(--aisin); font-weight: 500; }
+.pv-root .pv-warn { color: var(--ax-label); font-weight: 500; }
+.pv-table { overflow-x: auto; }
+
+/* the dots: one per class */
+.pv-dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.pv-dots i { position: relative; flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(0, 0, 0, .3); }
+.pv-dots i.y { background: var(--ax-label); border-color: transparent; }
+.pv-dots i.x { border-color: var(--aisin); }
+.pv-dots i.x::after { content: ""; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1.5px; margin-left: -.75px; background: var(--aisin); transform: rotate(45deg); }
+.pv-dots i.x.soft { border-style: dashed; }
+.pv-dots i.now { border-color: var(--ax-label); }
+.pv-dots i.now::after { content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: var(--ax-label); }
+.pv-dots i.dash { border-color: transparent; }
+.pv-dots i.dash::after { content: ""; position: absolute; left: 1px; right: 1px; top: 50%; height: 1.5px; margin-top: -.75px; background: rgba(0, 0, 0, .45); }
+
+/* ---------- one person ---------- */
+.pv-hero { display: flex; align-items: center; gap: 16px; padding: 4px 12px 0; }
+.pv-avatar { width: 64px; height: 64px; border-radius: 50%; background: #E3E3E8; color: #fff; display: grid; place-items: center; font-size: 24px; font-weight: 500; flex: none; }
+.pv-root .ax-row > div { min-width: 0; }
+.pv-root .ax-row .ax-end { color: var(--ax-label-2); }
+.pv-root .ax-row .pv-dots { margin-left: 8px; }
+
+/* ---------- 19 Nov 2026: the parts the redraw added (search, Filter, menus, sheets, row buttons) ---------- */
+/* the toolbar: search field, Filter in words, then "more" */
+.pv-acts { align-items: center; }
+.pv-search { display: flex; align-items: center; gap: 8px; height: var(--ax-ctl); width: 180px; padding: 0 12px; border-radius: 12px; background: rgba(0, 0, 0, .06); color: var(--ax-label-2); }
+.pv-search .ax-ic { width: 13px; height: 13px; flex: none; }
+.pv-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: 0; font: 400 14px var(--f); color: var(--ax-label); }
+.pv-search input::placeholder { color: var(--ax-label-2); opacity: 1; }
+.pv-search:focus-within { background: #fff; outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.pv-search input:focus-visible { outline: none; }
+.pv-tb { min-height: var(--ax-ctl); padding: 0 12px; border: 0; border-radius: 12px; background: none; font: 500 14px var(--f); color: var(--ax-label); white-space: nowrap; cursor: pointer; transition: background-color .12s ease-out; }
+.pv-tb:hover, .pv-tb[aria-expanded="true"] { background: rgba(0, 0, 0, .06); }
+.pv-tb.on { background: rgba(0, 0, 0, .08); }
+.pv-moreb { color: var(--ax-label); }
+.pv-moreb .ax-ic { width: 16px; height: 16px; }
+.pv-hint { align-self: center; font-size: 12px; color: var(--ax-label-2); white-space: nowrap; }
+
+/* a menu under its button */
+.pv-pop { position: fixed; z-index: 60; min-width: 200px; max-width: 280px; padding: 4px; border-radius: 12px; display: grid; background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 10px 30px rgba(0, 0, 0, .16); font: 400 14px var(--f); color: #1D1D1F; transform-origin: top left; animation: pv-pop .16s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pv-pop { from { opacity: 0; transform: scale(.96); } }
+.pv-pop hr { height: .5px; margin: 4px 8px; border: 0; background: rgba(0, 0, 0, .12); }
+.pv-mi { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 30px; padding: 4px 12px 4px 24px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; position: relative; }
+.pv-mi:hover, .pv-mi:focus-visible { background: rgba(0, 0, 0, .06); outline: 0; }
+.pv-mi[aria-checked="true"]::before { content: ""; position: absolute; left: 8px; top: 50%; width: 8px; height: 4px; margin-top: -4px; border: solid #1D1D1F; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+.pv-miv { color: #515154; font-variant-numeric: tabular-nums; }
+
+/* a line said at the foot of the window */
+.pv-toast { position: fixed; z-index: 70; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); margin: 0; padding: 8px 16px; border-radius: 8px; background: #1D1D1F; color: #fff; font: 400 14px var(--f); }
+.pv-toast[hidden] { display: none; }
+
+/* a sheet: a dialog in the middle of the window */
+dialog.pv-sheet { width: min(460px, calc(100% - 32px)); max-height: calc(100% - 48px); padding: 0; border: 0; border-radius: 12px; background: #F5F5F7; color: #1D1D1F; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 20px 50px rgba(0, 0, 0, .25); font: 400 14px/1.45 var(--f); }
+dialog.pv-sheet::backdrop { background: rgba(0, 0, 0, .18); }
+dialog.pv-sheet[open] { animation: pv-sheet .26s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pv-sheet { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.pv-form { display: grid; gap: 8px; padding: 20px; }
+.pv-form h2 { margin: 0 0 8px; font: 700 17px/1.25 var(--f); }
+.pv-form label { margin-top: 4px; font-size: 12px; color: #515154; }
+.pv-form :is(input[type="text"], input[type="email"], input[type="number"], .pt-pick, textarea) { width: 100%; box-sizing: border-box; min-height: 32px; padding: 4px 12px; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16); font: 400 14px/1.45 var(--f); color: #1D1D1F; }
+.pv-form textarea { resize: vertical; min-height: 120px; }
+.pv-form :is(input, textarea):focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(155, 28, 46, .28); }
+.pv-form [aria-invalid="true"] { box-shadow: 0 0 0 1.5px var(--aisin); }
+.pv-quiet { margin: 0; font-size: 12px; color: #515154; }
+.pv-bad { margin: 2px 0 0; font-size: 12px; font-weight: 500; color: var(--aisin); }
+.pv-sheet-b { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pv-sheet-b .p-button { min-height: 30px; margin: 0; padding: 0 16px; font: 500 14px var(--f); }
+.pv-facts { display: grid; margin: 8px 0 0; border-radius: 8px; background: #fff; }
+.pv-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 12px; }
+.pv-facts > div + div { box-shadow: inset 0 .5px 0 rgba(0, 0, 0, .12); }
+.pv-facts dt { color: #515154; } .pv-facts dd { margin: 0; text-align: right; }
+
+/* the list: the head row, ticking names, the waitlist */
+.pv-hrow, .pv-table .pp-li { display: flex; align-items: center; }
+.pv-hrow > .pv-tr, .pp-li > .pv-tr { flex: 1; min-width: 0; }
+.pv-pick { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; cursor: pointer; }
+.pv-pick input { width: 15px; height: 15px; margin: 0; accent-color: var(--aisin); }
+button.pv-tr { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.pv-tr:hover { background: rgba(0, 0, 0, .025); }
+.pv-tr.pv-wl { grid-template-columns: 28px minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+.pv-wpos { font-variant-numeric: tabular-nums; }
+.pv-ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 12px 12px; }
+.pv-ask p { margin: 0; }
+.pv-foot { display: flex; align-items: center; gap: 12px; }
+
+/* one person: a row that is a button, and the class by class fold */
+.pv-foldrow { display: block; padding: 0; }
+.pv-rowbtn, .pv-fold > summary { display: flex; align-items: center; width: 100%; box-sizing: border-box; min-height: var(--ax-row-1); padding: 8px 12px; border: 0; background: none; font: 400 14px var(--f); color: var(--ax-label-2); text-align: left; cursor: pointer; list-style: none; }
+.pv-fold > summary::-webkit-details-marker { display: none; }
+.pv-rowbtn:hover, .pv-fold > summary:hover { background: rgba(0, 0, 0, .025); }
+.pv-fold > summary::after { content: ""; width: 6px; height: 6px; margin-left: auto; border: solid #8A8A8F; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s ease; }
+.pv-fold[open] > summary::after { transform: rotate(-135deg); }
+.pv-fold ol { list-style: none; margin: 0; padding: 0 12px 8px; }
+.pv-fold li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; font-size: 14px; }
+.pv-fold li + li { box-shadow: inset 0 .5px 0 var(--ax-sep); }
+.pv-fold li span:last-child { color: var(--ax-label-2); text-align: right; }
+.pv-avatar { color: #1D1D1F; }
+/* a narrow window: the list's own search field steps aside (the round Search button finds people too), so Filter stays in view */
+@media (max-width: 759.98px) { .pv-search { display: none; } }
+
+/* Follow alumni: one quiet link under the list, on the text line, 12px grey with a small chevron */
+.pv-follow { margin: var(--ax-gap-card) 0 0; padding: 0 var(--ax-pad); font-size: 12px; }
+.ax-body .pv-follow a { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; color: var(--ax-label-2); font-weight: 500; text-decoration: none; }
+.ax-body .pv-follow a:hover { color: var(--ax-label); text-decoration: none; }
+.pv-follow a:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; border-radius: 4px; }
+.pv-follow .ax-ic { width: 10px; height: 10px; }
+
+/* 24 Nov 2026: compact rows (owner: tables were too big), a face beside every name (never initials), the hero face */
+.pv-root .ax-body .pv-tr:not(.pv-h), .ax-body .pv-root .pv-tr:not(.pv-h), .pv-root a.pv-tr { min-height: 36px; padding: 4px 12px; }
+.pv-tr b .pt-face { flex: none; }
+.pv-hero .pv-avatar { width: 64px; height: 64px; }
+
+/* one focus ring per field (owner, 24 Nov 2026): the box around this search shows the ring, so the text inside does not add the Admin's outline too */
+.ax-body .pv-search input:focus-visible { outline: none !important; }
+
+/* Who chose to be found (people-consent.js): the member gallery's consent, read only */
+dialog.pc-sheet { width: min(640px, calc(100% - 32px)); }
+.pc { padding: 20px 20px 16px; }
+.pc h2 { margin: 0; font: 700 17px var(--f); }
+.pc-sub { margin: 8px 0 12px; color: #515154; font-size: 13px; }
+.pc-note { margin: 0 0 12px; font-size: 13px; }
+.pc-segs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.pc-seg { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .05); font: 500 13px var(--f); color: #515154; cursor: pointer; }
+.pc-seg span { color: var(--ax-label-2); }
+.pc-seg[aria-pressed="true"] { background: #1D1D1F; color: #fff; }
+.pc-seg[aria-pressed="true"] span { color: rgba(255, 255, 255, .7); }
+.pc-seg:focus-visible { outline: 2px solid #1D1D1F; outline-offset: 2px; }
+.pc-list { max-height: 50vh; overflow: auto; margin: 0; padding: 0; list-style: none; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgba(60, 60, 67, .12); }
+.pc-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 12px; min-height: 36px; padding: 0 12px; font-size: 13px; }
+.pc-row + .pc-row { box-shadow: inset 0 1px 0 rgba(60, 60, 67, .08); }
+.pc-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pc-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-when, .pc-none { color: var(--ax-label-2); }
+.pc-none { padding: 8px 12px; }
+@media (max-width: 760px) { .pc-row { grid-template-columns: 1fr auto; } .pc-when { grid-column: 1 / -1; padding-bottom: 8px; } }
+
+/* phones (audit 25 Nov: names cut to two letters, tabs cut): each row is two lines, the face and name with the classes
+   on the right, then the group and the status in 12 px under the name; the head row steps aside; the tabs take the
+   title's place and scroll inside their capsule */
+@container v2 (max-width: 600px) {
+  .pv-root .pp-li > a.pv-tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n d" "g s"; column-gap: 12px; row-gap: 0; padding: 4px 12px; }
+  .pp-li > a.pv-tr > b { grid-area: n; }
+  .pp-li > a.pv-tr > span:nth-of-type(1) { grid-area: g; padding-left: 32px; font-size: 12px; line-height: 16px; }
+  .pp-li > a.pv-tr > span:nth-of-type(2) { grid-area: d; justify-self: end; }
+  .pp-li > a.pv-tr > span:nth-of-type(3) { grid-area: s; justify-self: end; font-size: 12px; line-height: 16px; }
+  .pv-hrow .pv-tr.pv-h { display: none; }
+}
+@media (max-width: 600px) {
+  .ax-bar:has(.pv-seg) .ax-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ax-bar #ax-sub:has(.pv-seg) { overflow-x: auto; scrollbar-width: none; }
+  .ax-bar #ax-sub:has(.pv-seg)::-webkit-scrollbar { display: none; }
+  .pv-seg { flex: none; margin-left: 0; }
+  .pv-segb { white-space: nowrap; }
+}

@@ -1,0 +1,17 @@
+/* Report a problem in the Inbox: the message and the Mark fixed switch (inbox-report.view.js). brand.css tokens only;
+   the rest is calm.css and inbox.kit.css. Crimson for the label and what you can press; the switch's on state is the
+   success green of the approved mockup, never a new colour. */
+.rp-ib-label { margin: 0 0 4px; font: 700 13px/18px var(--sans); color: var(--cm-tx, var(--red)); }
+.rp-ib-msg { margin-top: 20px; padding: 14px 16px; border-radius: 16px; background: var(--cm-fill); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.rp-ib-link { color: var(--cm-tx, var(--red)); display: inline-flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
+.rp-ib-acts { margin-top: 24px; }
+.rp-ib-note { margin: 10px 4px 0; }
+.rp-ib-sw { flex: none; position: relative; width: 52px; height: 32px; border: 0; border-radius: 999px; padding: 0; cursor: pointer; background: var(--cm-fill-2); transition: background .2s; }
+.rp-ib-sw > span { position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(28,26,23,.25); transition: transform .2s; }
+.rp-ib-sw[aria-checked="true"] { background: var(--success); }
+.rp-ib-sw[aria-checked="true"] > span { transform: translateX(20px); }
+.rp-ib-sw:disabled { opacity: .45; cursor: default; }
+.rp-ib-sw:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 760px) { .rp-ib-msg { font-size: 17px; } .rp-ib-label { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .rp-ib-sw, .rp-ib-sw > span { transition: none; } }
+@media (forced-colors: active) { .rp-ib-sw { border: 1px solid CanvasText; } }

@@ -1,0 +1,83 @@
+// The admin and cohort icon names (T01, release 2.11). Semantic name on the left, the Lucide icon it draws on the right.
+// The first 36 are the set the owner approved in the deck (mockups/cohort-admin/deck-x-icons.js, "One icon set for the
+// whole admin"); the rest are the plain controls every screen needs (menu, close, search, chevrons and so on).
+// .dev/build-vendor.mjs reads this file and copies exactly these Lucide drawings into lucide-paths.js; add a name here,
+// rerun it, and the drawing appears. Plain ES module with no imports: the browser, Node and Astro load the same file.
+export const ICONS = Object.freeze({
+  // Navigation (crimson in the sidebar)
+  today: 'sun',
+  overview: 'layout-dashboard',
+  cohorts: 'layers',
+  apps: 'inbox',
+  people: 'users',
+  hours: 'clock',
+  groups: 'layout-grid',
+  sessions: 'presentation',
+  feedback: 'message-square',
+  survey: 'clipboard-check',
+  emails: 'mail',
+  certs: 'award',
+  orgs: 'building-2',
+  analytics: 'chart-column',
+  settings: 'sliders-horizontal',
+  tracks: 'route',
+  autos: 'zap',
+  calsync: 'calendar-check',
+  docs: 'files',
+  growth: 'trending-up',
+  team: 'shield-check',
+  // Statuses (inside chips, 16 px, they take the chip colour)
+  attended: 'circle-check',
+  missed: 'circle-x',
+  live: 'radio',
+  fbopen: 'timer',
+  moved: 'redo-2',
+  notheld: 'ban',
+  risk: 'triangle-alert',
+  ask: 'hand',
+  auto: 'refresh-cw',
+  off: 'circle-off',
+  paused: 'circle-pause',
+  // Actions (ink on buttons and row menus, white on a crimson button)
+  join: 'video',
+  doc: 'file-text',
+  read: 'book-open',
+  move: 'calendar-sync',
+  skip: 'skip-forward',
+  swap: 'arrow-right-left',
+  next: 'circle-arrow-right',
+  remind: 'bell',
+  approve: 'check',
+  undo: 'undo-2',
+  send: 'send',
+  edit: 'pencil',
+  copy: 'copy',
+  remove: 'trash-2',
+  add: 'plus',
+  addPerson: 'user-plus',
+  removePerson: 'user-minus',
+  download: 'download',
+  upload: 'upload',
+  filter: 'list-filter',
+  // Controls
+  menu: 'menu',
+  close: 'x',
+  search: 'search',
+  more: 'ellipsis',
+  chevronDown: 'chevron-down',
+  chevronUp: 'chevron-up',
+  chevronLeft: 'chevron-left',
+  chevronRight: 'chevron-right',
+  back: 'arrow-left',
+  forward: 'arrow-right',
+  external: 'external-link',
+  signOut: 'log-out',
+  user: 'user',
+  info: 'info',
+  lock: 'lock',
+});
+
+/** The three sizes the deck allows: 16 chips, table cells and row menus; 20 sidebar rows and buttons; 24 titles and empty states. */
+export const ICON_SIZES = Object.freeze([16, 20, 24]);
+/** The deck's stroke: 1.75 on the 24 px grid, round caps and joins, no fills. */
+export const ICON_STROKE = 1.75;

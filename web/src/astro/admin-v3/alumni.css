@@ -1,0 +1,97 @@
+/* The new Admin (v3), Follow alumni (owner approved mockups/alumni/alumni.src.html; the plan: docs/build/ADMIN-V3-ALUMNI-PLAN.md).
+   Loaded only on this page, after admin-v3.css and the grid; it adds to the shared grouped lists and never changes them.
+   Only this page's parts are here: the track, the big numeral and the dots, the faces, the fold, the back link, the note.
+   Ink #1D1D1F, grey #515154, faint #8A8A8F only for marks that are not text, crimson on the one main button.
+   Satoshi, weights 400, 500 and 700 (700 is the big numeral). Sizes 12, 14 and 24, and the one large numeral (56).
+   Spacing and widths are the grid's properties (admin-v3-grid.css); light only. */
+
+.ax-al { font: 400 14px/var(--ax-line) var(--f); color: var(--ax-label); }
+.ax-body .ax-al .ax-row b { font: 500 14px/var(--ax-line) var(--f); }
+.ax-body .ax-al .ax-row p { font: 400 12px/var(--ax-line) var(--f); color: var(--ax-label-2); }
+.ax-body .ax-al .ax-empty { font: 400 14px/var(--ax-line) var(--f); }
+.ax-body .ax-al .ax-gh { font: 500 12px/16px var(--f); color: var(--ax-label-2); }
+.ax-al [hidden] { display: none !important; }
+
+/* the way back: a quiet link, the chevron on the text line */
+.al-back { display: inline-flex; align-items: center; gap: 4px; height: var(--ax-ctl-in); margin: 0 0 var(--ax-s2); padding: 0 var(--ax-s2) 0 var(--ax-pad); border-radius: var(--ax-s2); font: 500 14px var(--f); color: var(--ax-label-2); text-decoration: none; transition: background-color .16s var(--ax-ease, ease-out); }
+.al-back:hover { background: rgba(0, 0, 0, .05); }
+.al-back:active { background: rgba(0, 0, 0, .09); transition-duration: 0s; }
+.al-back:focus-visible, .al-stop:focus-visible, .al-all:focus-visible, .al-go:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.al-i { width: var(--ax-chev); height: var(--ax-chev); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the track: time, drawn. Ended, then each check. The ring glides to the one you look at. */
+.al-track { position: relative; display: grid; margin: var(--ax-s4) var(--ax-pad) var(--ax-s5); padding-top: var(--ax-s2); }
+.al-lines { position: absolute; left: 6px; top: 13px; height: 2px; display: flex; }
+.al-lines i { flex: 1; height: 2px; background: var(--ax-label); }
+.al-lines i.later { background: repeating-linear-gradient(90deg, var(--ax-label-3) 0 4px, transparent 4px 8px); }
+.al-stop { position: relative; display: block; margin: 0; padding: var(--ax-s5) var(--ax-s2) var(--ax-s4) 0; border: 0; background: none; text-align: left; font: 500 14px/var(--ax-line) var(--f); /* 20 + 20 + 16 = 56 */ color: var(--ax-label-2); transition: color .2s var(--ax-ease, ease-out); }
+.al-stop[aria-pressed="true"] { color: var(--ax-label); }
+button.al-stop { cursor: pointer; }
+button.al-stop:focus-visible { outline-offset: -2px; border-radius: var(--ax-s2); }
+button.al-stop:active { opacity: .7; transition-duration: 0s; }
+.al-node { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--ax-label); box-shadow: inset 0 0 0 1.5px var(--ax-label); }
+.al-node.later { background: var(--ax-group); box-shadow: inset 0 0 0 1.5px var(--ax-label-3); }
+.al-halo { position: absolute; left: 0; top: 0; width: var(--ax-s6); height: var(--ax-s6); border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ax-label); opacity: 0; pointer-events: none; }
+.al-track.ready .al-halo { transition: transform .24s var(--ax-ease, ease-out), opacity .16s var(--ax-ease, ease-out); }
+
+/* the summary: one big numeral, and the people drawn as dots */
+.al-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ax-s5) var(--ax-s8); padding: var(--ax-s6) var(--ax-pad); }
+.al-big { flex: 1 1 240px; min-width: 0; }
+.al-n { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--ax-s1) var(--ax-s3); }
+.al-num { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+.al-num.quiet { font-size: 24px; font-weight: 500; letter-spacing: 0; color: var(--ax-label-2); }
+.al-w { font-weight: 500; }
+.ax-body .al-big p { margin-top: var(--ax-s2); font: 400 12px/16px var(--f); color: var(--ax-label-2); }
+.al-dots { display: grid; grid-template-columns: repeat(12, 20px); gap: var(--ax-s2); flex: none; }
+.al-dots i { width: 20px; height: 20px; border-radius: 50%; background: var(--ax-group); box-shadow: inset 0 0 0 1.5px var(--ax-label-3); transition: background-color .26s var(--ax-ease, ease-out), box-shadow .26s var(--ax-ease, ease-out); }
+.al-dots i.on { background: var(--ax-label); box-shadow: inset 0 0 0 1.5px var(--ax-label); }
+
+/* the people: a face in the icon box, then the name and one quiet line; the rest folds behind "Show all" */
+.al-list { list-style: none; margin: 0; padding: 0; }
+.ax-body .ax-al .ax-rowlink > .al-face { flex: none; width: var(--ax-icon-box); height: var(--ax-icon-box); }
+/* a face, never initials (24 Nov 2026); someone who has not answered is quieter */
+.ax-body .ax-al .ax-rowlink > .al-face.no { opacity: .5; }
+.ax-body .ax-al .ax-rowlink { min-height: 44px; }
+.al-more .ax-row:first-child::before { content: ""; position: absolute; left: calc(var(--ax-pad) + var(--ax-icon-box) + var(--ax-row-gap)); right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.al-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .24s var(--ax-ease, ease-out); }
+.al-more > ul { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s .24s; }
+.al-more.open { grid-template-rows: 1fr; }
+.al-more.open > ul { visibility: visible; transition-delay: 0s; }
+.al-all { display: flex; align-items: center; gap: 4px; width: 100%; min-height: var(--ax-row-1); margin: 0; padding: 0 var(--ax-pad); border: 0; border-top: .5px solid var(--ax-sep); background: none; text-align: left; font: 500 14px var(--f); color: var(--ax-label-2); cursor: pointer; transition: background-color .12s ease-out; }
+.al-all:hover { background: rgba(0, 0, 0, .025); }
+.al-all:focus-visible { outline-offset: -2px; }
+.al-all .al-i { transition: transform .24s var(--ax-ease, ease-out); }
+.al-all[aria-expanded="true"] .al-i { transform: rotate(180deg); }
+.al-people.fresh { animation: al-fade .16s ease; }
+@keyframes al-fade { from { opacity: 0; } }
+
+/* a person's answers: two lines each, no icon, so the text sits on the text line */
+.ax-body .ax-al .al-ans b.q { color: var(--ax-label-2); }
+
+/* the toolbar: the one main button, crimson, before the frame's search */
+.al-bar { margin-left: auto; display: flex; align-items: center; gap: var(--ax-s2); }
+.al-bar:empty { display: none; }
+.al-bar:not(:empty) ~ .ax-tools { margin-left: 0; }
+.ax-body .ax-bar .al-go.p-button { display: inline-flex; align-items: center; border: 0; background: var(--aisin); color: #fff; font: 500 14px var(--f); white-space: nowrap; cursor: pointer; transition: background-color .16s var(--ax-ease, ease-out), opacity .16s var(--ax-ease, ease-out); }
+.ax-body .ax-bar .al-go.p-button:active { opacity: .82; transition-duration: 0s; }
+
+/* the small note at the foot, with Undo: ink, white words, until the next tap */
+.al-toast { position: fixed; z-index: 30; left: 50%; bottom: var(--ax-s6); display: flex; align-items: center; gap: var(--ax-s3); max-width: calc(100vw - 24px); padding: var(--ax-s2) var(--ax-s2) var(--ax-s2) var(--ax-s4); border-radius: var(--ax-s3); background: var(--ax-label); color: #fff; font: 400 14px/var(--ax-line) var(--f); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: opacity .2s var(--ax-ease, ease-out), transform .2s var(--ax-ease, ease-out), visibility 0s .2s; }
+.al-toast.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+.al-toast button { height: var(--ax-ctl-in); margin: 0; padding: 0 var(--ax-s3); border: 0; border-radius: var(--ax-s2); background: none; color: #fff; font: 500 14px var(--f); cursor: pointer; transition: background-color .16s var(--ax-ease, ease-out); }
+.al-toast button:hover { background: rgba(255, 255, 255, .16); }
+.al-toast button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .al-more, .al-more > ul, .al-all .al-i, .al-halo, .al-dots i, .al-toast, .al-stop { transition-duration: .01s !important; }
+  .al-people.fresh { animation-duration: .01s; }
+}
+.ax-body .ax-al .al-big > p:only-child { margin: 0; color: var(--ax-label-2); }
+
+/* a phone-wide page (audit 25 Nov): the dots wrap inside the card instead of running past it, and the toolbar's title
+   steps aside so the one main button and the search both fit */
+@container v2 (max-width: 620px) {
+  .al-dots { flex: 1 1 100%; grid-template-columns: repeat(auto-fill, 20px); }
+  body:has(.al-root) .ax-bar .ax-sub { display: none; }
+  body:has(.al-root) .ax-bar .ax-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

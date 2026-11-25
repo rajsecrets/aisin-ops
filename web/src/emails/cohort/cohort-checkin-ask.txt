@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Did {{{session_label_lower}}} happen{{{name_comma}}}?
+
+{{{group_name}}}, {{{when}}}. Please check in with one tap: Held, Moved or Not held.
+
+Check in:
+{{{action_url}}}
+
+The group’s attendance waits for your check-in.{{#if change_until}} You can change it until {{{change_until}}}.{{/if}}
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

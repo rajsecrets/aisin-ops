@@ -1,0 +1,55 @@
+---
+// The phone app shell (src/pages/_partials/tabbar.html; below 768px only): the small title bar, the floating tab bar
+// (Home, Programmes, Events, Hubs) and the Programmes and Hubs sheets. site.js runs it.
+//   tab: this page's tab, marked class="tab on" with aria-current ("page" for Home and Events, "true" for the two
+//   sheets), as build.tabbar() does; default from the page file (lib/links.ts TABS)
+//   current: the page file; its row in a sheet gets aria-current="page"
+//   base: '' (top-level page), '../' (one folder down) or '/' (Hindi pages)
+//   lang: 'hi' for a Hindi page: the words that have Hindi (messages/hi.json, shell_*); links to a page with a Hindi
+//   version go to it
+//   site: an app page (the member pages): website links are the website's full address plus data-site (lib/links.ts
+//   shellLink, /site-links.js); left out, the links are written as before
+import { translator } from '../lib/i18n';
+import { type Base, currentOf, type Lang, ROUTES, shellLink, TABS, type Tab } from '../lib/links';
+import Icon from './Icon.astro';
+
+interface Props {
+  current?: string;
+  tab?: Tab;
+  base?: Base;
+  lang?: Lang;
+  site?: boolean;
+}
+const { current, base = '', lang = 'en', site = false } = Astro.props;
+const tab = Astro.props.tab ?? (current ? TABS[current] : undefined);
+const l = (route: string) => shellLink(route, base, lang, site);
+const t = translator(lang);
+const c = (route: string) => currentOf(ROUTES[route] ?? route, current);
+const tc = (k: Tab) => (k === tab ? 'tab on' : 'tab');
+const ta = (k: Tab) => (k === tab ? (k === 'home' || k === 'events' ? 'page' : 'true') : undefined);
+---
+<!-- PHONE APP SHELL (below 768px only; display: none above): small title bar, floating tab bar, the two tab sheets -->
+<div class="ph-title glass-bar" id="ph-title" aria-hidden="true"><span></span></div>
+<nav class="tabbar glass-bar" id="tabbar" aria-label="Sections">
+  <a class={tc('home')} data-tab="home" aria-current={ta('home')} {...l('./')}><Icon inline="tab-home" /><span>{t('shell_home')}</span></a>
+  <button class={tc('prog')} data-tab="prog" aria-current={ta('prog')} type="button" data-sheet="sh-prog" aria-haspopup="dialog" aria-expanded="false" aria-controls="sh-prog"><Icon inline="tab-prog" /><span>{t('shell_programmes')}</span></button>
+  <a class={tc('events')} data-tab="events" aria-current={ta('events')} {...l('/community/events')}><Icon inline="tab-events" /><span>{t('shell_events')}</span></a>
+  <button class={tc('hubs')} data-tab="hubs" aria-current={ta('hubs')} type="button" data-sheet="sh-hubs" aria-haspopup="dialog" aria-expanded="false" aria-controls="sh-hubs"><Icon inline="tab-hubs" /><span>{t('shell_hubs')}</span></button>
+</nav>
+<dialog class="tsheet" id="sh-prog" aria-labelledby="sh-prog-t"><div class="ts-in">
+  <div class="ts-top"><span class="ts-grab" aria-hidden="true"></span><h2 id="sh-prog-t">{t('shell_programmes')}</h2><button class="ts-x" type="button" aria-label="Close"><Icon inline="close" /></button></div>
+  <ul class="ts-list">
+    <li><a {...l('/programs/technical-ai-safety')} aria-current={c('/programs/technical-ai-safety')}><span><b>Technical AI Safety</b><small>{t('shell_cohort_line')}</small></span><Icon inline="row-chev" /></a></li>
+    <li><a {...l('/programs/ai-governance')} aria-current={c('/programs/ai-governance')}><span><b>AI Governance</b><small>{t('shell_cohort_line')}</small></span><Icon inline="row-chev" /></a></li>
+    <li><a {...l('/programs/advising')} aria-current={c('/programs/advising')}><span><b>1-1 career advising</b><small>{t('shell_advising_line')}</small></span><Icon inline="row-chev" /></a></li>
+    <li><a {...l('/programs/projects-and-tools')} aria-current={c('/programs/projects-and-tools')}><span><b>Projects and tools</b><small>{t('shell_projects_line')}</small></span><Icon inline="row-chev" /></a></li>
+  </ul>
+</div></dialog>
+<dialog class="tsheet" id="sh-hubs" aria-labelledby="sh-hubs-t"><div class="ts-in">
+  <div class="ts-top"><span class="ts-grab" aria-hidden="true"></span><h2 id="sh-hubs-t">{t('shell_hubs')}</h2><button class="ts-x" type="button" aria-label="Close"><Icon inline="close" /></button></div>
+  <ul class="ts-list">
+    <li><a {...l('/hubs/ais-nita')} aria-current={c('/hubs/ais-nita')}><span><b>AI Safety NITA</b><small>{t('shell_nita_line')}</small></span><Icon inline="row-chev" /></a></li>
+    <li><a {...l('/hubs/delhi-ai-alignment-safety-collective')} aria-current={c('/hubs/delhi-ai-alignment-safety-collective')}><span><b>Delhi AI Alignment and Safety Collective</b><small>{t('shell_delhi_line')}</small></span><Icon inline="row-chev" /></a></li>
+    <li><a {...l('/hubs/bengaluru')} aria-current={c('/hubs/bengaluru')}><span><b>AI Safety India Bengaluru</b><small>{t('shell_bengaluru_line')}</small></span><Icon inline="row-chev" /></a></li>
+  </ul>
+</div></dialog>

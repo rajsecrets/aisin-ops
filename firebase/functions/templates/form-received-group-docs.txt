@@ -1,0 +1,15 @@
+Request received.
+
+Thank you{{{name_comma}}}. Your request for the session docs is with us.
+
+What happens next
+1. We send the docs. By email, to this address.
+2. You run the sessions. At your pace, with your group.
+3. We are here. Reply to this email with any question.
+
+Want to add something? Reply to this email.
+
+Reference {{{ref}}}
+
+You’re getting this because you asked for the session docs on aisafetyindia.org.
+Questions? Write to contact@aisafetyindia.org.

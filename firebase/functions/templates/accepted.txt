@@ -1,0 +1,20 @@
+AI Safety India
+
+You’re in, {{{first_name}}}.
+
+You have a place in {{{track}}}, {{{cohort}}}.
+
+Programme: {{{track}}}
+Cohort: {{{cohort}}}
+Starts: {{{start_date}}}
+
+Please confirm by {{{confirm_by}}} so we can hold your place.
+
+Confirm your place:
+{{{action_url}}}
+
+If your plans have changed, reply to this email and we’ll offer the place to someone on the waitlist.
+
+--
+You’re getting this because you applied for {{{track}}}.
+Questions? Write to contact@aisafetyindia.org.

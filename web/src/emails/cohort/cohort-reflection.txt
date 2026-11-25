@@ -1,0 +1,18 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Well done for finishing{{{name_comma}}}.
+
+You came to enough sessions for the certificate. One step is left: your Course reflection.
+
+It is open until {{{closes_at}}}. When you send it, your certificate is issued.
+
+Write my Course reflection:
+{{{action_url}}}
+
+It also asks, if you like, for a photo and a few lines for our website. Both are optional.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

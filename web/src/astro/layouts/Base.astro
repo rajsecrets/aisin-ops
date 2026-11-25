@@ -1,0 +1,107 @@
+---
+// The document shell of every public page: doctype, <html lang>, the whole <head> and <body>. It writes the head
+// exactly as the Python build does today (src/pages/_partials/head.html, build.assemble(), tools/og-tags.py,
+// tools/structured-data.py, tools/hindi.py), in the same order, so the visual diff stays at zero:
+//   meta, manifest, icons, preconnects, font stylesheets, <title>, the share block, description, brand.css,
+//   motion.css and motion.js (a BLOCKING script: motion.js must set html[data-motion] before the first paint, so it
+//   is never deferred or bundled), the cycling-India script fonts, site.css, the page's <style>, the js class line,
+//   the JSON-LD slot, hreflang.
+// No view transitions here (ClientRouter is out of scope, BACKLOG.md). Props:
+//   title, description: plain text
+//   share: canonical, card and alt (lib/share.ts), noindex for private pages; or the finished <!-- share --> block as a
+//     string (the server page shells in pages/server-templates/, whose share tags are @@aisin:name@@ placeholders)
+//   lang: 'en' (default) or 'hi'; base: how the page reaches the site root ('' top level, '../' nested, '/' Hindi)
+//   style: the page's inline CSS (kit.css, forms.css and the page's own rules, in that order)
+//   alternates: the English and Hindi paths, for pages that have both
+//   bodyClass: 'hdr-dark' on pages with the dark header
+//   siteCss: false only for the homepage, which carries its own copy today
+//   fonts: 'hosted' (default, today: Google Fonts and Fontshare) or 'self' (docs/FONTS.md, the styleguide only until
+//     the owner decides, QUESTIONS.md Q18): no font host links, and brand.css inlined without its four font @imports;
+//     the page adds components/Fonts.astro in the head slot for the @font-face rules and preloads
+//   ld: false for a page with no JSON-LD at all, not even the markers (the Hindi pages: tools/hindi.py drops the
+//     English page's block, which describes the English page)
+//   early: the title, the share block and the description come first, right after the viewport line (the homepage,
+//     as src/home.html writes its head; every other page has them after the font links)
+// Slots: ld (one JSON-LD <script>, see Breadcrumbs.astro), head (extra tags before </head>), default (the body).
+import { brandSelfHosted } from '../lib/css';
+import type { Base } from '../lib/links';
+import { type Alternates, hreflangBlock, type Share, shareBlock } from '../lib/share';
+
+interface Props {
+  title: string;
+  description: string;
+  share: Share | string;
+  lang?: 'en' | 'hi';
+  base?: Base;
+  style?: string;
+  alternates?: Alternates;
+  bodyClass?: string;
+  siteCss?: boolean;
+  fonts?: 'hosted' | 'self';
+  ld?: boolean;
+  early?: boolean;
+}
+const {
+  title,
+  description,
+  lang = 'en',
+  base = '',
+  style,
+  alternates,
+  bodyClass,
+  siteCss = true,
+  fonts = 'hosted',
+  ld = true,
+  early = false,
+} = Astro.props;
+const b = base;
+const NL = String.fromCharCode(10);
+const htmlLang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+const share = typeof Astro.props.share === 'string' ? Astro.props.share : shareBlock(Astro.props.share, { title, description, lang, hindi: !!alternates });
+// site.css, then the page's own <style> (build.assemble() writes them as raw text, so they are raw here too)
+const pageCss = (siteCss ? `<link rel="stylesheet" href="${b}site.css">\n` : '') + (style ? `<style>\n${style}\n</style>\n` : '');
+// the font hosts of today (written raw: an expression attribute would turn each & of a URL into &amp;)
+const HOSTED = [
+  '<!-- fonts: brand.css @imports these; linking them here too starts the download without waiting for brand.css (same URLs, fetched once) -->',
+  '<link rel="preconnect" href="https://fonts.googleapis.com">',
+  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+  '<link rel="preconnect" href="https://api.fontshare.com">',
+  '<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>',
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Anek+Devanagari:wght@400..700&display=swap">',
+  '<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400&display=swap">',
+  '<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500&display=swap">',
+  '<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700&display=swap">',
+].join('\n');
+// self-hosted: only Google for the cycling-India script fonts (text= subsets, plan-assets.md)
+const SELF = [
+  '<link rel="preconnect" href="https://fonts.googleapis.com">',
+  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+].join('\n');
+const brand = fonts === 'self' ? `<style>${NL}${brandSelfHosted}</style>` : `<link rel="stylesheet" href="${b}brand.css">`;
+---
+<Fragment set:html="<!doctype html>" />
+<html lang={htmlLang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{early && <title>{title}</title>}{early && <Fragment set:html={`${NL}${share}`} />}{early && <Fragment set:html={NL} />}{early && <meta name="description" content={description}>}{early && <Fragment set:html={NL} />}<!-- Add to Home Screen opens like an app: no browser bars, paper status area -->
+<link rel="manifest" href={b + "manifest.webmanifest"}>
+<meta name="theme-color" content="#F5F3EE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI Safety">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href={b + "logo/favicon.svg"} type="image/svg+xml">
+<link rel="apple-touch-icon" href={b + "logo/apple-touch-icon.png"}>
+<link rel="preconnect" href="https://images.lumacdn.com">
+<Fragment set:html={fonts === 'self' ? SELF : HOSTED} />
+{!early && <title>{title}</title>}{!early && <Fragment set:html={`${NL}${share}`} />}{!early && <Fragment set:html={NL} />}{!early && <meta name="description" content={description}>}{!early && <Fragment set:html={NL} />}<Fragment set:html={brand} />
+<link rel="stylesheet" href={b + "motion.css"}><script is:inline src={b + "motion.js"}></script>
+<!-- script fonts for the cycling "India": only the letters actually used are downloaded -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari&family=Noto+Serif+Bengali&family=Noto+Serif+Telugu&family=Noto+Serif+Tamil&family=Noto+Serif+Gujarati&family=Noto+Serif+Kannada&family=Noto+Serif+Malayalam&family=Noto+Serif+Oriya&family=Noto+Serif+Gurmukhi&family=Noto+Naskh+Arabic&family=Noto+Sans+Ol+Chiki&family=Noto+Sans+Meetei+Mayek&text=%D8%A7%D9%86%D9%8A%D9%90%DA%88%DA%8A%DB%8C%E0%A4%82%E0%A4%87%E0%A4%A1%E0%A4%A4%E0%A4%A8%E0%A4%AD%E0%A4%AE%E0%A4%AF%E0%A4%B0%E0%A4%BE%E0%A4%BF%E0%A5%8D%E0%A6%87%E0%A6%A1%E0%A6%A3%E0%A6%A8%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%BF%E0%A7%8D%E0%A8%86%E0%A8%87%E0%A8%A1%E0%A9%80%E0%A9%B0%E0%AA%87%E0%AA%A1%E0%AA%A8%E0%AA%AF%E0%AA%BE%E0%AA%BF%E0%AB%8D%E0%AC%86%E0%AC%87%E0%AC%A1%E0%AC%A3%E0%AC%BF%E0%AD%8D%E0%AE%87%E0%AE%A4%E0%AE%A8%E0%AE%AF%E0%AE%BE%E0%AE%BF%E0%AF%8D%E0%B0%82%E0%B0%87%E0%B0%A1%E0%B0%AF%E0%B0%BE%E0%B0%BF%E0%B2%82%E0%B2%87%E0%B2%A1%E0%B2%AF%E0%B2%BE%E0%B2%BF%E0%B4%87%E0%B4%A4%E0%B4%A8%E0%B4%AF%E0%B5%8D%E1%B1%9F%E1%B1%A4%E1%B1%AD%E1%B1%B0%E1%B1%B1%EA%AF%8C%EA%AF%8F%EA%AF%97%EA%AF%9F%EA%AF%A4%EA%AF%A5&display=swap">
+<Fragment set:html={pageCss} /><script is:inline>document.documentElement.classList.add('js');</script>
+<slot name="preload" />{ld && <Fragment set:html={`<!-- ld -->${NL}`} />}{ld && <slot name="ld" />}{ld && <Fragment set:html={`${NL}<!-- /ld -->${NL}`} />}{alternates && <Fragment set:html={hreflangBlock(alternates)} />}<slot name="head" /></head>
+<body class={bodyClass || undefined}>
+<slot />
+</body>
+</html><Fragment set:html={'\n'} />

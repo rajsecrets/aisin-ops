@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="Satoshi, Inter, -apple-system, Segoe UI, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#AEAEB2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<filter id="s" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000" flood-opacity="0.05"/></filter></defs>
+<rect width="1200" height="640" fill="#FFFFFF"/>
+<text x="60" y="78" font-family="Libre Baskerville, Georgia, serif" font-size="30" fill="#1D1D1F">Who sees what</text>
+<text x="60" y="112" font-size="16" fill="#6E6E73">Eight roles, from the person who sets it up to a guest with a link.</text>
+<rect x="60" y="160" width="252" height="210" rx="14" fill="#FFFFFF" stroke="#9B1C31" stroke-width="1.2" filter="url(#s)"/>
+<text x="84" y="208" font-size="20" fill="#9B1C31" font-weight="400" text-anchor="start" font-family="Libre Baskerville, Georgia, serif">Owner</text>
+<line x1="84" y1="230" x2="288" y2="230" stroke="#E5E5EA"/>
+<circle cx="88" cy="261" r="2.5" fill="#6E6E73"/>
+<text x="102" y="266" font-size="14" fill="#1D1D1F" font-weight="400" text-anchor="start">Sets brand and programmes</text>
+<circle cx="88" cy="291" r="2.5" fill="#6E6E73"/>
+<text x="102" y="296" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Chooses who signs emails</text>
+<circle cx="88" cy="321" r="2.5" fill="#6E6E73"/>
+<text x="102" y="326" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Adds admins</text>
+<rect x="336" y="160" width="252" height="210" rx="14" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1" filter="url(#s)"/>
+<text x="360" y="208" font-size="20" fill="#1D1D1F" font-weight="400" text-anchor="start" font-family="Libre Baskerville, Georgia, serif">Admin</text>
+<line x1="360" y1="230" x2="564" y2="230" stroke="#E5E5EA"/>
+<circle cx="364" cy="261" r="2.5" fill="#6E6E73"/>
+<text x="378" y="266" font-size="14" fill="#1D1D1F" font-weight="400" text-anchor="start">Runs every cohort</text>
+<circle cx="364" cy="291" r="2.5" fill="#6E6E73"/>
+<text x="378" y="296" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Opens and closes rounds</text>
+<circle cx="364" cy="321" r="2.5" fill="#6E6E73"/>
+<text x="378" y="326" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Sends letters</text>
+<rect x="612" y="160" width="252" height="210" rx="14" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1" filter="url(#s)"/>
+<text x="636" y="208" font-size="20" fill="#1D1D1F" font-weight="400" text-anchor="start" font-family="Libre Baskerville, Georgia, serif">Operator</text>
+<line x1="636" y1="230" x2="840" y2="230" stroke="#E5E5EA"/>
+<circle cx="640" cy="261" r="2.5" fill="#6E6E73"/>
+<text x="654" y="266" font-size="14" fill="#1D1D1F" font-weight="400" text-anchor="start">Powers per cohort</text>
+<circle cx="640" cy="291" r="2.5" fill="#6E6E73"/>
+<text x="654" y="296" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Groups, invites, reminders</text>
+<circle cx="640" cy="321" r="2.5" fill="#6E6E73"/>
+<text x="654" y="326" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Only what is granted</text>
+<rect x="888" y="160" width="252" height="210" rx="14" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1" filter="url(#s)"/>
+<text x="912" y="208" font-size="20" fill="#1D1D1F" font-weight="400" text-anchor="start" font-family="Libre Baskerville, Georgia, serif">Reviewer</text>
+<line x1="912" y1="230" x2="1116" y2="230" stroke="#E5E5EA"/>
+<circle cx="916" cy="261" r="2.5" fill="#6E6E73"/>
+<text x="930" y="266" font-size="14" fill="#1D1D1F" font-weight="400" text-anchor="start">Reads assigned applications</text>
+<circle cx="916" cy="291" r="2.5" fill="#6E6E73"/>
+<text x="930" y="296" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Scores out of 10</text>
+<circle cx="916" cy="321" r="2.5" fill="#6E6E73"/>
+<text x="930" y="326" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Adds short notes</text>
+<rect x="60" y="394" width="252" height="210" rx="14" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1" filter="url(#s)"/>
+<text x="84" y="442" font-size="20" fill="#1D1D1F" font-weight="400" text-anchor="start" font-family="Libre Baskerville, Georgia, serif">Facilitator</text>
+<line x1="84" y1="464" x2="288" y2="464" stroke="#E5E5EA"/>
+<circle cx="88" cy="495" r="2.5" fill="#6E6E73"/>
+<text x="102" y="500" font-size="14" fill="#1D1D1F" font-weight="400" text-anchor="start">Leads classes</text>
+<circle cx="88" cy="525" r="2.5" fill="#6E6E73"/>
+<text x="102" y="530" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Runs live slides</text>
+<circle cx="88" cy="555" r="2.5" fill="#6E6E73"/>
+<text x="102" y="560" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Marks attendance</text>
+<rect x="336" y="394" width="252" height="210" rx="14" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1" filter="url(#s)"/>
+<text x="360" y="442" font-size="20" fill="#1D1D1F" font-weight="400" text-anchor="start" font-family="Libre Baskerville, Georgia, serif">Participant</text>
+<line x1="360" y1="464" x2="564" y2="464" stroke="#E5E5EA"/>
+<circle cx="364" cy="495" r="2.5" fill="#6E6E73"/>
+<text x="378" y="500" font-size="14" fill="#1D1D1F" font-weight="400" text-anchor="start">Joins classes and groups</text>
+<circle cx="364" cy="525" r="2.5" fill="#6E6E73"/>
+<text x="378" y="530" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Writes in docs</text>
+<circle cx="364" cy="555" r="2.5" fill="#6E6E73"/>
+<text x="378" y="560" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Gets a certificate</text>
+<rect x="612" y="394" width="252" height="210" rx="14" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1" filter="url(#s)"/>
+<text x="636" y="442" font-size="20" fill="#1D1D1F" font-weight="400" text-anchor="start" font-family="Libre Baskerville, Georgia, serif">Applicant</text>
+<line x1="636" y1="464" x2="840" y2="464" stroke="#E5E5EA"/>
+<circle cx="640" cy="495" r="2.5" fill="#6E6E73"/>
+<text x="654" y="500" font-size="14" fill="#1D1D1F" font-weight="400" text-anchor="start">Fills the form</text>
+<circle cx="640" cy="525" r="2.5" fill="#6E6E73"/>
+<text x="654" y="530" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Saves and comes back</text>
+<circle cx="640" cy="555" r="2.5" fill="#6E6E73"/>
+<text x="654" y="560" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Sees the decision</text>
+<rect x="888" y="394" width="252" height="210" rx="14" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1" filter="url(#s)"/>
+<text x="912" y="442" font-size="20" fill="#1D1D1F" font-weight="400" text-anchor="start" font-family="Libre Baskerville, Georgia, serif">Guest</text>
+<line x1="912" y1="464" x2="1116" y2="464" stroke="#E5E5EA"/>
+<circle cx="916" cy="495" r="2.5" fill="#6E6E73"/>
+<text x="930" y="500" font-size="14" fill="#1D1D1F" font-weight="400" text-anchor="start">Opens a shared link</text>
+<circle cx="916" cy="525" r="2.5" fill="#6E6E73"/>
+<text x="930" y="530" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">Views or answers once</text>
+<circle cx="916" cy="555" r="2.5" fill="#6E6E73"/>
+<text x="930" y="560" font-size="14" fill="#6E6E73" font-weight="400" text-anchor="start">No account needed</text>
+</svg>

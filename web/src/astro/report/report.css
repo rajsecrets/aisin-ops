@@ -1,0 +1,96 @@
+/* Report a problem (/report): the sheet of mockups/report-problem (placement A, wording A), text only. brand.css tokens
+   only: paper ground, a white sheet, ink text, crimson for the one filled button and the links, the success green only
+   for the switch's on state (as approved). Two fonts: Libre Baskerville for the title, Satoshi for the rest. Three
+   sizes: the 22 title, body 15 (17 on a phone), small 13 (14 on a phone). Light and dark (data-theme, set from the
+   system by report.client.js). */
+.rp-body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+.rp { --rp-fill: color-mix(in srgb, var(--ink) 5%, transparent); --rp-fill-2: color-mix(in srgb, var(--ink) 10%, transparent);
+  --rp-sep: color-mix(in srgb, var(--ink) 11%, transparent); --rp-link: var(--red);
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 32px 16px; box-sizing: border-box; }
+:root[data-theme="dark"] .rp { --rp-fill: color-mix(in srgb, var(--ink) 8%, transparent); --rp-fill-2: color-mix(in srgb, var(--ink) 14%, transparent); --rp-link: var(--red-on-dark); }
+.rp *, .rp *::before, .rp *::after { box-sizing: border-box; }
+.rp-sheet { width: 100%; max-width: 540px; padding: 16px 24px 24px; border-radius: 28px; background: var(--card); font-size: 15px; line-height: 1.45;
+  box-shadow: 0 1px 1px rgba(28,26,23,.04), 0 12px 40px -12px rgba(28,26,23,.30); }
+.rp-grab { display: none; }
+.rp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.rp-bar.end { justify-content: flex-end; }
+.rp-title { margin: 0; font: 400 22px/28px var(--serif); color: var(--ink); }
+.rp-title:focus { outline: none; }
+.rp-x { flex: none; width: 44px; height: 44px; margin-right: -8px; border: 0; padding: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; position: relative; }
+.rp-x::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--rp-fill); }
+.rp-x svg { position: relative; }
+.rp-x:hover::before { background: var(--rp-fill-2); }
+
+.rp-form { margin-top: 12px; }
+.rp-field { display: grid; gap: 6px; margin-bottom: 12px; }
+.rp-field label { font-size: 13px; font-weight: 500; color: var(--ink); }
+.rp-field input, .rp-text { width: 100%; border: 1px solid var(--field-border); border-radius: 12px; background: var(--field); color: var(--ink); font: inherit; font-size: 15px; }
+.rp-field input { min-height: 48px; padding: 0 14px; }
+.rp-text { display: block; min-height: 120px; padding: 12px 14px; resize: vertical; border: 2px solid var(--ink); line-height: 1.45; }
+.rp-text::placeholder, .rp-field input::placeholder { color: var(--ink-3); opacity: 1; }
+.rp-field input:focus-visible, .rp-text:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.rp-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.rp-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.rp-group { margin-top: 16px; border-radius: 16px; background: var(--rp-fill); padding: 12px 16px; }
+.rp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rp-rtx { display: grid; gap: 2px; min-width: 0; }
+.rp-rt { color: var(--ink); }
+.rp-disc { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin: -4px 0; padding: 0; border: 0; background: none;
+  font: 500 13px/1 var(--sans); color: var(--rp-link); cursor: pointer; }
+.rp-disc svg { transition: transform .15s; }
+.rp-disc[aria-expanded="true"] svg { transform: rotate(180deg); }
+.rp-disc:focus-visible, .rp-sw:focus-visible, .rp-btn:focus-visible, .rp-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rp-sw { flex: none; position: relative; width: 52px; height: 32px; border: 0; padding: 0; border-radius: 999px; background: var(--rp-fill-2); cursor: pointer; transition: background .2s; }
+.rp-sw > span { position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(28,26,23,.25); transition: transform .2s; }
+.rp-sw[aria-checked="true"] { background: var(--success); }
+.rp-sw[aria-checked="true"] > span { transform: translateX(20px); }
+.rp-sent { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 16px 0 4px; font-size: 13px; line-height: 18px; }
+.rp-sent dt { color: var(--ink-2); }
+.rp-sent dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.rp-group.off .rp-sent { opacity: .5; }
+
+.rp-note { display: flex; align-items: center; gap: 6px; margin: 12px 4px 0; font-size: 13px; color: var(--ink-2); }
+.rp-note svg { flex: none; }
+.rp-err { margin: 8px 4px 0; font-size: 13px; color: var(--error); min-height: 0; }
+.rp-err:empty { display: none; }
+.rp-acts { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px; }
+.rp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px;
+  font: 700 15px/1 var(--sans); text-decoration: none; cursor: pointer; }
+.rp-btn.fill { background: var(--red); color: #fff; }
+.rp-btn.fill:hover { background: var(--red-hover); }
+.rp-btn.fill[aria-disabled="true"] { opacity: .45; cursor: default; }
+.rp-btn.plain { background: none; color: var(--rp-link); padding: 0 12px; }
+.rp-btn.plain:hover { background: var(--rp-fill); }
+.rp-btn[hidden] { display: none; }
+.rp-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; animation: rp-spin .8s linear infinite; }
+@keyframes rp-spin { to { transform: rotate(360deg); } }
+.rp-form.busy .rp-text, .rp-form.busy .rp-group, .rp-form.busy .rp-field { opacity: .55; }
+
+.rp-banner { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; padding: 12px 16px; border-radius: 16px; background: var(--error-bg); }
+.rp-banner[hidden] { display: none; }
+.rp-banner.warn { background: var(--warning-bg); }
+.rp-bi { flex: none; color: var(--error); padding-top: 1px; }
+.rp-banner.warn .rp-bi, .rp-banner.warn b { color: var(--warning); }
+.rp-btx { display: grid; gap: 2px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.rp-btx b { font-size: 15px; font-weight: 500; color: var(--error); }
+
+.rp-thanks { padding-bottom: 4px; }
+.rp-thanks[hidden], .rp-write[hidden] { display: none; }
+.rp-done-ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--success-bg); color: var(--success); margin-top: 4px; }
+.rp-thanks .rp-title { margin-top: 18px; }
+.rp-lead { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-2); max-width: 30em; }
+
+/* a phone: the sheet rises from the bottom, full width, with a grab bar; 17 / 14 */
+@media (max-width: 760px) {
+  .rp { place-items: end stretch; padding: 56px 0 0; }
+  .rp-sheet { max-width: none; min-height: calc(100dvh - 56px); border-radius: 32px 32px 0 0; padding: 6px 20px 28px; font-size: 17px; }
+  .rp-grab { display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: .35; margin: 0 auto 6px; }
+  .rp-field input, .rp-text { font-size: 17px; }
+  .rp-field label { font-size: 14px; }
+  .rp-note, .rp-sent, .rp-err, .rp-lead, .rp-btx, .rp-disc { font-size: 14px; line-height: 19px; }
+  .rp-acts { flex-direction: column-reverse; align-items: stretch; }
+  .rp-btn { width: 100%; min-height: 50px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .rp *, .rp *::before, .rp *::after { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) { .rp-btn, .rp-sw, .rp-x { border: 1px solid CanvasText; } }

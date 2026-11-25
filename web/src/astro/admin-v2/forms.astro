@@ -1,0 +1,18 @@
+---
+/*
+ * Forms (admin v2, 2.11): the old admin's application form builder, with a list of every form, brought into the calm shell (mockups/cohort-admin/apple-pass-2,
+ * DESIGN-LAWS.md) with the old data calls and sample data. Used from src/astro/pages/admin-v2/forms.astro:
+ *   <AdminV2 title="Forms · AI Safety India Admin" page="admin-v2/forms.html" active="forms" base="../"><X /></AdminV2>
+ * WIREFRAME: forms.view.js. Data, taps and review states: forms.client.js (header comments).
+ */
+import './calm.css';
+import './inbox.kit.css';
+---
+<div id="forms" class="kit-root">
+  <div class="cm-pg"><h1 class="cm-title">Forms</h1><p class="cm-lead">Loading</p></div>
+  <noscript><p class="cm-empty">Forms needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { boot } from './forms.client.js';
+  boot(document.getElementById('forms'));
+</script>

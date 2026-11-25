@@ -1,0 +1,23 @@
+---
+/*
+ * Admin Feedback (2.11, gap filler G17): the Feedback section of the admin v2 shell. Approved design:
+ * mockups/cohort-admin slide 49 ("Names for the team, nameless for facilitators"), with slides 11 and 43.
+ *
+ * Used inside the admin v2 shell (src/astro/layouts/AdminV2.astro, task T05), from a page the coordinator adds
+ * (INTEGRATION-G17.md), src/astro/pages/admin-v2/feedback.astro:
+ *   <AdminV2 title="Feedback · AI Safety India Admin" page="admin-v2/feedback.html" active="feedback" base="../"><Feedback /></AdminV2>
+ *
+ * WIREFRAME and data: feedback.view.js and feedback.client.js (header comments). Model: feedback.model.js.
+ */
+import './calm.css';
+import './feedback.css';
+---
+<div id="feedback" class="fb-root" data-auth="/firebase/firebase-auth.js" data-region="asia-south1">
+  <div class="cm-pg fb-pg"><section class="fb-view"><header class="cm-head fb-head"><div><h1>Feedback</h1><p class="cm-lead">Loading this week's answers</p></div></header></section></div>
+  <noscript><p class="cm-empty">Feedback needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { esc } from '../../static/esc.js';
+  import { boot } from './feedback.client.js';
+  boot({ esc });
+</script>

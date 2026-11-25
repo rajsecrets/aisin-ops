@@ -1,0 +1,360 @@
+/* The new Admin (v3), the Apple look. Owner approved 18 Nov 2026: mockups/admin-desk/e-apple.src.html.
+   Loaded after vendor/puppertino.css (Apple's parts, MIT) and admin-v2.css (only its panels, gate and tab bar are
+   used: the frame rules target classes this layout does not have). Apple greys, Satoshi only, crimson #9B1C2E as
+   the one accent, always light (the root carries p-light-mode). Libre Baskerville 400 only where an approved mockup has a
+   serif title (var(--serif)); the font is loaded by Admin.astro. */
+:root, .p-light-mode {
+  --aisin: #9B1C2E; --f: "Satoshi", -apple-system, BlinkMacSystemFont, sans-serif;
+  --serif: "Libre Baskerville", "Libre Baskerville Fallback", Georgia, serif;
+  --p-window-font: var(--f); --p-toolbar-font: var(--f); --p-notification-font: var(--f); --p-window-bg: #F5F5F7; --p-sidebar-font: var(--f); --p-button-font: var(--f);
+  --p-sys-blue: var(--aisin); --p-vibrant-blue: var(--aisin); --p-color-current: var(--aisin); --p-sidebar-icon: var(--aisin);
+  --ax-bg: #F5F5F7; --ax-group: #FFFFFF; --ax-label: #1D1D1F; --ax-label-2: #515154; --ax-label-3: #8A8A8F;
+  --ax-sep: rgba(60, 60, 67, .12); --ax-graphite: #8E8E93;
+  color-scheme: light;
+}
+html.p-light-mode { font-synthesis: none; }
+.ax-body { margin: 0; background: var(--ax-bg); color: var(--ax-label); font: 400 14px/1.4 var(--f); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+:where(.ax-body) :is(h1, h2, p) { margin: 0; } /* no weight, so each page's own spacing rules win */
+.ax-body a:not(.btn) { color: inherit; text-decoration: none; }
+.ax-ic { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- the window: fills the browser ---------- */
+.ax-frame { container: v2 / inline-size; height: 100vh; height: 100dvh; }
+.ax { position: relative; height: 100%; }
+.ax-win.p-window { width: 100%; max-width: none; height: 100%; border-radius: 0; box-shadow: none; }
+.ax[data-state="loading"] :is(.ax-side, .ax-side > *, .ax-tools) { visibility: hidden; } /* the grey panel waits for its menu: no empty shell first */
+.ax:is([data-state="gate"], [data-state="offline"], [data-state="error"]) :is(.ax-side, .ax-bar, .ax-tabs) { visibility: hidden; }
+
+/* the sidebar: floating glass, as in macOS */
+.ax-side.p-sidebar.p-sidebar-floating { margin: 8px 0 8px 8px; height: auto; display: flex; flex-direction: column; gap: 1px; padding-top: 12px;
+  background: rgba(232, 232, 236, .78); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 8px 28px rgba(0, 0, 0, .10); overflow-y: auto; }
+.ax-search { display: flex; align-items: center; gap: 6px; height: 28px; margin: 0 0 10px; padding: 0 8px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .06);
+  color: var(--ax-label-2); font: 400 14px var(--f); text-align: left; cursor: pointer; }
+.ax-search .ax-ic { width: 13px; height: 13px; flex: none; }
+.ax-search:hover { background: rgba(0, 0, 0, .09); }
+.ax-nav { display: flex; flex-direction: column; gap: 1px; }
+.ax-nav .v2-nv { min-height: 0; font-size: inherit; color: inherit; } /* admin-v2.css gives .v2-nv its own size; Apple's row wins here */
+.ax-nav .v2-nv:hover:not(.p-selected) { background: rgba(0, 0, 0, .04); }
+.ax-nav .p-sidebar-row .ax-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-nav .p-sidebar-row .p-sidebar-detail { margin-left: auto; color: var(--ax-label-2); font-weight: 400; }
+.ax-side .p-sidebar-header { color: #515154; }
+.ax-cohort.p-sidebar-header { display: flex; align-items: center; gap: 4px; width: 100%; border: 0; background: none; font-family: var(--f); text-align: left; cursor: pointer; }
+.ax-cohort.p-sidebar-header:disabled { cursor: default; }
+.ax-cohort .ax-ic { width: 12px; height: 12px; }
+.ax-cohort:not(:disabled):hover { color: var(--ax-label); }
+.ax-who { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 8px 6px 2px; border: 0; background: none; font: 500 14px/1.3 var(--f); color: var(--ax-label); text-align: left; cursor: pointer; border-radius: 8px; }
+.ax-who:hover { background: rgba(0, 0, 0, .05); }
+.ax-who i { width: 26px; height: 26px; flex: none; border-radius: 50%; background: #636366; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 500; }
+.ax-who small { display: block; font-weight: 400; font-size: 12px; color: var(--ax-label-2); }
+
+/* the main side: toolbar, then the page */
+.ax-main.p-window-main { position: relative; background: var(--ax-bg); display: flex; flex-direction: column; min-width: 0; }
+.ax-bar { position: relative; z-index: 10; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px 0 20px; flex: none; } /* a toolbar menu opens over the page below */
+.ax-title { font-size: 15px; font-weight: 700; }
+.ax-sub { color: var(--ax-label-2); }
+.ax-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.ax-tools .ax-ic, .p-toolbar-circle .ax-ic { width: 16px; height: 16px; }
+.ax-appbar { display: none; }
+.ax-content { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 24px 48px; } /* the text in the cards lines up under the toolbar title, past the sidebar toggle (review fix 8) */
+.ax-content:focus { outline: none; }
+
+/* ---------- Today ---------- */
+.ax-inner { max-width: 760px; } /* one left edge: under the toolbar title */
+.ax-body .p-button { min-height: 28px; }
+.ax-top { display: flex; align-items: center; gap: 20px; }
+.ax-inner h1 { font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+.ax-inner h1:focus { outline: none; }
+.ax-lead { color: var(--ax-label-2); font-size: 15px; margin-top: 4px; }
+.ax-ring { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ax-label-2); }
+.ax-ring b { display: block; font-size: 15px; color: var(--ax-label); }
+
+/* smart tiles, as in Reminders */
+.ax-tiles { margin-top: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ax-tile { padding: 10px 12px; border-radius: 12px; background: var(--ax-group); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04); display: grid; grid-template-columns: 1fr auto; row-gap: 6px; }
+.ax-tile i { width: 28px; height: 28px; border-radius: 50%; background: var(--ax-graphite); color: #fff; padding: 6px; box-sizing: border-box; }
+.ax-tile.on { background: var(--aisin); color: #fff; box-shadow: none; }
+.ax-tile.on i { background: #fff; color: var(--aisin); }
+.ax-tile.on span { color: rgba(255, 255, 255, .86); }
+.ax-tile b { font-size: 24px; line-height: 28px; font-weight: 700; justify-self: end; }
+.ax-tile span { grid-column: 1 / -1; font-size: 14px; font-weight: 500; color: var(--ax-label-2); }
+.ax-tile:not(.on):hover { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .06); }
+
+/* grouped inset lists, as in System Settings */
+.ax-body .ax-gh { margin: 24px 12px 6px; font-size: 14px; font-weight: 500; color: var(--ax-label-2); display: flex; }
+.ax-gh span { margin-left: auto; font-weight: 400; }
+.ax-group { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: var(--ax-group); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04); overflow: hidden; }
+.ax-empty { padding: 14px 12px; color: var(--ax-label-2); font-size: 14px; }
+.ax-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 12px; }
+.ax-row:has(> .ax-rowlink) { padding: 0; }
+.ax-rowlink { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 12px; flex: 1; min-width: 0; }
+.ax-rowlink:hover { background: rgba(0, 0, 0, .025); }
+.ax-row + .ax-row::before { content: ""; position: absolute; left: 50px; right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.ax-row.plain + .ax-row.plain::before { left: 12px; }
+.ax-rowlink > i { width: 28px; height: 28px; border-radius: 8px; background: var(--aisin); color: #fff; padding: 6px; box-sizing: border-box; flex: none; }
+.ax-rowlink > div { min-width: 0; }
+.ax-row b { display: block; font-size: 14px; font-weight: 500; }
+.ax-row p { font-size: 12px; color: var(--ax-label-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ax-end { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--ax-label-2); white-space: nowrap; }
+.ax-end .ax-ic { width: 12px; height: 12px; color: var(--ax-label-3); }
+.ax-t { color: var(--aisin); font-weight: 500; }
+.ax-live { display: inline-flex; align-items: center; gap: 5px; color: var(--aisin); font-weight: 500; }
+.ax-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--aisin); }
+.ax-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+/* "Not now": shows when you point at a row or move to it with the keyboard, as in Mail */
+.ax-notnow { position: absolute; right: 32px; top: 50%; transform: translateY(-50%); height: 26px; padding: 0 10px; border: 0; border-radius: 999px;
+  background: rgba(0, 0, 0, .06); font: 500 12px var(--f); color: var(--ax-label); cursor: pointer; opacity: 0; pointer-events: none; }
+.ax-row:hover .ax-notnow, .ax-row:focus-within .ax-notnow { opacity: 1; pointer-events: auto; }
+.ax-notnow:hover { background: rgba(0, 0, 0, .1); }
+@media (hover: none) { .ax-notnow { opacity: 1; pointer-events: auto; } }
+.ax-btn { margin-top: 10px; }
+
+/* the live banner, as a macOS notification */
+.ax-banner { position: absolute; right: 16px; bottom: 16px; z-index: 3; max-width: 360px; }
+.ax-banner .p-notification__time { color: var(--ax-label-2); }
+.ax:has(.ax-banner) .ax-content { padding-bottom: 104px; } /* the banner never covers the last rows */
+.ax-banner .p-notification__icon.ax-bell { width: 32px; height: 32px; border-radius: 8px; background: var(--aisin); color: #fff; display: grid; place-items: center; padding: 8px; box-sizing: border-box; }
+
+/* ---------- tablet and phone ---------- */
+@container v2 (max-width: 900px) {
+  .ax-cols { grid-template-columns: 1fr; gap: 0; }
+  .ax-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .ax-body * { transition: none !important; animation: none !important; } }
+
+/* ---------- the shared panels (search, cohort switch, Me menu) and the gate: Satoshi only, no serif in the Admin ---------- */
+.ax .v2-layer *, .ax .v2-gate * { font-family: var(--f); }
+.ax .v2-layer h2, .ax .v2-gate h1 { font-weight: 700; letter-spacing: -0.01em; }
+.ax #v2-sw { top: 196px; } /* opens under the cohort's name in the sidebar */
+.ax-ink { color: var(--ax-label); font-weight: 500; }
+
+/* ---------- the sidebar toggle (owner, 18 Nov 2026) ---------- */
+.ax-sidetoggle { flex: none; margin-left: -6px; }
+.ax-back { flex: none; margin-left: 2px; }
+/* docked, folded away: the page takes the whole width; the choice is remembered */
+html.ax-folded .ax-side.p-sidebar.p-sidebar-floating { display: none; }
+/* overlay pages (Analytics, Team): closed by default, slides over the page from the left */
+html.ax-overlay .ax-side.p-sidebar.p-sidebar-floating { position: absolute; z-index: 30; top: 0; bottom: 0; left: 0; width: 260px; transform: translateX(calc(-100% - 16px)); transition: transform .2s ease; visibility: hidden; }
+html.ax-overlay.ax-side-open .ax-side.p-sidebar.p-sidebar-floating { transform: none; visibility: visible; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 18px 48px rgba(0, 0, 0, .22); }
+/* the way back to the old Admin: quiet, never the main button */
+.ax-classic.p-button { font-family: var(--f); background: rgba(0, 0, 0, .05); color: var(--ax-label); box-shadow: none; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; padding: 0 12px; }
+.ax-classic.p-button:hover { background: rgba(0, 0, 0, .09); }
+
+/* ================= the minimalism pass (owner, 19 Nov 2026; MINIMALISM-GUIDE.md) =================
+   Three inks and crimson, nothing else. Bold is rare. One reading width. A narrow window keeps the same page. */
+
+/* ---- ink: every text passes 4.5 to 1; faint (#8A8A8F) is for chevrons and lines only ---- */
+.ax-side .p-sidebar-header, .ax-search { color: var(--ax-label-2); }
+.ax-body.ax-body :disabled:is(.p-toolbar-btn, .p-button, .ap-sc, button) { color: #6E6E73; } /* twice, to win over each page's own fainter rule */
+.ax-tile.on b, .ax-tile.on span { color: #fff; }
+/* initials: dark on light grey, never white on mid grey */
+.ax-body :is(.ax-who i, .pv-tr b i, .pv-avatar, .ax-m i, .ib3-av, .tm-face i) { background: #E3E3E8; color: #3A3A3C; }
+.ax-body .ax-m.flag i { background: var(--aisin); color: #fff; }
+.ax-body .tm-face.on i { background: #1D1D1F; color: #fff; }
+/* "fine" has no colour: the green dots go, the words stay quiet */
+.ax-body :is(.ax-ss-st.ok, .ax-st-state.ok, .dc-ok)::before { display: none; }
+.ax-body :is(.pv-warn, .dc-warn, .ax-st-state.warn) { color: var(--ax-label); font-weight: 500; }
+.ax-body .dc-warn::before { background: var(--aisin); }
+.ax-body .pv-dots i { border-color: #8A8A8F; }
+
+/* ---- the menu: grey icons, only the page you are on takes crimson ---- */
+.ax-nav .p-sidebar-row .p-sidebar-icon { color: #6E6E73; }
+.ax-nav .p-sidebar-row.p-selected .p-sidebar-icon { color: var(--aisin); }
+.ax-nav .p-sidebar-row .ax-l { font-weight: 500; }
+.ax-nav .p-sidebar-row.p-selected .ax-l { font-weight: 500; }
+.ax-nav .p-sidebar-row .p-sidebar-detail { color: var(--aisin); font-weight: 500; }
+
+/* ---- three levels of text: one title, body, quiet ---- */
+.ax-title { font-size: 17px; letter-spacing: -0.01em; }
+.ax-sub { font-size: 14px; }
+.ax-body .ax-gh { margin: 28px 12px 8px; font-size: 12px; font-weight: 500; color: var(--ax-label-2); }
+.ax-body .ax-row b, .ax-body .sx-row b, .ax-body .pv-tr b, .ax-body .ax-mv b { font-weight: 500; }
+.ax-body .sx-row.sel b { font-weight: 500; }
+.ax-body .pv-tr.pv-h { font-weight: 500; }
+.ax-row p { margin-top: 1px; }
+.ax-end { font-size: 14px; }
+.ax-tile b { font-size: 24px; font-weight: 500; }
+.ax-tile span { font-weight: 500; }
+.ax-body .ax-gcard header span { font-weight: 400; }
+
+/* ---- space: rows breathe, groups stand apart, one reading width ---- */
+.ax-row, .ax-rowlink { min-height: 48px; padding-top: 9px; padding-bottom: 9px; }
+.ax-row:has(> .ax-rowlink) { min-height: 0; }
+.ax-body .pv-tr { min-height: 44px; }
+.ax-body .pv-tr.pv-h { min-height: 32px; }
+.ax-body .pv-root .ax-inner.pv-wide { max-width: 980px; }
+.ax-group { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07); }
+.ax-tile { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07); }
+
+/* ---- the toolbar never overlaps: the middle part gives way, the right end keeps its place ---- */
+.ax-bar { min-width: 0; }
+.ax-title, .ax-tools, .ax-sidetoggle { flex: none; }
+.ax-sub { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ax-bar :is(.ap-bar, .ax-ss-bar, #ax-sub:has(.pv-seg, .ax-fb-seg)) { overflow-x: auto; scrollbar-width: none; }
+.ax-bar :is(.ap-acts, .ap-tabs, .pv-seg, .ax-fb-seg) { flex: none; }
+
+/* ---- phones are drawn later: no tab bar, no phone bar; a narrow window keeps the desktop page ---- */
+.ax .ax-tabs, .ax .ax-appbar { display: none !important; }
+@container v2 (max-width: 1000px) {
+  /* under 1000px the layout makes the menu slide over the page (html.ax-overlay), so the page keeps its one column */
+  .ax-content { padding-left: 20px; }
+  .ax-banner { position: static; margin: 16px 20px; max-width: none; }
+  .ax:has(.ax-banner) .ax-content { padding-bottom: 24px; }
+}
+@container v2 (max-width: 700px) {
+  .ax-top { flex-wrap: wrap; }
+  .ax-ring { margin-left: 0; }
+}
+
+/* ================= motion (owner, 19 Nov 2026: "opening very abruptly, I need it Apple like") =================
+   What stays still: the menu and the toolbar. What moves: only the page, and only a little. Quick, soft, never bouncy.
+   One curve everywhere (--ax-ease). Reduced motion turns all of it off (the rule above and the one at the end). */
+:root { --ax-ease: cubic-bezier(.2, .8, .2, 1); }
+/* changing page: the browser keeps the old picture until the new page can draw; the frame does not move */
+@view-transition { navigation: auto; }
+.ax-side { view-transition-name: ax-side; }
+.ax-bar { view-transition-name: ax-bar; }
+::view-transition-group(ax-side), ::view-transition-group(ax-bar) { animation: none; }
+::view-transition-old(ax-side), ::view-transition-old(ax-bar) { display: none; }
+::view-transition-new(ax-side), ::view-transition-new(ax-bar) { animation: none; }
+::view-transition-old(root) { animation: ax-fade-out .14s ease-out both; }
+::view-transition-new(root) { animation: none; }
+/* the menu kept from the last page shows at once, while the sign-in check runs */
+html.ax-cached .ax[data-state="loading"] :is(.ax-side, .ax-side > *) { visibility: visible; }
+/* the page arrives: a short fade and a 6px rise, once, when its real content is in */
+.ax-content { opacity: 0; transform: translateY(6px); }
+html.ax-in .ax-content { opacity: 1; transform: none; transition: opacity .26s var(--ax-ease), transform .32s var(--ax-ease); }
+.ax-tools, .ax-sub { transition: opacity .2s ease-out; }
+.ax[data-state="loading"] :is(.ax-tools, .ax-sub) { opacity: 0; }
+/* sheets and alerts rise and settle; the dimmed backdrop fades */
+.ax-body dialog[open] { animation: ax-sheet .26s var(--ax-ease) both; }
+.ax-body dialog[open]::backdrop { animation: ax-fade-in .2s ease-out both; }
+/* menus and small panels grow from where they open */
+.ax .v2-layer > :not([hidden]) { animation: ax-pop .16s var(--ax-ease) both; transform-origin: top center; }
+.ax .v2-scrim:not([hidden]) { animation: ax-fade-in .2s ease-out both; }
+.ax-banner, .ap-toast:not([hidden]) { animation: ax-fade-in .3s ease-out both; }
+/* things answer the hand */
+.ax-body :is(.p-button, .p-toolbar-btn, .p-toolbar-circle, .ax-tile, .ax-search) { transition: background-color .12s ease-out, box-shadow .12s ease-out, transform .12s ease-out, opacity .12s ease-out; }
+.ax-body :is(.p-button, .p-toolbar-circle, .ax-tile):active { transform: scale(.97); }
+.ax-body :is(.ax-rowlink, .sx-row, .pv-tr, .p-sidebar-row, .ax-m) { transition: background-color .12s ease-out; }
+@keyframes ax-fade-in { from { opacity: 0; } }
+@keyframes ax-fade-out { to { opacity: 0; } }
+@keyframes ax-sheet { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes ax-pop { from { opacity: 0; transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .ax-content { opacity: 1; transform: none; }
+  .ax-body dialog[open], .ax-body dialog[open]::backdrop, .ax .v2-layer > *, .ax .v2-scrim { animation: none !important; }
+}
+
+/* a menu header that is itself a link (Apps): the whole row is the target */
+.ax-side .p-sidebar-header > a { flex: 1; align-self: stretch; display: flex; align-items: center; }
+.ax-side .p-sidebar-header > a:hover, .ax-side .p-sidebar-header > a[aria-current] { color: var(--ax-label); }
+
+/* 19 Nov 2026: the Apps label in the menu is a quiet header that happens to be a link; a row that is a button */
+.ax .ax-side p.ax-apps-h a:not(.btn):not(.link), .ax .ax-side p.ax-apps-h a:visited { color: inherit; text-decoration: none; font: inherit; border-radius: 4px; }
+.ax .ax-side p.ax-apps-h a:not(.btn):not(.link):hover, .ax .ax-side p.ax-apps-h a:not(.btn):not(.link)[aria-current="page"] { color: var(--ax-label); }
+button.ax-rowlink { width: 100%; box-sizing: border-box; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+/* one search, not two: with the menu showing, its Search field is the search; the round button is for when the menu is hidden */
+html:not(.ax-folded):not(.ax-overlay) .ax #v2-pqb { display: none; }
+/* 20 Nov 2026, the new menu: a small gap above Settings in place of a label over one row */
+.ax-nav-sp { display: block; height: 12px; }
+/* 20 Nov 2026, the two level sidebar (docs/build/ADMIN-V3-SIDEBAR-PLAN.md): the parts two across, the open one white;
+   only the open part's pages under it; the person at the foot, with Settings inside their menu */
+.ax-nav { flex: 1; min-height: 0; }
+.ax-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; margin: 0 0 10px; border-radius: 8px; background: rgba(0, 0, 0, .07); }
+.ax-parts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ax-body .ax-side .ax-pc { display: flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 9px 0 10px; border: 0; border-radius: 8px; background: none; font: 500 12px var(--f); color: var(--ax-label-2); text-decoration: none; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color .16s var(--ax-ease), color .16s var(--ax-ease), box-shadow .16s var(--ax-ease); }
+.ax-body .ax-side .ax-pc:hover { color: var(--ax-label); }
+.ax-body .ax-side .ax-pc.on { background: #fff; color: var(--ax-label); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .12); }
+.ax-body .ax-side .ax-pc:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+.ax-pc .ax-pt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ax-pc .ax-pn { margin-left: auto; font-weight: 400; font-variant-numeric: tabular-nums; }
+.ax-pc .ax-ic { margin-left: auto; width: 12px; height: 12px; flex: none; color: #8A8A8F; }
+.ax-part { display: flex; flex-direction: column; gap: 1px; animation: ax-part .2s var(--ax-ease) both; }
+.ax-part[hidden] { display: none; }
+@keyframes ax-part { from { opacity: 0; transform: translateY(4px); } }
+html.ax-cached .ax-part { animation: none; }
+.ax-who.on { background: rgba(0, 0, 0, .07); }
+@media (prefers-reduced-motion: reduce) { .ax-part { animation: none; } }
+/* the cohort's pages wear a step mark in place of an icon: a tick for done, a ring for where the cohort is, a small
+   circle for not reached. Grey, so the selected row stays the strongest thing; a thin line joins them */
+.ax-nav .p-sidebar-row .p-sidebar-icon.ax-step { position: relative; color: #8A8A8F; }
+.ax-nav .p-sidebar-row .p-sidebar-icon.ax-step.done, .ax-nav .p-sidebar-row .p-sidebar-icon.ax-step.now { color: #515154; }
+.ax-nav .p-sidebar-row.p-selected .p-sidebar-icon.ax-step { color: var(--ax-label); }
+.ax-part .p-sidebar-row + .p-sidebar-row .ax-step::before { content: ""; position: absolute; left: 50%; bottom: calc(100% - 1px); width: 1px; height: 13px; margin-left: -.5px; background: #C7C7CC; }
+
+/* ================= focus (accessibility audit, 20 Nov 2026) =================
+   One ring for every control: 2px, the dark ink, 2px off the edge. Dark ink on the page greys is about 15 to 1, far over
+   the 3 to 1 needed. It wins over the paler rings pages and Puppertino draw (blue 50 percent, crimson 35 percent), keeps
+   an offset a page chose for itself (a tight one inside a scrolling strip), and is white only where the ground is dark.
+   The page body itself (tabindex -1, reached by the skip link) shows none. */
+.ax-body { --ax-ring: var(--ax-label); }
+.ax-body :where(:focus-visible) { outline-offset: 2px; }
+.ax-body :focus-visible:not(.ax-content, [tabindex="-1"], [data-ring="parent"]) { outline: 2px solid var(--ax-ring) !important; } /* data-ring="parent": the field's capsule draws the one ring */
+.ax-body .al-toast { --ax-ring: #fff; }
+.ax-body .ax-side :focus-visible:not(.ax-pc) { outline-offset: -2px; } /* inside the glass panel the ring stays on the panel */
+.ax-body :is(.p-toolbar-btn, .p-toolbar-circle, .p-toolbar-popup, .p-button):focus-visible { outline-offset: 2px; }
+.ax-body .p-button:focus-visible { --p-button-focus: transparent; } /* the pale crimson halo is replaced by the ring above */
+.ax-body .ax-group :focus-visible { outline-offset: -2px; } /* a grouped list clips what is outside it: its rows ring inside */
+.ax-who i { overflow: hidden; background: #F7F5F0; }
+.ax-who i img, .ax-who i svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- the sidebar, 6c (owner, 24 Nov 2026; mockups/m11-round6): one floating panel, one column, an 8 px grid.
+   Measured in 6c: icons start 24 px in, every label at 56 px, every row 36 px, counts end 24 px from the right. ---------- */
+.ax-ic-fill { fill: currentColor; stroke: none; }
+.ax-body .ax-side.p-sidebar.p-sidebar-floating { width: 256px; flex: none; padding: 16px; gap: 0; }
+.ax-stop { display: flex; align-items: center; justify-content: space-between; height: 36px; margin: 0 0 8px; }
+.ax-body .ax-side .ax-stog { width: 36px; height: 36px; margin-left: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: #6E6E73; cursor: pointer; }
+.ax-body .ax-side .ax-stog .ax-ic { width: 20px; height: 20px; }
+.ax-body .ax-side .ax-stog:hover { background: rgba(0, 0, 0, .05); color: var(--ax-label); }
+.ax-body .ax-side .ax-who { margin: 0 0 0 auto; padding: 0; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 999px; }
+.ax-body .ax-side .ax-who i { width: 28px; height: 28px; background: #F7F5F0; overflow: hidden; }
+.ax-body .ax-side .ax-who i img, .ax-body .ax-side .ax-who i svg { width: 100%; height: 100%; display: block; }
+.ax-body .ax-side .ax-who.on { background: rgba(0, 0, 0, .07); }
+.ax-body .ax-side .ax-search { height: 36px; margin: 0 0 16px; padding: 0 12px 0 8px; gap: 8px; border-radius: 999px; font: 400 14px var(--f); }
+.ax-body .ax-side .ax-search .ax-ic { width: 16px; height: 16px; margin: 0 2px; }
+.ax-search .ax-kbd { margin-left: auto; font: 500 12px var(--f); color: var(--ax-label-2); }
+.ax-body .ax-side .ax-nav { gap: 4px; overflow-y: auto; scrollbar-width: none; }
+.ax-sp { display: flex; flex-direction: column; gap: 2px; }
+.ax-body .ax-side .ax-pc { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 8px; border-radius: 8px; font: 500 14px var(--f); color: var(--ax-label); box-shadow: none; background: none; }
+.ax-body .ax-side .ax-pc .ax-si { width: 20px; height: 20px; flex: none; margin: 0; color: #3A3A3C; }
+.ax-body .ax-side .ax-pc .ax-pt { flex: 1; }
+.ax-body .ax-side .ax-pc .ax-chev { width: 16px; height: 16px; flex: none; margin: 0; color: #8A8A8F; }
+.ax-body .ax-side .ax-pc:hover:not(.on) { background: rgba(0, 0, 0, .05); }
+.ax-body .ax-side .ax-pc.on { background: #1D1D1F; color: #fff; box-shadow: none; }
+.ax-body .ax-side .ax-pc.on .ax-si, .ax-body .ax-side .ax-pc.on .ax-chev { color: #fff; }
+.ax-body .ax-side .ax-pc .ax-pn { margin-left: 0; }
+.ax-sp .ax-pn, .ax-nav .p-sidebar-row .p-sidebar-detail { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--aisin); color: #fff; font: 700 12px var(--f); font-variant-numeric: tabular-nums; }
+.ax-body .ax-side .ax-pc.on .ax-pn { background: #fff; color: var(--aisin); }
+.ax-body .ax-side .ax-part { position: relative; display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px; }
+.ax-body .ax-side .ax-part[hidden] { display: none; }
+/* the guide line is a flow, so only the cohort's steps have it: centred under the space icon (34 px in) */
+.ax-body .ax-side .ax-part.ax-flow::before { content: ''; position: absolute; left: 17.5px; top: 12px; bottom: 12px; width: 1px; background: rgba(0, 0, 0, .12); }
+.ax-body .ax-side .ax-nav .p-sidebar-row { position: relative; display: flex; align-items: center; gap: 12px; height: 36px; min-height: 36px; padding: 0 8px; border-radius: 8px; font: 400 14px var(--f); color: #636366; } /* 4.5 to 1 on the glass panel */
+.ax-body .ax-side .ax-nav .p-sidebar-row .ax-l { font-weight: 400; }
+.ax-body .ax-side .ax-nav .p-sidebar-row:hover:not(.p-selected) { background: rgba(0, 0, 0, .04); color: var(--ax-label); }
+.ax-body .ax-side .ax-nav .p-sidebar-row.p-selected { background: #fff; color: var(--ax-label); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .1); }
+.ax-body .ax-side .ax-nav .p-sidebar-row.p-selected .ax-l { font-weight: 500; }
+.ax-dot { position: relative; z-index: 1; width: 20px; height: 20px; flex: none; display: grid; place-items: center; }
+.ax-dot::after { content: ''; width: 0; height: 0; border-radius: 50%; }
+.ax-dot.done::after { width: 6px; height: 6px; background: #AEAEB2; box-shadow: 0 0 0 3px #F2F2F5; }
+.ax-dot.now::after { width: 8px; height: 8px; background: var(--ax-label); box-shadow: 0 0 0 3px #F2F2F5; }
+.ax-dot.later::after { width: 6px; height: 6px; background: #F2F2F5; box-shadow: inset 0 0 0 1.5px #AEAEB2, 0 0 0 3px #F2F2F5; }
+.ax-body .ax-side .ax-nav .p-sidebar-row .p-sidebar-detail { margin-left: auto; }
+/* the foot: the organisation's name, set quietly */
+.ax-foot { margin-top: auto; padding: 16px 8px 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: var(--ax-label-2); }
+.ax-fmark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--aisin); color: #fff; font: 700 12px var(--f); letter-spacing: 0; }
+.ax-fname { font: 400 14px/1.2 var(--serif, "Libre Baskerville", Georgia, serif); color: var(--ax-label); }
+.ax-frule { width: 24px; height: 1px; background: rgba(0, 0, 0, .14); }
+.ax-fsub { font: 500 12px var(--f); letter-spacing: .08em; color: var(--ax-label-2); }
+/* closed means closed: no rail. The toolbar button docks it; while docked it hides (the panel has its own fold button) */
+html:not(.ax-folded):not(.ax-overlay) .ax #ax-sidetoggle { display: none; }
+.ax-edge { position: fixed; z-index: 35; top: 0; bottom: 0; left: 0; width: 8px; display: none; }
+html.ax-folded .ax-edge, html.ax-overlay .ax-edge { display: block; }
+html.ax-folded.ax-peek .ax-side.p-sidebar.p-sidebar-floating { display: flex; position: fixed; z-index: 40; top: 8px; bottom: 8px; left: 8px; margin: 0; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 18px 48px rgba(0, 0, 0, .18); animation: ax-peek .18s var(--ax-ease, ease-out) both; }
+@keyframes ax-peek { from { opacity: 0; transform: translateX(-12px); } }
+@media (prefers-reduced-motion: reduce) { html.ax-folded.ax-peek .ax-side.p-sidebar.p-sidebar-floating { animation: none; } }
+.ax-sp .ax-pn:empty { display: none; }
+/* the next step under an "Ask an admin" line (admin-v3/gate.next.js, basics lesson 10): who to ask, and Back to Today */
+.ax-body .ax-gate-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--ax-label-2); }
+.ax-body .ax-gate-next a.ax-gate-who, .ax-body .ax-gate-next a.ax-gate-back { color: var(--ax-label); text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .25); text-underline-offset: 4px; }

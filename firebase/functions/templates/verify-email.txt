@@ -1,0 +1,12 @@
+AI Safety India
+
+Verify your email.
+
+{{{first_name}}}, please confirm this address by opening the link below. Then you can sign in and apply.
+
+{{{action_url}}}
+
+If you didn’t create an account, you can ignore this email.
+
+--
+Questions? Write to contact@aisafetyindia.org.

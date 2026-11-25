@@ -1,0 +1,21 @@
+AI Safety India
+
+Application received.
+
+Thank you{{{name_comma}}}. Your application for {{{track}}}, {{{cohort}}} is with us.
+
+What happens next
+
+1. We read it.
+   A person on our team reads every application.
+2. We may ask for a call.
+   Some applicants get a short video call.
+3. You hear from us.
+   We’ll email you a decision by {{{decision_date}}}.
+
+View your application:
+{{{action_url}}}
+
+--
+You’re getting this because you applied for {{{track}}}.
+Questions? Write to contact@aisafetyindia.org.

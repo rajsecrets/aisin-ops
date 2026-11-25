@@ -1,0 +1,60 @@
+/* ===================== M16 Docs, Paper desk, approved 24 Nov 2026 (mockups/m16-docs) =====================
+   The doc page: the cream page sits alone on a soft table, the session tabs wait at the left edge, the Share dialog is
+   Google's made ours. Light only. Satoshi for tools, Libre Baskerville 400 on the page. Sizes 12, 14, 24 and the page's
+   own 17 and 40. A vertical line only in a flow (the session list), never on a block (owner, 24 Nov 2026). */
+
+.dx.dd-page { --dd-table: #F4F1EA; --dd-sheet: #FBF9F4; }
+html:has(.dd-page[data-paper="cream"]) :is(.ax-win, .ax-main, .ax-content) { background: var(--dd-table, #F4F1EA); }
+.dd-page[data-paper="cream"] .dd-doc { box-sizing: border-box; max-width: 824px; margin: 32px auto 64px; padding: 64px 72px 96px; border-radius: 12px; background: var(--dd-sheet); box-shadow: 0 0 0 .5px rgba(60, 40, 20, .1), 0 1px 2px rgba(60, 40, 20, .05), 0 24px 48px -24px rgba(60, 40, 20, .22); }
+.dd-page .dd-main .part-slot .ProseMirror { font-size: 17px; line-height: 28px; }
+@media (max-width: 900px) { .dd-page[data-paper="cream"] .dd-doc { margin: 16px auto 32px; padding: 32px 24px 64px; border-radius: 0; box-shadow: none; } }
+
+/* ---------- the session tabs: hidden until wanted ---------- */
+.dd-st-btn { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .05); color: var(--ax-label); font: 500 14px/20px var(--f); cursor: pointer; }
+.dd-st-btn:hover, .dd-st-btn[aria-expanded="true"] { background: rgba(0, 0, 0, .09); }
+.dd-st-btn:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dd-st-edge { position: fixed; z-index: 40; top: 0; bottom: 0; width: 12px; }
+.dd-st { position: fixed; z-index: 60; top: 88px; width: 264px; max-height: calc(100vh - 120px); overflow: auto; padding: 12px 8px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 32px rgba(0, 0, 0, .12); opacity: 0; transform: translateX(-8px); transition: opacity .18s ease, transform .18s cubic-bezier(.25, .1, .25, 1); }
+.dd-st.is-open { opacity: 1; transform: none; }
+.dd-st[hidden] { display: none; }
+.dd-st-h { margin: 0 8px 8px; color: var(--ax-label-2); font: 500 12px/16px var(--f); }
+.dd-st-list { position: relative; margin: 0; padding: 0; list-style: none; }
+/* the one vertical line: the flow of the six sessions */
+.dd-st-list::before { content: ""; position: absolute; top: 20px; bottom: 20px; left: 19px; width: 1px; background: #E4DFD5; }
+.dd-st-row { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 8px; color: var(--ax-label); text-decoration: none; }
+a.dd-st-row:hover { background: rgba(0, 0, 0, .04); }
+a.dd-st-row:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+.dd-st-row.is-here { background: rgba(0, 0, 0, .06); }
+.dd-st-row.is-none { color: var(--ax-label-2); }
+.dd-st-dot { position: relative; justify-self: center; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px #CFC8BB; }
+.dd-st-dot.is-done { background: #CFC8BB; box-shadow: none; }
+.dd-st-dot.is-now { background: var(--ax-label); box-shadow: none; }
+.dd-st-t { display: grid; min-width: 0; }
+.dd-st-t b { font: 500 14px/20px var(--f); }
+.dd-st-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+.dd-st-end { color: var(--ax-label-2); font: 400 12px/16px var(--f); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .dd-st { transition: none; } }
+
+/* ---------- the Share dialog: Google's, made ours ---------- */
+.dp-share .dp-share-h { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 24px 24px 8px; }
+.dp-share .dp-share-h b { flex: none; font: 700 24px/32px var(--f); }
+.dp-share .dp-share-doc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ax-label-2); font: 400 14px/20px var(--f); }
+.dp-share .suite-dialog-body { padding: 0 24px; }
+.dp-share .dp-sec { margin: 16px 0 8px; color: var(--ax-label); font: 500 14px/20px var(--f); }
+.dp-share .dp-row { display: flex; align-items: center; gap: 12px; }
+.dp-share .dp-row-t { flex: 1; min-width: 0; }
+.dp-share .dp-face { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #EDE9E1; }
+.dp-share .dp-grp, .dp-share .dp-gen { flex: none; width: 28px; height: 28px; border-radius: 50%; background: rgba(0, 0, 0, .06); }
+.dp-share .dp-gen.is-open { background: #E6EEF6; }
+.dp-share .dp-role { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ax-label); font: 500 14px/20px var(--f); cursor: pointer; }
+.dp-share .dp-role::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 0 3px 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.dp-share .dp-role:hover { background: rgba(0, 0, 0, .05); }
+.dp-share .dp-role:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.dp-share .dp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px 24px; }
+.dp-share .dp-undo { margin-left: 4px; }
+
+/* the open session list never covers the page: the layout makes room on its left (docs.sessions.client.js) */
+.dd-page .dd-lay { transition: padding-left .2s cubic-bezier(.25, .1, .25, 1); }
+.dd-page.st-room .dd-lay { padding-left: var(--dd-st-room, 296px); }
+@media (prefers-reduced-motion: reduce) { .dd-page .dd-lay { transition: none; } }
+.dd-page.st-room[data-paper="cream"] .dd-doc { padding-left: 40px; padding-right: 40px; }

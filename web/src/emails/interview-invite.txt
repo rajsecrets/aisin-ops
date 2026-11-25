@@ -1,0 +1,14 @@
+AI Safety India
+
+Let’s talk, {{{first_name}}}.
+
+Thank you for applying to {{{track}}}, {{{cohort}}}. The next step is a short video call with our team.
+
+Pick a time that suits you:
+{{{action_url}}}
+
+There’s nothing to prepare. If none of the times work, reply to this email.
+
+--
+You’re getting this because you applied for {{{track}}}.
+Questions? Write to contact@aisafetyindia.org.

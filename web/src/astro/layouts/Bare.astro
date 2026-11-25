@@ -1,0 +1,74 @@
+---
+// 2.11 cohort system: the bare page (no site header or footer) for the zen screens that draw their own top line:
+// the weekly feedback form (/account/feedback) and the app install page (/app). The head is the staff pages' set
+// (Admin.astro: fonts, brand.css, robots), plus a description, the app manifest and the paper theme colour.
+// Props: title, description, page (the built path, for the share block), robots (omit for an indexable page),
+// base (the path back to the site root), ld (an indexable page's one JSON-LD script, from lib/graph.ts).
+import type { Base as BasePath } from '../lib/links';
+import { APP, SITE, shareBlock } from '../lib/share';
+
+interface Props {
+  title: string;
+  description: string;
+  page: string;
+  robots?: string;
+  base?: BasePath;
+  ld?: string;
+}
+const { title, description, page, robots, base = '', ld } = Astro.props;
+const url = `${APP}/${page.replace(/\.html$/, '')}`;
+const share = shareBlock(
+  { url, image: `${SITE}/og/index.jpg`, imageAlt: 'Building the AI safety ecosystem in India.' },
+  { title, description },
+);
+// 2.12 (load speed): the modules these pages import one after another, asked for from the head so they load at once.
+// /app: the app's own modules (register, then ui, then push, then install). The feedback form: the Firebase glue and
+// SDK, functions included. The SDK version is firebase/firebase-auth.js SDK (test/load-speed.test.mjs keeps them equal).
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
+const preload = (page === 'app.html' ? ['/app/register.js', '/app/ui.js', '/app/push.js', '/app/install.js'] : [])
+  .concat(
+    page.startsWith('account/')
+      ? [
+          '/firebase/firebase-auth.js',
+          '/firebase/firebase-config.js',
+          ...['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`),
+        ]
+      : [],
+  )
+  .map((h) => `<link rel="modulepreload" href="${h}">`)
+  .join('\n');
+const serifs =
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">';
+---
+<Fragment set:html="<!doctype html>" />
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<Fragment set:html={share} />
+<meta name="description" content={description}>
+{robots && <meta name="robots" content={robots}>}
+<link rel="manifest" href="/app/manifest.webmanifest">
+<meta name="theme-color" content="#F5F3EE">
+<link rel="icon" href={`${base}logo/favicon.svg`} type="image/svg+xml">
+<link rel="apple-touch-icon" href={`${base}logo/apple-touch-icon.png`}>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<Fragment set:html={serifs} />
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700&display=swap">
+<link rel="stylesheet" href={`${base}brand.css`}>
+{preload && <Fragment set:html={preload} />}
+{ld && <Fragment set:html={`<!-- ld -->
+${ld}
+<!-- /ld -->`} />}
+<slot name="head" />
+</head>
+<body>
+<slot />
+</body>
+</html><Fragment set:html={'\n'} />

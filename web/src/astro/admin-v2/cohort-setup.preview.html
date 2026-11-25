@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Cohort setup (T09): a review harness without the build. Serve the repo root with any static server, then open
+     /src/astro/admin-v2/cohort-setup.preview.html?mock=1 (add &sec=cohort, &panel=size, &as=operator and the other review states).
+     Not part of the site: Astro builds only src/astro/pages. -->
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cohort setup preview</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../styles/brand.css">
+<link rel="stylesheet" href="calm.css">
+<link rel="stylesheet" href="cohort-setup.css">
+<style>body { margin: 0; background: var(--paper); } main { max-width: 1180px; margin: 0 auto; padding: 32px 16px; container: v2 / inline-size; }</style>
+</head>
+<body>
+<main><div class="cs" data-cohort-setup></div></main>
+<script type="module">
+  import { mount } from './cohort-setup.view.js';
+  const mock = await (await fetch('cohort-setup.mock.json')).json();
+  mount(document.querySelector('[data-cohort-setup]'), { mock });
+</script>
+</body>
+</html>

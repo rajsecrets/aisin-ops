@@ -1,0 +1,13 @@
+{{{headline}}}
+
+From {{{name}}}, received {{{received_at}}}.
+
+{{#each facts}}{{{label}}}: {{{value}}}
+{{/each}}
+{{#if excerpt}}{{{excerpt_label}}}
+"{{{excerpt}}}"
+
+{{/if}}{{{action_label}}}: {{{action_url}}}
+
+Reply to this email to answer {{{first_name}}} directly. Full answers stay in {{{full_in}}}.
+Sent to the team inbox because form notices are on in Admin, Settings.

@@ -1,0 +1,82 @@
+/* The new Admin (v3), Advising (owner approved mockups/m20-advising, 24 Nov 2026). Loaded only on this page, after the
+   kit (ui/parts.css). The kit gives the table, the views, the peek, the menu, the toast and the calendar; this file adds
+   the page head, the desk sections, the triage card, the panel's parts and the course colours (AGENT-GUIDE rule 12).
+   Light only. Steps of 4px. One focus ring (the kit's). No side lines: only the timeline has its line. */
+
+.adv, .adv-pk { --adv-ink: var(--ax-label, #1d1d1f); --adv-grey: var(--ax-label-2, #6e6e73); --adv-line: #E6E6EA; --adv-late: var(--aisin, #A4161A); }
+.adv { max-width: none; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; color: var(--adv-ink); }
+.adv h1, .adv h2, .adv h3, .adv p { margin: 0; }
+.adv-head { margin: 0 0 16px; padding: 0 var(--ax-pad); } /* the title on the text line (60), under the toolbar title */
+.adv-title { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.015em; }
+.adv-line { color: var(--adv-grey); margin-top: 4px; }
+.adv-bar { margin: 0 0 16px; padding: 0 var(--ax-pad); overflow-x: auto; scrollbar-width: none; } /* one gap: 16 under the title, 16 under the views */
+.adv-bar .pt-view { white-space: nowrap; min-width: 136px; justify-content: center; } /* equal segments on whole pixels (audit 25 Nov: x 282.7) */
+/* the large title is the page's title (look C): the frame's small title steps aside, as on Hackathons */
+body:has(.adv-head) .ax-bar .ax-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.adv-quiet { color: var(--adv-grey); }
+.adv-late { color: var(--adv-late); font-weight: 500; }
+.adv-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.adv-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adv-who img { border-radius: 50%; flex: none; }
+
+/* the course colours, Tonal: light background, thin border, darker text of the same hue */
+.adv-tr.adv-tr-tech { background: #F7EBEE; border-color: #E3C3CB; color: #5A1A2A; }
+.adv-tr.adv-tr-gov { background: #E8F1F1; border-color: #BCD3D4; color: #123B3D; }
+.adv-tr.adv-tr-tag { background: #ECECF4; border-color: #C9CADD; color: #1E2042; }
+
+/* buttons: quiet capsules, one filled main action */
+.adv-btn { appearance: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #D2D2D7; background: #fff; color: var(--adv-ink); font: inherit; font-size: 14px; font-weight: 500; line-height: 1; cursor: pointer; text-decoration: none; transition: background .16s ease; }
+.adv-btn:hover { background: #F5F5F7; }
+.adv-btn.adv-pri { background: var(--adv-ink); border-color: var(--adv-ink); color: #fff; }
+.adv-btn.adv-pri:hover { background: #333336; }
+
+/* the Follow-up desk: four sections in two columns, one on a phone */
+.adv-desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.adv-sec { background: #fff; border-radius: var(--ax-radius); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .06); padding: 16px; min-width: 0; }
+.adv-h2 { font-size: 12px; line-height: 20px; font-weight: 500; color: var(--adv-grey); margin-bottom: 8px; }
+.adv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.adv-dr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 4px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; }
+.adv-dr:hover, .adv-tri:hover { background: #F5F5F7; }
+.adv-dr-side { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.adv-tri { padding: 12px; margin: 0 -8px; border-radius: 12px; cursor: pointer; }
+.adv-tri + .adv-tri { margin-top: 4px; }
+.adv-tri-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.adv-q { margin: 8px 0; }
+.adv-tri-acts, .adv-pk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Outcomes */
+.adv-out { background: #fff; border-radius: var(--ax-radius); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .06); padding: 24px; max-width: var(--ax-w-list); }
+.adv-sum { font-size: 14px; line-height: 20px; font-weight: 700; margin-bottom: 8px !important; }
+.adv-otab { margin-top: 16px; max-width: 360px; }
+
+/* the person panel */
+.adv-pk { display: grid; gap: 16px; padding: 4px 0 24px; }
+.adv-pk-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.adv-pk-head img { border-radius: 50%; }
+.adv-pk-head .adv-tr { margin-top: 4px; }
+.adv-pk-name { font-size: 24px; line-height: 32px; font-weight: 700; }
+.adv-h3 { font-size: 12px; line-height: 20px; font-weight: 500; color: var(--adv-grey); margin-bottom: 4px !important; }
+.adv-link { color: var(--adv-ink); font-weight: 500; }
+.adv-notes { display: grid; gap: 8px; justify-items: start; }
+.adv-nl { width: 100%; }
+.adv-in { width: 100%; box-sizing: border-box; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D2D2D7; background: #fff; font: inherit; }
+.adv-in[aria-invalid="true"] { border-color: var(--adv-late); }
+.adv-err { color: var(--adv-late); font-size: 12px; }
+.adv-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.adv-step { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.adv-step input { margin-top: 4px; accent-color: var(--adv-ink); }
+.adv-step input:checked + span { color: var(--adv-grey); text-decoration: line-through; }
+/* the one side line allowed: the timeline */
+.adv-tl { list-style: none; margin: 0; padding: 0 0 0 16px; position: relative; display: grid; gap: 8px; }
+.adv-tl::before { content: ''; position: absolute; left: 3px; top: 6px; bottom: 6px; width: 1px; background: var(--adv-line); }
+.adv-tl li { position: relative; display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
+.adv-tl li::before { content: ''; position: absolute; left: -16px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #C7C7CC; }
+.adv-tl-d { color: var(--adv-grey); }
+.adv-prev { background: #F5F5F7; border-radius: 12px; padding: 12px 16px; display: grid; gap: 4px; }
+.adv-prev-s { font-weight: 700; }
+.adv-foot { font-size: 12px; }
+
+@media (max-width: 760px) {
+  .adv-desk { grid-template-columns: 1fr; }
+  .adv-tl li { grid-template-columns: 1fr; gap: 0; }
+}

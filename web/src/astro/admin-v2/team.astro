@@ -1,0 +1,36 @@
+---
+/*
+ * Settings > Team (admin v2, task T10): grant and revoke operator powers, per power and per cohort.
+ * Approved design: mockups/cohort-admin/slides/slide-65.png (Granting powers to an operator) and slide-66.png.
+ *
+ * Used inside the admin v2 shell (src/astro/layouts/AdminV2.astro, task T05), for example from a page
+ * src/astro/pages/admin-v2/settings-team.astro:   <AdminV2 ...><Team cohortId={...} homeZone="Asia/Kolkata" /></AdminV2>
+ * (the coordinator adds the page: INTEGRATION-T10.md).
+ *
+ * WIREFRAME (desktop 1440, inside the shell's content area)
+ *   top bar: crumb "Settings > Team > Name" | Cancel, Save changes (crimson)
+ *   | 300: person card (initials, name, email, Operator chip, added by, 2-step, last active, Remove access now)
+ *   |      preset card (Reviewer, Cohort operator, Full operator; "Changed from ..."; future cohorts tick)
+ *   | rest: power groups, two columns of inset lists: label + line | All cohorts / <Cohort> only | switch
+ *   |       "Changes are logged" box after a save
+ *   TABLET (<= 1100): one column, the two cards side by side. PHONE (<= 640): the scope control under each label.
+ *
+ * Data and review states: team.client.js (header comment). Props: cohortId (the switcher's cohort), homeZone (the org's
+ * home zone, for every time shown).
+ */
+import './team.css';
+
+interface Props {
+  cohortId?: string;
+  homeZone?: string;
+}
+const { cohortId = '', homeZone = 'Asia/Kolkata' } = Astro.props;
+---
+<section id="team-v2" class="t2" data-cohort={cohortId} data-home-zone={homeZone} data-view="list">
+  <p class="t2-meta" role="status">Loading the team</p>
+  <noscript><p class="t2-meta">The team screen needs JavaScript.</p></noscript>
+</section>
+<script>
+  import { mountFromPage } from './team.client.js';
+  mountFromPage();
+</script>

@@ -1,0 +1,18 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+No session this time{{{name_comma}}}.
+
+{{#if skipped}}
+{{{group_name}}} will not meet on {{{when}}}. {{{session_label}}} moves to the end of the course{{#if new_when}}, {{{new_when}}}{{/if}}, so you still get every session.
+
+{{else}}
+{{{session_label}}} for {{{group_name}}} ({{{when}}}) will not take place, and no new date is coming. It counts against no one.
+
+{{/if}}
+Google will send the calendar change.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

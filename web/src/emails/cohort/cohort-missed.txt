@@ -1,0 +1,31 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+We missed you{{{name_comma}}}.
+
+We did not get your feedback form for {{{session_label_lower}}}, so it counts as missed for now. {{{count_line}}}
+
+{{#if at_risk}}
+One more missed session and the certificate is out of reach.
+
+{{/if}}
+{{#if out_of_reach}}
+The certificate is now out of reach. The team will write to you about what comes next.
+
+{{/if}}
+{{#if makeups}}
+MAKE IT UP THIS WEEK
+
+Join one of these {{{track}}} groups for the same session before {{{final_by}}}, send its feedback form, and it counts.
+
+{{#each makeups}}- {{{name}}}: {{{when}}}{{#if who}}, {{{who}}}{{/if}}
+  Join this session: {{{url}}}
+{{/each}}
+
+{{/if}}
+Were you on the call after all? {{#if facilitator}}{{{facilitator}}}{{else}}The group leader{{/if}} can confirm it: tell us here: {{{claim_url}}}.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

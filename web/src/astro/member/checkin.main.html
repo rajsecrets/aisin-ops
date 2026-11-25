@@ -1,0 +1,334 @@
+  <script>(() => { const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1', s = q.get('state'); h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.ck = !mock ? 'loading' : ['signin', 'none', 'error'].includes(s) ? s : 'list'; })();</script>
+  <div class="ck cm wrap">
+    <nav class="cm-tabs" aria-label="Facilitator">
+      <a href="/account/facilitator#today" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
+      <a href="/account/facilitator#groups"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Groups</span></a>
+      <a href="/account/facilitator#feedback"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>Feedback</span></a>
+      <a href="/account/settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span></a>
+    </nav>
+    <p class="ck-load" data-on="loading" role="status">Loading your check-ins</p>
+
+    <section class="cm-col" data-on="signin" aria-labelledby="ck-si-h">
+      <h1 class="cm-title" id="ck-si-h">Sign in to check in</h1>
+      <p class="cm-body">Sign in with the account you facilitate with.</p>
+      <div class="cm-acts"><a class="cm-btn cm-fill" id="ck-signin" href="/signin">Sign in</a></div>
+    </section>
+
+    <section class="cm-col" data-on="list none" aria-labelledby="ck-h">
+      <p class="cm-label" id="ck-now"></p>
+      <h1 class="cm-title" id="ck-h">Did the class happen?</h1>
+      <p class="cm-lead" id="ck-when"></p>
+      <p class="cm-body" data-on="none">Your next check-in opens 15 minutes before a class ends.</p>
+      <div class="cm-acts" data-on="none"><a class="cm-btn cm-gray" href="/account/facilitator">See your groups</a></div>
+      <div id="ck-list" data-on="list"></div>
+    </section>
+
+    <section class="cm-col" data-on="error" aria-labelledby="ck-x-h">
+      <h1 class="cm-title" id="ck-x-h">Something went wrong</h1>
+      <p class="cm-body">Refresh the page to try again. If it keeps happening, <a href="mailto:contact@aisafetyindia.org">write to us</a>.</p>
+    </section>
+
+    <!-- No: the other answers in an action sheet (calm pass, law 7) -->
+    <dialog class="cm-asheet" id="ck-no" aria-labelledby="ck-no-t">
+      <div class="cm-ag"><p class="cm-ttl" id="ck-no-t">What happened instead?</p><button type="button" data-pick="Moved">Moved to another day</button><button type="button" data-pick="NotHeld">Not held</button></div>
+      <div class="cm-ag"><button type="button" class="cm-cancel" data-pick="">Cancel</button></div>
+    </dialog>
+    <!-- few forms came in: ask once before saving Held -->
+    <dialog class="cm-asheet ck-ask" id="ck-low" aria-labelledby="ck-low-t">
+      <div class="cm-ag"><p class="cm-ttl ck-askq" id="ck-low-t"></p><button type="button" data-act="keep">Yes, it was held</button><button type="button" data-act="not">It was not held</button></div>
+      <div class="cm-ag"><button type="button" class="cm-cancel" data-act="close">Cancel</button></div>
+    </dialog>
+
+    <div class="cm-toast ck-toast" id="ck-toast" role="status" aria-live="polite" hidden><span id="ck-toast-t"></span><button type="button" class="tlink" id="ck-undo">Undo</button></div>
+  </div>
+  <link rel="stylesheet" href="/ui/parts.css">
+  <script type="module">
+// /account/checkin (task T25): the facilitator's check-in after each call. Held, Moved or Not held, plus an optional
+// note (RULES-v2; LOGIC 2.7, 4.3 "Check in", cases 1, 3, 8). Calm pass (mockups/cohort-admin/apple-pass-2/checkin.html):
+// the question is the page title, one filled "Yes, it was held" that saves at once with Undo, and No opens an action
+// sheet with "Moved to another day" and "Not held". A note is offered as a row, before and after the answer.
+// Every time on the page comes from the server, written by shared/time.js in the person's zone; the browser clock is
+// never trusted. ?session=<id> opens one session (the link in the ask email). ?mock=1&state=<state> shows each state
+// for review: due, moved, lowshare, saved, notheld, conflict, decided, team, none, signin, error.
+import { esc } from '/esc.js';
+import { dateHtml, timeHtml } from '/ui/datepick.js'; // the kit calendar and time menu, never the browser's pickers
+
+const $ = (s) => document.querySelector(s);
+const H = document.documentElement, MOCK = H.dataset.mode === 'mock', Q = new URLSearchParams(location.search);
+const SESSION = Q.get('session');
+const BROWSER_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const LABEL = { Held: 'Held', Moved: 'Moved', NotHeld: 'Not held' };
+const MSG = {
+  'too-early': 'The check-in opens 15 minutes before the class ends.',
+  'deadline-passed': 'The time to change this check-in has passed. Write to the team if it is wrong.',
+  'team-decided': 'The team has decided this one. Write to them if it is wrong.',
+  'moved-done': 'This class was moved. Its new time has its own check-in.',
+  'bad-time': 'Pick the day and time the call really started, in the past week.',
+  'note-needed': 'Add a note saying what changed.',
+  'not-yours': 'Only the facilitators of this class can check in.',
+  'not-open': 'This class cannot be checked in yet. Try again when it ends.',
+  'undo-ended': 'The undo time has passed. You can still change your answer.',
+  error: 'That did not save. Try again.',
+};
+const CHECK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const CHEV = '<span class="cm-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>';
+const GROUPS = `<a class="cm-row" href="/account/facilitator"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">Your groups</span><span class="cm-ts">Next classes, who came and feedback</span></span>${CHEV}</span></a>`;
+let view = null, hold = null;
+
+function show(state) {
+  H.dataset.ck = state;
+  document.querySelectorAll('[data-on]').forEach((el) => { el.hidden = !el.dataset.on.split(' ').includes(state); });
+}
+
+// ---------- the server (callables), or the review fake ----------
+let call;
+if (MOCK) {
+  call = async (name, data) => mockCall(name, data);
+} else {
+  const A = await import('/firebase/firebase-auth.js');
+  const { getFunctions, httpsCallable, connectFunctionsEmulator } = await import(`${A.SDK}/firebase-functions.js`);
+  const fns = getFunctions(A.app, 'asia-south1');
+  if (A.EMULATOR) connectFunctionsEmulator(fns, location.hostname, 5001);
+  call = async (name, data) => (await httpsCallable(fns, name, { timeout: 30000 })(data)).data;
+  const user = await new Promise((res) => { const off = A.auth.onAuthStateChanged((u) => { off(); res(u); }); });
+  if (!user) {
+    $('#ck-signin').href = `/signin?next=${encodeURIComponent(location.pathname + location.search)}`;
+    show('signin');
+  }
+}
+const codeOf = (e) => e?.details?.code || e?.message || 'error';
+
+// ---------- render ----------
+// one status word per row, always with its tint (law 10)
+const TONE = { saved: 'ok', decided: 'ok', conflict: 'warn', closed: 'plain', missed: 'plain', early: 'plain' };
+const WORD = { conflict: 'Answers differ', missed: 'No check-in', early: 'Not yet' };
+const row = (title, sub, end, attrs) => `<${attrs ? 'button type="button"' : 'div'} class="cm-row"${attrs || ''}><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${title}</span>${sub ? `<span class="cm-ts">${sub}</span>` : ''}</span>${end || ''}</span></${attrs ? 'button' : 'div'}>`;
+
+function card(it, i) {
+  const id = `ck-${i}`;
+  const due = it.state === 'due';
+  const answer = it.mine || (due ? null : it.result);
+  const others = (it.others || []).map((o) => `${esc(o.name || 'Your co-facilitator')} said ${esc(LABEL[o.result] || o.result)}`).join('. ');
+  const status = {
+    saved: it.changeUntil ? `You can change it until ${esc(it.changeUntil)}.` : '',
+    conflict: `${others}. The team will decide unless you agree. You can change your answer until ${esc(it.changeUntil || '')}.`,
+    decided: it.note ? `Their note: ${esc(it.note)}` : 'Both facilitators were told.',
+    closed: 'The time to change it has passed. Write to the team if it is wrong.',
+    missed: 'The team has this one now.',
+  }[it.state] || '';
+  const word = due ? '' : `<span class="cm-word ${TONE[it.state] || 'plain'}">${esc(WORD[it.state] || (it.state === 'decided' ? `Team: ${LABEL[it.result] || ''}` : LABEL[answer] || ''))}</span>`;
+  const rows = [];
+  if (!due) rows.push(row('Your answer', '', word));
+  if (it.newDatePath) rows.push(`<a class="cm-row ck-new" href="${esc(it.newDatePath)}"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">Pick a new date</span><span class="cm-ts">By ${esc(it.newDateBy || '')}, or the team sets one.</span></span>${CHEV}</span></a>`);
+  if (!due && it.canChange) rows.push(row('Change the answer', '', CHEV, ' data-act="change" aria-expanded="false"'));
+  // the note is offered once there is an answer (and in the Undo toast's wake); the team's note is asked up front
+  if (!due && it.canChange && !it.noteNeeded) rows.push(row(it.note ? 'Edit the note' : 'Add a note', 'For the team, optional', CHEV, ' data-act="note" aria-expanded="false"'));
+  return `<article class="ck-item" data-i="${i}" aria-label="Class ${esc(it.number)}, ${esc(it.groupName)}">
+    <div class="cm-acts ck-ans"${due && it.canChange ? '' : ' hidden'}><button type="button" class="cm-btn cm-fill ck-held" data-act="held">${CHECK}Yes, it was held</button><button type="button" class="cm-btn cm-gray" data-act="no" aria-haspopup="dialog">No</button></div>
+    <div class="ck-moved" hidden>
+      <p class="cm-body">When did it really start? Times in ${esc(view.zoneAbbr)}.</p>
+      <div class="ck-row">
+        <label class="cm-field" for="${id}-d"><span>Day</span>${dateHtml({ id: `${id}-d`, cls: 'input', label: 'Day', optional: true })}</label>
+        <label class="cm-field" for="${id}-t"><span>Start time</span>${timeHtml({ id: `${id}-t`, cls: 'input', step: 15, placeholder: 'Choose a time' })}</label>
+      </div>
+      <p class="cm-small">Not sure yet? Leave these empty: it counts as Not held, and you pick a new date.</p>
+    </div>
+    ${it.canChange ? `<div class="ck-note"${it.noteNeeded ? '' : ' hidden'}><label class="cm-field" for="${id}-n"><span>A note for the team${it.noteNeeded ? '' : ', optional'}</span><textarea class="textarea" id="${id}-n" rows="2" maxlength="500">${esc(due ? '' : it.note)}</textarea></label></div>` : ''}
+    <div class="cm-acts ck-step" hidden><button type="button" class="cm-btn cm-fill ck-save">${due ? 'Save check-in' : 'Save change'}</button><button type="button" class="cm-btn cm-plain" data-act="cancel">Cancel</button></div>
+    <p class="cm-alert ck-alert" role="alert" hidden></p>
+    <div class="cm-sec"><div class="cm-group">${rows.join('')}${GROUPS}</div>${status ? `<p class="cm-foot ck-status">${status}</p>` : ''}</div>
+  </article>`;
+}
+
+function render() {
+  const items = view?.items || [];
+  if (!items.length) {
+    $('#ck-now').textContent = view?.zoneAbbr ? `Times in ${view.zoneAbbr}` : '';
+    $('#ck-h').textContent = 'Nothing to check in';
+    $('#ck-when').textContent = '';
+    return show('none');
+  }
+  const [it, ...more] = items;
+  $('#ck-now').textContent = `${it.groupName || ''}, session ${it.number}`;
+  $('#ck-h').textContent = 'Did the class happen?';
+  $('#ck-when').textContent = it.when || '';
+  // one job per view: the first check-in is the page; the others are one tap away
+  const also = more.length
+    ? `<section class="cm-sec" aria-labelledby="ck-also"><p class="cm-head" id="ck-also">Also to check in</p><div class="cm-group">${more.map((m) => `<a class="cm-row" href="?session=${encodeURIComponent(m.sessionId)}"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(m.groupName)}, session ${esc(m.number)}</span><span class="cm-ts">${esc(m.when)}</span></span>${CHEV}</span></a>`).join('')}</div></section>`
+    : '';
+  $('#ck-list').innerHTML = `${card(it, 0)}${also}`;
+  document.querySelectorAll('.ck-item').forEach(wire);
+  show('list');
+}
+
+// ---------- the check-in ----------
+let current = null; // the item the action sheets answer for
+function wire(el) {
+  const it = view.items[Number(el.dataset.i)];
+  const moved = el.querySelector('.ck-moved');
+  const note = el.querySelector('.ck-note');
+  const step = el.querySelector('.ck-step');
+  const ans = el.querySelector('.ck-ans');
+  const alert = el.querySelector('.ck-alert');
+  const save = el.querySelector('.ck-save');
+  let pending = null; // 'Moved' while the moved step is open; else the answer the note goes with
+  const say = (code) => { alert.textContent = code ? MSG[code] || MSG.error : ''; alert.hidden = !code; };
+  const openStep = (result) => {
+    pending = result;
+    moved.hidden = result !== 'Moved';
+    if (note) note.hidden = false;
+    step.hidden = false;
+    ans.hidden = true;
+    (result === 'Moved' ? moved.querySelector('input') : note?.querySelector('textarea'))?.focus();
+  };
+  const closeStep = () => {
+    pending = null;
+    moved.hidden = true;
+    step.hidden = true;
+    if (note && !it.noteNeeded) note.hidden = true;
+    ans.hidden = !(it.state === 'due' && it.canChange);
+  };
+
+  async function send(result, extra = {}) {
+    say('');
+    const text = el.querySelector('textarea')?.value ?? '';
+    if (it.noteNeeded && !text.trim()) { if (note) note.hidden = false; return say('note-needed'); }
+    const data = { sessionId: it.sessionId, result, zone: view.zone, ...(text.trim() ? { note: text } : {}), ...extra };
+    if (result === 'Moved') {
+      const d = el.querySelector('.ck-row .pt-date').value, t = el.querySelector('.ck-row .pt-pick:not(.pt-date)').value;
+      if (d && t) data.happened = { date: d, time: t };
+      else if (d || t) return say('bad-time');
+    }
+    const btns = el.querySelectorAll('.ck-held, .ck-save');
+    btns.forEach((b) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+    try {
+      const r = await call('submitCheckIn', data);
+      if (r?.ask === 'lowFormShare') {
+        current = { send };
+        $('#ck-low .ck-askq').textContent = `Only ${r.sent} of ${r.expected} sent the form. Was it held?`;
+        $('#ck-low').showModal();
+        return;
+      }
+      hold = { sessionId: it.sessionId, seconds: r?.undoSeconds || 10 };
+      await load();
+      toast(result === 'Held' ? 'Saved: Held.' : result === 'Moved' && data.happened ? 'Saved: Moved. The new time is on your group.' : 'Saved: Not held. Your group hears in a few seconds.', hold);
+    } catch (err) {
+      say(codeOf(err));
+    } finally {
+      btns.forEach((b) => { b.disabled = false; b.setAttribute('aria-busy', 'false'); });
+    }
+  }
+  el.querySelector('[data-act=held]')?.addEventListener('click', () => send('Held'));
+  el.querySelector('[data-act=no]')?.addEventListener('click', () => {
+    current = { send, openStep };
+    $('#ck-no').showModal();
+  });
+  save?.addEventListener('click', () => send(pending || it.mine || it.result || 'Held'));
+  el.querySelector('[data-act=cancel]')?.addEventListener('click', () => { closeStep(); say(''); });
+  el.querySelector('[data-act=change]')?.addEventListener('click', (e) => {
+    const open = ans.hidden;
+    ans.hidden = !open;
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    if (open) ans.querySelector('button')?.focus();
+  });
+  el.querySelector('[data-act=note]')?.addEventListener('click', (e) => {
+    e.currentTarget.setAttribute('aria-expanded', 'true');
+    if (it.state === 'due') { note.hidden = false; note.querySelector('textarea').focus(); } // the note goes with the answer
+    else openStep(it.mine || it.result);
+  });
+}
+
+// the action sheets answer for the open check-in
+$('#ck-no').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pick]');
+  if (!b && e.target !== $('#ck-no')) return;
+  $('#ck-no').close();
+  const pick = b?.dataset.pick;
+  if (!current || !pick) return;
+  if (pick === 'Moved') current.openStep('Moved');
+  else current.send('NotHeld');
+});
+$('#ck-low').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b && e.target !== $('#ck-low')) return;
+  $('#ck-low').close();
+  if (!current || !b) return;
+  if (b.dataset.act === 'keep') current.send('Held', { confirmLow: true });
+  if (b.dataset.act === 'not') current.send('NotHeld');
+});
+MSG.pick = 'Pick Held, Moved or Not held.';
+
+async function load() {
+  try {
+    view = await call('checkInView', { ...(SESSION ? { sessionId: SESSION } : {}), zone: BROWSER_ZONE });
+    render();
+  } catch (e) {
+    const c = codeOf(e);
+    if (c === 'unauthenticated') return show('signin');
+    console.warn('[CHECKIN]', c);
+    show('error');
+  }
+}
+
+// ---------- the undo toast: T16's shared toast when it is there, this small one otherwise ----------
+let timer = 0;
+async function toast(text, h) {
+  try {
+    const U = await import('/cohort/undo.js');
+    if (h && typeof U.showUndo === 'function') return U.showUndo({ holdId: h.sessionId, seconds: h.seconds, message: text, cancel: () => undo(h) });
+  } catch { /* the local toast below */ }
+  const t = $('#ck-toast');
+  clearInterval(timer);
+  $('#ck-undo').hidden = !h;
+  let left = h?.seconds || 4;
+  const paint = () => { $('#ck-toast-t').textContent = h ? `${text} Undo in ${left} ${left === 1 ? 'second' : 'seconds'}.` : text; };
+  paint();
+  t.hidden = false;
+  timer = setInterval(() => { left -= 1; if (left <= 0) { clearInterval(timer); t.hidden = true; hold = null; } else paint(); }, 1000);
+}
+async function undo(h) {
+  try {
+    await call('undoCheckIn', { sessionId: h.sessionId });
+    clearInterval(timer);
+    $('#ck-toast').hidden = true;
+    hold = null;
+    await load();
+    return { ok: true }; // T16's toast reads { ok } / { reason: 'too-late' }
+  } catch (err) {
+    $('#ck-toast-t').textContent = MSG[codeOf(err)] || MSG['undo-ended'];
+    $('#ck-undo').hidden = true;
+    return { ok: false, reason: codeOf(err) === 'undo-ended' ? 'too-late' : codeOf(err) };
+  }
+}
+$('#ck-undo').addEventListener('click', () => hold && undo(hold));
+
+// ---------- review states (?mock=1) ----------
+// Sample answers shaped like the server's. The sample times are fixed text: live pages always show the server's.
+let MOCK_SAVED = null;
+function mockCall(name, data) {
+  const st = Q.get('state') || 'due';
+  const base = { sessionId: 'sample', groupName: 'Group A', number: 3, when: 'Tue 1 Dec, 7:00 pm IST', role: 'facilitator', canChange: true, result: null, note: '', mine: null, changeUntil: 'Thu 3 Dec, 1:00 am IST', noteNeeded: false, formShare: { sent: 6, expected: 8, open: true } };
+  const item = {
+    due: { ...base, state: 'due' },
+    moved: { ...base, state: 'due', mine: 'Moved' },
+    lowshare: { ...base, state: 'due', formShare: { sent: 1, expected: 8, open: false } },
+    saved: { ...base, state: 'saved', result: 'Held', mine: 'Held', note: 'Good discussion on reward hacking.' },
+    notheld: { ...base, state: 'saved', result: 'NotHeld', mine: 'NotHeld', newDateBy: 'Thu 3 Dec, 9:41 pm IST', newDatePath: '/account/requests?kind=newDate&session=sample' },
+    conflict: { ...base, state: 'conflict', result: 'NotHeld', mine: 'Held', others: [{ name: 'Nisha', result: 'NotHeld' }] },
+    decided: { ...base, state: 'decided', result: 'Held', canChange: false, note: 'Spoke to both facilitators.' },
+    team: { ...base, role: 'team', state: 'due', noteNeeded: true, changeUntil: null },
+  }[st] || { ...base, state: 'due' };
+  if (name === 'checkInView') return { zone: 'Asia/Kolkata', zoneAbbr: 'IST', items: st === 'none' ? [] : [MOCK_SAVED || item] };
+  if (name === 'submitCheckIn') {
+    if (st === 'lowshare' && data.result === 'Held' && !data.confirmLow) return { ask: 'lowFormShare', sent: 1, expected: 8 };
+    // review only: the page then shows the saved answer, as the live page does after the server saves it
+    MOCK_SAVED = { ...item, state: 'saved', result: data.result, mine: data.result, note: data.note || '', ...(data.result === 'NotHeld' ? { newDateBy: 'Thu 3 Dec, 9:41 pm IST', newDatePath: '/account/requests?kind=newDate&session=sample' } : {}) };
+    return { ok: true, status: data.result === 'Held' ? 'Held' : 'NotHeld', undoSeconds: 10 };
+  }
+  if (name === 'undoCheckIn') MOCK_SAVED = null;
+  return { ok: true };
+}
+
+if (MOCK && ['signin', 'error'].includes(H.dataset.ck)) show(H.dataset.ck);
+else if (H.dataset.ck !== 'signin') await load();
+  </script>

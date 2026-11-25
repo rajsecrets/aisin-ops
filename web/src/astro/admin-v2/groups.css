@@ -1,0 +1,137 @@
+/* Times and groups (admin v2, T18, calm pass). brand.css tokens only; the shared pieces (title, segmented controls,
+   grouped rows, More menu, sheet, Undo toast) are in calm.css. Approved: mockups/cohort-admin/apple-pass-2
+   (DESIGN-LAWS.md, DECLUTTER.md "Times and groups"). Crimson only for what you can press: the heat map and the chips
+   are ink, a status is one tinted word. TYPE desktop 40 / 15 / 13, phone 32 / 17 / 14, the publish sheet's title 22. */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.ga { margin-top: 40px; }
+.ga .sr, .ga-chip .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ga :where(button) { font: inherit; color: inherit; }
+.ga button:focus-visible, .ga input:focus-visible, .gh:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ga [hidden] { display: none !important; }
+.ga-empty { padding: 16px; }
+
+/* head and the two segmented controls */
+.ga-ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.ga-mh { margin: 4px 10px 2px; }
+.ga .cm-more:not([open]) > .cm-menu { display: none; }
+.ga-ctl .cm-seg button { min-height: 44px; }
+.ga-pick > summary { list-style: none; cursor: pointer; gap: 6px; padding: 0 14px 0 18px; }
+.ga-pick > summary::-webkit-details-marker { display: none; }
+.ga-pickc { width: 16px; height: 16px; color: var(--ink-3); }
+.ga-pick > .cm-menu { left: 0; right: auto; }
+.ga-how { margin: 10px 0 0; }
+.ga-live { margin: 12px 0 0; min-height: 18px; }
+.ga-live:empty { min-height: 0; margin: 0; }
+.ga-hint { margin: 12px 0 0; }
+
+/* the group rows: a row opens to its people */
+.ga-board { overflow: visible; }
+.ga-grp { position: relative; list-style: none; }
+.ga-grp:first-child > .cm-row { border-radius: 16px 16px 0 0; }
+.ga-grp:last-child:not(.open) > .cm-row { border-radius: 0 0 16px 16px; }
+.ga-grp + .ga-grp > .cm-row .cm-rb { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.ga-grp.over > .cm-row { box-shadow: inset 0 0 0 2px var(--ink); border-radius: 12px; }
+.ga-grp.done .cm-tt { color: var(--ink-2); }
+.ga-grp .cm-word { flex: none; }
+.ga-chev { transition: transform .15s var(--ease); }
+.ga-grp.open .ga-chev { transform: rotate(90deg); }
+.ga-np .cm-row[disabled] { cursor: default; }
+.ga-np .cm-row[disabled]:hover { background: none; }
+.ga-body { padding: 4px 16px 16px; }
+
+.ga-fac { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ga-mem { display: flex; flex-wrap: wrap; margin-inline: -8px; }
+.ga-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; cursor: grab; }
+span.ga-chip { cursor: default; }
+.ga-chip .av { display: grid; place-items: center; border-radius: 50%; font-weight: 700; font-size: 13px; letter-spacing: .02em; }
+.ga-chip.mem { width: 44px; height: 44px; justify-content: center; }
+.ga-chip.mem .av { width: 30px; height: 30px; background: var(--cm-fill-2); color: var(--ink-2); }
+.ga-chip.fac { min-height: 44px; padding: 0 12px 0 6px; border-radius: 999px; background: var(--cm-fill); font-size: 13px; }
+.ga-chip.fac .av { width: 30px; height: 30px; background: var(--ink); color: var(--paper); }
+.ga-chip.clash .av { box-shadow: inset 0 0 0 2px var(--warning); color: var(--warning); background: var(--warning-bg); }
+.ga-chip .mk { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--warning); color: var(--paper); font-size: 13px; line-height: 1; font-weight: 700; display: grid; place-items: center; }
+.ga-chip.fac .mk { position: static; }
+.ga-chip[aria-expanded="true"] .av { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ga-chip:active { cursor: grabbing; }
+.ga-notes { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 18px; color: var(--warning); display: grid; gap: 2px; }
+
+/* the Move to menu, in place under the chips */
+.ga-menu { position: relative; z-index: 5; margin-top: 8px; padding: 6px; display: grid; gap: 2px; border-radius: 12px; background: var(--cm-raised);
+  box-shadow: 0 0 0 .5px var(--line), 0 12px 40px -12px rgba(28,26,23,.3); max-width: 320px; }
+.ga-menu .cm-small { margin: 4px 10px; }
+.ga-menu .cm-mi { min-height: 44px; }
+.ga-menu .cm-tx { display: block; padding: 4px 0; }
+.ga-quiet { color: var(--ink-2); }
+
+/* Not placed */
+.ga-pps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.ga-pp { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ga-ppb { flex: 1 1 0; min-width: 0; overflow: hidden; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; text-align: left; cursor: pointer; }
+.ga-ppb:hover { background: var(--cm-fill); }
+.ga-ppb[aria-pressed="true"] { background: var(--cm-fill-2); }
+.ga-ppb .av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--cm-fill-2); color: var(--ink-2); }
+.ga-ppb .tz { font-weight: 400; color: var(--ink-3); font-size: 13px; }
+.ga-npo { grid-template-columns: minmax(0, 1fr); margin-top: 12px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--cm-sep); display: grid; gap: 2px; }
+.ga-npo > .cm-small { margin: 4px 10px; }
+.ga-npo .cm-mi .cm-tx { display: block; padding: 4px 0; }
+.ga-npo .cm-mi.on { background: var(--cm-fill-2); }
+.ga-npo .cm-mi[disabled] { opacity: .45; cursor: default; }
+.ga-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; padding: 12px; border-radius: 12px; background: var(--cm-fill); }
+.ga-ask p { flex-basis: 100%; margin: 0; }
+
+/* Times: best times as rows, then the heat map */
+.ga-rk { flex: none; width: 20px; margin-right: -2px; text-align: right; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ga-bar { flex: none; width: 72px; height: 4px; border-radius: 2px; background: var(--cm-fill-2); overflow: hidden; }
+.ga-bar i { display: block; height: 100%; background: var(--ink-2); }
+.gh-card { padding: 16px; background: var(--cm-raised); border-radius: 16px; }
+.gh { display: grid; grid-template-columns: 44px repeat(7, 1fr); column-gap: 3px; row-gap: 1px; font-size: 13px; }
+.gh-d { text-align: center; color: var(--ink-2); padding-bottom: 6px; }
+.gh-h { color: var(--ink-3); text-align: right; padding-right: 6px; height: 7px; line-height: 7px; overflow: visible; font-variant-numeric: tabular-nums; font-size: 13px; }
+.gh-b { height: 7px; border-radius: 2px; background: var(--cm-fill); }
+.gh-b.l1, .gh-scale i.l1 { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.gh-b.l2, .gh-scale i.l2 { background: color-mix(in srgb, var(--ink) 38%, transparent); }
+.gh-b.l3, .gh-scale i.l3 { background: color-mix(in srgb, var(--ink) 60%, transparent); }
+.gh-b.l4, .gh-scale i.l4 { background: var(--ink); }
+.gh-b.nt { opacity: .4; }
+.gh-b.l0.nt, .gh-scale i.nt { background: repeating-linear-gradient(135deg, var(--cm-fill-2) 0 2px, transparent 2px 4px); opacity: 1; }
+.gh-b.pick { box-shadow: inset 2px 0 0 var(--info), inset -2px 0 0 var(--info); opacity: 1; }
+.gh-b.on { outline: 2px solid var(--info); outline-offset: 0; }
+.gh-scale { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 12px; color: var(--ink-2); font-size: 13px; }
+.gh-scale i { display: inline-block; width: 14px; height: 7px; border-radius: 2px; }
+.gh-scale i.nt { margin-left: 8px; }
+.gh-say { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); min-height: 18px; font-variant-numeric: tabular-nums; }
+.ga-dst { margin: 8px 16px 0; padding: 0; list-style: none; color: var(--warning); font-size: 13px; }
+
+/* publish sheet */
+.ga-dlg .ga-prev { margin-top: 16px; }
+.ga-what, .ga-mode { margin: 16px 0 0; }
+.ga-err { margin: 12px 0 0; font-size: 13px; color: var(--error); }
+.ga-tick { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; font-size: 13px; min-height: 24px; }
+.ga-tick input { margin-top: 1px; accent-color: var(--red); width: 18px; height: 18px; flex: none; }
+.ga-dlg .ga-hint { margin: 12px 0 0; }
+.ga-toast .n { font-variant-numeric: tabular-nums; color: var(--ink-3); margin-left: 4px; }
+
+@container v2 (max-width: 760px) {
+  .ga { margin-top: 8px; }
+  .ga-ctl { margin-top: 20px; }
+  .ga-ctl { flex-wrap: nowrap; }
+  .ga-ctl .cm-seg { flex: 1; width: auto; }
+  .ga-pick > summary { width: auto; }
+  .ga-ctl .cm-seg button { flex: 1 1 0; padding: 0 8px; }
+  .gh { grid-template-columns: 34px repeat(7, 1fr); column-gap: 2px; font-size: 14px; }
+  .gh-h, .gh-scale, .gh-say, .ga-notes, .ga-dst, .ga-ppb .tz, .ga-ppb .av, .ga-chip .av, .ga-chip.fac, .ga-tick, .ga-err { font-size: 14px; }
+  .ga-mv { padding: 0 8px; }
+  .gh-card { padding: 12px; }
+  .ga-body { padding: 4px 12px 14px; }
+  .ga-bar { display: none; }
+}
+@media (max-width: 760px) { .ga-tick, .ga-err { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .ga * { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) { .gh-b { forced-color-adjust: none; } }
+
+/* one filled button per view: the page's Publish hides while the publish sheet is open */
+.ga:has(dialog[open]) .ga-acts { visibility: hidden; }
+
+/* while the publish sheet is open, the page button behind it hides, so only one filled button shows */
+.ga:has(dialog[open]) .ga-acts { visibility: hidden; }

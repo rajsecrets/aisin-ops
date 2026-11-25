@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Your visit is off{{{name_comma}}}.
+
+{{#if moved}}{{{host_group}}} moved the session you booked ({{{when}}}){{else}}{{{host_group}}} will not meet on {{{when}}}{{/if}}, so your visit for {{{session_label_lower}}} is off.
+
+You can pick another {{{track}}} group for that session, or go back to your own group if it still meets.
+
+Pick another group:
+{{{action_url}}}
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

@@ -1,0 +1,515 @@
+---
+// The new Admin (v3), the Apple look (owner approved 18 Nov 2026, mockups/admin-desk/e-apple). The same frame logic as
+// admin v2 (admin-v2/shell.js mountShell: sign-in, team check, powers, cohort switch, search, menus), drawn as a Mac
+// window with Puppertino's parts (vendor/puppertino.css, MIT) and our layer (admin-v3.css). Always light mode.
+//
+//   <AdminApple title="Today · AI Safety India Admin" page="admin-v3/today.html" active="today" heading="Today" base="../">
+//     ...the page (listens for v2:ready, v2:cohort, v2:zone; window.aisinShell holds the state)...
+//   </AdminApple>
+//
+// The ids inside are the ones mountShell wires to (v2, v2-frame, v2-side, v2-topr, v2-appbar, v2-tabs, v2-content,
+// v2-gate, v2-crumb, v2-layer, v2-scrim, v2-live); the classes are new, so admin-v2.css frame rules do not apply and
+// only its panels (switcher, Me menu, search) and gate are reused.
+import { NAV_KEYS, PAGES } from '../admin-v2/shell.js';
+import { V3_PAGES } from '../admin-v3/pages.js';
+import { partOf, PARENT } from '../admin-v3/shell.views.js';
+import type { Base } from '../lib/links';
+import Admin from './Admin.astro';
+// @ts-ignore: the built address of the suite's stylesheet. ?url keeps it out of the other pages' CSS: only a page that
+// passes `who` links it.
+import suiteCssUrl from '../suite/suite.css?url';
+// @ts-ignore: Vite's ?raw import, the text of the file. The suite frame is written into the page as text (not loaded as a
+// file) so a guest's page loads no Admin file; suite.frame.js holds only standalone function declarations.
+import suiteFrameRaw from '../suite/suite.frame.js?raw';
+import { reviewAllowed, keptPrefixes, wipeKept } from '../suite/suite.frame.js';
+import { REVIEW_WORDS, TEST_HOSTS } from '../suite/review.js';
+import { installSampleClock } from '../admin-v3/sample.today.js';
+
+interface Props {
+  title: string;
+  page: string;
+  active: string;
+  heading: string; // the toolbar's title, e.g. Today
+  base?: Base;
+  robots?: string;
+  // 'hidden': the sidebar starts closed and slides over the page from the toggle (Analytics, Team; owner, 18 Nov 2026).
+  // 'shown' (default): docked; the same toggle folds it away and the choice is remembered in this browser.
+  sidebar?: 'shown' | 'hidden';
+  // The suite frame (docs/build/ADMIN-V3-SUITE-PLAN.md section A, step 1). Not passed: the page is exactly as before.
+  //   'either': Docs and Forms pages for the team (the sidebar, Suite part open, the row selected) and for people who are
+  //             not on the team (no gate, no sidebar, one column, a back control)
+  //   'guest':  never a sidebar and never a team check; nothing of the Admin is loaded (Docs join, Forms answer)
+  who?: 'either' | 'guest';
+  // review mode only: which rule says who the sample person is ('docs': as=admin is the team; 'forms': as=shared is not)
+  suite?: 'docs' | 'forms';
+  // a path of this site: the back control of a person who is not on the team (the toggle's place), and the team's depth 2
+  // Back link (the text line, the title follows it)
+  back?: string;
+  teamBack?: string;
+}
+const { title, page, active, heading, base = '', robots = 'noindex, nofollow', sidebar = 'shown', who, suite, back, teamBack } = Astro.props;
+// A depth 2 page (Decisions, Alumni, Team, Organisations, Analytics: PARENT in shell.views.js) gets one Back arrow at the
+// start of the toolbar (M7, approved 24 Nov 2026). It goes back where the person came from when that was a page of this
+// app (history), else to the parent page. Alt and Left is the browser's own Back, so it needs nothing of ours.
+// the page's own key (decisions is drawn with active="applications", its parent row, but is still a depth 2 page)
+const pageKey = (/^admin-v3\/([a-z]+)\.html$/.exec(page) || [])[1] || active;
+const parentKey = !who ? (PARENT as Record<string, string>)[pageKey] : undefined;
+const parentLabel = parentKey ? PAGES.find((p) => p.key === parentKey)?.label || '' : '';
+const backBoot = parentKey ? `
+const axBack = document.getElementById('ax-back');
+if (axBack) axBack.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  try {
+    const from = document.referrer ? new URL(document.referrer) : null;
+    if (from && from.origin === location.origin && /^\\/(?:admin-v3|docs|forms)(?:[/.?#]|$)/.test(from.pathname) && history.length > 1) { e.preventDefault(); history.back(); }
+  } catch (err) {}
+});
+` : '';
+// The first-run Setup assistant (mockups/m17-setup): the first time an owner lands on Today, Today hands over to
+// /admin-v3/setup. The same rule as admin-v3/settings.setup.js isFirstRun (the boot is text, so it cannot import it):
+// an admin, on an organisation with no home time zone, who has not finished or put off the assistant in this browser
+// (key aisin.v3.setup). In the sample only with &firstrun=1, so the sample's pages never jump.
+// The sample owner is known before the frame loads, so the sample hands over at once (Today never starts).
+const firstRunBoot = pageKey === 'today' && !who ? `
+if (review.mock && (review.as || 'owner') === 'owner' && new URLSearchParams(location.search).get('firstrun') === '1') {
+  location.replace('/admin-v3/setup' + location.search);
+  await new Promise(() => {});
+}
+if (!review.mock) document.addEventListener('v2:ready', (e) => {
+  const s = window.aisinShell || e.detail;
+  if (!s || !s.me || s.me.role !== 'admin') return;
+  let done = false;
+  try { const v = JSON.parse(localStorage.getItem('aisin.v3.setup') || 'null'); done = !!(v && v.done); } catch (err) {}
+  if (!done && !(s.org && s.org.homeZone)) location.replace('/admin-v3/setup' + location.search);
+}, { once: true });
+` : '';
+if (who !== undefined && who !== 'either' && who !== 'guest') throw new Error(`AdminApple: who must be 'either' or 'guest', not ${who}`);
+if (suite !== undefined && suite !== 'docs' && suite !== 'forms') throw new Error(`AdminApple: suite must be 'docs' or 'forms', not ${suite}`);
+for (const [k, v] of [['back', back], ['teamBack', teamBack]]) {
+  if (v !== undefined && !/^\/(?![/\\])[\w\-/.]*$/.test(v)) throw new Error(`AdminApple: ${k} must be a path of this site, not ${v}`);
+}
+// any Admin page may use this layout (Team and the others reached from search have no sidebar row)
+const PAGE_KEYS = PAGES.map((p) => p.key);
+if (!PAGE_KEYS.includes(active)) throw new Error(`AdminApple: active must be one of ${PAGE_KEYS.join(', ')}, not ${active}`);
+// A suite page's inline script is moved to /_inline/<hash>.js by tools/csp.mjs, so a relative import from it resolves from
+// /_inline/. An empty base (a page at the site root) would become './' and fetch /_inline/admin-v2/shell.js, which fails.
+// Docs and Forms pages pass '../' (or deeper) or '/'.
+if (who && !base) throw new Error("AdminApple: a page that passes who must pass base ('../' or '/'), not an empty base");
+const root = base || './';
+// before first paint, so nothing jumps: overlay pages start closed; docked pages read the remembered choice
+// A window under 1000px wide treats every page as an overlay page (closed until the toggle opens it), and goes back
+// to docked when it grows again; the boot script below keeps that in step (coordinator, 19 Nov 2026).
+// Review mode is off on every host but this computer and the test hosts (suite/review.js). Where it is off, the review
+// words are cut out of the address (history.replaceState, same page) before anything else reads location.search: the
+// shell (admin-v2/shell.js readReview), inbox.kit.js reviewOf and every page's own reader then see a plain address.
+// Their own LIVE_HOST lists still name only the www and app hosts, so this cut is what keeps them off on the others.
+const reviewCut = `${reviewAllowed.toString()}
+(function () { try {
+  var d = document.documentElement;
+  if (reviewAllowed(location.hostname, ${JSON.stringify(TEST_HOSTS)})) { d.setAttribute('data-review', '1'); return; }
+  var q = new URLSearchParams(location.search), cut = false;
+  ${JSON.stringify(REVIEW_WORDS)}.forEach(function (k) { if (q.has(k)) { q.delete(k); cut = true; } });
+  if (cut) { var s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
+} catch (e) {} })();
+`;
+const sampleClock = `${installSampleClock.toString()}
+installSampleClock(window, location.search, reviewAllowed(location.hostname, ${JSON.stringify(TEST_HOSTS)}));
+`;
+const early = reviewCut + sampleClock + `(function () { var d = document.documentElement;
+  if (${sidebar === 'hidden' ? 'true' : 'false'} || window.innerWidth < 1000) { d.classList.add('ax-overlay'); return; }
+  var v = null; try { v = localStorage.getItem('aisi:v3:side'); } catch (e) {}
+  if (v === 'folded') d.classList.add('ax-folded'); })();
+/* a page change the browser cannot animate (the next page turned the transition off) ends quietly, never as a page error */
+['pageswap', 'pagereveal'].forEach(function (k) { window.addEventListener(k, function (e) { var t = e.viewTransition; if (!t) return;
+  [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); }); }); });
+window.addEventListener('unhandledrejection', function (e) { var r = e.reason;
+  if (r && r.name === 'InvalidStateError' && /^Transition was aborted/.test(String(r.message))) e.preventDefault(); });`;
+// Motion (owner, 19 Nov 2026: "opening very abruptly, I need it Apple like"). The shell draws the menu only after the
+// sign-in check, so on every page change it vanished and popped back. The last menu this tab drew is kept in
+// sessionStorage (this tab only) and painted before first paint; the shell then redraws it in place. It is never trusted:
+// on read it is parsed in an inert template and cleaned down to the exact tags and attributes the menu draws, and every
+// link must be a path on this site. Sign out, the sign-in gate, an error or the offline state remove every kept menu
+// (keys that start with aisi:v3:menu) and empty the sidebar, so the last person's name never waits for the next one.
+const partMap = Object.fromEntries(PAGE_KEYS.map((k) => [k, partOf(k) || 'none']));
+// This function is written out as the inline script (toString), so it must stand alone: no imports, no outer names.
+function paintFromMemory(partOfPage) {
+  try {
+    const side = document.getElementById('v2-side');
+    const here = document.getElementById('v2').getAttribute('data-active');
+    const key = 'aisi:v3:menu:' + (partOfPage[here] || 'none') + (/[?&]mock=1/.test(location.search) ? ':mock' : '');
+    const kept = sessionStorage.getItem(key);
+    if (!kept) return;
+    const TAGS = { a: 1, button: 1, span: 1, div: 1, nav: 1, i: 1, small: 1, svg: 1, path: 1, circle: 1, rect: 1 };
+    const num = /^[0-9.-]+$/;
+    const PLAIN = {
+      class: /^[\w -]*$/, id: /^[\w-]*$/, type: /^button$/, target: /^_blank$/, rel: /^noopener$/, role: /^[a-z]+$/, hidden: /^$/,
+      href: /^\/(?![/\\])[\w\-/.]*(\?[\w=&%.-]*)?$/, viewbox: /^[0-9. ]+$/, focusable: /^false$/, d: /^[\w .,-]*$/,
+      cx: num, cy: num, r: num, x: num, y: num, width: num, height: num, rx: num,
+    };
+    const clean = (box) => {
+      for (const el of Array.from(box.children)) {
+        if (!TAGS[el.localName]) { el.remove(); continue; }
+        for (const at of Array.from(el.attributes)) {
+          const n = at.name.toLowerCase();
+          const ok = /^data-[a-z-]+$/.test(n) ? /^[\w\-.: ]{0,80}$/.test(at.value) : /^aria-[a-z]+$/.test(n) || (Object.prototype.hasOwnProperty.call(PLAIN, n) && PLAIN[n].test(at.value));
+          if (!ok) el.removeAttribute(at.name);
+        }
+        clean(el);
+      }
+    };
+    const t = document.createElement('template'); // inert: nothing in it loads or runs
+    t.innerHTML = kept;
+    clean(t.content);
+    if (!t.content.querySelector('.ax-nav')) return;
+    const up = { orgs: 'settings', team: 'settings', analytics: 'settings', decisions: 'applications' };
+    side.replaceChildren(t.content);
+    side.querySelectorAll('.v2-nv').forEach((r) => {
+      const k = r.getAttribute('data-key');
+      r.classList.toggle('p-selected', k === here || up[here] === k);
+      if (k === here) r.setAttribute('aria-current', 'page'); else r.removeAttribute('aria-current');
+    });
+    document.documentElement.classList.add('ax-cached');
+  } catch (e) { /* no kept menu: the shell draws it */ }
+}
+const paintMenu = `(${paintFromMemory.toString()})(${JSON.stringify(partMap)});`;
+// Suite pages only (who set): the row of the app the person is on is selected in the kept menu too, so the Docs or Forms
+// row never flashes unselected. The same rule as appHere() in admin-v3/shell.views.js. Standalone, like the function above.
+function paintAppRows() {
+  try {
+    const at = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '');
+    document.querySelectorAll('#v2-side .v2-nv[data-app]').forEach((r) => {
+      const base = (r.getAttribute('href') || '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+      const on = !!base && (at === base || at.startsWith(base + '/'));
+      r.classList.toggle('p-selected', on);
+      if (on) r.setAttribute('aria-current', 'page'); else r.removeAttribute('aria-current');
+    });
+  } catch (e) { /* the shell sets it */ }
+}
+const paintRows = `(${paintAppRows.toString()})();`;
+const v3Keys = V3_PAGES.filter((k) => PAGE_KEYS.includes(k));
+
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
+const preload = ['admin-v2/shell.js', 'admin-v3/shell.views.js', 'ui/icons.js', 'admin-v2/shell.icons.js', 'esc.js', 'shared/time.js', 'shared/settings.js',
+  'shared/schemas/cohort-limits.js', 'vendor/lucide.js', 'vendor/lucide-names.js', 'vendor/lucide-paths.js', 'cohort/cache.js',
+  'firebase/firebase-cohort-shell.js', 'firebase/firebase-auth.js', 'firebase/firebase-config.js', 'firebase/firebase-team.js']
+  .map((f) => `${root}${f}`)
+  .concat(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`));
+const preloadAll = `<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>\n${preload.map((h) => `<link rel="modulepreload" href="${h}">`).join('\n')}`;
+// a suite page asks first who the person is, so it preloads no module: the shell, the menu and the icons are fetched only for
+// a team member, and a guest page (who 'guest') loads nothing of the Admin. The connection hint carries no request.
+const preloadHtml = who === 'guest' ? '' : who === 'either' ? '<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>' : preloadAll;
+
+const bootHead = `
+import { mountShell, readReview, useV3Pages } from '${root}admin-v2/shell.js';
+import { VIEWS, partOf } from '${root}admin-v3/shell.views.js';
+import { icon } from '${root}admin-v2/shell.icons.js';
+import { esc } from '${root}esc.js';
+import { avatarImg, upgradeAvatars } from '${root}cohort/avatar.js';
+// faces, never initials: seeded by the user id, never the name or email
+const avatar = (p) => avatarImg(p?.uid || p?.id || 'someone', { size: 48 });
+const faces = () => upgradeAvatars(document).catch(() => {});
+for (const t of ['v2:ready', 'v2:cohort']) document.addEventListener(t, () => setTimeout(faces, 0));
+import * as time from '${root}shared/time.js';
+import * as settings from '${root}shared/settings.js';
+import * as limits from '${root}shared/schemas/cohort-limits.js';
+useV3Pages(${JSON.stringify(v3Keys)});
+${reviewAllowed.toString()}
+${keptPrefixes.toString()}
+${wipeKept.toString()}
+const review = { ...readReview(location.search, location.hostname), live: !reviewAllowed(location.hostname, ${JSON.stringify(TEST_HOSTS)}) };
+const now = () => Date.now();
+let source = null;
+if (review.mock) source = (await import('${root}admin-v3/shell.sample.js')).sampleSource(review, { time, now });
+else {
+  try { source = (await import('${root}firebase/firebase-cohort-shell.js')).shellSource(); } catch (e) { source = null; }
+}
+${firstRunBoot}mountShell(document, { review, base: '${root}', source, views: VIEWS, deps: { esc, time, settings, limits, icon, now, avatar } });
+${backBoot}`;
+const bootMid = `// the sidebar toggle: folds the docked sidebar (remembered), or opens the overlay one (Esc or a click outside closes it)
+const html = document.documentElement, tog = document.getElementById('ax-sidetoggle'), side = document.getElementById('v2-side');
+const overlay = () => html.classList.contains('ax-overlay');
+const isOpen = () => (overlay() ? html.classList.contains('ax-side-open') : !html.classList.contains('ax-folded'));
+const sync = () => tog.setAttribute('aria-expanded', String(isOpen()));
+const setOpen = (open) => {
+  if (overlay()) html.classList.toggle('ax-side-open', open);
+  else { html.classList.toggle('ax-folded', !open); try { localStorage.setItem('aisi:v3:side', open ? 'shown' : 'folded'); } catch (e) {} }
+  sync();
+};
+// the overlay sidebar sits before the toggle in the page, so opening it moves focus into it (the current page first),
+// Tab and Shift+Tab stay inside it while it is open, and Escape closes it and gives focus back to the toggle
+const inside = () => Array.from(side.querySelectorAll('a[href], button:not([disabled])')).filter((el) => !el.closest('[hidden]'));
+tog.addEventListener('click', () => {
+  const opening = !isOpen();
+  setOpen(opening);
+  if (opening && overlay()) (side.querySelector('a[aria-current="page"], a.p-selected') || inside()[0] || side).focus({ preventScroll: true });
+});
+document.addEventListener('keydown', (e) => {
+  if (!overlay() || !isOpen()) return;
+  if (e.key === 'Escape' && !e.defaultPrevented) { setOpen(false); tog.focus(); return; }
+  if (e.key !== 'Tab' || !side.contains(document.activeElement)) return;
+  const all = inside();
+  if (!all.length) return;
+  const first = all[0], last = all[all.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener('click', (e) => { if (overlay() && isOpen() && !side.contains(e.target) && !tog.contains(e.target)) setOpen(false); });
+side.addEventListener('click', (e) => { if (overlay() && e.target.closest('a[href]')) setOpen(false); });
+// narrow windows: the sidebar slides over the page instead of squeezing it; a page that asked for 'hidden' stays so
+const narrow = window.matchMedia('(max-width: 999.98px)');
+const fit = () => {
+  const want = ${sidebar === 'hidden' ? 'true' : 'false'} || narrow.matches;
+  if (want === overlay()) return;
+  html.classList.toggle('ax-overlay', want);
+  html.classList.remove('ax-side-open');
+  if (want) html.classList.remove('ax-folded');
+  else { let v = null; try { v = localStorage.getItem('aisi:v3:side'); } catch (e) {} html.classList.toggle('ax-folded', v === 'folded'); }
+  sync();
+};
+narrow.addEventListener('change', fit);
+fit();
+sync();
+// 6c (owner, 24 Nov 2026): closed means closed, no rail. Pointing at the left edge of the window floats the panel over the
+// page; leaving it (after a short pause) or Escape puts it away. The panel's own fold button folds a docked panel; while it
+// floats, the toolbar button docks it (remembered).
+const edge = document.getElementById('ax-edge');
+let leaveT = 0;
+const peeking = () => html.classList.contains('ax-peek');
+const peek = (on) => {
+  clearTimeout(leaveT);
+  html.classList.toggle('ax-peek', on);
+  const b = side.querySelector('[data-side="fold"]');
+  if (b) b.setAttribute('aria-label', on ? 'Keep the sidebar open' : 'Hide the sidebar');
+};
+// after Escape the panel stays away until the pointer has left the edge (the browser re-sends an enter when the page changes under it)
+let hold = false;
+const floatIn = () => { if (hold) return; if (overlay()) setOpen(true); else if (html.classList.contains('ax-folded')) peek(true); };
+const floatOut = () => { clearTimeout(leaveT); leaveT = setTimeout(() => { if (overlay()) setOpen(false); else peek(false); }, 300); };
+if (edge) { edge.addEventListener('mouseenter', floatIn); edge.addEventListener('mouseleave', (e) => { hold = false; if (!side.contains(e.relatedTarget)) floatOut(); }); }
+side.addEventListener('mouseenter', () => clearTimeout(leaveT));
+side.addEventListener('mouseleave', (e) => {
+  if (document.querySelector('#v2-layer [role="dialog"]:not([hidden])')) return; // a menu from the panel is open: stay
+  if ((peeking() || (overlay() && isOpen())) && !(edge && edge.contains(e.relatedTarget))) floatOut();
+});
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && peeking()) { hold = true; peek(false); } }, true);
+side.addEventListener('click', (e) => {
+  // the panel's own button: while it floats it keeps it (docks, remembered); while docked it folds it away
+  if (e.target.closest('[data-side="fold"]')) { if (peeking()) { peek(false); setOpen(true); return; } peek(false); setOpen(false); tog.focus({ preventScroll: true }); return; }
+  if (peeking() && e.target.closest('a[href]')) peek(false);
+});
+tog.addEventListener('click', (e) => { if (peeking()) { e.stopImmediatePropagation(); peek(false); setOpen(true); } }, true);
+// motion: keep the menu for the next page of this tab, and let the page arrive softly once its real content is in
+const root = document.getElementById('v2'), content = document.getElementById('v2-content');
+const menuKey = 'aisi:v3:menu:' + (partOf(root.dataset.active) || 'none') + (review.mock ? ':mock' : '');
+// Whoever is signed out, or not signed in (the gate, an error, offline), leaves nothing of the last person behind: every
+// kept menu goes (all keys that start with aisi:v3:menu) and the sidebar is emptied. After a real sign out nothing is
+// kept again on this page. The shell announces both: v2:signout on the document, and data-state on the root.
+let gone = false;
+const forget = () => { try {
+  for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.startsWith('aisi:v3:menu')) sessionStorage.removeItem(k); }
+} catch (e) {} };
+const keepMenu = () => { try {
+  const st = root.dataset.state;
+  if (gone) return;
+  if (st === 'ready' || st === 'empty') sessionStorage.setItem(menuKey, side.innerHTML);
+  else if (st !== 'loading') { forget(); html.classList.remove('ax-cached'); side.replaceChildren(); }
+} catch (e) {} };
+// Sign out also clears what the person left on this device: the Docs sending queue, Forms answers and drafts, the Docs link
+// token (every key that starts with those words, in both storages), in addition to the kept menus. Nothing is said.
+document.addEventListener('v2:signout', () => {
+  if (!review.mock) { gone = true; side.replaceChildren(); html.classList.remove('ax-cached'); }
+  forget();
+  for (const st of ['localStorage', 'sessionStorage']) { try { wipeKept(window[st]); } catch (e) {} }
+});
+new MutationObserver(keepMenu).observe(root, { attributes: true, attributeFilter: ['data-state'] });
+const syncParts = () => {
+  for (const c of side.querySelectorAll('.ax-pc[data-part]:not(.on) .ax-pn')) {
+    let n = 0;
+    for (const b of side.querySelectorAll('.ax-part[data-part="' + c.closest('[data-part]').dataset.part + '"] .v2-n [aria-hidden]')) n += Number(b.textContent) || 0;
+    const want = n ? '<span aria-hidden="true">' + n + '</span><span class="vh">, ' + n + ' waiting</span>' : '';
+    if (c.innerHTML !== want) c.innerHTML = want;
+  }
+};
+new MutationObserver(() => { syncParts(); keepMenu(); }).observe(side, { childList: true, subtree: true });
+syncParts();
+keepMenu();
+`;
+const bootTail = `const arrive = () => html.classList.add('ax-in');
+// Only a real loading state holds the page back: a busy box, or a status line that says Loading. A status line that is
+// empty or says "25 of 42" is a live region the page keeps for good, and must never keep the page hidden.
+const loading = () => !!content.querySelector('[aria-busy="true"]') || Array.from(content.querySelectorAll('[role="status"]')).some((s) => s.textContent.trim().startsWith('Loading'));
+const arrived = () => root.dataset.state !== 'loading' && !loading();
+const watch = new MutationObserver(() => { if (arrived()) { watch.disconnect(); arrive(); } });
+watch.observe(content, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy'] });
+watch.observe(root, { attributes: true, attributeFilter: ['data-state'] });
+if (arrived()) arrive();
+setTimeout(arrive, 400); // a slow load: show the page (and its quiet "Loading" line) rather than nothing
+// a Tab out of an open popover (search, cohort switch, your menu) closes it and gives focus back to its button, so
+// Tab goes on to the next control after the button and not to the top of the page. The shell closes on Escape.
+document.getElementById('v2-layer').addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || e.defaultPrevented) return;
+  const panel = e.target.closest('#v2-layer > :not([hidden])');
+  if (!panel || panel.classList.contains('as-sheet')) return;
+  const all = Array.from(panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]')).filter((el) => el.offsetParent !== null);
+  const edge = e.shiftKey ? all[0] : all[all.length - 1];
+  if (!edge || document.activeElement !== edge) return;
+  if (e.shiftKey) e.preventDefault();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+}, true);
+// the new Admin never opens the old one (owner, 19 Nov 2026: keep the two apart). The pages draw no such link; this
+// is the safety net in case one slips in.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="/admin-v2"]');
+  if (a) e.preventDefault();
+}, true);
+// review mode only (?mock=1; review is readReview() above, which is off on the live host): links inside the new Admin
+// keep the sample, so following one never lands on the sign-in gate
+if (review.mock) document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="/admin-v3/"]');
+  if (!a) return;
+  const u = new URL(a.getAttribute('href'), location.origin);
+  if (!u.searchParams.has('mock')) { u.searchParams.set('mock', '1'); a.setAttribute('href', u.pathname + u.search + u.hash); }
+}, true);
+// the grid overlay (styles/admin-v3-grid.css, docs/build/ADMIN-V3-GRID-PLAN.md). Review mode only, the same check as
+// above, so the layer is never made for a real user: ?grid=1 or Control+Shift+G shows the shared lines over the page,
+// the same again hides them. Links inside the new Admin keep it on.
+if (review.mock) {
+  const lay = document.createElement('div');
+  lay.className = 'ax-gridlay';
+  lay.setAttribute('aria-hidden', 'true');
+  document.querySelector('.ax-main').append(lay);
+  const gridOn = () => html.classList.contains('ax-grid');
+  const setGrid = (on) => {
+    html.classList.toggle('ax-grid', on);
+    const u = new URL(location.href);
+    if (on) u.searchParams.set('grid', '1'); else u.searchParams.delete('grid');
+    try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+  };
+  if (new URLSearchParams(location.search).get('grid') === '1') html.classList.add('ax-grid');
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.code === 'KeyG') { e.preventDefault(); setGrid(!gridOn()); }
+  });
+  document.addEventListener('click', (e) => {
+    const a = gridOn() && e.target.closest && e.target.closest('a[href^="/admin-v3/"]');
+    if (!a) return;
+    const u = new URL(a.getAttribute('href'), location.origin);
+    if (!u.searchParams.has('grid')) { u.searchParams.set('grid', '1'); a.setAttribute('href', u.pathname + u.search + u.hash); }
+  }, true);
+}
+// a tab pill in the toolbar that is wider than its room scrolls inside itself; keep the chosen tab in view (Decisions,
+// Applications, Classes, Feedback). It moves only the pill, never the page, and only when the tab is cut off.
+{
+  const bar = document.querySelector('.ax-bar');
+  const chosen = '[aria-current="page"], [aria-pressed="true"], .p-active, .on';
+  let queued = false;
+  const keep = () => {
+    queued = false;
+    for (const box of bar.querySelectorAll('.ap-tabs, .ax-ss-bar, .ax-fb-seg, .ax-an-periods, #ax-sub:has(.ax-fb-seg)')) {
+      if (box.scrollWidth <= box.clientWidth + 1) continue;
+      const el = box.querySelector(chosen);
+      if (!el) continue;
+      const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (r.left < b.left || r.right > b.right) box.scrollLeft += r.left < b.left ? r.left - b.left - 8 : r.right - b.right + 8;
+    }
+  };
+  const soon = () => { if (!queued) { queued = true; requestAnimationFrame(keep); } };
+  if (bar) {
+    new MutationObserver(soon).observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-current', 'class'] });
+    addEventListener('resize', soon);
+  }
+}
+`;
+// the suite frame (who = 'either' or 'guest'): decide who the person is before anything of the Admin loads. A guest's page
+// never fetches the shell, the menu or Firebase's team files; a team member's page mounts the same shell as every Admin
+// page, with the data already read (nothing is read twice).
+const frameJs = suiteFrameRaw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/^export /gm, '');
+const bootWho = `
+${frameJs}
+const base = '${root}';
+const who = ${JSON.stringify(who || null)};
+const kind = ${JSON.stringify(suite || null)};
+const review = frameReview(location.search, location.hostname, ${JSON.stringify(TEST_HOSTS)});
+const sample = sampleAs(location.search, kind, review);
+const html = document.documentElement, root = document.getElementById('v2'), content = document.getElementById('v2-content');
+setTimeout(() => html.classList.add('ax-in'), 400); // a slow load: show the page rather than nothing
+let partOf = null, source = null, data = null;
+if (needsData(who)) {
+  try {
+    if (review.mock) {
+      const time = await import(base + 'shared/time.js');
+      source = (await import(base + 'admin-v3/shell.sample.js')).sampleSource({ ...review, as: sample }, { time, now: () => Date.now() });
+    } else source = (await import(base + 'firebase/firebase-cohort-shell.js')).shellSource();
+    data = await withTimeout(source.load(), 8000); // a hung load is a guest page, the same as an error
+  } catch (e) { data = null; }
+}
+const team = chooseFrame({ who, data, review }).team;
+for (const a of document.querySelectorAll('.suite-back, .suite-teamback')) {
+  if (!review.mock) continue;
+  const u = new URL(a.getAttribute('href'), location.origin);
+  u.searchParams.set('mock', '1');
+  a.setAttribute('href', u.pathname + u.search + u.hash);
+}
+if (team) {
+  const [sh, vw, ic, es, time, settings, limits, av] = await Promise.all(['admin-v2/shell.js', 'admin-v3/shell.views.js', 'admin-v2/shell.icons.js', 'esc.js', 'shared/time.js', 'shared/settings.js', 'shared/schemas/cohort-limits.js', 'cohort/avatar.js'].map((f) => import(base + f)));
+  document.getElementById('suite-back')?.remove();
+  sh.useV3Pages(${JSON.stringify(v3Keys)});
+  partOf = vw.partOf;
+  const kept = heldSource(source, data);
+  sh.mountShell(document, { review, base, source: kept, views: vw.VIEWS, deps: { esc: es.esc, time, settings, limits, icon: ic.icon, now: () => Date.now(), avatar: (p) => av.avatarImg(p?.uid || p?.id || 'someone', { size: 48 }) } });
+  for (const t of ['v2:ready', 'v2:cohort']) document.addEventListener(t, () => setTimeout(() => av.upgradeAvatars(document).catch(() => {}), 0));
+} else {
+  // not on the team, or signed out, or offline: no gate, no sidebar, no search. The page draws its own states.
+  try { for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.startsWith('aisi:v3:menu')) sessionStorage.removeItem(k); } } catch (e) {}
+  root.setAttribute('data-guest', '');
+  document.getElementById('suite-teamback')?.remove();
+  document.getElementById('v2-side')?.remove();
+  const tog = document.getElementById('ax-sidetoggle');
+  if (tog) { if (document.getElementById('suite-back')) tog.remove(); else { const slot = document.createElement('span'); slot.className = 'suite-slot'; slot.setAttribute('aria-hidden', 'true'); tog.replaceWith(slot); } }
+  window.aisinShell = { me: data && data.me ? data.me : null, org: {}, cohorts: [], cohort: null, zone: undefined, mock: review.mock, review, powers: [], guest: true, can: () => false };
+  root.dataset.state = 'ready';
+  root.setAttribute('aria-busy', 'false');
+  document.dispatchEvent(new CustomEvent('v2:ready', { detail: window.aisinShell }));
+}
+`;
+const bootWhoMid = `if (team) {
+${bootMid}}
+`;
+const boot = who ? bootWho + bootWhoMid + bootTail : bootHead + bootMid + bootTail;
+---
+<Admin title={title} page={page} robots={robots} base={base} bodyClass="ax-body" htmlClass="p-light-mode">
+  <Fragment slot="head">
+    <meta name="color-scheme" content="light">
+    <script is:inline set:html={early} />
+    <Fragment set:html={preloadHtml} />
+    <link rel="stylesheet" href={`${base}admin-v2.css`}>
+    <link rel="stylesheet" href={`${base}vendor/puppertino.css`}>
+    <link rel="stylesheet" href={`${base}admin-v3.css`}>
+    <link rel="stylesheet" href={`${base}admin-v3-grid.css`}>
+    {who && <link rel="stylesheet" href={suiteCssUrl}>}
+    <slot name="head" />
+  </Fragment>
+  <a class="v2-skip" href="#v2-content">Skip to the page</a>
+  <div class="ax-frame" id="v2-frame">
+    <div class="ax" id="v2" data-active={active} data-who={who} data-guest={who === 'guest' ? '' : undefined} data-state="loading" aria-busy="true">
+      <div class="p-window p-window-split ax-win">
+        {who !== 'guest' && <aside class="p-sidebar p-sidebar-medium p-sidebar-floating ax-side" id="v2-side" aria-label="Admin menu"></aside>}{who !== 'guest' && <div class="ax-edge" id="ax-edge" aria-hidden="true"></div>}
+        {who !== 'guest' && <script is:inline set:html={who ? paintMenu + paintRows : paintMenu} />}<div class="p-window-main ax-main">
+          <header class="ax-bar">
+            {who !== 'guest' && <button type="button" class="p-toolbar-circle ax-sidetoggle" id="ax-sidetoggle" aria-controls="v2-side" aria-expanded="true" aria-label="Show or hide the sidebar"><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/></svg></button>}{parentKey && <a class="p-toolbar-circle ax-back" id="ax-back" href={`/admin-v3/${parentKey}`} aria-label={`Back to ${parentLabel}`} title={`Back to ${parentLabel}`}><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></a>}{who && back && <a class="p-toolbar-circle suite-back" id="suite-back" href={back} aria-label="Back"><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></a>}{who === 'guest' && !back && <span class="suite-slot" aria-hidden="true"></span>}{who === 'either' && teamBack && <a class="suite-teamback" id="suite-teamback" href={teamBack}><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></a>}
+            <b class="ax-title">{heading}</b><span class="ax-sub" id="ax-sub"></span>
+            <div class="ax-appbar" id="v2-appbar"></div>
+            <p class="v2-crumb" id="v2-crumb"></p>
+            <div class="ax-tools" id="v2-topr"></div>
+          </header>
+          <main class="ax-content" id="v2-content" tabindex="-1"><slot /></main>
+          <div class="v2-gate" id="v2-gate" hidden></div>
+        </div>
+      </div>
+      <nav class="v2-tabs ax-tabs" id="v2-tabs" aria-label="Main"></nav>
+      <div class="v2-scrim" id="v2-scrim" hidden></div>
+      <div class="v2-layer" id="v2-layer"></div>
+    </div>
+  </div>
+  <div class="vh" id="v2-live" aria-live="polite"></div>
+  <script type="module" is:inline set:html={boot} />
+</Admin>

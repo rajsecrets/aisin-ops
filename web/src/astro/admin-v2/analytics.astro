@@ -1,0 +1,18 @@
+---
+/*
+ * Analytics (admin v2, 2.11): the old admin's Analytics and Status views, brought into the calm shell (mockups/cohort-admin/apple-pass-2,
+ * DESIGN-LAWS.md) with the old data calls and sample data. Used from src/astro/pages/admin-v2/analytics.astro:
+ *   <AdminV2 title="Analytics · AI Safety India Admin" page="admin-v2/analytics.html" active="analytics" base="../"><X /></AdminV2>
+ * WIREFRAME: analytics.view.js. Data, taps and review states: analytics.client.js (header comments).
+ */
+import './calm.css';
+import './inbox.kit.css';
+---
+<div id="analytics" class="kit-root">
+  <div class="cm-pg"><h1 class="cm-title">Analytics</h1><p class="cm-lead">Loading</p></div>
+  <noscript><p class="cm-empty">Analytics needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { boot } from './analytics.client.js';
+  boot(document.getElementById('analytics'));
+</script>

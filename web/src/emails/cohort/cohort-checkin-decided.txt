@@ -1,0 +1,21 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+A check-in was decided{{{name_comma}}}.
+
+The team marked {{{group_name}}}, {{{when}}}, as {{{result_word}}}.
+
+{{#if note}}
+THE TEAM’S NOTE
+{{{note}}}
+
+{{/if}}
+See the session:
+{{{action_url}}}
+
+Something not right? Reply to this email and we will look again.
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone.

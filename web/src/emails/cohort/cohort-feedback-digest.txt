@@ -1,0 +1,42 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Feedback for {{{group_name}}}{{{name_comma}}}.
+
+Here is what {{{group_name}}} said about {{{weeks_label_lower}}}. {{{answers}}} people answered, and answers never carry names.
+
+How valuable: {{{value_avg}}} out of 10
+How you ran it: {{{run_avg}}} out of 10
+{{#if prep_line}}Preparation: {{{prep_line}}}
+{{/if}}
+
+{{#if worked}}
+WHAT WORKED
+
+{{#each worked}}- {{{this}}}
+{{/each}}
+
+{{/if}}
+{{#if better}}
+ONE THING TO DO BETTER
+
+{{#each better}}- {{{this}}}
+{{/each}}
+
+{{/if}}
+{{#if other}}
+ANYTHING ELSE
+
+{{#each other}}- {{{this}}}
+{{/each}}
+
+{{/if}}
+See all feedback:
+{{{action_url}}}
+
+We send this summary only when at least {{{min_answers}}} answers are in, so no one can be picked out. Notes about the doc and readings go to the course team.
+
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

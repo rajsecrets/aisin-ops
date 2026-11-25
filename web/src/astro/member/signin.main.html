@@ -1,0 +1,236 @@
+<style>
+  /* someone this device remembers as signed in: no sign-in form while we check, only a quiet line, then straight on */
+  .a-wait { display: none; margin: 0; color: var(--ink-3); font-size: 14px; }
+  html[data-auth-check] .a-card > .a-step { display: none; }
+  html[data-auth-check] .a-wait { display: block; }
+  /* 24 Nov 2026 (owner: smooth): the card is there on the first frame; between steps its height eases and the new step fades in */
+  .a-card.is-moving { overflow: hidden; }
+  .a-step.is-in { animation: a-in 140ms ease-out both; }
+  @keyframes a-in { from { opacity: 0; } }
+  @view-transition { navigation: auto; }
+  .top, :root[data-motion] .top { view-transition-name: acc-top; }   /* wins over motion.css m-header, so one header, never two */
+  ::view-transition-group(acc-top) { animation: none; }
+  ::view-transition-old(acc-top), ::view-transition-old(acc-side) { display: none; }   /* the header and sidebar switch at once, never two overlapping */
+  ::view-transition-new(acc-top), ::view-transition-new(acc-side) { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: ease-out; }
+  @media (prefers-reduced-motion: reduce) { .a-step.is-in { animation: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+</style>
+<script>
+  (() => { try { const q = new URLSearchParams(location.search);
+    if (localStorage.getItem('aisi:user') && !q.get('verify') && !q.get('step') && q.get('mock') !== '1') {
+      document.documentElement.dataset.authCheck = '1';
+      if (sessionStorage.getItem('aisin-signin-hop')) return;   // one early hop per tab: after that, Firebase decides (below)
+      sessionStorage.setItem('aisin-signin-hop', '1');
+      const n = q.get('next') || '', back = ((/^\/[a-z0-9][\w\-\/.]*(?:[?#][^\s<>"'`\\]*)?$/i.test(n) && !n.includes('..') && !n.includes('//') && /^\/(?:account|admin-v2|admin-v3|app|apply|docs|forms)(?:\.html)?(?:[/?#]|$)/i.test(n))
+        || /^(?:account|app|apply)\.html(?:[?#][^\s<>"'`]*)?$/i.test(n)) ? n : '';
+      // this page never paints on the hop, so no crossfade from it (it would fade the account in from an empty page)
+      addEventListener('pageswap', e => { if (e.viewTransition) e.viewTransition.skipTransition(); });
+      location.replace(back || '/account');   // a stale note is cleared by the account page, which sends the person back here to the form
+    }
+  } catch (e) {} })();
+</script>
+
+  <section class="auth" aria-label="Sign in"><div class="wrap g12">
+    <div class="a-card">
+      <p class="a-wait" role="status">Opening your account…</p>
+      <div class="a-step" data-step="email">
+        <h1 tabindex="-1">Sign in</h1><p class="sub">Your applications, events and next step, in one place.</p>
+        <div class="a-body">
+          <button type="button" class="btn btn-google" id="g-in"><svg class="g" aria-hidden="true" viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
+          <div class="or">or</div>
+          <form class="form" id="in-email" novalidate>
+            <div class="field" id="f-email"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" aria-describedby="email-err" inputmode="email" spellcheck="false" autocapitalize="off"><span class="error" id="email-err" hidden></span></div>
+            <p class="a-alert" id="in-alert" role="alert" hidden></p>
+            <div class="a-actions"><button class="btn btn-primary wide" type="submit">Continue</button></div>
+          </form>
+          <p class="switch">New to AI Safety India? <a href="signup.html" data-next>Create an account</a></p>
+        </div>
+      </div>
+      <div class="a-step" data-step="password" hidden>
+        <h1 tabindex="-1">Enter your password</h1>
+        <div class="a-body">
+          <div class="who-chip"><b id="who">you@example.com</b><button type="button" class="tlink" id="change">Change</button></div>
+          <form class="form" id="in-pw" novalidate>
+            <input class="vh" type="email" id="pw-user" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
+            <div class="field" id="f-password"><label for="password">Password</label><div class="pw"><input class="input" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-err"><button type="button" class="show" aria-controls="password" aria-pressed="false" aria-label="Show password">Show</button></div><span class="error" id="password-err" hidden></span></div>
+            <div class="row-between"><span></span><button type="button" class="tlink" id="forgot">Forgot password?</button></div>
+            <p class="a-alert" id="pw-alert" role="alert" hidden></p>
+            <div class="a-actions"><button class="btn btn-primary wide" type="submit">Sign in</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="a-step" data-step="verify" hidden>
+        <span class="done-mark mail"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg></span><h1 tabindex="-1">Verify your email</h1>
+        <p class="sub">We sent a link to <b class="who-v">your email</b>. Open it, then come back here.</p>
+        <div class="a-body">
+          <p class="a-alert" id="v-alert" role="alert" hidden></p>
+          <p class="v-note" id="v-note" aria-live="polite"></p>
+          <div class="a-actions"><button type="button" class="btn btn-primary wide" id="v-check">I have verified it</button><button type="button" class="tlink back" id="v-resend">Send the link again</button></div>
+        </div>
+      </div>
+      <div class="a-step" data-step="reset" hidden>
+        <span class="done-mark"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h1 tabindex="-1">Check your email</h1>
+        <p class="sub">If there is an account for <b id="who-reset">your email</b>, a link to reset your password is on its way.</p>
+        <div class="a-body"><div class="a-actions"><button type="button" class="btn btn-secondary wide" id="back-in">Back to sign in</button></div></div>
+      </div>
+      <div class="a-step" data-step="done" hidden>
+        <span class="done-mark"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h1 tabindex="-1">You are signed in</h1>
+        <p class="sub">Taking you to your account now.</p>
+        <div class="a-body"><div class="a-actions"><a class="btn btn-primary wide" id="done-go" href="/account">Go to your account<svg class="arr" aria-hidden="true"><use href="#arr"/></svg></a></div></div>
+      </div>
+    </div>
+  </div></section>
+
+<script>
+// Real Firebase (firebase/firebase-auth.js sets window.AUTH) unless ?mock=1; the stand-in below is the fallback and the demo.
+// v2.10 (red team C1): the review states (?mock=1, ?step=) are read with URLSearchParams, as the server reads them, and
+// never on the live host. There the stand-in never answers either: a click before Firebase is ready waits for it, and a
+// Firebase that did not load reads as offline.
+const LIVE_SITE = /^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname), REVIEW_Q = new URLSearchParams(location.search);
+if (LIVE_SITE) ['mock', 'state', 'step', 'demo', 'as', 'owner', 'gate', 'empty', 'cert'].forEach(k => REVIEW_Q.delete(k));
+const AUTH_LOAD = REVIEW_Q.get('mock') === '1' ? null : import('/firebase/firebase-auth.js').catch(e => console.warn('Firebase not loaded, using the stand-in', e));
+// A click before Firebase has loaded waits for it everywhere (25 Nov 2026: on localhost it used to fall to the stand-in,
+// which signed nobody in); only a Firebase that failed to load off the live host falls back to the stand-in.
+const AUTH_WAIT = new Proxy({}, { get: (o, k) => async (...a) => { await AUTH_LOAD; if (window.AUTH) return window.AUTH[k](...a);
+  if (!LIVE_SITE) return window.AUTH_MOCK[k](...a); throw { code: 'auth/network-request-failed' }; } });
+const A = () => window.AUTH || (LIVE_SITE || AUTH_LOAD ? AUTH_WAIT : window.AUTH_MOCK);
+// ?next=/apply: where to go once signed in. A page of this site only (firebase-auth.js safeNext: one slash, never //host),
+// or an older page.html link. It rides along to sign up, to the other door and to the links in our emails.
+// app 0.1 (security review F7): only a page of the app, as firebase-auth.js APP_NEXT.
+const APP_NEXT = /^\/(?:account|admin-v2|admin-v3|app|apply|docs|forms)(?:\.html)?(?:[/?#]|$)/i;
+const RETURN = (n => (/^\/[a-z0-9][\w\-\/.]*(?:[?#][^\s<>"'`\\]*)?$/i.test(n) && !n.includes('..') && !n.includes('//') && APP_NEXT.test(n))
+  || /^(?:account|app|apply)\.html(?:[?#][^\s<>"'`]*)?$/i.test(n) ? n : '')(new URLSearchParams(location.search).get('next') || '');
+const withNext = href => RETURN ? href + (href.includes('?') ? '&' : '?') + 'next=' + encodeURIComponent(RETURN) : href;
+document.querySelectorAll('a[data-next]').forEach(a => a.href = withNext(a.getAttribute('href')));
+const rememberMock = name => { if (window.AUTH) return; try { const p = String(name || 'Friend').trim().split(/\s+/); localStorage.setItem('aisi:user', JSON.stringify({ name: p.join(' '), initials: ((p[0] || '')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() })); } catch (e) {} };
+window.AUTH_MOCK = {
+  wait: ms => new Promise(r => setTimeout(r, ms)),
+  async google()              { await this.wait(700); return { name: '' }; },                          // signInWithPopup(auth, new GoogleAuthProvider())
+  async signIn(email, pw)     { await this.wait(700); if (pw === 'wrong-password') throw { code: 'auth/invalid-credential' }; return { name: '' }; },  // signInWithEmailAndPassword
+  async signUp(name, email, pw, opts) { await this.wait(800); if (email === 'taken@example.com') throw { code: 'auth/email-already-in-use' }; return { name, verified: false }; }, // createUserWithEmailAndPassword + updateProfile + sendEmailVerification
+  async reset(email)          { await this.wait(600); },
+  async checkVerified()       { await this.wait(500); return true; },                                  // user.reload(); user.emailVerified
+  async resendVerification()  { await this.wait(500); },                                               // sendEmailVerification(user)                                                 // sendPasswordResetEmail
+  async saveProfile(profile)  { await this.wait(400); },   // profile: { interests, city (text), hub ('delhi'|'bengaluru'|'agartala'|'') }                                                 // setDoc(doc(db, 'users', uid), profile, { merge: true })
+};
+const MSG = {
+  'auth/invalid-credential': 'That email and password do not match. Try again, or reset your password.',
+  'auth/email-already-in-use': 'There is already an account with this email.',
+  'auth/weak-password': 'Choose a stronger password: 12 or more characters, not a common one.',
+  'auth/password-does-not-meet-requirements': 'Choose a stronger password: 12 or more characters, not a common one.',
+  'auth/too-many-requests': 'Too many tries. Wait a minute, then try again.',
+  'auth/network-request-failed': 'You seem to be offline. Check your connection and try again.',
+  'auth/popup-closed-by-user': '',
+};
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const okEmail = v => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(v);   // the one email pattern: firebase-forms.js EMAIL_RE, firestore.rules emailRe()
+function setErr(id, msg) {
+  const f = $('#f-' + id), e = $('#' + id + '-err'); if (!f) return !msg;
+  f.classList.toggle('invalid', !!msg); e.hidden = !msg; e.textContent = msg || '';
+  $('#' + id).setAttribute('aria-invalid', msg ? 'true' : 'false'); return !msg;
+}
+function alertBox(sel, html) { const a = $(sel); a.hidden = !html; a.innerHTML = html || ''; }
+async function busy(btn, fn) { if (btn.hasAttribute('aria-busy')) return; btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true'); try { return await fn(); } finally { btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); } }
+function show(step) {
+  const card = $('.a-card'), from = card ? card.getBoundingClientRect().height : 0;
+  $$('.a-step').forEach(s => s.hidden = s.dataset.step !== String(step));
+  const shown = $(`.a-step[data-step="${step}"]`);
+  if (card && shown && from && !matchMedia('(prefers-reduced-motion: reduce)').matches && card.animate) {
+    const to = card.getBoundingClientRect().height;
+    shown.classList.remove('is-in'); void shown.offsetWidth; shown.classList.add('is-in');
+    if (Math.abs(to - from) > 1) { card.classList.add('is-moving'); const an = card.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 180, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+      an.onfinish = an.oncancel = () => card.classList.remove('is-moving'); }
+  }
+  const cur = $(`.a-step[data-step="${step}"]`); const h = cur && cur.querySelector('h1, h2'); if (h) h.focus({ preventScroll: true });
+  if (cur && $('.a-card').getBoundingClientRect().top < 0) scrollTo(0, 0);   // a new screen starts at its top (phone: the last step may have scrolled)
+  const m = $('.meter'); if (m) { const n = Math.min(+step || 4, 3); m.hidden = !(+step); m.querySelector('span').textContent = `Account: step ${n} of 3`; $$('li', m).forEach((li, i) => li.classList.toggle('on', i < n)); }
+}
+// phone: mark the action bar while it is stuck to the bottom edge over the form (draws its hairline)
+const stuck = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('stuck', e.intersectionRatio < 1 && e.boundingClientRect.bottom >= e.rootBounds.bottom - 1)),
+  { threshold: [1], rootMargin: '0px 0px -1px 0px' });
+$$('.a-actions').forEach(a => stuck.observe(a));
+$$('.pw .show').forEach(b => b.addEventListener('click', () => {
+  const i = $('#' + b.getAttribute('aria-controls')), on = i.type === 'password';
+  i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on); i.focus();
+}));
+</script>
+<script>
+(() => {
+  let email = '';
+  // where to go once signed in: the return path (RETURN, above), else the account. Real Firebase only: the mock stays here
+  const signedIn = async () => { const to = RETURN || '/account'; const go = document.getElementById('done-go'); if (go) go.href = to;
+    if (!window.AUTH) { show('done'); return; }   // the review stand-in stays on the done screen
+    if (/^\/account(?:[/?#]|$)/.test(to)) await Promise.race([warmAccount(), new Promise(r => setTimeout(r, 900))]).catch(() => {});
+    location.replace(to); };
+  // the account's own copy of this person's view (the same key and shape account.script.html keeps), so it opens filled
+  async function warmAccount() {
+    const ACC = (await import('/firebase/firebase-account.js')).default; const u = await ACC.ready(); if (!u || !u.uid) return;
+    // the events (Today's list) and the person's data at the same time; the events wait at most 300 ms (Today fills its list a moment later if they are slower)
+    const evs = (async () => { try { const feed = (await import('/site-links.js')).siteUrl('/api/luma-events?period=future'), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 300);
+      const r = await fetch(feed, { signal: ctl.signal, credentials: 'omit' }); clearTimeout(t);
+      return r.ok ? ((await r.json()).events || []).filter(e => e.start && new Date(e.end || e.start) > new Date()).sort((a, b) => new Date(a.start) - new Date(b.start)) : null; } catch (e) { return null; } })();
+    const [data, events] = await Promise.all([ACC.load(), evs]); if (!data || (data.failed && (data.failed.profile || data.failed.application))) return;
+    const pack = o => JSON.stringify(o, function (k, v) { const r = this[k]; if (r instanceof Date) return { $d: r.getTime() }; if (r && typeof r.toDate === 'function') { try { return { $d: r.toDate().getTime() }; } catch (e) { return null; } } return v; });
+    try { localStorage.setItem('aisin:account:v1', pack({ uid: u.uid, at: Date.now(), data, events })); sessionStorage.setItem('aisin:account:tab', u.uid); sessionStorage.removeItem('aisin-signin-hop'); } catch (e) {}
+  }
+  // the account page is fetched while the person types, so leaving is instant
+  if (!document.documentElement.dataset.authCheck && !REVIEW_Q.get('mock')) setTimeout(() => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = RETURN || '/account'; document.head.appendChild(l); }, 400);
+  // already signed in and verified (back from the email link, a second tab, or a bookmark): straight on to the return path,
+  // else the account, never the form again
+  if (!new URLSearchParams(location.search).get('verify') && !REVIEW_Q.get('step')) (async () => {
+    for (let i = 0; i < 40 && !window.AUTH; i++) await new Promise(r => setTimeout(r, 100));
+    const me = window.AUTH && await window.AUTH.ready(); if (me && me.verified) return location.replace(RETURN || '/account');
+    delete document.documentElement.dataset.authCheck;   // not signed in after all: the form, as usual
+  })().catch(() => { delete document.documentElement.dataset.authCheck; });
+  // never stuck on the quiet line: the form shows after 5 seconds whatever happens
+  setTimeout(() => { delete document.documentElement.dataset.authCheck; }, 5000);
+  const goEmail = () => { show('email'); };
+  $('#g-in').addEventListener('click', e => busy(e.currentTarget, async () => {
+    try { await A().google(); await signedIn(); } catch (x) { const m = MSG[x.code] ?? 'Google sign-in did not work. Try again, or use your email.'; alertBox('#in-alert', m); }
+  }));
+  $('#in-email').addEventListener('submit', e => { e.preventDefault();
+    email = $('#email').value.trim();
+    if (!setErr('email', !email ? 'Enter your email.' : !okEmail(email) ? 'Check the email: it looks incomplete.' : '')) return $('#email').focus();
+    $('#who').textContent = $('#pw-user').value = email; alertBox('#in-alert', ''); show('password');
+  });
+  window.addEventListener('aisi:google-return', () => signedIn());
+  // ---- verify your email: nobody with an email and password gets in before the link is clicked ----
+  let vTimer = 0;
+  function showVerify(addr) { $$('.who-v').forEach(b => b.textContent = addr || 'your email'); alertBox('#v-alert', ''); show('verify'); }
+  function cooldown(sec) {
+    const b = $('#v-resend'); b.disabled = true; clearInterval(vTimer);
+    const tick = () => { if (sec <= 0) { clearInterval(vTimer); b.disabled = false; b.textContent = 'Send the link again'; $('#v-note').textContent = ''; return; }
+      b.textContent = `Send again in ${sec}s`; sec--; };
+    tick(); vTimer = setInterval(tick, 1000);
+  }
+  $('#v-resend').addEventListener('click', e => busy(e.currentTarget, async () => {
+    try { await A().resendVerification(); $('#v-note').textContent = 'Sent. Check your inbox and spam folder.'; cooldown(60); }
+    catch (x) { alertBox('#v-alert', x.code === 'auth/too-many-requests' ? 'We sent several links already. Wait a few minutes, then try again.' : (MSG[x.code] || 'We could not send the link. Try again.')); }
+  }));
+  $('#v-check').addEventListener('click', e => busy(e.currentTarget, async () => {
+    try { if (await A().checkVerified()) { rememberMock(email.split("@")[0]); await signedIn(); } else alertBox('#v-alert', 'Not verified yet. Open the link in the email we sent, then try again.'); }
+    catch (x) { alertBox('#v-alert', MSG[x.code] || 'Something went wrong. Try again.'); }
+  }));
+  // sent here by a page that needs a verified email (?verify=1): show the step for the signed-in person
+  if (new URLSearchParams(location.search).get('verify')) (async () => {
+    for (let i = 0; i < 40 && !window.AUTH; i++) await new Promise(r => setTimeout(r, 100));
+    const me = window.AUTH && await window.AUTH.ready(); if (me && !me.verified) { email = me.email; showVerify(me.email); }
+  })();
+  $('#change').addEventListener('click', () => { goEmail(); $('#email').focus(); });
+  $('#in-pw').addEventListener('submit', e => { e.preventDefault(); alertBox('#pw-alert', '');
+    const pw = $('#password').value;
+    if (!setErr('password', pw ? '' : 'Enter your password.')) return $('#password').focus();
+    busy(e.submitter || $('#in-pw .btn-primary'), async () => {
+      try { const u = await A().signIn(email, pw); if (u && u.verified === false) return showVerify(email); rememberMock(u && u.name || email.split('@')[0]); await signedIn(); }
+      catch (x) { alertBox('#pw-alert', MSG[x.code] || 'Something went wrong. Try again.'); $('#password').select(); }
+    });
+  });
+  $('#forgot').addEventListener('click', e => busy(e.currentTarget, async () => {
+    try { await A().reset(email); $('#who-reset').textContent = email; show('reset'); }
+    catch (x) { alertBox('#pw-alert', MSG[x.code] || 'We could not send the link. Try again.'); }
+  }));
+  $('#back-in').addEventListener('click', () => { $('#password').value = ''; setErr('password', ''); alertBox('#pw-alert', ''); show('password'); });
+  const st = REVIEW_Q.get('step');           // review states: ?step=password|reset|done
+  if (st) { $('#who').textContent = $('#who-reset').textContent = $('#pw-user').value = 'priya@example.com'; email = 'priya@example.com'; show(st); }
+})();
+</script>

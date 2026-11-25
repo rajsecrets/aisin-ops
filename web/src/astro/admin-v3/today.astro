@@ -1,0 +1,23 @@
+---
+/*
+ * The new Admin (v3), Today, as a gallery of cards (mockup M9, approved 24 Nov 2026: mockups/m9-today).
+ * Same data, taps and review states as admin v2 Today (admin-v2/today.client.js); the drawing is admin-v3/today.view.js
+ * (styles ./today.css and the shared parts), and what a card does is admin-v3/today.client.js.
+ */
+import './parts/parts.css';
+import './today.css';
+---
+<div id="today" class="ax-today" data-auth="/firebase/firebase-auth.js" data-team="/firebase/firebase-team.js" data-region="asia-south1">
+  <div class="ax-inner td-wrap" aria-busy="true"><div class="td-greet"><h1>Today</h1></div></div>
+  <noscript><p class="ax-empty">Today needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { esc } from '../../static/esc.js';
+  import { boot } from '../admin-v2/today.client.js';
+  import * as views from './today.view.js';
+  import { bootToday } from './today.sample.js';
+  import { mountTodayCards } from './today.client.js';
+  const root = document.getElementById('today');
+  if (root) mountTodayCards(root, { onDraw: (apply) => views.onAfterDraw(() => apply()) });
+  bootToday({ esc, views, boot });
+</script>

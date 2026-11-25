@@ -1,0 +1,11 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Your visit is cancelled{{{name_comma}}}.
+
+You are back in {{{own_group}}} for {{{session_label_lower}}}, {{{when}}}. Google will put the session back in your calendar.
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

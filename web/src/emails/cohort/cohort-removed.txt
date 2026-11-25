@@ -1,0 +1,26 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+About your place{{{name_comma}}}.
+
+You have missed {{{missed}}} of the {{{total}}} sessions so far, so the certificate is out of reach this time. We have taken you out of your group, and Google will send the calendar cancellations.
+
+This is not a judgement of you. Plans change and weeks get full.
+
+{{#if next_url}}
+You are welcome in {{{next_cohort}}} without applying again.
+
+Keep my place for {{{next_cohort}}}:
+{{{next_url}}}
+
+{{else}}
+You are welcome to apply again for a later cohort.
+
+Apply again:
+{{{reapply_url}}}
+
+{{/if}}
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+Questions? Just reply to this email.

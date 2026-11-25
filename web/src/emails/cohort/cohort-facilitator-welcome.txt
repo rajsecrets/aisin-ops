@@ -1,0 +1,24 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Welcome to the team{{{name_comma}}}.
+
+Thank you for leading a group in {{{track}}}, {{{cohort}}}. We are glad to have you.
+
+{{#if groups_on}}
+You will hear your groups and their times on {{{groups_on}}}. Google will then send the calendar invites with the Meet links.
+
+{{/if}}
+Please sign in with this email address. Only this address opens your pages for the course, so check your details there.
+
+Open my account:
+{{{action_url}}}
+
+{{#if slack_url}}
+Meanwhile, join the course Slack: {{{slack_url}}} to meet the other facilitators.
+
+{{/if}}
+--
+You’re getting this because you facilitate {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

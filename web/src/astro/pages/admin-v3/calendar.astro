@@ -1,0 +1,11 @@
+---
+import AdminApple from '../../layouts/AdminApple.astro';
+import Calendar from '../../admin-v3/calendar.astro';
+---
+<AdminApple title="Calendar · AI Safety India Admin" page="admin-v3/calendar.html" active="calendar" heading="Calendar" base="../">
+  <div id="calendar-v3">
+    <div class="cl" aria-busy="true"><h1 class="vh">Calendar</h1><p class="cl-msg">Loading the calendar</p></div>
+    <noscript><p class="ax-empty">The calendar needs JavaScript.</p></noscript>
+  </div>
+  <Calendar />
+</AdminApple>

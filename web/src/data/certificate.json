@@ -1,0 +1,20 @@
+{
+  "_about": "Certificates (#6): the one place for what every certificate prints that is not the holder's own data. Read by server/certificate.js (the public page /certificate/{id}) and src/pages/admin_certs.py (the admin previews). One signatory (owner, 2.7). Change the signatory here, run npm run build and restart the server: every certificate, old and new, shows the new name, because names are not stored on the certificates.",
+  "signatories": [
+    { "name": "Aditya Raj", "role": "Founder and Programme Director" }
+  ],
+  "programmes": {
+    "Technical AI Safety": { "prefix": "TAS", "page": "technical-ai-safety.html", "line": "a six-week course by AI Safety India" },
+    "AI Governance": { "prefix": "AIG", "page": "ai-governance.html", "line": "a six-week course by AI Safety India" }
+  },
+  "defaultProgramme": "Technical AI Safety",
+  "sample": {
+    "_about": "Shown at /certificate/TAS-2026-4F7K9Q on test and preview hosts only (never on aisafetyindia.org), and in admin-certificates.html?mock=1. Fictional.",
+    "id": "TAS-2026-4F7K9Q",
+    "holderName": "Ananya Rao",
+    "programme": "Technical AI Safety",
+    "cohort": "Cohort 2",
+    "completedOn": "2026-10-12",
+    "issuedAt": "2026-10-12T12:32:00Z"
+  }
+}

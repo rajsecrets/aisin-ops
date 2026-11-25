@@ -1,0 +1,9 @@
+---
+// The first focusable element of every page: jumps past the header to <main id="main"> (admin pages to #content).
+interface Props {
+  to?: string;
+  label?: string;
+}
+const { to = '#main', label = 'Skip to content' } = Astro.props;
+---
+<a class="skip" href={to}>{label}</a>

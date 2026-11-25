@@ -1,0 +1,35 @@
+/* Admin Today (task T08, calm pass). brand.css tokens only; the shared pieces are in calm.css. Scoped under .td-pg so
+   it never leaks into the shell (T05). Approved: mockups/cohort-admin/apple-pass-2/today.html.
+   TYPE desktop 40 title / 15 rows / 13 detail; phone 32 / 17 / 14; a sheet's title 22. */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+
+.td-root { min-height: 100%; }
+.td-say { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; margin: 0; min-height: 44px; display: flex; align-items: center;
+  padding: 0 18px; border-radius: 999px; background: var(--card); color: var(--ink); font: 500 15px/1.3 var(--sans); max-width: calc(100vw - 32px);
+  box-shadow: 0 12px 40px -12px rgba(28,26,23,.30), 0 0 0 .5px var(--line); }
+.td-say:empty { display: none; }
+
+.td-pg { margin-top: 40px; }
+.td-pg h1 { margin: 0; font-family: var(--serif-display); font-weight: 400; font-size: 40px; line-height: 46px; letter-spacing: -.012em; color: var(--ink); }
+.td-pg h1:focus, .td-pg h2:focus { outline: none; }
+.td-hi-p { display: none; }
+.td-pg .cm-sec > h2.cm-label { font-family: var(--sans); }
+.td-view[hidden] { display: none; }
+.td-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: -12px 0 12px -12px; }
+.td-back { gap: 4px; padding: 0 12px 0 6px; }
+.td-backi { width: 20px; height: 20px; }
+.td-x { width: 16px; height: 16px; }
+.td-need .cm-tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.td-sheet .td-meta { margin: 6px 0 0; }
+.td-err { margin: 0 0 4px; }
+.td-skel { height: 208px; }
+.td-tl .cm-word, .td-ans .cm-word { flex: none; }
+
+@container v2 (max-width: 760px) {
+  .td-pg { margin-top: 8px; }
+  .td-pg h1 { font-family: var(--serif); font-size: 32px; line-height: 38px; letter-spacing: -.02em; padding: 0 4px; }
+  .td-hi { display: none; }
+  .td-hi-p { display: inline; }
+  .td-bar { margin: -4px 0 8px -8px; }
+}
+@media print { .td-sheet, .td-say { display: none; } }

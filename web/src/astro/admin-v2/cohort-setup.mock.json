@@ -1,0 +1,56 @@
+{
+  "org": { "name": "AI Safety India", "homeZone": "Asia/Kolkata", "settings": { "testTeamEmails": ["admin@example.org", "ops@example.org"] } },
+  "admin": { "uid": "ar", "name": "Aditya Raj", "admin": true, "powersByCohort": {}, "allPowers": [] },
+  "operator": { "uid": "sa", "name": "Sameer Ali", "admin": false, "powersByCohort": { "cohort-2": ["automations"] }, "allPowers": [] },
+  "cohorts": [
+    {
+      "id": "cohort-3",
+      "name": "Cohort 3",
+      "number": 3,
+      "status": "Planning",
+      "system": "v2",
+      "format": "weekly",
+      "duplicatedFrom": "cohort-2",
+      "sessionCount": 6,
+      "sessionLengthMin": 120,
+      "tracks": [
+        { "id": "technical", "name": "Technical AI Safety", "description": "How AI systems fail and how researchers try to make them safe.", "active": true },
+        { "id": "governance", "name": "AI Governance", "description": "How governments, labs and standards bodies can steer AI. No coding needed.", "active": true, "overrides": { "groupMin": 6, "groupTarget": 6, "groupMax": 7 } }
+      ],
+      "testRecipients": ["admin@example.org"],
+      "people": {}
+    },
+    {
+      "id": "cohort-2",
+      "name": "Cohort 2",
+      "number": 2,
+      "status": "Running",
+      "system": "v2",
+      "format": "weekly",
+      "sessionCount": 6,
+      "sessionLengthMin": 120,
+      "tracks": [
+        { "id": "technical", "name": "Technical AI Safety", "description": "How AI systems fail and how researchers try to make them safe.", "active": true },
+        { "id": "governance", "name": "AI Governance", "description": "How governments, labs and standards bodies can steer AI. No coding needed.", "active": true, "overrides": { "groupMin": 6, "groupTarget": 6, "groupMax": 7 } },
+        { "id": "ai-policy-lab", "name": "AI Policy Lab", "description": "A draft track: write a short policy brief with a mentor.", "active": false }
+      ],
+      "settings": {
+        "windows": { "cohort.openAt": "2026-10-19T03:30:00.000Z", "cohort.closeAt": "2026-11-08T18:29:00.000Z" },
+        "automations": { "auto.facilitatorTraining": "Off" }
+      },
+      "testMode": false,
+      "dryRun": { "auto.missedEmail": true },
+      "people": { "technical": 24, "governance": 18, "ai-policy-lab": 0 },
+      "misses": { "technical": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,2], "governance": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0] }
+    },
+    {
+      "id": "cohort-1",
+      "name": "Cohort 1",
+      "number": 1,
+      "status": "Closed",
+      "system": "v1",
+      "tracks": [{ "id": "technical", "name": "Technical AI Safety", "active": true }],
+      "people": { "technical": 30 }
+    }
+  ]
+}

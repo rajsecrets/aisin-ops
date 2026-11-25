@@ -1,0 +1,33 @@
+---
+/*
+ * The weekly feedback form (task T23), /account/feedback?session=<instance id>. Approved design:
+ * mockups/cohort-admin/feedback-form.html (feedback-form-desktop.png, feedback-form-phones.png), DECISIONS-v3
+ * "Weekly feedback form". A component: the page the coordinator adds (src/astro/pages/account/feedback.astro, see
+ * firebase/functions/src/cohort/INTEGRATION-T23.md) wraps it in a bare noindex layout (no site header: the zen
+ * screen has its own top line).
+ *
+ * WIREFRAME
+ *   DESKTOP (>= 900): top line "AI Safety India · <track>" | "Open until <time, their zone>"
+ *     1120 wide, two columns, gap 72:
+ *     | label "Session k feedback · Group A", display title, note (title, start time, facilitator), privacy line
+ *     | two 1 to 10 scales (required), preparation chips              | four optional text boxes, private line, Send
+ *   PHONE (< 900): "Later" | "Open until"; one column, shorter labels; Send docked at the bottom with one line under it
+ *   AFTER SEND: tick, "Thank you, <first name>", "You are marked present for Session k. You can change your answers
+ *     until <time>", Edit my answers, Back to Today. Offline: "Not sent yet" until the server confirms.
+ *
+ *   feedback.view.js    the markup, pure (test/cohort-feedback-page.test.mjs)
+ *   feedback.queue.js   the offline queue, drafts and the clock offset, pure (same test)
+ *   feedback.client.js  the browser side: feedbackView and sendFeedback, or the ?mock=1 sample
+ *   feedback.css        brand tokens only
+ *   feedback.mock.json  made-up sample for the review states
+ */
+import './feedback.css';
+import mock from './feedback.mock.json';
+
+const data = JSON.stringify(mock).replace(/</g, '\\u003c');
+---
+<div class="fbk" id="fbk-root" data-state="loading"><p class="fbk-loading" role="status">Loading the form</p></div>
+<script type="application/json" id="fbk-data" set:html={data}></script>
+<script>
+  import './feedback.client.js';
+</script>

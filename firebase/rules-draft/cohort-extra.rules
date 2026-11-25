@@ -1,0 +1,167 @@
+    // ==================== COHORT SYSTEM v2 EXTRA (G9, 2.11 stages 2 to 4) ====================
+    // Paste this whole block into firebase/firestore.rules just above the line
+    //   // ================================== end COHORT SYSTEM v2 ==================================
+    // It uses the stage 1A helpers above it: signedIn, isAdmin, isOperator, opPowers, hasPower, hasAnyPower, leadsGroup,
+    // inGroup. Tests: firebase/test/cohort-v2-extra.rules.test.mjs (it splices this file in when the block is not pasted).
+    //
+    // Same law as stage 1A: every state change goes through the server (Admin SDK, which skips these rules) with an
+    // events entry. So every block below is reads only, and no browser writes any of these collections, admins included.
+    // A read keyed on resource.data refuses a document that does not exist, so an id guess tells nobody anything.
+    // Firestore rules cannot hide fields: each reader below may see the whole document, so the server keeps contact
+    // details and private text out of anything a person or facilitator may read.
+
+    // ---------- cohortsPublic/{cohortId} (T07): the public projection of a cohort ----------
+    // Name, number, format, public status, application window, start, home zone, active tracks. Written only by the
+    // cohortPublic function. Anyone may read and list it (the site server lists it over REST with the public web key).
+    match /cohortsPublic/{cohortId} {
+      allow get, list: if true;
+      allow write: if false;
+    }
+
+    // ---------- approvals/{id} (LOGIC 1.1 object 30, the Needs you items; T04, T08, T12, T15, T19, T24, T25, G2) ----------
+    // {cohortId, kind, subject, payload, preview, state, askAgainAt, powerNeeded, version, lockedBy, lockedAt, ...}.
+    // powerNeeded is one power ('attendance') or a list (['decide', 'approve']). Readers: admins (any cohort, and the
+    // items with no cohort such as calendarFailed); an operator with approve AND every power in powerNeeded, in that
+    // cohort, while the cohort is open to the team. An item with no powerNeeded is for admins only.
+    // A query proves this only when it filters cohortId, and for operators powerNeeded too (one equality per value):
+    // G2's operator count is  where cohortId == c, where powerNeeded == p, where state == 'Waiting'  per power p held.
+    function approvalNeedOk(a) {
+      let need = a.get('powerNeeded', '');
+      return (need is string && opPowers(a.cohortId).hasAll([need]))
+        || (need is list && need.size() > 0 && opPowers(a.cohortId).hasAll(need));
+    }
+    function approvalReadOk(a) {
+      return hasPower(a.get('cohortId', null), 'approve') && (isAdmin() || approvalNeedOk(a));
+    }
+    match /approvals/{approvalId} {
+      allow read: if signedIn() && approvalReadOk(resource.data);
+      allow write: if false;
+    }
+
+    // ---------- requests/{requestId}: counts for operators (G2) ----------
+    // Adds to the stage 1A requests block (two matches on one path are OR'ed): an operator with groups or sessions in a
+    // cohort may LIST that cohort's requests, so the badge count (requests where cohortId == c and status in [...])
+    // works without a kind filter. A single get still needs the power for the kind (stage 1A requestPower). Trade off:
+    // a sessions only operator can list switch requests and a groups only operator substitute requests of their
+    // cohort; requests hold uids and a payload, never contact details. If the owner says no, drop this block and serve
+    // the count from cohortStats or a callable.
+    match /requests/{requestId} {
+      allow list: if signedIn() && hasAnyPower(resource.data.cohortId, ['groups', 'sessions']);
+    }
+
+    // ---------- settings/org: the org record, home zone (T08, T09, G2) ----------
+    // Adds to the settings block (admins keep read and write there). Operators may get settings/org only, never list
+    // settings or read any other settings document. settings/org must hold no secret: {name, homeZone, adminCount,
+    // connectors: {calendar, email, slack} as on / off}. Secrets stay in private/ (functions only).
+    match /settings/{settingsDoc} {
+      allow get: if settingsDoc == 'org' && isOperator();
+    }
+
+    // ---------- cohortStats/{cohortId} (T08): server written track scores for the Today cards ----------
+    // {tracks: {<trackId>: {attendance 0..1, feedback 1..5}}, updatedAt}. Read like members: admins, operators with
+    // people or groups in that cohort.
+    match /cohortStats/{cohortId} {
+      allow get: if hasAnyPower(cohortId, ['people', 'groups']);
+      allow write: if false;
+    }
+
+    // ---------- windows/{sessionId} (T24): the feedback window of one session ----------
+    // {cohortId, sessionId, groupId, trackId, number, state, opensAt, closesAt, extendedUntil, ...} (state and times
+    // only). Readers: admins, operators with attendance or sessions, the group's facilitators and members.
+    match /windows/{sessionId} {
+      allow read: if signedIn()
+        && (hasAnyPower(resource.data.cohortId, ['attendance', 'sessions'])
+            || leadsGroup(resource.data.get('groupId', null))
+            || inGroup(resource.data.get('groupId', null)));
+      allow write: if false;
+    }
+
+    // ---------- marks/{cohortId}_{uid}_{k} (T24): one attendance mark per person per session number ----------
+    // Readers: the person (their own), admins, operators with attendance. Not facilitators (their view is served).
+    match /marks/{markId} {
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || hasPower(resource.data.cohortId, 'attendance'));
+      allow write: if false;
+    }
+
+    // ---------- corrections/{id} (T24, LOGIC object 26): a changed mark, with its reason ----------
+    // Readers: admins, operators with attendance. The person hears through the R10 notice, not this record.
+    match /corrections/{correctionId} {
+      allow read: if hasPower(resource.data.cohortId, 'attendance');
+      allow write: if false;
+    }
+
+    // ---------- waitlists (T15, T12; LOGIC object 17) and T11's flat waitlist ----------
+    // waitlists/{cohortId}_{trackId} {cohortId, trackId, releasedAt, pausedAt, closedAt, sanityOverride} and
+    // .../entries/{applicationId} {applicationId, personId, cohortId, trackId, rank, state, ...}. Readers: admins,
+    // operators with people or decide. Never the person: the rank is never shown to them (LOGIC 2.3), their offer card
+    // comes from offers/. waitlist/{cohortId}_{uid} is the flat shape T11's import writes today; same readers until T11
+    // moves to waitlists/ (see INTEGRATION-G9.md), then delete that match.
+    match /waitlists/{listId} {
+      allow read: if hasAnyPower(resource.data.cohortId, ['people', 'decide']);
+      allow write: if false;
+      match /entries/{entryId} {
+        allow read: if hasAnyPower(resource.data.cohortId, ['people', 'decide']);
+        allow write: if false;
+      }
+    }
+    match /waitlist/{entryId} {
+      allow read: if hasAnyPower(resource.data.cohortId, ['people', 'decide']);
+      allow write: if false;
+    }
+
+    // ---------- offers/{id} (T12, T14, T15; LOGIC object 18) ----------
+    // {personId, cohortId, trackId, kind, sentAt, expiresAt, state, ...}. Readers: the person (their own offer card),
+    // admins, operators with people or decide.
+    match /offers/{offerId} {
+      allow read: if signedIn()
+        && (resource.data.personId == request.auth.uid || hasAnyPower(resource.data.cohortId, ['people', 'decide']));
+      allow write: if false;
+    }
+
+    // ---------- facilitators/{cohortId}_{uid} (T12): an invited or accepted facilitator ----------
+    // Holds invitedEmail, so: the person, admins, operators with people (who may see contact details, LOGIC 4.1).
+    match /facilitators/{facilitatorId} {
+      allow read: if signedIn()
+        && (resource.data.personId == request.auth.uid || hasPower(resource.data.cohortId, 'people'));
+      allow write: if false;
+    }
+
+    // ---------- decisionBatches/{id}, decisionLocks/{id} (T12): admins and operators with decide ----------
+    match /decisionBatches/{batchId} {
+      allow read: if hasPower(resource.data.cohortId, 'decide');
+      allow write: if false;
+    }
+    match /decisionLocks/{lockId} {
+      allow read: if hasPower(resource.data.cohortId, 'decide');
+      allow write: if false;
+    }
+
+    // ---------- cohortImports/{cohortId} (T11): the import run record and lock ----------
+    match /cohortImports/{cohortId} {
+      allow get: if hasPower(cohortId, 'people');
+      allow write: if false;
+    }
+
+    // ---------- server only: no browser reads or writes, admins included ----------
+    // The final deny-all already covers these; they are named so nobody opens one by accident with a wider match.
+    //   jobs, jobRate (T04 runner) · undoHolds (T16) · powerGrants (T10) · cohortCalendar (T20, uids only) ·
+    //   cohortSlack (T21) · outbox (T19, T24, T26 mail queue) · answers, feedbackPrivate, attendance, feedbackWindows,
+    //   visits (T23, served by its callables) · checkins (T25 history) · digests (T28, X20 is enforced by the server)
+    //   pushDevices (T29, FCM tokens, written by registerPushDevice / unregisterPushDevice)
+    match /jobs/{id}            { allow read, write: if false; }
+    match /jobRate/{id}         { allow read, write: if false; }
+    match /undoHolds/{id}       { allow read, write: if false; }
+    match /powerGrants/{id}     { allow read, write: if false; }
+    match /cohortCalendar/{id}  { allow read, write: if false; }
+    match /cohortSlack/{id}     { allow read, write: if false; }
+    match /outbox/{id}          { allow read, write: if false; }
+    match /answers/{id}         { allow read, write: if false; }
+    match /feedbackPrivate/{id} { allow read, write: if false; }
+    match /attendance/{id}      { allow read, write: if false; }
+    match /feedbackWindows/{id} { allow read, write: if false; }
+    match /visits/{id}          { allow read, write: if false; }
+    match /checkins/{id}        { allow read, write: if false; }
+    match /digests/{id}         { allow read, write: if false; }
+    match /pushDevices/{id}     { allow read, write: if false; }
+    // ================================== end COHORT SYSTEM v2 EXTRA ==================================

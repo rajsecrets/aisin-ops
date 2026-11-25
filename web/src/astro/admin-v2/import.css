@@ -1,0 +1,115 @@
+/* Admin v2 > Cohorts > Import (task T11, calm pass). Brand tokens only (src/styles/brand.css); the shared calm pieces
+ * are in calm.css (imported first by import.astro). Approved direction: mockups/cohort-admin/apple-pass-2 (DESIGN-LAWS.md,
+ * DECLUTTER.md "Import").
+ * Wireframe (the 600 column of calm.css, desktop and phone alike):
+ *   H1, where it stands in one sentence, the last run line
+ *   Import (the one filled button) and More (Check again, Use the suggested order)
+ *   one inset group: What will be written (count) > Totals | By track | Waitlist order
+ *                    Needs you: n questions (open while a question blocks) > each question, its fix, Leave out in its menu
+ *                    Every application (count) > the filters as a segmented control, one row each, the pager
+ *   the confirm sheet: what will be written, what cannot be taken back, Import now and Cancel
+ * TYPE desktop 40 / 15 / 13, phone 32 / 17 / 14, the sheet's title 22.
+ */
+:root[data-theme="dark"] { --red-tx: var(--red-on-dark); --red-tx-h: var(--on-dark); }
+.imp { margin: 0; padding: 0 0 48px; font-family: var(--sans); color: var(--ink); }
+.imp .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.imp-pg { margin-top: 40px; }
+.imp-h1 { margin: 0; font-family: var(--serif-display); font-weight: 400; font-size: 40px; line-height: 46px; letter-spacing: -.012em; text-wrap: balance; }
+.imp-last { margin: 2px 0 0; }
+.imp-acts { margin-top: 20px; }
+.imp-pg .cm-foot { margin-top: 12px; }
+
+/* the buttons: .imp-btn is the one filled button (Import, Import now) */
+.imp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px;
+  background: var(--red); color: #fff; font: 700 15px/1 var(--sans); cursor: pointer; white-space: nowrap; }
+.imp-btn:hover:not([disabled]) { background: var(--red-hover); }
+.imp-btn[disabled] { opacity: .45; cursor: default; }
+.imp-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* disclosure rows */
+.imp-d > summary { list-style: none; cursor: pointer; }
+.imp-d > summary::-webkit-details-marker { display: none; }
+.imp-d > summary:hover { background: var(--cm-fill); }
+.imp-d > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 16px; }
+.imp-dchev { transition: transform .15s var(--ease); }
+.imp-d[open] .imp-dchev { transform: rotate(90deg); }
+.imp-list > li + li > details > summary .cm-rb { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.imp-dc { padding: 4px 0 14px 16px; }
+.imp-dc > .cm-seg { margin: 4px 0 8px; }
+.imp-dc .cm-seg button { min-height: 44px; }
+.imp-rows { list-style: none; margin: 0; padding: 0; }
+.imp-rows > .cm-row { padding-left: 0; }
+.imp-rows > .cm-row .cm-rb { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.imp-pane[hidden] { display: none; }
+.imp-d[open] > summary .cm-ts { display: none; }
+
+/* totals: the number at the end of the row */
+.imp-stat { justify-content: space-between; }
+.imp-stat b { order: 2; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.imp-stat span { order: 1; }
+.imp-stat span::first-letter { text-transform: uppercase; }
+
+/* questions and notes */
+.imp-prob .cm-rb { align-items: flex-start; }
+.imp-prob .cm-ts { white-space: normal; overflow: visible; }
+.imp-muted { font-weight: 400; font-size: 13px; color: var(--ink-3); }
+.imp-prob-a { flex: none; display: flex; align-items: center; gap: 4px; }
+.imp-select { min-height: 44px; max-width: 200px; padding: 0 12px; border: 1px solid var(--field-border); border-radius: 10px; background: var(--field); color: var(--ink); font: inherit; font-size: 15px; }
+.imp-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.imp-more { margin-top: 4px; }
+.imp-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--cm-tx); font-weight: 500; box-shadow: inset 0 1px 0 var(--cm-sep); }
+.imp-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.imp-menu .cm-menu { width: 240px; }
+
+/* waitlist order */
+.imp-h3 { margin: 12px 0 0; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--ink-2); }
+.imp-wl-l { list-style: none; margin: 0; padding: 0; }
+.imp-wl-l > .cm-row { padding-left: 0; }
+.imp-wl-l > .cm-row .cm-rb { box-shadow: inset 0 1px 0 var(--cm-sep); }
+.imp-rank { flex: none; width: 20px; color: var(--ink-3); }
+.imp-wl-b { flex: none; display: flex; gap: 2px; }
+.imp-icon { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+.imp-icon:hover:not([disabled]) { background: var(--cm-fill); color: var(--ink); }
+.imp-icon[disabled] { opacity: .3; cursor: default; }
+.imp-icon:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* every application */
+.imp-tabs .cm-num { color: var(--ink-3); margin-left: 4px; }
+.imp-app .cm-word { flex: none; }
+.imp-empty { color: var(--ink-2); }
+.imp-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-right: 8px; }
+
+/* banners: one status word colour, always with the words */
+.imp-banner { padding: 14px 16px; border-radius: 16px; background: var(--cm-raised); color: var(--ink-2); font-size: 13px; line-height: 18px; }
+.imp-banner b { font-weight: 700; }
+.imp-banner.ok b { color: var(--success); }
+.imp-banner.bad b { color: var(--error); }
+.imp-banner:focus { outline: none; }
+
+/* the confirm sheet */
+.imp-scrim { position: fixed; inset: 0; z-index: 60; background: var(--scrim); }
+.imp-sheet { position: fixed; z-index: 61; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100% - 32px)); padding: 24px;
+  border-radius: 28px; background: var(--cm-raised, var(--card)); color: var(--ink); box-shadow: 0 12px 40px -12px rgba(28,26,23,.3); font-size: 15px; line-height: 1.4; }
+:root[data-theme="dark"] .imp-sheet { background: color-mix(in srgb, var(--card) 93%, var(--ink)); }
+.imp-sheet .cm-stack .imp-btn, .imp-sheet .cm-stack .cm-btn { width: 100%; }
+
+@container v2 (max-width: 760px) {
+  .imp-pg { margin-top: 8px; }
+  .imp-h1 { font-family: var(--serif); font-size: 32px; line-height: 38px; letter-spacing: -.02em; padding: 0 4px; }
+  .imp-head > .cm-lead, .imp-last { padding: 0 4px; }
+  .imp-btn { font-size: 17px; min-height: 50px; flex: 1 1 auto; }
+  .imp-muted { font-size: 14px; }
+  .imp-select { font-size: 17px; max-width: none; flex: 1; }
+  .imp-fix { flex: 1; display: flex; }
+  .imp-prob .cm-rb { flex-wrap: wrap; }
+  .imp-prob-a { width: 100%; }
+  .imp-h3, .imp-banner { font-size: 14px; line-height: 19px; }
+}
+@media (max-width: 760px) {
+  .imp-sheet { top: auto; bottom: 8px; left: 8px; right: 8px; transform: none; width: auto; border-radius: 32px; padding: 6px 20px 28px; font-size: 17px; }
+  .imp-sheet .imp-btn, .imp-sheet .cm-btn { min-height: 50px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .imp-dchev { transition: none; } }
+@media print { .imp-acts, .imp-scrim, .imp-sheet { display: none; } }
+/* a closed fold or menu keeps its contents out of the layout */
+.imp details:not([open]) > :not(summary) { display: none; }

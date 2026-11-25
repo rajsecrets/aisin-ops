@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Share cards | AI Safety India</title>
+<link rel="stylesheet" href="../brand.css">
+<style>
+  /* One 1200 x 630 link-preview card per website page (WhatsApp, LinkedIn, Instagram DMs, X).
+     Render: node tools/og-render.mjs  (writes ../../aisafetyindia-website/og/<id>.jpg)
+     One card only: og-pages.html?id=about */
+  body { background: #d9d4cc; margin: 0; padding: 40px; display: grid; gap: 40px; justify-content: center; }
+  body.one { padding: 0; gap: 0; }
+  .meta { font: 500 15px/1.4 var(--sans); color: var(--ink-2); margin: 0 0 8px; }
+
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; color: var(--on-dark); font-family: var(--sans); }
+  .og.l1  { background: var(--level-1);  --accent: var(--accent-1); }
+  .og.l2a { background: var(--level-2a); --accent: var(--accent-2a); }
+  .og.l2b { background: var(--level-2b); --accent: var(--accent-2b); }
+  .og.l3  { background: var(--level-3);  --accent: var(--accent-3); }
+
+  .og .panel { position: absolute; inset: 0; padding: 64px 72px 64px; display: flex; flex-direction: column; justify-content: space-between; }
+  .og .top { display: flex; align-items: center; justify-content: space-between; }
+  .og .logo { height: 46px; width: auto; display: block; }
+  .og .url { font-size: 22px; font-weight: 500; color: var(--on-dark-2); letter-spacing: 0.01em; }
+  .og .kicker { font-size: 24px; font-weight: 700; color: var(--accent); margin: 0 0 20px; letter-spacing: 0.01em; }
+  .og h1 { font-family: var(--serif); font-weight: 400; font-size: 66px; line-height: 1.12; letter-spacing: -0.02em; margin: 0; color: var(--on-dark); text-wrap: balance; max-width: 15em; }
+  .og .row { display: flex; flex-wrap: wrap; gap: 8px 0; margin: 30px 0 0; font-size: 24px; font-weight: 500; color: var(--on-dark-2); }
+  .og .row span + span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin: 0 18px; vertical-align: middle; position: relative; top: -2px; }
+
+  /* photo variant: text panel left, real photo right */
+  .og.photo .panel { right: 540px; padding-right: 56px; }
+  .og.photo h1 { font-size: 54px; line-height: 1.14; }
+  .og.photo .row { font-size: 22px; }
+  .og.photo .url { display: none; }
+  .og.photo .pic { position: absolute; top: 0; right: 0; bottom: 0; width: 540px; overflow: hidden; }
+  .og.photo .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .og.photo .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,0) 22%); }
+  .og.photo .cap { position: absolute; right: 24px; bottom: 32px; z-index: 1; font-size: 17px; font-weight: 500; color: #fff; background: rgba(20,17,16,.62); padding: 7px 14px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<script>
+const CARDS = [
+  { id: "index", lv: "l1", photo: "ai-safety-india-bangalore-meetup-group.jpg", cap: "Meetup, Bengaluru", pos: "50% 50%", zoom: 1.5, origin: "50% 100%",
+    k: "aisafetyindia.org", h: "Building the AI safety ecosystem in India.", row: ["Courses", "Research", "Community"] },
+  { id: "about", lv: "l1", photo: "aditya-raj-keynote-bangalore.jpg", cap: "Keynote, Bengaluru",
+    k: "About us", h: "Building the pipeline AI safety needs from India.", row: ["Our story", "Team", "Advisors"] },
+  { id: "technical-ai-safety", lv: "l2a",
+    k: "Technical AI Safety · Cohort 2", h: "AI is advancing faster than our ability to make it safe.", row: ["Six weeks", "Live online", "Apply for Cohort 2"] },
+  { id: "ai-governance", lv: "l2b",
+    k: "AI Governance · Cohort 2", h: "AI is being deployed faster than the rules governing it.", row: ["Six weeks", "Live online", "Apply for Cohort 2"] },
+  { id: "apply", lv: "l2a",
+    k: "Applications open", h: "Apply to Cohort 2 of Fundamentals of Safe AI.", row: ["Five short steps", "Saved as you go"] },
+  { id: "career-advising", lv: "l1",
+    k: "Career advising", h: "One-to-one advice on working in AI safety.", row: ["1:1 calls", "Every request read weekly"] },
+  { id: "projects-and-tools", lv: "l3",
+    k: "Projects and tools", h: "Open alignment research and tools, built with our fellows.", row: ["Open research", "Contribute or propose a project"] },
+  { id: "theory-of-change", lv: "l3",
+    k: "Theory of change", h: "From first talk to published research.", row: ["The problem", "2025 numbers", "2026 targets"] },
+  { id: "events", lv: "l1", photo: "ai-safety-india-bangalore-meetup-mixer.jpg", cap: "Community mixer, Bengaluru",
+    k: "Events", h: "Talks, reading groups and city meetups on AI safety.", row: ["Online", "Delhi", "Bengaluru"] },
+  { id: "hub-bengaluru", lv: "l1", photo: "anusha-speaker-session-bangalore.jpg", cap: "Speaker session, Bengaluru",
+    k: "Hub · Bengaluru", h: "AI safety meetups and talks in Bengaluru.", row: ["In person", "On Luma"] },
+  { id: "hub-delhi", lv: "l1", photo: "gallery/aditya-raj-stuart-russell-delhi.jpg", cap: "With Stuart Russell, Delhi",
+    k: "Hub · Delhi", h: "Delhi AI Alignment and Safety Collective.", row: ["Weekly discussions", "Open globally"] },
+  { id: "hub-nita", lv: "l1",
+    k: "Hub · NIT Agartala, Tripura", h: "AI Safety NITA: weekly paper reading on AI safety.", row: ["Multi-agent safety", "Alignment", "Governance"] },
+  { id: "university-groups", lv: "l1",
+    k: "University groups · 2026", h: "Start an AI safety group at your university.", row: ["Curriculum", "Mentors", "Funding guidance"] },
+  { id: "run-a-group", lv: "l1",
+    k: "For organisers", h: "Run an AI safety course with your college or city group.", row: ["Session docs", "Organiser support"] },
+  { id: "orgs", lv: "l1",
+    k: "Directory", h: "Organisations working on AI safety in India.", row: ["Safety", "Governance", "Responsible AI"] },
+  { id: "hiring", lv: "l1",
+    k: "Volunteer roles", h: "Join the AI Safety India team.", row: ["Six roles", "Remote", "3 to 8 hours a week"] },
+  { id: "contact", lv: "l1",
+    k: "Contact", h: "Talk to us about courses, research or partnership.", row: ["Discussions", "Collaboration", "Funding"] },
+  { id: "results", lv: "l1",
+    k: "Results · Cohort 1", h: "What Cohort 1 went on to do.", row: ["30+ trained", "15+ placed in AI safety", "Nine countries"] },
+  { id: "account", lv: "l1",
+    k: "Your account", h: "Apply, follow your application and find events near you.", row: ["Sign in", "Create an account"] },
+  { id: "privacy", lv: "l1",
+    k: "Legal", h: "Privacy policy", row: ["How we handle your data", "DPDP Act, 2023"] },
+  { id: "terms", lv: "l1",
+    k: "Legal", h: "Terms of service", row: ["Website", "Accounts", "Programmes and events"] },
+];
+
+const one = new URLSearchParams(location.search).get("id");
+if (one) document.body.classList.add("one");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+for (const c of CARDS) {
+  if (one && c.id !== one) continue;
+  const wrap = document.createElement("div");
+  wrap.innerHTML = (one ? "" : `<p class="meta">${esc(c.id)}.html</p>`) + `
+    <div class="og ${c.lv}${c.photo ? " photo" : ""}" id="card-${esc(c.id)}">
+      ${c.photo ? `<div class="pic"><img src="../assets/${esc(c.photo)}" alt="" style="object-position:${esc(c.pos || "50% 50%")}${c.zoom ? `;transform:scale(${+c.zoom});transform-origin:${esc(c.origin || "50% 50%")}` : ""}"><span class="cap">${esc(c.cap)}</span></div>` : ""}
+      <div class="panel">
+        <div class="top"><img class="logo" src="../logo/horizontal-reverse.svg" alt="AI Safety India"><span class="url">aisafetyindia.org</span></div>
+        <div>
+          <p class="kicker">${esc(c.k)}</p>
+          <h1>${esc(c.h)}</h1>
+          <p class="row">${c.row.map((r) => `<span>${esc(r)}</span>`).join("")}</p>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+}
+window.CARDS = CARDS;
+</script>
+</body>
+</html>

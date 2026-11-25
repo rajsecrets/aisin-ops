@@ -1,0 +1,12 @@
+# Same bytes on every system: text is stored and checked out with LF, so a build on Windows and on CI match.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
+*.avif binary
+# Windows command scripts need CRLF to run in cmd.exe.
+*.cmd text eol=crlf

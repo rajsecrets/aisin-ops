@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+Last call{{{name_comma}}}.
+
+Your place in {{{track}}}, {{{cohort}}} is held until {{{confirm_by}}}. After that it goes to the next person on the waitlist.
+
+Confirm my place:
+{{{action_url}}}
+
+Not coming after all? Say so on the same page, so the place goes to the next person on the list sooner.
+
+--
+You’re getting this because you applied for {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

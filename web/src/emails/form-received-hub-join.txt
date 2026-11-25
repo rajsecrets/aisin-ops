@@ -1,0 +1,15 @@
+Request received.
+
+Thank you{{{name_comma}}}. Your request to join {{hub_name}} is with us.
+
+What happens next
+1. We read it. A hub organiser reads every request.
+2. You get the next invite. For the next session, by email.
+3. You join the reading. Online or in person.
+
+Want to add something? Reply to this email.
+
+Reference {{{ref}}}
+
+You’re getting this because you asked to join a hub on aisafetyindia.org.
+Questions? Write to contact@aisafetyindia.org.

@@ -1,0 +1,15 @@
+Application received.
+
+Thank you{{{name_comma}}}. Your application to start a university AI safety group is with us.
+
+What happens next
+1. We read it. Every application, by a person.
+2. A short call. To talk through your plan.
+3. We start together. Curriculum, mentors and support.
+
+Want to add something? Reply to this email.
+
+Reference {{{ref}}}
+
+You’re getting this because you applied to start a university group on aisafetyindia.org.
+Questions? Write to contact@aisafetyindia.org.

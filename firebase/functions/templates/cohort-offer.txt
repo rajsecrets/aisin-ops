@@ -1,0 +1,18 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+A place opened up{{{name_comma}}}.
+
+We can offer you a place in {{{track}}}, {{{cohort}}}.
+
+To confirm, share your free hours by {{{reply_by}}}. It takes about 2 minutes.
+
+Confirm my place:
+{{{action_url}}}
+
+If we do not hear from you by then, the place goes to the next person on the list. Cannot take it? Say so on the same page.
+
+--
+You’re getting this because you are on the waitlist for {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

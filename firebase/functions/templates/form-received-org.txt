@@ -1,0 +1,15 @@
+Organisation received.
+
+Thank you{{{name_comma}}}. Your organisation is with us.
+
+What happens next
+1. We check it. That the details are right, within 7 days.
+2. It goes into the directory. With the kind, city and one line you gave.
+3. We email you when it is live. So you can check how it looks.
+
+Want to add something? Reply to this email.
+
+Reference {{{ref}}}
+
+You’re getting this because you added an organisation on aisafetyindia.org.
+Questions? Write to contact@aisafetyindia.org.

@@ -1,0 +1,61 @@
+---
+// The member pages (was the page output of src/pages/auth.py, apply.py and account.py), type B on paper: sign in,
+// sign up, the Cohort 2 application and the four signed-in account pages. Phase 5 wraps them in InfoLayout with their
+// scripts unchanged (no rewrite, docs/migration/PLAN.md section 0): each page's <main> is a raw file in
+// src/astro/member/ (see data.ts there). The <style> is kit.css, auth.css, then the page's own rules (apply, account).
+// Private pages: no breadcrumb in the JSON-LD; the account pages also carry noindex after the share block, and a
+// header that shows the signed-in person (Header.astro account).
+import InfoLayout from '../layouts/InfoLayout.astro';
+import { auth } from '../lib/css';
+import { privateLd, shown } from '../lib/graph';
+import { share } from '../lib/page';
+import { APP, shareBlock } from '../lib/share';
+import { siteHrefs } from '../../static/site-links.js';
+import { accountCss, applyCss, cohortCss, type Member, MOCK_NAME, member } from '../member/data';
+
+interface Props {
+  page: Member;
+}
+const { page } = Astro.props;
+const spec = member(page);
+const { title, description, current } = spec;
+// links to the public website are written href="site:/events" and become its full address here; /site-links.js then
+// points them at the website of the host the page is on (the test app links the test website)
+const main = siteHrefs(spec.main); // Page.astro (site) loads /site-links.js once, for these links and the shell's
+const isAccount = page === 'account' || page.startsWith('account/');
+const own = page === 'apply' ? applyCss : isAccount ? accountCss + (cohortCss[page] ?? '') : ''; // 2.11: a cohort page adds its own CSS
+// the account pages live at clean addresses (/account, /account/settings) and share the account card; their noindex
+// line comes after the share block (account.py put it after </title>, before og-tags.py added the block)
+const card = isAccount
+  ? `${shareBlock({ ...share('account', title), url: `${APP}/${page}` }, { title, description })}\n<meta name="robots" content="noindex, nofollow">\n<link rel="expect" href="#acc-pages" blocking="render">`
+  : `${shareBlock(share(page, title), { title, description })}\n<meta name="robots" content="noindex">`; // sign in, sign up, apply: not for search (D7)
+// 2.12 (load speed): on the cohort pages (the ones with their own CSS, Astro only), the Firebase glue and SDK they
+// import are asked for from the head, so they load at once instead of one after another (firebase-auth, then the
+// config, then the SDK, then functions). The older member pages are left alone: they are byte-for-byte twins of the
+// Python pages. The SDK version is firebase/firebase-auth.js SDK (test/load-speed.test.mjs keeps them equal).
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
+const preload = cohortCss[page]
+  ? ['/firebase/firebase-auth.js', '/firebase/firebase-config.js', '/cohort/cache.js']
+      .concat(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`))
+      .map((h) => `\n<link rel="modulepreload" href="${h}">`)
+      .join('')
+  : '';
+// a page change the browser cannot animate (the next page, /report or the website, turned the crossfade off) ends
+// quietly, never as a page error (the same guard as layouts/AdminApple.astro)
+const quietTransition = `\n<script>['pageswap', 'pagereveal'].forEach(function (k) { window.addEventListener(k, function (e) { var t = e.viewTransition; if (!t) return;
+  [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); });
+  var to = k === 'pageswap' && e.activation && e.activation.entry && e.activation.entry.url;
+  if (to && !/^\\/(account|signin|signup|apply)(\\/|$|\\?)/.test(new URL(to).pathname)) t.skipTransition(); }); });
+window.addEventListener('unhandledrejection', function (e) { var r = e.reason;
+  if (r && r.name === 'InvalidStateError' && /^Transition was aborted/.test(String(r.message))) e.preventDefault(); });</script>`;
+const head = card + preload + quietTransition;
+const base = page.includes('/') ? '../' : '';
+const ld = privateLd(shown(main));
+---
+<InfoLayout page={`${page}.html`} current={current} base={base} account={isAccount ? MOCK_NAME : undefined} site title={title} description={description} share={head} style={auth + own}><Fragment slot="ld" set:html={ld} /><Fragment set:html={main} /></InfoLayout>
+<script>
+  // right-click on a member card: its own links and buttons (member/cards.menu.js)
+  import '../ui/parts.css';
+  import { bindCardMenus } from '../member/cards.menu.js';
+  bindCardMenus(document);
+</script>

@@ -1,0 +1,400 @@
+{
+  "_read_me": "The facts about AI Safety India that machines read: JSON-LD on every page and /llms.txt, /llms-full.txt (tools/structured-data.py). Drafted from the pages on 20 October 2026. A value goes into a page's JSON-LD only when its text (or its 'evidence') is on that page. Items with 'confirm' are not settled: see docs/facts-to-confirm.md; they stay out of JSON-LD and llms.txt until the owner confirms them and removes 'confirm'. test/structured-data.test.mjs fails if the built JSON-LD and this file disagree.",
+  "organisation": {
+    "name": "AI Safety India",
+    "alternateName": {
+      "value": [
+        "AISIN",
+        "AI Safety India (AISIN)"
+      ],
+      "evidence": "AISIN"
+    },
+    "url": "https://aisafetyindia.org/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://aisafetyindia.org/logo/social-avatar.png",
+      "contentUrl": "https://aisafetyindia.org/logo/social-avatar.png",
+      "width": 800,
+      "height": 800
+    },
+    "slogan": "Building the AI safety ecosystem in India.",
+    "description": "AI Safety India is a field-building organisation and research ecosystem in India dedicated to technical AI safety research, frontier alignment and AI governance.",
+    "mission": "We train researchers, run frontier AI safety courses, and build direct talent pipelines from India to global alignment labs.",
+    "foundingDate": {
+      "value": "2025-04",
+      "evidence": "AISIN is founded in April"
+    },
+    "foundingLocation": {
+      "value": "NIT Agartala",
+      "evidence": "We started as a reading group at NIT Agartala."
+    },
+    "email": "contact@aisafetyindia.org",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "general enquiries",
+      "email": "contact@aisafetyindia.org",
+      "areaServed": "IN",
+      "availableLanguage": ["English", "Hindi"]
+    },
+    "legalName": {
+      "value": "AI Safety India",
+      "evidence": "AI Safety India"
+    },
+    "areaServed": "India",
+    "knowsAbout": [
+      "AI safety",
+      "Technical AI safety",
+      "AI alignment",
+      "AI governance"
+    ],
+    "sameAs": [
+      "https://www.linkedin.com/company/ai-safety-india/",
+      "https://x.com/ai_safety_india",
+      "https://www.instagram.com/ai_safety_india/",
+      "https://aisafetyindia.substack.com",
+      "https://luma.com/aisafetyindia"
+    ]
+  },
+  "website": {
+    "name": "AI Safety India",
+    "alternateName": [
+      "AISIN"
+    ],
+    "url": "https://aisafetyindia.org/",
+    "inLanguage": "en-IN"
+  },
+  "contact": {
+    "email": "contact@aisafetyindia.org",
+    "whatsapp": "https://chat.whatsapp.com/GerRZkb93NrKVfEx8b4JHX",
+    "luma": "https://luma.com/aisafetyindia",
+    "substack": "https://aisafetyindia.substack.com",
+    "advisingCall": "https://aditya-raj.com/meet"
+  },
+  "numbers": {
+    "network": {
+      "value": "300",
+      "label": "people in our community: researchers, engineers and policy makers from all across the world",
+      "evidence": "Owner fact for 2.1.1: the AI Safety India network",
+      "page": "home"
+    },
+    "cohort1Trained": {
+      "value": "30+",
+      "label": "Trained in Cohort 1",
+      "evidence": "Trained in Cohort 1, 2025",
+      "page": "about"
+    },
+    "inSafetyRoles": {
+      "value": "15+",
+      "evidence": "Placed in AI safety roles",
+      "page": "about",
+      "meaning": "already in AI safety roles"
+    },
+    "careerAdvising": {
+      "value": "75+",
+      "evidence": "1:1 career advising sessions to date",
+      "page": "about"
+    },
+    "localGroups": {
+      "value": "3",
+      "evidence": "Active local groups",
+      "page": "about",
+      "groups": [
+        "AI Safety NITA",
+        "Delhi AI Alignment and Safety Collective",
+        "AI Safety India Bengaluru"
+      ]
+    },
+    "cohort1Countries": {
+      "value": "9",
+      "evidence": "Cohort 1 had people from nine countries across four continents.",
+      "page": "theory-of-change"
+    }
+  },
+  "programmes": [
+    {
+      "id": "technical-ai-safety",
+      "page": "technical-ai-safety",
+      "name": "Fundamentals of Technical AI Safety",
+      "otherNames": {
+        "value": [
+          "Technical AI Safety"
+        ]
+      },
+      "promise": "AI capabilities are advancing faster than our ability to make them safe.",
+      "description": "Fundamentals of Technical AI Safety is a free, six-week online course from AI Safety India. Each week you read, discuss for two hours live in a pod of 6 to 8 with a facilitator, and do a hands-on lab on alignment, RLHF, evals, interpretability or robustness.",
+      "duration": "6 weeks",
+      "weeks": 6,
+      "format": "Live online, with a facilitator",
+      "courseMode": "Online",
+      "hoursPerWeek": "5 to 7 hours",
+      "liveHoursPerWeek": {
+        "value": "PT2H",
+        "evidence": "Two hours live, in a pod of 6 to 8."
+      },
+      "workload": {
+        "value": "PT30H",
+        "evidence": "5 to 7 hours",
+        "meaning": "courseWorkload, the whole course: six weeks of at least 5 hours (the page says 5 to 7 hours a week)"
+      },
+      "educationalLevel": {
+        "value": "Beginner",
+        "evidence": "No AI safety background needed."
+      },
+      "podSize": "6 to 8",
+      "cohortSize": "50 people",
+      "openTo": "Open to anyone, anywhere",
+      "prerequisites": {
+        "value": "Basic Python",
+        "evidence": "Basic Python"
+      },
+      "price": {
+        "value": "0",
+        "currency": "INR",
+        "evidence": "The 6-week course is free."
+      },
+      "syllabus": [
+        {
+          "name": "The technical challenge with AI",
+          "description": "Making AI go well",
+          "lab": "LLM safety and APIs"
+        },
+        {
+          "name": "Training safer models",
+          "description": "Reinforcement learning and RLHF",
+          "lab": "RL alignment"
+        },
+        {
+          "name": "Detecting danger",
+          "description": "Evals, red teaming and safeguards",
+          "lab": "Model testing"
+        },
+        {
+          "name": "Understanding AI",
+          "description": "Mechanistic interpretability",
+          "lab": "TransformerLens"
+        },
+        {
+          "name": "Minimising harm",
+          "description": "Robustness, alignment and jailbreaks",
+          "lab": "Adversarial testing"
+        },
+        {
+          "name": "Start contributing",
+          "description": "Open research problems and safety career pathways",
+          "lab": "Research design"
+        }
+      ],
+      "after": {
+        "value": "AI Safety Research Fellowship: a 12-week research fellowship with a stipend for top graduates, starting 2027.",
+        "starts": "2027"
+      }
+    },
+    {
+      "id": "ai-governance",
+      "page": "ai-governance",
+      "name": "Fundamentals of AI Governance",
+      "otherNames": {
+        "value": [
+          "AI Governance"
+        ]
+      },
+      "promise": "AI is being deployed faster than the rules governing it.",
+      "description": "Fundamentals of AI Governance is a free, six-week online course from AI Safety India. Each week you read, discuss for two hours live in a pod of 6 to 8 with a facilitator, and do an exercise on frontier AI risks, compute and geopolitics, audits and treaties, or India’s role in AI policy.",
+      "duration": "6 weeks",
+      "weeks": 6,
+      "format": "Live online, with a facilitator",
+      "courseMode": "Online",
+      "hoursPerWeek": "5 to 7 hours",
+      "liveHoursPerWeek": {
+        "value": "PT2H",
+        "evidence": "Two hours live, in a pod of 6 to 8."
+      },
+      "workload": {
+        "value": "PT30H",
+        "evidence": "5 to 7 hours",
+        "meaning": "courseWorkload, the whole course: six weeks of at least 5 hours (the page says 5 to 7 hours a week)"
+      },
+      "educationalLevel": {
+        "value": "Beginner",
+        "evidence": "No ML background needed."
+      },
+      "podSize": "6 to 8",
+      "cohortSize": "50 people",
+      "openTo": "Open to anyone, anywhere",
+      "prerequisites": {
+        "value": "None, no coding",
+        "evidence": "None, no coding"
+      },
+      "price": {
+        "value": "0",
+        "currency": "INR",
+        "evidence": "The 6-week course is free."
+      },
+      "syllabus": [
+        {
+          "name": "State of play at the frontier",
+          "description": "AI capabilities and core risks",
+          "lab": "Capabilities mapping"
+        },
+        {
+          "name": "Power, windows and dependencies",
+          "description": "Compute, labs and geopolitics",
+          "lab": "Policy landscape scan"
+        },
+        {
+          "name": "The proposal landscape",
+          "description": "Treaties, audits and international regimes",
+          "lab": "Audit exercise"
+        },
+        {
+          "name": "Race conditions and power concentration",
+          "description": "Governance in the limit",
+          "lab": "Strategic risk simulation"
+        },
+        {
+          "name": "Contested questions in AI governance",
+          "description": "Open-source vs closed, and liability",
+          "lab": "Policy briefing memo"
+        },
+        {
+          "name": "Finding your leverage point",
+          "description": "India’s role, MeitY and global career pathways",
+          "lab": "Leverage design"
+        }
+      ],
+      "after": {
+        "value": "Governance and Policy Research Fellowship: a 12-week research fellowship with a stipend for top graduates, starting 2027.",
+        "starts": "2027"
+      }
+    }
+  ],
+  "cohorts": [
+    {
+      "name": "Cohort 2",
+      "status": {
+        "value": "Applications open",
+        "evidence": "Applications open"
+      },
+      "opens": {
+        "value": "2026-09-15",
+        "evidence": "15 September 2026"
+      },
+      "closes": {
+        "value": "2026-11-02",
+        "evidence": "2 November 2026"
+      },
+      "extended": {
+        "value": "2026-11-07",
+        "evidence": "7 November 2026",
+        "from": "2026-11-03T00:00:00+05:30"
+      },
+      "starts": {
+        "value": "2026-11-09",
+        "evidence": "9 November 2026"
+      }
+    }
+  ],
+  "services": [
+    {
+      "name": "Career advising",
+      "page": "career-advising",
+      "description": "One-to-one advice on working in AI safety. Tell us where you are stuck."
+    },
+    {
+      "name": "Projects and tools",
+      "page": "projects-and-tools",
+      "description": "Open alignment research and tools, built with our fellows, researchers and partners."
+    },
+    {
+      "name": "Run an AI safety group",
+      "page": "run-a-group",
+      "description": "Session docs to run an AI safety course, and support to start a university group."
+    },
+    {
+      "name": "Campus chapters",
+      "page": "university-groups",
+      "description": "We help students and faculty build AI safety communities, with curriculum, mentors and funding guidance."
+    }
+  ],
+  "hubs": [
+    {
+      "name": "AI Safety NITA",
+      "page": "ai-safety-nit-agartala",
+      "place": "NIT Agartala, Tripura",
+      "city": "Agartala",
+      "description": "A research community for AI safety.",
+      "rhythm": "Paper reading, every Saturday",
+      "mode": "Online and in person at NIT Agartala"
+    },
+    {
+      "name": "Delhi AI Alignment and Safety Collective",
+      "otherNames": {
+        "value": [
+          "Delhi Collective"
+        ]
+      },
+      "page": "ai-safety-delhi",
+      "place": "Delhi",
+      "city": "Delhi",
+      "description": "The science of how intelligence goes wrong.",
+      "rhythm": "Weekly discussions on alignment and misalignment",
+      "mode": "Online and in person in Delhi",
+      "organiser": "Rishika Rai"
+    },
+    {
+      "name": "AI Safety India Bengaluru",
+      "page": "ai-safety-bengaluru",
+      "place": "Bengaluru, Karnataka",
+      "city": "Bengaluru",
+      "description": "Meet the people working on AI safety in Bengaluru.",
+      "rhythm": "City meetups, announced on Luma",
+      "mode": "In person in Bengaluru"
+    }
+  ],
+  "people": [
+    {
+      "name": "Aditya Raj",
+      "role": "team",
+      "jobTitle": "Founder and Programme Director",
+      "image": "https://aisafetyindia.org/assets/team/aditya-raj.jpg",
+      "sameAs": [
+        "https://www.linkedin.com/in/rajsecrets/"
+      ]
+    },
+    {
+      "name": "Maheep Chaudhary",
+      "role": "advisor",
+      "track": "Technical AI Safety",
+      "jobTitle": "Research Mentor, Algoverse",
+      "image": "https://aisafetyindia.org/assets/team/maheep-chaudhary.jpg",
+      "sameAs": [
+        "https://www.linkedin.com/in/maheep-chaudhary-07a03617a/"
+      ]
+    },
+    {
+      "name": "Soumya Jain",
+      "role": "advisor",
+      "track": "AI Governance",
+      "jobTitle": "Research Manager, Cambridge AI Safety Hub (CAISH)",
+      "image": "https://aisafetyindia.org/assets/team/soumya-jain.jpg",
+      "sameAs": [
+        "https://www.linkedin.com/in/soumya-jain-0a922712b/"
+      ]
+    },
+    {
+      "name": "Parishrut Jassal",
+      "role": "advisor",
+      "track": "AI Governance",
+      "jobTitle": "Founder and CEO, GovernAI",
+      "image": "https://aisafetyindia.org/assets/team/parishrut-jassal.jpg",
+      "sameAs": [
+        "https://www.linkedin.com/in/parishrut-jassal/"
+      ]
+    }
+  ],
+  "rhythm": {
+    "readingGroups": "Weekly",
+    "speakerSessions": "Weekly or biweekly",
+    "hackathons": "Also run"
+  }
+}

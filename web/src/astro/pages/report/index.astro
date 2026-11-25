@@ -1,0 +1,9 @@
+---
+// /report (connector 4): Report a problem, for visitors and members. A bare page (no site header or footer), not indexed.
+import Bare from '../../layouts/Bare.astro';
+import Report from '../../report/Report.astro';
+import { COPY } from '../../report/report.logic.js';
+
+const title = `${COPY.title} · AI Safety India`;
+---
+<Bare title={title} description="Tell the AI Safety India team what went wrong. Ideas are welcome too." page="report.html" robots="noindex" base="/"><Report /></Bare>

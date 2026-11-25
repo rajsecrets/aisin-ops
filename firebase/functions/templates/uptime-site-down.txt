@@ -1,0 +1,14 @@
+The site is down.
+
+{{{lead}}}
+
+{{#each facts}}{{{label}}}: {{{value}}}
+{{/each}}
+Where to look first
+1. Hostinger hPanel. Is the Node.js app running? Restart it.
+2. The last deploy. Did a release go out just before {{{since}}}?
+
+Open Status: {{{status_url}}}
+
+One email per incident. A reminder comes every 6 hours while it lasts.
+Sent to the site owner by the uptime check in Firebase.

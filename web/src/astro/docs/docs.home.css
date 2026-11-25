@@ -1,0 +1,43 @@
+/* ===================== M16 Paper desk, approved 24 Nov 2026 (mockups/m16-docs) =====================
+   The home is a calm shelf on a soft table: the page title in Libre Baskerville, one quiet line, then Cohorts (one paper
+   sheet per track, its six sessions as dots) and General. No boxes inside boxes, no side lines, one left edge. */
+html:has(.dl) :is(.ax-win, .ax-main, .ax-content) { background: #F4F1EA; }
+.dl .dl-head { margin: 8px 0 24px; }
+.dl .dl-h1 { margin: 0; color: var(--ax-label); font: 400 40px/48px var(--dl-serif); letter-spacing: -.01em; }
+.dl .dl-h1:focus { outline: none; }
+.dl .dl-sub { margin: 4px 0 0; color: var(--ax-label-2); font: 400 14px/20px var(--f); }
+.dl .dl-search { background: rgba(0, 0, 0, .05); }
+.dl .dl-sec { margin-top: 32px; }
+.dl .dl-sec-h { margin: 0 0 12px; color: var(--ax-label); font: 400 24px/32px var(--dl-serif); }
+.dl .dl-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); gap: 16px; }
+
+/* one track doc: a sheet of paper, lifted a little from the table */
+.dl .dl-track { position: relative; gap: 4px; min-height: 216px; padding: 24px; border-radius: 12px; background: #FDFCF8; box-shadow: 0 0 0 .5px rgba(60, 40, 20, .1), 0 1px 2px rgba(60, 40, 20, .06), 0 8px 24px -12px rgba(60, 40, 20, .18); transition: transform .2s cubic-bezier(.25, .1, .25, 1), box-shadow .2s ease; }
+.dl .dl-track:hover { transform: translateY(-2px); box-shadow: 0 0 0 .5px rgba(60, 40, 20, .12), 0 2px 4px rgba(60, 40, 20, .06), 0 16px 32px -14px rgba(60, 40, 20, .24); }
+.dl .dl-track-k { color: var(--ax-label-2); font: 500 12px/16px var(--f); }
+.dl .dl-track .dl-prev-title { margin-top: 4px; font: 400 24px/32px var(--dl-serif); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dl .dl-track .dl-prev-text { margin-top: 8px; font-size: 14px; line-height: 20px; -webkit-line-clamp: 3; color: var(--ax-label-2); }
+.dl .dl-track-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; }
+.dl .dl-dots { display: inline-flex; gap: 6px; }
+.dl .dl-dot { width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
+.dl .dl-dot.is-done { background: #CFC8BB; }
+.dl .dl-dot.is-now { background: var(--ax-label); }
+.dl .dl-dot.is-next { box-shadow: inset 0 0 0 1.5px #CFC8BB; }
+.dl .dl-track-faces { display: inline-flex; }
+.dl .dl-track-faces .dd-face { width: 24px; height: 24px; border-radius: 50%; background: #EDE9E1; box-shadow: 0 0 0 2px #FDFCF8; }
+.dl .dl-track-faces .dd-face + .dd-face { margin-left: -6px; }
+.dl .dl-track .dl-prev-here { margin-top: 8px; }
+
+/* General: the Admin's quiet rows, on the same left edge */
+.dl .dl-sec .ax-group { margin: 0; }
+
+/* the team's fold: every group's session docs, under one quiet line */
+.dl .dl-every { margin-top: 32px; }
+.dl .dl-every-s { display: inline-flex; align-items: center; gap: 8px; min-height: var(--suite-touch); padding: 0 12px; margin-left: -12px; border-radius: 8px; color: var(--ax-label-2); font: 500 14px/20px var(--f); cursor: pointer; list-style: none; }
+.dl .dl-every-s::-webkit-details-marker { display: none; }
+.dl .dl-every-s::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .16s ease; }
+.dl .dl-every[open] > .dl-every-s::before { transform: rotate(45deg); }
+.dl .dl-every-s:hover { background: rgba(0, 0, 0, .04); color: var(--ax-label); }
+.dl .dl-every-s:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dl .dl-track, .dl .dl-every-s::before { transition: none; } }
+@media (max-width: 760px) { .dl .dl-h1 { font-size: 32px; line-height: 40px; } .dl .dl-shelf { grid-template-columns: 1fr; } }

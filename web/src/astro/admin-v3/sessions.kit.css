@@ -1,0 +1,70 @@
+/* The new Admin (v3): the sheet, the "more" menu, the one main toolbar button and the toast that Classes and Groups
+   share (sessions.kit.js). Loaded by sessions.astro and groups.astro only, after admin-v3.css; never changes it.
+   MINIMALISM-GUIDE.md: three inks and crimson, weights 400, 500 and 700, three sizes (17 title, 13 body, 12 quiet). */
+
+/* ---------- the toolbar: one main button, then "more" ---------- */
+.ax-kit-bar { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; flex: none; }
+.ax-kit-bar + .ax-tools { margin-left: 0; }
+.ax-kit-main.p-button { height: var(--ax-ctl); min-height: var(--ax-ctl); margin: 0; padding: 0 16px; border-radius: 12px; font: 500 14px var(--f); white-space: nowrap; }
+.ax-kit-more { color: var(--ax-label); }
+.ax-kit-more .ax-ic { width: 16px; height: 16px; }
+.ax-kit-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 8px); width: 220px; padding: 4px; border-radius: 12px; display: grid;
+  background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 10px 30px rgba(0, 0, 0, .16); }
+.ax-kit-menu[hidden] { display: none; }
+.ax-kit-menu button { min-height: 32px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; font: 400 14px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; }
+.ax-kit-menu button:hover, .ax-kit-menu button:focus-visible { background: rgba(0, 0, 0, .06); outline: 0; }
+
+/* ---------- the sheet: a dialog in the middle, as a macOS sheet ---------- */
+dialog.ax-sh { width: min(460px, calc(100% - 32px)); max-height: calc(100% - 48px); padding: 0; border: 0; border-radius: 12px; background: #F5F5F7; color: var(--ax-label, #1D1D1F);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 20px 50px rgba(0, 0, 0, .25); font: 400 14px/1.45 var(--f); font-variant-numeric: tabular-nums; --ax-label-2: #515154; }
+dialog.ax-sh::backdrop { background: rgba(0, 0, 0, .18); }
+.ax-sh-in { padding: 20px; }
+.ax-sh :is(h2, p, ul, ol, fieldset) { margin: 0; padding: 0; }
+.ax-sh h2 { font-size: 17px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.ax-sh h2:focus { outline: none; }
+.ax-sh-sub { margin-top: 2px; color: var(--ax-label-2); }
+.ax-sh-need { margin-top: 8px; color: var(--aisin); font-weight: 500; }
+.ax-sh-note { margin-top: 12px; font-size: 12px; color: var(--ax-label-2); }
+.ax-sh-note:empty { display: none; }
+.ax-sh-bad { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--ax-label); }
+.ax-sh-bad::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--aisin); transform: translateY(-1px); }
+.ax-sh .ax-group { margin-top: 16px; list-style: none; }
+.ax-sh .ax-row { padding: 0; min-height: 0; }
+.ax-sh .ax-row::before { left: 12px; }
+.ax-sh-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--ax-row-1); padding: 8px 12px; border: 0; background: none; font: 400 14px var(--f); color: var(--ax-label); text-align: left; }
+button.ax-sh-row { cursor: pointer; }
+button.ax-sh-row:hover, button.ax-sh-row:focus-visible { background: rgba(0, 0, 0, .035); outline: 0; }
+button.ax-sh-row:disabled { cursor: default; color: #6E6E73; background: none; }
+.ax-sh-row > div { min-width: 0; }
+.ax-sh-row b { display: block; font-weight: 500; }
+.ax-sh-row p { font-size: 12px; color: var(--ax-label-2); }
+.ax-sh-row .ax-end { font-size: 14px; }
+.ax-sh-row .ax-end.need { color: var(--aisin); }
+.ax-sh-row.quiet { color: var(--ax-label-2); }
+.ax-sh-b { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.ax-sh-b .p-button { margin: 0; min-height: 28px; padding: 0 16px; font: 500 14px var(--f); }
+
+/* a form inside the sheet: quiet labels above white fields */
+.ax-sh-f { display: grid; gap: 4px; margin-top: 16px; }
+.ax-sh-f label, .ax-sh-f legend { margin-top: 8px; font-size: 12px; color: var(--ax-label-2); }
+.ax-sh-f :is(input:not([type="radio"]):not([type="checkbox"]), .pt-pick, textarea) { width: 100%; box-sizing: border-box; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: #fff;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2); font: 400 14px var(--f); color: var(--ax-label); }
+.ax-sh-f textarea { resize: vertical; }
+.ax-sh-f :is(input, textarea):focus-visible { outline: 3px solid rgba(155, 28, 46, .35); outline-offset: 0; }
+.ax-sh-f fieldset { border: 0; display: grid; gap: 2px; }
+.ax-sh-f .ax-sh-pick { display: flex; align-items: center; gap: 8px; min-height: 28px; margin: 0; font-size: 14px; color: var(--ax-label); }
+.ax-sh-f .ax-sh-pick input { accent-color: var(--aisin); margin: 0; }
+
+/* a choice of two or three at the top of a sheet */
+.ax-sh-seg { display: inline-flex; margin-top: 12px; padding: 2px; border-radius: 8px; background: rgba(0, 0, 0, .06); }
+.ax-sh-seg button { min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: 400 14px var(--f); color: var(--ax-label); cursor: pointer; }
+.ax-sh-seg button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); font-weight: 500; }
+
+/* ---------- the toast, with Undo ---------- */
+.ax-toast { position: fixed; left: 50%; bottom: 24px; z-index: 30; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px);
+  padding: 8px 16px; border-radius: 12px; background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 8px 24px rgba(0, 0, 0, .14); font: 500 14px/1.3 var(--f); color: #1D1D1F; }
+.ax-toast span { padding: 4px 0; }
+.ax-toast button { min-height: 28px; margin-right: -8px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .06); font: 500 14px var(--f); color: var(--aisin); cursor: pointer; }
+.ax-toast button:hover { background: rgba(0, 0, 0, .1); }
+.ax-toast button i { margin-left: 8px; font-style: normal; font-weight: 400; color: #515154; }

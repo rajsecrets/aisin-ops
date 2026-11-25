@@ -1,0 +1,67 @@
+/* The new Admin (v3), Feedback: M8 (owner approved 24 Nov 2026, mockups/m8-signature Feedback). Only this page's parts;
+   the frame and grouped lists are admin-v3.css, the right-click menu and toast are parts/parts.css. */
+.ax-fb { --ax-label-2: #515154; }
+.ax-fb-lead { color: var(--ax-label-2); font-size: 14px; padding: 8px 12px; }
+
+/* the group filter, as a segmented control in the toolbar beside the title, as drawn (People and Classes do the same) */
+.ax-bar #ax-sub:has(.ax-fb-seg) { display: flex; align-items: center; min-width: 0; overflow-x: auto; color: var(--ax-label); }
+.ax-fb-seg { display: inline-flex; gap: 2px; margin-left: 8px; padding: var(--ax-s1); border-radius: 8px; background: rgba(0, 0, 0, .06); white-space: nowrap; }
+.ax-fb-tab { min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: 500 12px var(--f); color: var(--ax-label); cursor: pointer; }
+.ax-fb-tab:hover { background: rgba(0, 0, 0, .04); }
+.ax-fb-tab[aria-pressed="true"] { background: #fff; font-weight: 500; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); }
+
+/* M8 (approved 24 Nov 2026): one line, then the score strips, instead of three number tiles */
+.ax-fb { --fb-serif: "Libre Baskerville", "Libre Baskerville Fallback", Georgia, serif; }
+.fb-lead2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin: 16px 0 24px; padding: 0 var(--ax-pad); } /* the big number on the text line (60) */
+.fb-lead2 b { font: 400 40px/48px var(--fb-serif); letter-spacing: -0.02em; color: var(--ax-label); }
+.fb-lead2 span { font-size: 14px; color: var(--ax-label-2); }
+.fb-lead2 em { font-style: normal; font-weight: 500; color: var(--ax-label); }
+
+.fb-strips { display: grid; gap: 4px; }
+.fb-scale, .fb-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 360px) 96px; gap: 24px; align-items: center; }
+.fb-scale { padding: 4px 12px 4px; font-size: 12px; color: var(--ax-label-2); }
+.fb-scale > span:last-child { text-align: right; }
+.fb-scale .fb-cells span { text-align: center; }
+.fb-row { width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--ax-label); font: 400 14px var(--f); text-align: left; cursor: pointer; }
+.fb-row:hover { background: rgba(0, 0, 0, .03); }
+.fb-row[aria-pressed="true"] { background: rgba(0, 0, 0, .05); }
+.fb-row:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+.fb-row.later { color: var(--ax-label-2); }
+.fb-w { font-weight: 500; }
+.fb-cells { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.fb-cells i { position: relative; height: 24px; border-radius: 8px; background: rgba(28, 28, 30, .05); }
+.fb-cells i.on { background: rgba(28, 28, 30, .55); }
+.fb-cells i.lo.on { background: rgba(155, 28, 46, .35); }
+.fb-cells i.md::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ax-label); }
+.fb-m { text-align: right; }
+.fb-m b { display: block; font-size: 24px; line-height: 32px; font-weight: 500; }
+.fb-m small { font-size: 12px; color: var(--ax-label-2); }
+.fb-m small em { font-style: normal; font-weight: 500; color: var(--aisin); } /* the word on the mark, instead of a legend */
+
+.ax-fb .ax-gh { margin-top: 32px; }
+
+/* what people said, in their own words */
+.ax-fb-q { position: relative; padding: var(--ax-row-pad) var(--ax-pad); list-style: none; }
+.ax-fb-q + .ax-fb-q::before { content: ""; position: absolute; left: 12px; right: 0; top: 0; height: .5px; background: var(--ax-sep); }
+.ax-fb-q p { font-size: 14px; line-height: var(--ax-line); }
+.ax-fb-q span { display: block; margin-top: 0; font-size: 12px; line-height: var(--ax-line); color: var(--ax-label-2); }
+
+.ax-fb-q[data-fbq]:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+
+.ax-fb-btn.p-button { margin: 12px 0 0; min-height: 28px; padding: 0 12px; font: 500 14px var(--f); }
+
+/* the group filter on a phone-wide toolbar: one capsule with the chosen group; the segmented control comes back when there is room */
+.ax-fb-pick { display: none; align-items: center; gap: 4px; height: 28px; margin-left: 8px; padding: 0 8px 0 12px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .06); font: 500 12px var(--f); color: var(--ax-label); white-space: nowrap; cursor: pointer; }
+.ax-fb-pick .ax-ic { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ax-fb-pick:hover { background: rgba(0, 0, 0, .09); }
+@container v2 (max-width: 620px) {
+  .ax-bar #ax-sub .ax-fb-seg { display: none; }
+  .ax-bar #ax-sub .ax-fb-pick { display: inline-flex; }
+  /* a strip on a phone: the week and its average on one line, the ten cells full width under them */
+  .fb-scale { display: none; }
+  .fb-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  .fb-row .fb-cells { grid-column: 1 / -1; grid-row: 2; }
+  .fb-m { display: flex; align-items: baseline; gap: 8px; }
+  .fb-m b { display: inline; font-size: 14px; line-height: 20px; font-weight: 700; }
+  .fb-lead2 b { font-size: 24px; line-height: 32px; }
+}

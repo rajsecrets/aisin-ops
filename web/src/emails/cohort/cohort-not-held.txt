@@ -1,0 +1,16 @@
+{{#if test}}TEST: sent to the team only, not to the person.
+
+{{/if}}AI Safety India
+
+{{{session_label}}} did not take place{{{name_comma}}}.
+
+{{{group_name}}} did not meet on {{{when}}}. {{#if facilitator}}{{{facilitator}}} will pick a new date{{else}}A new date will be picked{{/if}}, and we will email you the new time.
+
+This does not count against you.
+
+Open my group:
+{{{action_url}}}
+
+--
+You’re getting this because you have a place in {{{track}}}, {{{cohort}}}.
+All times are in {{{zone_name}}}, your time zone. Questions? Just reply to this email.

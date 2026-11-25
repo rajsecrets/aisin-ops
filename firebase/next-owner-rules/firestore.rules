@@ -1,0 +1,2023 @@
+rules_version = '2';
+
+// AI Safety India: Firestore security rules.
+// Collections: users, applications (+ reviews subcollection), cohorts, emailTemplates, mail, auditLog,
+// staff, invites (team, v4), settings, reminderLog, reminderRuns (reminders), analyticsDaily, analyticsTest (#9),
+// status, incidents, mailQuota (#11, #16), submissions (public forms, #8 and #16), certificates (#6), orgs (the directory),
+// private, mailCounters (the mail sender, functions/src/mailer.js), optouts (reminder opt-outs, v2.10 Y13),
+// and the cohort system v2 (2.11): members, groups, sessions, requests, events (COHORT SYSTEM v2 block near the end).
+// Everything else is denied. See pages/FIREBASE.md (accounts) and pages/ADMIN.md (review, email, roles).
+//
+// Roles (v4) come from EITHER source, and every staff check also needs a verified email (token.email_verified):
+//   1. custom claims on the ID token, set with firebase/scripts/set-claims.mjs: admin, reviewer, canShortlist
+//   2. staff/{uid} {role: 'admin' | 'reviewer', canShortlist, email, name, addedBy, at}, managed in the admin page
+//      (firebase/firebase-team.js). People join through invites/{lowercased email}.
+//   admin    : everything below, final decisions, email, templates, audit log, team, assigning reviewers.
+//   reviewer : read applications, write their own review, move early pipeline stages;
+//              moving an application TO shortlisted also needs canShortlist.
+// Nobody can write their own staff document (except claiming an invite once), so nobody can make themselves
+// admin, and an admin can never remove or demote themselves: the acting admin always remains.
+// The owner: staff/{uid} with role 'owner', written ONLY by firebase/scripts/set-owner.mjs (Admin SDK), for a verified
+// email. isOwner() needs that document AND the same verified email on the token, so a uid alone is never enough. No browser
+// can write role 'owner' or change or delete an owner document, the owner included. The real root is the project's IAM.
+// [next-owner-rules] Built from firebase/firestore.rules by firebase/next-owner-rules/make-rules.mjs; see its README.
+//
+// Server code (the Cloud Functions, including the mail sender, and the scripts in firebase/scripts) uses the Admin SDK,
+// which skips these rules entirely.
+//
+// Test before deploying: firebase emulators:start --only firestore, or the Rules Playground in the console.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn()   { return request.auth != null; }
+    function verified()   { return signedIn() && request.auth.token.get('email_verified', false) == true; }
+    function myEmail()    { return request.auth.token.get('email', '').lower(); }
+    function claim(k)     { return request.auth.token.get(k, false) == true; }
+    // staff/{my uid} has field k equal to v. get() of the same document is looked up once per request.
+    function staffHas(k, v) {
+      return exists(docPath('staff', request.auth.uid))
+        && get(docPath('staff', request.auth.uid)).data.get(k, null) == v;
+    }
+    function staffRole()  { return exists(docPath('staff', request.auth.uid)) ? get(docPath('staff', request.auth.uid)).data.get('role', '') : ''; }
+    function isOwner()    { return verified() && staffRole() == 'owner'
+                              && get(docPath('staff', request.auth.uid)).data.get('email', '') == myEmail() && myEmail().size() > 3; }
+    // [app 0.1, security review F3] An admin needs a strong sign-in: a second factor in this sign-in, or Google sign-in
+    // while staff trust it as 2-step (functions/src/cohort/team.js TRUST_GOOGLE_SIGN_IN_AS_TWO_STEP; the two must agree).
+    // A password-only sign-in, even of the owner, gets no admin power here.
+    function strongSignIn() {
+      let f = request.auth.token.get('firebase', {});
+      return f.get('sign_in_second_factor', null) != null || f.get('sign_in_provider', '') == 'google.com';
+    }
+    // A sign-in from the last 12 hours (auth_time is when the person last typed a password or chose an account; a
+    // refreshed token keeps it). Owner-only changes and staff changes need one (functions/src/signin.js RECENT_SIGN_IN_S).
+    function recentSignIn() { return request.auth.token.get('auth_time', 0) > request.time.toMillis() / 1000 - 43200; }
+    function isAdmin()    { return verified() && strongSignIn() && (claim('admin') || isOwner() || staffHas('role', 'admin')); }
+    function isReviewer() { return verified() && (claim('reviewer') || staffHas('role', 'reviewer')); }
+    function isStaff()    { return isAdmin() || isReviewer(); }
+    function canShortlist() {
+      return isAdmin() || (isReviewer() && (claim('canShortlist') || staffHas('canShortlist', true)));
+    }
+    function isMe(uid)    { return signedIn() && request.auth.uid == uid; }
+    function changed()    { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function docPath(coll, id) { return /databases/$(database)/documents/$(coll)/$(id); }
+
+    // Optional string field: absent, or a string no longer than max.
+    function optStr(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
+    function optBool(d, k)      { return !(k in d) || d[k] is bool; }
+
+    // ---------- application status machine ----------
+    // received > review > shortlisted > interview > accepted | waitlist | rejected, and withdrawn at any open stage.
+    function statuses() {
+      return ['received', 'review', 'shortlisted', 'interview', 'accepted', 'waitlist', 'rejected', 'withdrawn'];
+    }
+
+    // Documents written by the earlier site use older words. Read them as the new ones.
+    function norm(s) {
+      return {'applied': 'received', 'under review': 'review', 'under_review': 'review',
+              'waitlisted': 'waitlist', 'declined': 'rejected'}.get(s, s);
+    }
+
+    // Moves an admin may make, keyed by the current status.
+    function adminMoves(from) {
+      return {
+        'received':    ['review', 'rejected', 'withdrawn'],
+        'review':      ['received', 'shortlisted', 'waitlist', 'rejected', 'withdrawn'],
+        'shortlisted': ['review', 'interview', 'accepted', 'waitlist', 'rejected', 'withdrawn'],
+        'interview':   ['shortlisted', 'accepted', 'waitlist', 'rejected', 'withdrawn'],
+        'waitlist':    ['interview', 'accepted', 'rejected', 'withdrawn'],
+        'accepted':    ['waitlist', 'withdrawn'],
+        'rejected':    ['review'],     // reopen, for example after an appeal
+        'withdrawn':   []              // final
+      }.get(norm(from), []);
+    }
+
+    // Moves a reviewer may make: the working stages only. Decisions stay with admins.
+    // Moving to shortlisted also needs canShortlist (claim or staff document), see moveAllowed.
+    function reviewerMoves(from) {
+      return {
+        'received':    ['review'],
+        'review':      ['received', 'shortlisted'],
+        'shortlisted': ['review', 'interview']
+      }.get(norm(from), []);
+    }
+
+    function moveAllowed(from, to) {
+      return to in statuses()
+        && ((isAdmin() && to in adminMoves(from))
+            || (isReviewer() && to in reviewerMoves(from) && (to != 'shortlisted' || canShortlist())));
+    }
+
+    // A status change must be written in the same batch as a new auditLog entry that describes it
+    // (the application stores that entry's id in lastAuditId). getAfter sees the batch's result,
+    // and entry.at == request.time proves the entry was written in this very batch, not reused.
+    function statusChangeOk(appId) {
+      let from  = resource.data.get('status', 'received');
+      let after = request.resource.data;
+      let entry = getAfter(docPath('auditLog', after.lastAuditId)).data;
+      return moveAllowed(from, after.status)
+        && after.statusChangedAt == request.time
+        && after.statusChangedBy == request.auth.uid
+        && entry.action == 'status'
+        && entry.appId == appId
+        && entry.from == from
+        && entry.to == after.status
+        && entry.actor == request.auth.uid
+        && entry.at == request.time;
+    }
+
+    // What staff may change on an application. Nothing the applicant wrote is ever editable.
+    // Everything on this document is readable by the applicant, so private notes and scores
+    // live in the reviews subcollection, never here.
+    // Assigning reviewers (admin only, v4): assignedTo is a list of up to 2 distinct uids, written in the same
+    // batch as a new auditLog entry {actor, action:'assign', appId, to: <the new list>, at} whose id is lastAuditId.
+    function uidAt(a, i) { return a.size() <= i || (a[i] is string && a[i].size() > 0 && a[i].size() <= 128); }
+    function assignOk(appId) {
+      let a = request.resource.data.assignedTo;
+      let entry = getAfter(docPath('auditLog', request.resource.data.lastAuditId)).data;
+      return a is list && a.size() <= 2
+        && a.toSet().size() == a.size()
+        && uidAt(a, 0) && uidAt(a, 1)
+        && entry.action == 'assign'
+        && entry.appId == appId
+        && entry.to == a
+        && entry.actor == request.auth.uid
+        && entry.at == request.time;
+    }
+
+    function staffUpdateOk(appId) {
+      let after = request.resource.data;
+      let keys  = changed();
+      return keys.hasOnly(['status', 'statusChangedAt', 'statusChangedBy', 'lastAuditId',
+                           'assignedTo', 'lastEmailAt',
+                           'completed', 'completedAt', 'completedBy', 'certificateId'])   // [certificates #6]
+        // Stamping the last email is an admin job.
+        && (!keys.hasAny(['lastEmailAt']) || (isAdmin() && after.lastEmailAt == request.time))
+        // One audited action per write: a status change or an assignment, never both.
+        && !(keys.hasAny(['status']) && keys.hasAny(['assignedTo']))
+        && (!keys.hasAny(['statusChangedAt', 'statusChangedBy']) || keys.hasAny(['status']))
+        && (!keys.hasAny(['lastAuditId']) || keys.hasAny(['status', 'assignedTo']))
+        // The status group only moves together with a real, audited status change.
+        && (!keys.hasAny(['status']) || statusChangeOk(appId))
+        // Assignments only by admins, with their own audit entry.
+        && (!keys.hasAny(['assignedTo']) || (isAdmin() && assignOk(appId)))
+        // [certificates #6] completion and the certificate link are admin-only writes of their own (CERTIFICATES block)
+        && !(keys.hasAny(['status', 'assignedTo']) && keys.hasAny(['completed', 'completedAt', 'completedBy', 'certificateId']))
+        && (!keys.hasAny(['completed', 'completedAt', 'completedBy']) || completedOk())
+        && (!keys.hasAny(['certificateId']) || certLinkOk());
+    }
+
+    // The applicant may withdraw their own open application. Only the status and a timestamp change.
+    function withdrawOk() {
+      return changed().hasOnly(['status', 'withdrawnAt'])
+        && request.resource.data.status == 'withdrawn'
+        && norm(resource.data.get('status', 'received'))
+             in ['received', 'review', 'shortlisted', 'interview', 'waitlist', 'accepted']
+        && request.resource.data.withdrawnAt == request.time;
+    }
+
+    // ---------- users/{uid} ----------
+    // Written by AUTH.signUp and AUTH.saveProfile (firebase/firebase-auth.js). 'role' is allowed to exist on old documents
+    // made by the earlier site, but no client can ever create, change or remove it.
+    // Hubs: users.hub is the hub of the person's city, one of userHubs() (auth.py HUB_NAMES, the values stored today).
+    // The hub join form's answers.hub uses joinHubs() (SUBMISSIONS below). 'agartala' here and 'nita' there are the same
+    // hub, AI Safety NITA; both spellings are what the live documents hold, so both stay (see joinHubs).
+    function userHubs() { return ['delhi', 'bengaluru', 'agartala']; }
+    // Sign-up terms (H5): termsAcceptedAt (server time) and termsVersion (firebase-auth.js TERMS_VERSION, the date of the
+    // terms the person agreed to, like 2026-10-20) are written once, when users/{uid} is created, and never change after.
+    function termsOk(d) {
+      return (('termsAcceptedAt' in d) == ('termsVersion' in d))
+        && (!('termsVersion' in d) || (d.termsVersion is string && d.termsVersion.matches('^20[0-9]{2}-[0-9]{2}(-[0-9]{2})?$')));
+    }
+    function userShapeOk(d) {
+      return d.keys().hasOnly(['name', 'email', 'interests', 'city', 'hub', 'journeyStep',
+                               'createdAt', 'updatedAt', 'applicationIds', 'role',
+                               'termsAcceptedAt', 'termsVersion',
+                               // [reminders] see the REMINDERS block near the end of this file
+                               'emailOptOut', 'emailOptOutAt', 'lastReminderAt', 'remindersSent',
+                               // [v2.9 started marker] see applyStartedShapeOk in the REMINDERS block
+                               'applyStarted'])
+        && termsOk(d)
+        && remindersUserFieldsOk(d)                  // [reminders]
+        && applyStartedShapeOk(d)                    // [v2.9 started marker]
+        && optStr(d, 'name', 100)
+        && optStr(d, 'email', 254)
+        && (!('interests' in d) || (d.interests is list && d.interests.size() <= 4
+              && d.interests.toSet().hasOnly(['technical', 'governance', 'career', 'reading'])))
+        && (!('city' in d) || (d.city is string && d.city.size() >= 2 && d.city.size() <= 80))
+        && (!('hub' in d) || d.hub == '' || d.hub in userHubs())
+        && (!('journeyStep' in d) || (d.journeyStep is int && d.journeyStep >= 1 && d.journeyStep <= 10))
+        && (!('createdAt' in d) || d.createdAt is timestamp)
+        && (!('updatedAt' in d) || d.updatedAt is timestamp)
+        && (!('applicationIds' in d) || (d.applicationIds is list && d.applicationIds.size() <= 50));
+    }
+
+    match /users/{uid} {
+      // Reviewers do not need profiles: the application carries name and email.
+      allow read: if isMe(uid) || isAdmin();
+
+      allow create: if isMe(uid)
+        && userShapeOk(request.resource.data)
+        && !('role' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.journeyStep == 1
+        && (!('termsAcceptedAt' in request.resource.data) || request.resource.data.termsAcceptedAt == request.time)
+        && remindersUserCreateOk(request.resource.data)   // [reminders]
+        && !('applyStarted' in request.resource.data)       // [v2.9] only an update of an existing profile sets it
+        && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+
+      allow update: if isMe(uid)
+        && userShapeOk(request.resource.data)
+        && !changed().hasAny(['role', 'createdAt', 'termsAcceptedAt', 'termsVersion'])
+        && remindersUserUpdateOk()                         // [reminders]
+        && (!changed().hasAny(['applyStarted']) || applyStartedWriteOk())   // [v2.9 started marker]
+        && (!changed().hasAny(['email']) || request.resource.data.email == request.auth.token.email)
+        && (!changed().hasAny(['updatedAt']) || request.resource.data.updatedAt == request.time);
+
+      // The person can delete their own profile (DPDP Act erasure). Their applications are deleted by an admin.
+      allow delete: if isMe(uid);
+    }
+
+    // Shape of one reviewer's review (used by applications/{appId}/reviews below). v4 shape:
+    //   scores {motivation, background, fit, clarity} each an int 1 to 5 (a score may be absent while drafting),
+    //   recommendation 'yes' | 'maybe' | 'no', notes <= 5000, conflict bool, createdAt, updatedAt,
+    //   verdict 'strong_no' | 'no' | 'yes' | 'strong_yes' (v5, the Verdict read).
+    // reviewerUid (== the document id) stays so the collection-group query can filter on it.
+    // The v3 fields 'score' and 'strong_yes' are no longer accepted: an update of an old review must delete 'score'.
+    // Verdict scoring: this reviewer gave a verdict on this application (no conflict declared), so they may see the
+    // other reads. A blank draft, a draft with marks only, or a declared conflict does not open them.
+    function verdictGiven(appId) {
+      let p = /databases/$(database)/documents/applications/$(appId)/reviews/$(request.auth.uid);
+      return exists(p)
+        && get(p).data.get('verdict', '') in ['strong_no', 'no', 'yes', 'strong_yes']
+        && get(p).data.get('conflict', false) != true;
+    }
+    // Once given, a verdict never changes (nobody adjusts after seeing others), and a declared conflict stays declared.
+    function verdictLocked() {
+      return (!('verdict' in resource.data) || request.resource.data.get('verdict', '') == resource.data.verdict)
+        && (resource.data.get('conflict', false) != true || request.resource.data.get('conflict', false) == true);
+    }
+    function scoreOk(s, k) { return !(k in s) || (s[k] is int && s[k] >= 1 && s[k] <= 5); }
+    function scoresOk(s) {
+      return s is map
+        && s.keys().hasOnly(['motivation', 'background', 'fit', 'clarity'])
+        && scoreOk(s, 'motivation') && scoreOk(s, 'background') && scoreOk(s, 'fit') && scoreOk(s, 'clarity');
+    }
+    function reviewShapeOk(d, reviewerUid) {
+      return d.keys().hasOnly(['reviewerUid', 'reviewerName', 'scores', 'recommendation', 'notes', 'verdict',
+                               'conflict', 'createdAt', 'updatedAt'])
+        && (!('verdict' in d) || d.verdict in ['strong_no', 'no', 'yes', 'strong_yes'])
+        // a reviewer with a declared conflict of interest gives no verdict
+        && !('verdict' in d && d.get('conflict', false) == true)
+        && d.reviewerUid == reviewerUid
+        && (!('scores' in d) || scoresOk(d.scores))
+        && (!('recommendation' in d) || d.recommendation in ['yes', 'maybe', 'no'])
+        && optStr(d, 'notes', 5000)
+        && optStr(d, 'reviewerName', 100)
+        && optBool(d, 'conflict')          // true = reviewer declares a conflict of interest
+        && d.createdAt is timestamp
+        && d.updatedAt == request.time;
+    }
+
+    // ---------- custom application forms (v4) ----------
+    // cohorts/{id}.form = {version int, sections list, questions list, publishedAt, publishedBy}: admin write, signed-in read (cohorts rule).
+    // applications.answers: a map of at most 60 answers whose keys are the fixed question ids q1 to q60
+    // (the form builder must use these ids). firebase-apply.js sends each value as a string <= 8000 characters
+    // or a list of <= 20 strings of <= 200 characters each.
+    //
+    // [fix, emulator tests in firebase/test] The earlier answersOk checked every one of the 60 ids in turn and each
+    // value's type and size. Rules stop after 1,000 evaluated expressions per request, and that version went over the
+    // limit on EVERY write that had answers, so no application with custom answers could be saved. Measured in the
+    // emulator (firebase/test/probe.mjs), the create rule without answers already uses well over half of the budget,
+    // and even the cheapest per-answer check leaves room for only about 10 to 15 answers, never 60. Rules cannot loop,
+    // so per-value checks for 60 answers do not fit, whatever their shape.
+    //
+    // So the rules now check only what costs the same for 1 answer or 60:
+    //   answers is a map, at most 60 keys, every key is one of q1 to q60.
+    // NOT enforced here: the type and length of each value (string <= 8000, list <= 20 of <= 200). Firestore's own
+    // 1 MiB document limit still caps the total size. The applicant can only write their own application, once.
+    // Anything that reads answers (admin pages, export-csv.mjs) must treat values as untrusted: any type, any length.
+    // Per-value limits are enforced server side instead: the validateAnswers function (firebase/functions/src/answers.js)
+    // runs on every new application and trims values out of limits, with an auditLog entry (pages/FIREBASE.md).
+    function answerIds() {
+      return ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q14', 'q15',
+              'q16', 'q17', 'q18', 'q19', 'q20', 'q21', 'q22', 'q23', 'q24', 'q25', 'q26', 'q27', 'q28', 'q29', 'q30',
+              'q31', 'q32', 'q33', 'q34', 'q35', 'q36', 'q37', 'q38', 'q39', 'q40', 'q41', 'q42', 'q43', 'q44', 'q45',
+              'q46', 'q47', 'q48', 'q49', 'q50', 'q51', 'q52', 'q53', 'q54', 'q55', 'q56', 'q57', 'q58', 'q59', 'q60'];
+    }
+    function answersOk(a) {
+      return a is map && a.size() <= 60 && a.keys().hasOnly(answerIds());
+    }
+    // fresh = this write creates or changes the form. [fix, emulator tests] publishedAt and publishedBy were accepted
+    // with any value, so an admin page bug or a hand-made write could record a false time or another person as the
+    // publisher. When the form changes, publishedAt (if present) must be the server time and publishedBy (if present)
+    // the writer's uid. A later write that leaves the form alone (status, dates) keeps the old values and is not checked.
+    function formOk(f, fresh) {
+      return f is map
+        && f.keys().hasOnly(['version', 'sections', 'questions', 'publishedAt', 'publishedBy'])   // admin Settings writes all five
+        && f.version is int && f.version >= 1
+        && f.sections is list && f.sections.size() <= 30
+        && f.questions is list && f.questions.size() <= 60
+        && (!fresh || ((!('publishedAt' in f) || f.publishedAt == request.time)
+                       && (!('publishedBy' in f) || f.publishedBy == request.auth.uid)));
+    }
+
+    // firebase-apply.js docId(): String(applyingAs || 'participant').toLowerCase().replace(/[^a-z]/g, '')
+    // [v2.10 Y13, red team B4 A3] applyingAs is one of the form's two roles (apply.py ROLES, the published form's options),
+    // or absent or '' (the participant default). With the fixed id below that is at most one application per person, cohort
+    // and role, so at most two per person and cohort. Renaming a role here needs the form's options renamed too.
+    function applyingRoles() { return ['', 'Participant', 'Facilitator']; }
+    function applyingSlug(d) {
+      let raw = d.get('applyingAs', '');
+      return (raw == '' ? 'participant' : raw).lower().replace('[^a-z]', '');
+    }
+    // Open = status 'open' (old word) or 'Applications open' (new word), and now from the open time (when set) and before
+    // the close time (when set). The new names first, then the old ones: openAt else opensAt, closeAt else closesAt
+    // (shared/logic/applications.js applicationsState, the applications switch plan section 6).
+    function cohortOpen(cohortId) {
+      let c = get(docPath('cohorts', cohortId)).data;
+      let o = c.get('openAt', null) != null ? c.get('openAt', null) : c.get('opensAt', null);
+      let x = c.get('closeAt', null) != null ? c.get('closeAt', null) : c.get('closesAt', null);
+      return exists(docPath('cohorts', cohortId))
+        && c.get('status', '') in ['open', 'Applications open']
+        && (o == null || request.time >= o)
+        && (x == null || request.time < x);
+    }
+
+    // [2.11 T06] a trackId on a new application names one of the cohort's tracks (cohorts/{id}.tracks, at most 4 of
+    // {id, ...}: COHORT_V2.maxTracks). Rules have no loops, so each of the four places is checked in turn.
+    function trackInCohort(cohortId, t) {
+      let tr = get(docPath('cohorts', cohortId)).data.get('tracks', []);
+      return tr is list && tr.size() > 0
+        && (tr[0].get('id', '') == t
+            || (tr.size() > 1 && tr[1].get('id', '') == t)
+            || (tr.size() > 2 && tr[2].get('id', '') == t)
+            || (tr.size() > 3 && tr[3].get('id', '') == t));
+    }
+
+    // ---------- applications/{appId} ----------
+    // Field names follow the live site (src/pages/Apply.tsx): userId, cohortId, submittedAt, status ...
+    function appShapeOk(d) {
+      return d.keys().hasOnly(['userId', 'cohortId', 'name', 'email', 'role_affiliation', 'careerStage',
+                               'linkedinUrl', 'location', 'applyingAs', 'trackInterest', 'backgroundMatch',
+                               'whyNow', 'priorWork', 'proudOf', 'referralSource', 'nomineeName', 'nomineeEmail',
+                               'nomineeNameEmail', 'partnerShareConsent', 'updatesConsent', 'ageConfirmed',
+                               'consentGiven', 'consentTimestamp', 'status', 'submittedAt',
+                               'reviewedBy', 'reviewNotes', 'reviewedAt',
+                               'answers', 'formVersion',           // v4 custom forms
+                               'trackId'])                         // [2.11 T06] the track of a v2 cohort
+        && (!('answers' in d) || (d.answers is map && answersOk(d.answers)))
+        && (!('trackId' in d) || (d.trackId is string && d.trackId.matches('^[a-z][a-z0-9-]{0,39}$')))
+        && (!('formVersion' in d) || (d.formVersion is int && d.formVersion >= 1))
+        && d.cohortId is string && d.cohortId.size() > 0 && d.cohortId.size() <= 100
+        && optStr(d, 'name', 100)           && optStr(d, 'email', 254)
+        && optStr(d, 'role_affiliation', 200) && optStr(d, 'careerStage', 100)
+        && optStr(d, 'linkedinUrl', 300)    && optStr(d, 'location', 150)
+        && optStr(d, 'applyingAs', 50)      && d.get('applyingAs', '') in applyingRoles()
+        && optStr(d, 'trackInterest', 100)
+        && optStr(d, 'backgroundMatch', 2000) && optStr(d, 'whyNow', 4000)
+        && optStr(d, 'priorWork', 4000)     && optStr(d, 'proudOf', 4000)
+        && optStr(d, 'referralSource', 300) && optStr(d, 'nomineeName', 100)
+        && optStr(d, 'nomineeEmail', 254)   && optStr(d, 'nomineeNameEmail', 400)
+        && optBool(d, 'partnerShareConsent') && optBool(d, 'updatesConsent')
+        && optStr(d, 'reviewNotes', 4000);
+    }
+
+    match /applications/{appId} {
+      // get and list: own applications only (the query must filter where userId == your uid); staff see all.
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isStaff());
+
+      allow create: if signedIn()
+        && request.auth.token.email_verified == true
+        && appShapeOk(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        // [audit 1, 2] fixed id {cohortId}_{uid}_{applyingAs slug}, as firebase-apply.js docId() builds it:
+        // safe characters only, and one application per person, cohort and role.
+        && appId.matches('^[A-Za-z0-9_-]{1,200}$')
+        && appId == request.resource.data.cohortId + '_' + request.auth.uid + '_' + applyingSlug(request.resource.data)
+        // [audit 3] the email on the application is the signed-in account's email
+        && request.resource.data.email == request.auth.token.email
+        // [audit 3] the cohort is open now
+        && cohortOpen(request.resource.data.cohortId)
+        // [2.11 T06] the track, when sent, is one of this cohort's tracks (the shape is checked in appShapeOk)
+        && (!('trackId' in request.resource.data) || trackInCohort(request.resource.data.cohortId, request.resource.data.trackId))
+        // [v2.10 Y13, red team B10] no more custom answers than the cohort's published form has questions (the get() of the
+        // cohort is the one cohortOpen already made). Without a published form there are no custom answers at all.
+        && (!('answers' in request.resource.data)
+            || request.resource.data.answers.size() <= get(docPath('cohorts', request.resource.data.cohortId)).data.get('form', {}).get('questions', []).size())
+        && request.resource.data.status == 'received'
+        && request.resource.data.ageConfirmed == true
+        && request.resource.data.consentGiven == true
+        && request.resource.data.submittedAt == request.time
+        && (!('consentTimestamp' in request.resource.data) || request.resource.data.consentTimestamp == request.time)
+        && (!('reviewedBy' in request.resource.data) || request.resource.data.reviewedBy == null)
+        && (!('reviewNotes' in request.resource.data) || request.resource.data.reviewNotes == '')
+        && !('reviewedAt' in request.resource.data)
+        && exists(docPath('cohorts', request.resource.data.cohortId));
+
+      // Staff move the status along (audited), admins assign reviewers. Applicants may only withdraw.
+      // [v2.10 Y14, red team B14] Two statements, each led by its cheapest test, so a withdrawal never pays for the staff
+      // checks and a staff write never for the applicant's: the 1,000 expression budget stays for the real checks.
+      allow update: if isMe(resource.data.userId) && withdrawOk();
+      allow update: if isStaff() && staffUpdateOk(appId);
+
+      // Admin only. Deleting a document does not delete its reviews subcollection: delete those first
+      // (or use recursiveDelete from the Admin SDK) when honouring an erasure request.
+      allow delete: if isAdmin();
+
+      // ---------- applications/{appId}/reviews/{reviewerUid} ----------
+      // One review per reviewer per application; the document id is the reviewer's uid.
+      // Blind review: a reviewer sees only their own review. Admins see all. Applicants see none.
+      match /reviews/{reviewerUid} {
+        // Verdict scoring (Admin v3, 24 Nov 2026): a reviewer sees the other reads of an application only after giving
+        // their own verdict (verdictGiven), so nobody anchors on a colleague's read. The verdict then locks.
+        allow read: if isAdmin() || (isReviewer() && (isMe(reviewerUid) || verdictGiven(appId)));
+
+        allow create: if isStaff() && isMe(reviewerUid)
+          && exists(docPath('applications', appId))
+          && reviewShapeOk(request.resource.data, reviewerUid)
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if isStaff() && isMe(reviewerUid)
+          && reviewShapeOk(request.resource.data, reviewerUid)
+          && !changed().hasAny(['createdAt', 'reviewerUid'])
+          && verdictLocked();
+
+        // A reviewer may drop a draft, never a review with a verdict (that would reopen the blind read). Admins may.
+        allow delete: if isAdmin() || (isStaff() && isMe(reviewerUid) && !('verdict' in resource.data));
+      }
+    }
+
+    // ---------- collection-group read of reviews (the admin table's Score column) ----------
+    // Same people as the nested rule above, for one query across all applications instead of one per application:
+    // admins read every review; a reviewer reads only their own (the query must filter where reviewerUid == their uid,
+    // which reviewShapeOk ties to the document id). Read only: every write still goes through the nested rule.
+    match /{path=**}/reviews/{reviewerUid} {
+      allow read: if isAdmin() || (isReviewer() && resource.data.reviewerUid == request.auth.uid);
+    }
+
+    // ---------- projects/{projectId}/reads/{uid} (Admin v3 Projects, night security S8, 25 Nov 2026) ----------
+    // LOCAL ONLY, not deployed. Each read of a project is its own document, never a map on the project, so the hidden
+    // reads are hidden by the rules, not only on screen. Same rules as the verdict reads on applications above: the
+    // others open only after your own verdict (no conflict declared), a verdict locks, a read with a verdict cannot be
+    // deleted by its reader. Who reads projects: admins and operators (projects.client.js mayOpen).
+    // Tests: firebase/test/projects-reads.rules.test.mjs.
+    function projectTeam() { return isAdmin() || isOperator(); }
+    function projectReadGiven(projectId) {
+      let p = /databases/$(database)/documents/projects/$(projectId)/reads/$(request.auth.uid);
+      return exists(p)
+        && get(p).data.get('verdict', '') in ['strong_no', 'no', 'yes', 'strong_yes']
+        && get(p).data.get('conflict', false) != true;
+    }
+    function projectReadShapeOk(d, uid) {
+      return d.keys().hasOnly(['readerUid', 'readerName', 'verdict', 'note', 'conflict', 'createdAt', 'updatedAt'])
+        && d.readerUid == uid
+        && (!('verdict' in d) || d.verdict in ['strong_no', 'no', 'yes', 'strong_yes'])
+        && !('verdict' in d && d.get('conflict', false) == true)
+        && optStr(d, 'note', 200) && optStr(d, 'readerName', 100) && optBool(d, 'conflict')
+        && d.updatedAt == request.time;
+    }
+    match /projects/{projectId}/reads/{uid} {
+      allow read: if isAdmin() || (isOperator() && (isMe(uid) || projectReadGiven(projectId)));
+      allow create: if projectTeam() && isMe(uid)
+        && exists(docPath('projects', projectId))
+        && projectReadShapeOk(request.resource.data, uid)
+        && request.resource.data.createdAt == request.time;
+      allow update: if projectTeam() && isMe(uid)
+        && projectReadShapeOk(request.resource.data, uid)
+        && !changed().hasAny(['createdAt', 'readerUid'])
+        && verdictLocked();
+      allow delete: if isAdmin() || (isOperator() && isMe(uid) && !('verdict' in resource.data));
+    }
+    // One query for your own reads across projects (the table's "Your read" column): admins every read, an operator
+    // only their own (the query must filter where readerUid == their uid). Read only.
+    match /{path=**}/reads/{uid} {
+      allow read: if isAdmin() || (isOperator() && resource.data.readerUid == request.auth.uid);
+    }
+
+    // ---------- cohorts/{cohortId} ----------
+    function cohortContactKeys() { return ['testRecipients', 'testRecipientUids', 'email', 'emails', 'phone', 'contactEmail']; }
+    // [applications switch, plan section 6] whether a cohort takes applications and when: only the server (the
+    // cohortSetup callable, op 'applications', with the Admin SDK) writes these. A new cohort starts in Planning.
+    function cohortWindowKeys() { return ['status', 'openAt', 'closeAt', 'firstWeekStart', 'opensAt', 'closesAt', 'startDate', 'applicationsUndo']; }
+    function cohortWindowDateKeys() { return ['openAt', 'closeAt', 'firstWeekStart', 'opensAt', 'closesAt', 'startDate', 'applicationsUndo']; }
+    match /cohorts/{cohortId} {
+      allow read: if signedIn();
+      // v4: an optional custom application form; see formOk.
+      // [2.11 cohort v2] and the optional engine config (system, tracks, sessionLengthMin, sessionCount, settings), see
+      // cohortConfigOk. Every field may be absent, so today's cohort-2 document passes and runs on v1. Admins only:
+      // operators with settings or automations change these through the server (LOGIC 4.3: the rules deny).
+      // [2.11 RULES-ATTACK R1] anyone signed in reads cohorts, so no team contact is ever on one: test mode addresses
+      // and uids live in cohortPrivate/{cohortId} (server only, below).
+      allow create: if isAdmin()
+        && !request.resource.data.keys().hasAny(cohortContactKeys())
+        && !request.resource.data.keys().hasAny(cohortWindowDateKeys())
+        && request.resource.data.get('status', 'Planning') == 'Planning'
+        && (!('form' in request.resource.data) || formOk(request.resource.data.form, true))
+        && cohortConfigOk(request.resource.data);
+      allow update: if isAdmin()
+        && !request.resource.data.keys().hasAny(cohortContactKeys())
+        && !changed().hasAny(cohortWindowKeys())
+        && (!('form' in request.resource.data) || formOk(request.resource.data.form, changed().hasAny(['form'])))
+        && cohortConfigOk(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- emailTemplates/{templateName} ----------
+    // The templates the sendMail function renders with Handlebars (functions/src/mailer.js), by document id.
+    // sendMail reads subject, html and text as Handlebars templates; the other fields are ours.
+    function templateShapeOk(d) {
+      return d.keys().hasOnly(['subject', 'html', 'text', 'label', 'statusFor', 'updatedAt', 'updatedBy'])
+        && d.subject is string && d.subject.size() > 0 && d.subject.size() <= 200
+        && optStr(d, 'html', 50000) && optStr(d, 'text', 20000)
+        && ('html' in d || 'text' in d)
+        && optStr(d, 'label', 100)
+        && (!('statusFor' in d) || d.statusFor in statuses())
+        && d.updatedBy == request.auth.uid
+        && d.updatedAt == request.time;
+    }
+
+    match /emailTemplates/{templateName} {
+      allow read: if isStaff();
+      allow create, update: if isAdmin() && templateShapeOk(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- mail/{mailId} ----------
+    // The sendMail function (functions/src/mailer.js) sends every new document in this collection and then writes a
+    // 'delivery' field back with the Admin SDK. Shape as the Trigger Email extension read it: 'to' plus either
+    // 'message' {subject, text, html} or 'template' {name, data}. 'from' is not allowed: the address saved in
+    // Settings > Email is used, so nobody can send as another address. 'delivery' is not allowed either, so a
+    // client cannot mark a mail as already sent or skipped.
+    // One recipient per document, so a mistake never exposes a list of addresses.
+    // Tip: use a fixed id such as {appId}__{templateName}. Since documents can be created but never
+    // updated, the same decision email can never be queued twice.
+    function messageOk(m) {
+      return m is map
+        && m.keys().hasOnly(['subject', 'text', 'html'])
+        && m.subject is string && m.subject.size() > 0 && m.subject.size() <= 200
+        && optStr(m, 'text', 20000) && optStr(m, 'html', 50000)
+        && ('text' in m || 'html' in m);
+    }
+
+    // The templates bundled with the functions code (functions/templates/, src/emails/templates.mjs NAMES; a test keeps
+    // the two lists equal). sendMail renders these without an emailTemplates document; any other name needs one.
+    function bundledTemplates() {
+      return ['received', 'interview-invite', 'accepted', 'waitlist', 'rejected', 'reminder', 'verify-email', 'reset-password',
+              'form-received-advising', 'form-received-volunteer', 'form-received-project', 'form-received-org', 'form-received-contact',
+              'form-received-hub-join', 'form-received-group-docs', 'form-received-uni-group', 'form-new',
+              'uptime-site-down', 'uptime-luma-stale', 'uptime-back-up'];
+    }
+    function templateRefOk(t) {
+      return t is map
+        && t.keys().hasOnly(['name', 'data'])
+        && t.name is string && t.name.size() > 0 && t.name.size() <= 100
+        && (t.name in bundledTemplates() || exists(docPath('emailTemplates', t.name)))
+        && (!('data' in t) || (t.data is map && t.data.size() <= 30));
+    }
+
+    function mailShapeOk(d) {
+      return d.keys().hasOnly(['to', 'replyTo', 'message', 'template', 'appId', 'kind', 'createdBy', 'createdAt'])
+        && d.to is string && d.to.size() <= 254
+        && d.to.matches('^[^@ ,;]+@[^@ ,;]+[.][^@ ,;]+$')
+        && optStr(d, 'replyTo', 254)
+        && (('message' in d) != ('template' in d))          // exactly one of the two
+        && (!('message' in d) || messageOk(d.message))
+        && (!('template' in d) || templateRefOk(d.template))
+        && optStr(d, 'appId', 128)
+        && optStr(d, 'kind', 40)
+        && d.createdBy == request.auth.uid
+        && d.createdAt == request.time;
+    }
+
+    match /mail/{mailId} {
+      allow read: if isAdmin();                 // to show delivery state in the admin view
+      allow create: if isAdmin() && mailShapeOk(request.resource.data);
+      allow update, delete: if false;           // only the sendMail function (Admin SDK) touches sent mail
+    }
+
+    // ---------- auditLog/{entryId} ----------
+    // Append-only. Nobody can edit or delete an entry from a browser.
+    // Admins may log any action. Reviewers may only log the status moves they make themselves
+    // (the application rule above requires that entry in the same batch).
+    // Scripts in firebase/scripts also write here (claims, export, deletion) through the Admin SDK.
+    // 'assign' (v4): 'to' is the new assignedTo list. 'team' (v4): invites and role changes, details in 'note'.
+    // 'submission' (H4): a change to submissions/{subId} (status, assignee, delete, reply), subId required, no appId.
+    function auditShapeOk(d) {
+      return d.keys().hasOnly(['actor', 'action', 'appId', 'subId', 'from', 'to', 'note', 'count', 'at'])
+        && d.actor == request.auth.uid
+        && d.at == request.time
+        && d.action in ['status', 'email', 'export', 'template', 'delete', 'note', 'assign', 'team', 'certificate', 'submission']
+        && (isAdmin() || d.action in ['status', 'submission'])
+        && optStr(d, 'appId', 128)
+        && ((d.action == 'submission' && d.get('subId', null) is string && d.subId.matches('^[A-Za-z0-9_-]{1,64}$') && !('appId' in d))
+            || (d.action != 'submission' && !('subId' in d)))
+        && optStr(d, 'from', 40)
+        && ((d.action == 'assign' && d.to is list && d.to.size() <= 2 && 'appId' in d)
+            || (d.action != 'assign' && optStr(d, 'to', 40)))
+        && optStr(d, 'note', 500)
+        && (!('count' in d) || d.count is int);
+    }
+
+    match /auditLog/{entryId} {
+      allow read: if isAdmin();
+      // [audit 5] A reviewer's entry must be the one the application points to after this batch, so it can only be
+      // written together with the matching audited status change (no standalone or padded entries).
+      // [H4] A reviewer's 'submission' entry must be written in the same batch as a change to that submission
+      // (its updatedAt is this request's time), so a reviewer can log their own Inbox moves and nothing else.
+      allow create: if isStaff() && auditShapeOk(request.resource.data)
+        && (isAdmin()
+            || (request.resource.data.action == 'status'
+                && getAfter(docPath('applications', request.resource.data.appId)).data.get('lastAuditId', '') == entryId)
+            || (request.resource.data.action == 'submission'
+                && existsAfter(docPath('submissions', request.resource.data.subId))
+                && getAfter(docPath('submissions', request.resource.data.subId)).data.get('updatedAt', null) == request.time
+                // [v2.10 Y6, red team B7] and it is the entry the submission now points to: one entry per change, no padding
+                && getAfter(docPath('submissions', request.resource.data.subId)).data.get('lastAuditId', '') == entryId));
+      allow update, delete: if false;
+    }
+
+    // ==================== TEAM (v4: staff and invites, firebase/firebase-team.js) ====================
+    // staff/{uid}: one document per team member. Written by admins, never by the member themselves,
+    // except once when claiming an invite. An admin cannot create, change or delete their OWN document,
+    // so nobody can promote themselves and the last admin can never remove or demote themselves away.
+    // (Two admins removing each other at the same instant is the one race left; firebase-team.js refuses
+    // to remove the last admin it can see. Claim-based admins from set-claims.mjs are not affected by staff docs.)
+    // [2.11 cohort v2] staff/{uid} may also hold role 'operator' with a powers map (COHORT SYSTEM v2 block). Only the
+    // server writes those: staffShapeOk below accepts neither the role nor the field, so an admin page can delete an
+    // operator document but never create, change or widen one.
+    function staffShapeOk(d) {
+      return d.keys().hasOnly(['role', 'canShortlist', 'email', 'name', 'addedBy', 'at', 'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['role', 'canShortlist', 'email', 'addedBy', 'at'])
+        && d.role in ['admin', 'reviewer']
+        && d.canShortlist is bool
+        && d.email is string && d.email.size() <= 254 && d.email == d.email.lower()
+        && optStr(d, 'name', 100)
+        && d.addedBy is string && d.addedBy.size() > 0 && d.addedBy.size() <= 128
+        && d.at is timestamp
+        && (!('updatedBy' in d) || d.updatedBy == request.auth.uid)
+        && (!('updatedAt' in d) || d.updatedAt == request.time);
+    }
+
+    // Days an invite stays claimable. An admin re-sends (writes the invite again) to give it a fresh date.
+    function inviteDays() { return 14; }
+    // [red team P08, owner from staff] A document whose role is 'owner' is never written, changed or deleted from a
+    // browser, by an admin or by the owner: only set-owner.mjs (Admin SDK) touches it. staffShapeOk already refuses the role.
+    function notOwnerDoc(d) { return d.get('role', '') != 'owner'; }
+
+    // Claiming an invite: a signed-in person with a VERIFIED email creates staff/{their uid} exactly as the
+    // invite says, and deletes invites/{their email} in the same batch, so an invite works once.
+    function claimOk(uid) {
+      let d   = request.resource.data;
+      let inv = docPath('invites', myEmail());
+      return isMe(uid) && verified() && myEmail().size() > 3
+        && exists(inv) && !existsAfter(inv)
+        // [red team P22] an invite expires after inviteDays(): an old, forgotten invite cannot be claimed later
+        && request.time < get(inv).data.at + duration.value(inviteDays(), 'd')
+        && staffShapeOk(d)
+        && !d.keys().hasAny(['updatedBy', 'updatedAt'])
+        && d.role == get(inv).data.role
+        && d.canShortlist == get(inv).data.canShortlist
+        && d.addedBy == get(inv).data.invitedBy
+        && d.email == myEmail()
+        && d.at == request.time;
+    }
+
+    match /staff/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+
+      allow create: if (isAdmin() && recentSignIn() && !isMe(uid)
+                          && staffShapeOk(request.resource.data)
+                          && notOwnerDoc(request.resource.data)
+                          && !request.resource.data.keys().hasAny(['updatedBy', 'updatedAt'])
+                          && request.resource.data.addedBy == request.auth.uid
+                          && request.resource.data.at == request.time)
+                    || claimOk(uid);
+
+      // Role and canShortlist only; who added them and when never change.
+      allow update: if isAdmin() && recentSignIn() && !isMe(uid)
+        && notOwnerDoc(resource.data)
+        && staffShapeOk(request.resource.data)
+        && changed().hasOnly(['role', 'canShortlist', 'updatedBy', 'updatedAt'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin() && recentSignIn() && !isMe(uid) && notOwnerDoc(resource.data);
+    }
+
+    // invites/{lowercased email}: {role, canShortlist, name?, invitedBy, at}. name (2.1.1): optional, up to 100 characters. Admin-only write. The invited person may
+    // read their own invite, and may delete it only in the same batch that creates their staff document.
+    function inviteShapeOk(d) {
+      return d.keys().hasOnly(['role', 'canShortlist', 'name', 'invitedBy', 'at'])
+        && d.keys().hasAll(['role', 'canShortlist', 'invitedBy', 'at'])
+        && d.role in ['admin', 'reviewer']
+        && d.canShortlist is bool
+        && optStr(d, 'name', 100)
+        && d.invitedBy == request.auth.uid
+        && d.at == request.time;
+    }
+
+    match /invites/{email} {
+      allow read: if isAdmin() || (verified() && email == myEmail());
+
+      allow create, update: if isAdmin() && recentSignIn()
+        && email == email.lower()
+        && email.size() <= 254
+        && email.matches('^[^@ /,;]+@[^@ /,;]+[.][^@ /,;]+$')
+        && email != myEmail()
+        && inviteShapeOk(request.resource.data);
+
+      allow delete: if (isAdmin() && recentSignIn())
+        || (verified() && email == myEmail()
+            && !exists(docPath('staff', request.auth.uid))
+            && existsAfter(docPath('staff', request.auth.uid)));
+    }
+    // ================================== end TEAM ==================================
+
+    // ==================== REMINDERS (automatic reminder emails, pages/REMINDERS.md) ====================
+    // Added for firebase/functions (the hourly reminder run and the unsubscribe page). The functions use the
+    // Admin SDK, which skips these rules; the rules below are for the admin page and the account page.
+    //
+    // Admin here = the admin custom claim, OR staff/{uid}.role == 'admin'.
+    // [v4] isAdmin() now covers both sources itself; both branches need a verified email.
+    function remindersAdmin() { return isAdmin(); }   // [owner from staff] isAdmin() covers staff admins and the owner
+
+    // users/{uid} reminder fields (used by userShapeOk and the users rules above):
+    //   emailOptOut    bool, the person may set it either way (the account page's "No reminder emails" switch)
+    //   emailOptOutAt  timestamp of that change, must be the server time
+    //   lastReminderAt, remindersSent   written only by the reminder function; no browser may add or change them
+    function remindersUserFieldsOk(d) {
+      return optBool(d, 'emailOptOut')
+        && (!('emailOptOutAt' in d) || d.emailOptOutAt is timestamp)
+        && (!('lastReminderAt' in d) || d.lastReminderAt is timestamp)
+        && (!('remindersSent' in d) || d.remindersSent is map);
+    }
+    function remindersUserCreateOk(d) {
+      return !d.keys().hasAny(['lastReminderAt', 'remindersSent'])
+        && (!('emailOptOutAt' in d) || d.emailOptOutAt == request.time);
+    }
+    function remindersUserUpdateOk() {
+      return !changed().hasAny(['lastReminderAt', 'remindersSent'])
+        && (!changed().hasAny(['emailOptOutAt']) || request.resource.data.emailOptOutAt == request.time);
+    }
+
+    // users/{uid}.applyStarted (v2.9, the "started" marker, pages/REMINDERS.md): written by the apply page
+    // (firebase/firebase-apply.js markStarted) when the person reaches step 2 of the form, and on later step changes.
+    // It never holds answers: { cohort, at, step, updatedAt } and nothing else.
+    //   cohort     the id of a cohort that is open right now (cohortOpen, as for a new application)
+    //   at         when they first started this cohort: request.time the first time (or for another cohort), then kept as is
+    //   step       an int, 2 to 7 (the apply page's steps; 1 is the sign in gate)
+    //   updatedAt  request.time
+    // The shape is checked on every write (so an unrelated profile update still passes); the times and the cohort only when
+    // it changes. A change of applyStarted changes nothing else, needs a verified email, and only the person can make it
+    // (isMe in the users rules; staff have no write access to users/{uid}). The person may also remove it.
+    function applyStartedShapeOk(d) {
+      return !('applyStarted' in d) || (d.applyStarted is map
+        && d.applyStarted.keys().hasAll(['cohort', 'at', 'step', 'updatedAt'])
+        && d.applyStarted.keys().hasOnly(['cohort', 'at', 'step', 'updatedAt'])
+        && d.applyStarted.cohort is string && d.applyStarted.cohort.matches('^[A-Za-z0-9_-]{1,100}$')
+        && d.applyStarted.at is timestamp
+        && d.applyStarted.step is int && d.applyStarted.step >= 2 && d.applyStarted.step <= 7
+        && d.applyStarted.updatedAt is timestamp);
+    }
+    function applyStartedWriteOk() {
+      let n = request.resource.data.get('applyStarted', null);
+      let old = resource.data.get('applyStarted', null);
+      return verified()
+        && changed().hasOnly(['applyStarted'])
+        && (n == null || (
+          n.updatedAt == request.time
+          && ((old != null && old.cohort == n.cohort && n.at == old.at)
+              || ((old == null || old.cohort != n.cohort) && n.at == request.time))
+          && cohortOpen(n.cohort)));
+    }
+
+    // settings/{doc}: settings/reminders is written by the admin page and read by the reminder function.
+    // settings/mailStatus is the mail sender's safe public status (connected, from address, last test, last error):
+    // admins read it, only the functions write it, so nobody can make Settings say "Connected" from a browser.
+    // [2.11 G1] settings/org (the org record: home zone, connectors) is written only by the server (cohortSetup and
+    // orgSettings, with an event), so no browser writes it, admins included. Operators read it through orgSettings.
+    // [applications switch] settings/applications is the lock the cohortSetup applications action reads and writes in
+    // its transaction (which cohort takes applications, and its window): server only, admins included.
+    match /settings/{doc} {
+      allow read: if remindersAdmin();
+      allow write: if remindersAdmin() && !(doc in ['mailStatus', 'org', 'applications']);
+    }
+
+    // reminderLog/{uid_kind_date}: one entry per reminder sent (or, in test mode, that would have been sent).
+    // reminderRuns/{date_mode}: one summary per day. Both are written only by the function.
+    match /reminderLog/{entryId} {
+      allow read: if remindersAdmin();
+      allow write: if false;
+    }
+    match /reminderRuns/{runId} {
+      allow read: if remindersAdmin();
+      allow write: if false;
+    }
+    // [v2.10 Y13, red team B6] optouts/{uid}: { optOut: bool, at, via } written ONLY by the unsubscribe function
+    // (functions/src/unsubscribe.js, Admin SDK) and read only by the reminder run (functions/src/reminders.js). It lives
+    // outside the profile, so deleting users/{uid} (DPDP erasure) never turns reminders back on. No browser reads, creates,
+    // changes or deletes it, not the person and not an admin (the Admin SDK does not go through these rules).
+    match /optouts/{uid} {
+      allow read, write: if false;
+    }
+    // ================================== end REMINDERS ==================================
+
+    // ==================== ANALYTICS (#9, cookie-free counts, functions/src/analytics.js) ====================
+    // analyticsDaily/{YYYY-MM-DD} (India day) and analyticsTest/{YYYY-MM-DD} (test hosts): counters only, no IP,
+    // no id, no user agent. Written only by the ingestHits function (Admin SDK). Read by admins in admin.html.
+    match /analyticsDaily/{day} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /analyticsTest/{day} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ==================== STATUS (#11, uptime alerts, functions/src/uptime.js) ====================
+    // status/current: site up or down, Luma freshness, last backup, emails today. incidents/{id}: one per outage.
+    // Written only by uptimeCheck and firestoreBackup (Admin SDK). Read by staff on the Status card.
+    match /status/{doc} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+    match /incidents/{id} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+    // mailQuota/{day}: the instant email caps (a hash per address, never the address). Functions only.
+    match /mailQuota/{day} {
+      allow read, write: if false;
+    }
+
+    // ==================== MAIL SENDER (functions/src/mailer.js, in place of the Trigger Email extension) ====================
+    // private/{doc}: secrets the functions keep, today private/mail (the Hostinger login, password encrypted with
+    // MAIL_KEY). No client may read or write any of it, not even an admin or the owner: Settings writes it through
+    // the saveMailSettings callable, which checks the login first. mailCounters/{day}: the daily send cap.
+    match /private/{doc} {
+      allow read, write: if false;
+    }
+    // 2.13 Settings > Connected services (functions/src/cohort/connect.js): private/connections (the Google refresh
+    // token and the Slack bot token) and private/connectApps (the owner's app client secrets), both encrypted with
+    // MAIL_KEY, are covered by private/{doc} above. connectStates/{hash}: one sign-in in progress (the admin's uid, the
+    // PKCE verifier, 10 minutes). Server only, like private: no client reads or writes any of it, not even the owner.
+    match /connectStates/{id} {
+      allow read, write: if false;
+    }
+    match /mailCounters/{day} {
+      allow read, write: if false;
+    }
+    // The admin mailbox (functions/src/inbox/, docs/build/ADMIN-MAIL-PLAN.md): mailCache/{inbox|sent|archive|trash}
+    // holds the headers of the newest mail in the Hostinger mailbox (subjects, addresses, first lines; never a body).
+    // Server only, like private: no client reads or writes any of it, not even the owner. The Inbox screen gets its
+    // list through the adminMail callable, which checks who is asking. The list of operators who may open the mailbox
+    // is private/mailAccess, covered by private/{doc} above.
+    match /mailCache/{folder} {
+      allow read, write: if false;
+    }
+
+    // ---------- savedReplies/{id}: Email saved replies (docs/build/ADMIN-V3-BACKEND-PLAN.md 1.4, 24 Nov 2026) ----------
+    // {title 1 to 80, body plain text 1 to 5000 (merge fields like {first name}), keywords up to 10 of 1 to 40 chars,
+    // order 0 to 999, updatedAt server time, updatedBy the writer}. Shown as text, never as HTML. Read: admins,
+    // reviewers and operators with the inbox power for every cohort ('*'). Write: admins and those operators.
+    // Guests and members never see them.
+    function inboxOperator() {
+      return isOperator() && get(docPath('staff', request.auth.uid)).data.get('powers', {}).get('*', []).hasAny(['inbox']);
+    }
+    function kwAt(k, i) { return k.size() <= i || (k[i] is string && k[i].size() >= 1 && k[i].size() <= 40); }
+    function savedReplyShapeOk(d) {
+      return d.keys().hasOnly(['title', 'body', 'keywords', 'order', 'updatedAt', 'updatedBy'])
+        && d.keys().hasAll(['title', 'body', 'updatedAt', 'updatedBy'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 80
+        && d.body is string && d.body.size() >= 1 && d.body.size() <= 5000
+        && (!('keywords' in d) || (d.keywords is list && d.keywords.size() <= 10
+              && kwAt(d.keywords, 0) && kwAt(d.keywords, 1) && kwAt(d.keywords, 2) && kwAt(d.keywords, 3) && kwAt(d.keywords, 4)
+              && kwAt(d.keywords, 5) && kwAt(d.keywords, 6) && kwAt(d.keywords, 7) && kwAt(d.keywords, 8) && kwAt(d.keywords, 9)))
+        && (!('order' in d) || (d.order is int && d.order >= 0 && d.order <= 999))
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.uid;
+    }
+    match /savedReplies/{id} {
+      allow read: if isStaff() || inboxOperator();
+      allow create, update: if (isAdmin() || inboxOperator()) && id.size() <= 40 && savedReplyShapeOk(request.resource.data);
+      allow delete: if isAdmin() || inboxOperator();
+    }
+
+    // ==================== SUBMISSIONS (#8 forms, #16 instant emails) ====================
+    // submissions/{id}: the public forms. No account needed.
+    //   type      'advising' | 'volunteer' | 'project' | 'org' | 'contact' | 'hub-join' (answers.hub, one of joinHubs())
+    //             | 'group-docs' (run-a-group session docs) | 'uni-group' (university groups 2026)
+    //   status    'new' on create; staff move it to 'in_progress', 'done' or 'spam'
+    //   name      1 to 100 characters          email  a plain address, at most 254 (emailRe(), the forms' own pattern)
+    //   answers   a map with only the keys of its type (subAnswersOk); every answer the form requires is required here
+    //             too (reqStr), the others are optional (optStr); links are https (urlRe(), the forms' own pattern)
+    //   consents  { privacy: true, updates?: bool, at: server time }
+    //   page      optional, the form's path, at most 200        ref  optional, e.g. ADV-4K7Q, prefix of its type
+    //   uid       optional, only the signed-in person's own uid
+    //   createdAt server time; assignee and updatedAt are staff fields, never set on create
+    // Required answers and limits mirror the forms: src/pages/forms.py FORMS and LIMITS, src/pages/hiring.py ROLES and LIMIT.
+    // Change one, change the other, and the tests in firebase/test/forms-required.rules.test.mjs.
+    // On create, onSubmissionCreated (functions/src/instant.js) emails a confirmation and a team notice.
+    // Rate limits (5 a day per device, firebase/firebase-forms.js) and App Check belong to the form page; the email function caps itself.
+    function subTypes() { return ['advising', 'volunteer', 'project', 'org', 'contact', 'hub-join', 'group-docs', 'uni-group']; }
+    function subPrefix(t) {
+      return {'advising': 'ADV', 'volunteer': 'VOL', 'project': 'PRJ', 'org': 'ORG',
+              'contact': 'CON', 'hub-join': 'HUB', 'group-docs': 'DOC', 'uni-group': 'UNI'}[t];
+    }
+    // One email pattern and one link rule for the forms and the rules (D4). In the forms (forms.py, hiring.py):
+    //   email /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/      link /^https:\/\/\S+\.\S+$/
+    function emailRe() { return '^[^\\s@,;<>]+@[^\\s@,;<>]+[.][^\\s@,;<>]+$'; }
+    // [v2.10 Y13, red team B1] and only plain ASCII address characters: no RFC 5322 comments '(...)', quotes, backslashes,
+    // brackets, '%', '!' or ':', and nothing invisible or outside ASCII (soft hyphens, zero widths, bidi controls). Those
+    // let one mailbox be written many ways past the per-address email cap. \x27 is the apostrophe (o'brien@...).
+    function emailCharsRe() { return '^[A-Za-z0-9._+=?^{|}~#$&*/\\x27@-]+$'; }
+    function urlRe()   { return '^https://\\S+[.]\\S+$'; }
+    // The hubs with a join form (forms.py HUBS, hubs.py): 'nita' is AI Safety NITA in Agartala (users.hub 'agartala',
+    // userHubs() above) and 'delhi' the Delhi Collective. These are the values the live hub join documents and the email
+    // function (functions/src/instant.js HUB_NAMES) use, so they stay as they are. Bengaluru has no join form, so no join value.
+    function joinHubs() { return ['nita', 'delhi']; }
+    // a required answer: present, a string, 1 to max characters
+    function reqStr(d, k, max) { return k in d && d[k] is string && d[k].size() >= 1 && d[k].size() <= max; }
+    // a link: a string of 1 to max characters that matches urlRe(); optUrl: absent, or such a link
+    function reqUrl(d, k, max) { return reqStr(d, k, max) && d[k].matches(urlRe()); }
+    function optUrl(d, k, max) { return !(k in d) || reqUrl(d, k, max); }
+    // volunteer (hiring.py): the open form (/hiring/open, role a slug or 'not-sure-yet') or a role page (/hiring/<slug>,
+    // role = that slug) with the role's own required questions. Which form it came from is the page it says it came from.
+    function volRoles() {
+      return ['facilitator-technical-ai-safety', 'research-mentor-technical-ai-safety', 'facilitator-ai-governance',
+              'research-mentor-ai-governance', 'graphic-designer', 'video-editor'];
+    }
+    function volRoleOk(a, r) {
+      return (r in ['facilitator-technical-ai-safety', 'facilitator-ai-governance']
+                && reqStr(a, 'courses', 4000) && reqStr(a, 'led', 4000))
+        || (r in ['research-mentor-technical-ai-safety', 'research-mentor-ai-governance']
+                && reqStr(a, 'areas', 300) && reqUrl(a, 'workLink', 300))
+        || (r == 'graphic-designer' && reqUrl(a, 'workLink', 300) && reqStr(a, 'tools', 300))
+        || (r == 'video-editor' && reqUrl(a, 'workLink', 300) && reqStr(a, 'tools', 300) && reqStr(a, 'formats', 200));
+    }
+    function volunteerOk(a, page) {
+      let open = page is string && page.matches('^/hiring/open([.]html)?$');
+      let r = a.get('role', '');
+      return a.keys().hasOnly(['role', 'hours', 'city', 'link', 'background', 'courses',
+                               'aiSafety', 'led', 'areas', 'workLink', 'tools', 'brandWork', 'formats'])
+        && reqStr(a, 'role', 100) && (r in volRoles() || (open && r == 'not-sure-yet'))
+        && reqStr(a, 'hours', 50) && reqStr(a, 'city', 150) && reqStr(a, 'background', 4000)
+        && optStr(a, 'aiSafety', 4000) && optStr(a, 'courses', 4000) && optStr(a, 'led', 4000) && optStr(a, 'areas', 300)
+        && optUrl(a, 'workLink', 300) && optStr(a, 'tools', 300) && optStr(a, 'brandWork', 4000) && optStr(a, 'formats', 200)
+        // the profile link is required on the open form and on every role page but the two creative ones
+        && ((open || !(r in ['graphic-designer', 'video-editor'])) ? reqUrl(a, 'link', 300) : optUrl(a, 'link', 300))
+        && (open || volRoleOk(a, r));
+    }
+    function subAnswersOk(t, a, page) {
+      return a is map && (
+        (t == 'advising' && a.keys().hasOnly(['basedIn', 'linkedin', 'stage', 'side', 'done', 'stuck', 'planLink', 'heardFrom'])
+          && reqStr(a, 'basedIn', 150) && optUrl(a, 'linkedin', 300) && reqStr(a, 'stage', 100) && reqStr(a, 'side', 50)
+          && reqStr(a, 'done', 4000) && reqStr(a, 'stuck', 4000) && optUrl(a, 'planLink', 300) && optStr(a, 'heardFrom', 300))
+        || (t == 'volunteer' && volunteerOk(a, page))
+        || (t == 'project' && a.keys().hasOnly(['kind', 'title', 'question', 'doneLooksLike', 'help', 'link', 'affiliation', 'role', 'credit'])
+          && reqStr(a, 'kind', 100) && reqStr(a, 'title', 200) && reqStr(a, 'question', 4000) && reqStr(a, 'doneLooksLike', 4000)
+          && optStr(a, 'help', 4000) && optUrl(a, 'link', 300) && optStr(a, 'affiliation', 200) && reqStr(a, 'role', 100)
+          && optBool(a, 'credit'))
+        || (t == 'org' && a.keys().hasOnly(['orgName', 'kind', 'city', 'website', 'oneLine', 'role', 'listOk'])
+          && reqStr(a, 'orgName', 200) && reqStr(a, 'kind', 100) && reqStr(a, 'city', 150) && reqUrl(a, 'website', 300)
+          && reqStr(a, 'oneLine', 300) && reqStr(a, 'role', 100) && a.get('listOk', false) == true)
+        || (t == 'contact' && a.keys().hasOnly(['role', 'link', 'topic', 'message'])
+          && reqStr(a, 'role', 100) && optUrl(a, 'link', 300) && reqStr(a, 'topic', 100) && reqStr(a, 'message', 4000))
+        || (t == 'hub-join' && a.keys().hasOnly(['hub', 'affiliation', 'link', 'stage', 'looking', 'why', 'ideas'])
+          && a.get('hub', '') in joinHubs()
+          && reqStr(a, 'affiliation', 200) && optUrl(a, 'link', 300) && reqStr(a, 'stage', 100) && reqStr(a, 'looking', 100)
+          && reqStr(a, 'why', 4000) && optStr(a, 'ideas', 4000))
+        || (t == 'group-docs' && a.keys().hasOnly(['group', 'city', 'docs'])
+          && reqStr(a, 'group', 200) && reqStr(a, 'city', 150) && reqStr(a, 'docs', 200))
+        || (t == 'uni-group' && a.keys().hasOnly(['whatsapp', 'university', 'city', 'plan', 'whyYou', 'heardFrom'])
+          && reqStr(a, 'whatsapp', 20) && a.whatsapp.matches('^[+0-9 ()-]{7,20}$')
+          && reqStr(a, 'university', 200) && reqStr(a, 'city', 150) && reqStr(a, 'plan', 4000) && reqStr(a, 'whyYou', 4000)
+          && optStr(a, 'heardFrom', 300)));
+    }
+    // [v2.10 Y13, red team B3 A1] the id is a Firestore auto id (20 letters and digits, what doc(collection(...)) makes in
+    // firebase-forms.js), never one the writer picks to sort first; the admin Inbox also reads newest first by createdAt.
+    function subCreateOk(id, d) {
+      return id.matches('^[A-Za-z0-9]{20}$')
+        && d.keys().hasOnly(['type', 'status', 'name', 'email', 'answers', 'consents', 'page', 'ref', 'uid', 'createdAt'])
+        && d.keys().hasAll(['type', 'status', 'name', 'email', 'answers', 'consents', 'createdAt'])
+        && d.type in subTypes()
+        && d.status == 'new'
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 100
+        && d.email is string && d.email.size() <= 254 && d.email.matches(emailRe()) && d.email.matches(emailCharsRe())
+        && optStr(d, 'page', 200)
+        && subAnswersOk(d.type, d.answers, d.get('page', ''))
+        && d.consents is map && d.consents.keys().hasOnly(['privacy', 'updates', 'at'])
+        && d.consents.privacy == true && optBool(d.consents, 'updates') && d.consents.at == request.time
+        && (!('ref' in d) || (d.ref is string && d.ref.matches('^' + subPrefix(d.type) + '-[A-Z0-9]{4}$')))
+        && (!('uid' in d) || (signedIn() && d.uid == request.auth.uid))
+        && d.createdAt == request.time;
+    }
+    function subAuditOk(id) {
+      let after = request.resource.data;
+      let entry = getAfter(docPath('auditLog', after.lastAuditId)).data;
+      return changed().hasAny(['lastAuditId'])
+        && after.lastAuditId is string
+        && entry.action == 'submission'
+        && entry.subId == id
+        && entry.actor == request.auth.uid
+        && entry.at == request.time
+        && (!changed().hasAny(['status']) || entry.get('to', null) == after.status);
+    }
+    match /submissions/{id} {
+      allow create: if subCreateOk(id, request.resource.data);
+      allow read: if isStaff();
+      // Staff work the Inbox: status, assignee and the time of the change. Nothing the person wrote changes.
+      // [v2.10 Y6, red team B7] A reviewer's change is audited, as status changes on applications are (statusChangeOk):
+      // written in the same batch as a new auditLog entry {actor, action 'submission', subId, to?, note?, at} whose id is
+      // lastAuditId; a status change names the new status in 'to'. firebase-admin-db.js setSubmission writes exactly that.
+      // Admins may log any action and delete any submission, so their lastAuditId is checked when they set one but is not
+      // required (firebase-orgs-admin.js approve marks the request done with its own 'note' entry).
+      allow update: if isStaff()
+        && changed().hasOnly(['status', 'assignee', 'updatedAt', 'lastAuditId'])
+        && request.resource.data.status in ['new', 'in_progress', 'done', 'spam']
+        && (!('assignee' in request.resource.data) || request.resource.data.assignee == null
+            || (request.resource.data.assignee is string && request.resource.data.assignee.size() <= 128))
+        && request.resource.data.updatedAt == request.time
+        && ((isAdmin() && !changed().hasAny(['lastAuditId'])) || subAuditOk(id));
+      allow delete: if isAdmin();
+      // Inbox v2 notes: staff only, append-only. { text 1 to 2000, by: your uid, byName, at: server time }
+      match /notes/{noteId} {
+        allow read: if isStaff();
+        allow create: if isStaff()
+          && request.resource.data.keys().hasOnly(['text', 'by', 'byName', 'at'])
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 2000
+          && request.resource.data.by == request.auth.uid
+          && optStr(request.resource.data, 'byName', 100)
+          && request.resource.data.at == request.time;
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+    // ================================== end SUBMISSIONS ==================================
+
+    // ================================== CERTIFICATES (#6) ==================================
+    // certificates/{id}: the record behind aisafetyindia.org/certificate/{id}. The site's server reads it over the
+    // REST API without signing in, so anyone may GET one by its id (the id is what the holder shares); nobody but an
+    // admin may LIST them. Admins create (admin-certificates.html: the certificate, the application's certificateId
+    // and an auditLog 'certificate' entry in one batch) and delete; a certificate is never edited.
+    // No email and no uid on it: holderName, programme, cohort, completedOn (YYYY-MM-DD), issuedAt (server time).
+    // Ids: three capitals, the year, 6 Crockford base32 characters, e.g. TAS-2026-4F7K9Q.
+    function certIdOk(id) { return id is string && id.matches('^[A-Z]{3}-20[0-9]{2}-[0-9A-HJKMNP-TV-Z]{6}$'); }
+    function certShapeOk(d) {
+      return d.keys().hasOnly(['holderName', 'programme', 'cohort', 'completedOn', 'issuedAt'])
+        && d.keys().hasAll(['holderName', 'programme', 'cohort', 'completedOn', 'issuedAt'])
+        && d.holderName is string && d.holderName.size() > 0 && d.holderName.size() <= 100
+        && d.programme is string && d.programme.size() > 0 && d.programme.size() <= 100
+        && d.cohort is string && d.cohort.size() <= 60
+        && d.completedOn is string && d.completedOn.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && d.issuedAt == request.time;
+    }
+    // applications/{id}: an admin marks an accepted applicant as having completed the course (completed, completedAt,
+    // completedBy, written together). Someone with a certificate stays completed until the certificate is deleted.
+    function completedOk() {
+      let after = request.resource.data;
+      return isAdmin()
+        && after.keys().hasAll(['completed', 'completedAt', 'completedBy'])
+        && after.completed is bool
+        && after.completedAt == request.time
+        && after.completedBy == request.auth.uid
+        && norm(resource.data.get('status', '')) == 'accepted'
+        && (after.completed == true || !('certificateId' in resource.data));
+    }
+    // applications/{id}.certificateId: set in the same batch that creates the certificate, only for an accepted and
+    // completed application with no certificate yet, and only when the certificate carries the application's own name
+    // (so a name can never be typed in). Removed in the same batch that deletes the certificate.
+    function certLinkOk() {
+      let after = request.resource.data;
+      return isAdmin()
+        && (('certificateId' in after)
+            ? (!('certificateId' in resource.data)
+               && certIdOk(after.certificateId)
+               && resource.data.get('completed', false) == true
+               && norm(resource.data.get('status', '')) == 'accepted'
+               && getAfter(docPath('certificates', after.certificateId)).data.holderName == resource.data.get('name', ''))
+            : !existsAfter(docPath('certificates', resource.data.certificateId)));
+    }
+    match /certificates/{certId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isAdmin() && certIdOk(certId) && certShapeOk(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    // ================================== end CERTIFICATES ==================================
+
+    // ================================== ORGANISATIONS DIRECTORY ==================================
+    // orgs/{slug}: the directory on /orgs. The site's server lists the published ones over the REST API with the public
+    // web config (server/orgs.js), so anyone may get or list a published org, and only with a query that asks for
+    // status == 'published'. Admins (admin-orgs.html) see all, and create, edit, publish or hide, and delete.
+    //   name 1 to 120 · slug = the document id, lower case words and hyphens · type one of orgTypes()
+    //   city 1 to 80 (a city or state, or Remote) · website '' or https://, at most 300 · description at most 300
+    //   focus a list of up to 6 areas, each 1 to 40 · logoUrl optional, https:// or a site path, at most 300
+    //   status 'published' | 'hidden' · createdAt server time on create, then kept · updatedAt server time on every write
+    //   submissionId optional: the add-organisation submission it was approved from
+    function orgTypes() { return ['research-lab', 'think-tank', 'community', 'university', 'government', 'international']; }
+    function orgSlugOk(id) { return id is string && id.size() <= 80 && id.matches('^[a-z0-9]+(-[a-z0-9]+)*$'); }
+    function focusAt(f, i) { return f.size() <= i || (f[i] is string && f[i].size() >= 1 && f[i].size() <= 40); }
+    function orgShapeOk(id, d) {
+      return d.keys().hasOnly(['name', 'slug', 'type', 'city', 'website', 'description', 'focus', 'logoUrl', 'status',
+                               'submissionId', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['name', 'slug', 'type', 'city', 'website', 'description', 'focus', 'status', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 120
+        && d.slug == id && orgSlugOk(id)
+        && d.type in orgTypes()
+        && d.city is string && d.city.size() >= 1 && d.city.size() <= 80
+        && d.website is string && d.website.size() <= 300 && (d.website == '' || d.website.matches('^https://[^ ]+$'))
+        && d.description is string && d.description.size() <= 300
+        && d.focus is list && d.focus.size() <= 6
+        && focusAt(d.focus, 0) && focusAt(d.focus, 1) && focusAt(d.focus, 2) && focusAt(d.focus, 3) && focusAt(d.focus, 4) && focusAt(d.focus, 5)
+        // https, or a path on this site: one '/' then a plain path character, so never '//host' or '/\host' (both load
+        // from another host) and no tab or other control character a browser would strip (THREAT_MODEL.md F13)
+        && (!('logoUrl' in d) || (d.logoUrl is string && d.logoUrl.size() <= 300
+            && d.logoUrl.matches('^(https://[^ ]+|/[A-Za-z0-9_.~%-][A-Za-z0-9/_.~%?=&+-]*)$')))
+        && d.status in ['published', 'hidden']
+        && optStr(d, 'submissionId', 64)
+        && d.updatedAt == request.time;
+    }
+    match /orgs/{orgId} {
+      allow get, list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin() && orgShapeOk(orgId, request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && orgShapeOk(orgId, request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+    // ================================== end ORGANISATIONS ==================================
+
+    // ==================== PRESENCE (v2.1 F2: "who is reviewing", admin.html) ====================
+    // presence/{uid}: one small document per staff member while the admin page is open, so the list can show who is on
+    // which application. Staff only, each person writes only their own document, and an entry lives at most 2 minutes:
+    //   name 1 to 100 · appId null or an application id · at == request.time · expiresAt after now, at most now + 2 minutes
+    // Readers ignore entries whose expiresAt has passed; a TTL policy on expiresAt deletes them (docs/migration/QUESTIONS.md).
+    // The page writes nothing here until firebase-admin-db.js PRESENCE_ENABLED is true.
+    function presenceOk(d) {
+      return d.keys().hasOnly(['name', 'appId', 'at', 'expiresAt'])
+        && d.keys().hasAll(['name', 'at', 'expiresAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 100
+        && (!('appId' in d) || d.appId == null || (d.appId is string && d.appId.matches('^[A-Za-z0-9_-]{1,200}$')))
+        && d.at == request.time
+        && d.expiresAt is timestamp
+        && d.expiresAt > request.time
+        && d.expiresAt <= request.time + duration.value(2, 'm');
+    }
+    match /presence/{uid} {
+      allow read: if isStaff();
+      allow create, update: if isStaff() && isMe(uid) && presenceOk(request.resource.data);
+      allow delete: if isStaff() && isMe(uid);
+    }
+    // ================================== end PRESENCE ==================================
+
+    // ==================== COHORT SYSTEM v2 (2.11, stage 1 foundations) ====================
+    // Design: mockups/cohort-admin/LOGIC.md sections 1, 2, 4 and 7 (DECISIONS-v3.md wins). Every number and list here is
+    // in shared/schemas/cohort-limits.js; firebase/test/cohort-limits.test.mjs checks the two both ways, and
+    // firebase/test/cohort-v2.rules.test.mjs proves every rule on the emulator.
+    //
+    // LOGIC 0.2 rule 4: every write that changes state goes through the server (Admin SDK, which skips these rules) and
+    // writes one events/{id} entry in the same transaction. So the rules below are reads, plus two narrow direct writes:
+    //   members   the member's own free hours and zone (availability, tz, updatedAt), while the record is not closed
+    //   sessions  the check-in (checkIn, updatedAt), by a facilitator of the group or a substitute before the deadline,
+    //             or by the team (sessions power) with a note; a server trigger then moves the status and keeps history
+    // Not enforced here, the server's job: 2-step for operators (LOGIC 4.2 twoStep), conflict(), fresh(), every list item
+    // and map value (shared/schemas/cohort.js), and the state machines of LOGIC section 2.
+    //
+    // Roles: admins (isAdmin) see and do everything here. An operator is staff/{uid} {role 'operator', powers:
+    // {<cohortId or '*'>: [power, ...]}} (LOGIC 4.1), written only by the server: staffShapeOk never accepts role
+    // 'operator' or a powers field, so no browser can make or widen an operator. An operator acts in a cohort only with
+    // the power for it, in that cohort's list or in '*', and only until the cohort's accessEndsAt (LOGIC 4.2 open(c)).
+    function isOperator() { return verified() && staffHas('role', 'operator'); }
+    function opPowers(cohortId) {
+      let p = get(docPath('staff', request.auth.uid)).data.get('powers', {});
+      return p.get(cohortId, []).concat(p.get('*', []));
+    }
+    function teamOpen(cohortId) {
+      let c = get(docPath('cohorts', cohortId)).data;
+      return c.get('accessEndsAt', null) == null || request.time < c.accessEndsAt;
+    }
+    function hasAnyPower(cohortId, powers) {
+      return isAdmin() || (isOperator() && cohortId is string && opPowers(cohortId).hasAny(powers) && teamOpen(cohortId));
+    }
+    function hasPower(cohortId, power) { return hasAnyPower(cohortId, [power]); }
+    // groups/{groupId} lists its facilitators and members by uid (the server keeps both lists)
+    function leadsGroup(groupId) {
+      return groupId is string && request.auth.uid in get(docPath('groups', groupId)).data.get('facilitatorUids', []);
+    }
+    function inGroup(groupId) {
+      return groupId is string && request.auth.uid in get(docPath('groups', groupId)).data.get('memberUids', []);
+    }
+
+    // ---------- cohorts/{id}: the v2 config (used by the cohorts rules above) ----------
+    // system 'v1' | 'v2' (absent = v1) · tracks: up to 4 of {id, name, description?, active?, overrides?}. Measured
+    // on the emulator: 4 full tracks with 100 windows, 100 automations and a 60 question form fit the 1,000 expression
+    // budget; 6 full tracks with 60 of each do not. AISIN runs 2 tracks (B2).
+    // sessionLengthMin 30 to 480 in steps of 30 · sessionCount 1 to 20
+    // settings {windows: {key: value}, automations: {key: mode}}, at most 100 each; a mode is one of v2Modes(); the
+    // Locked automations (LOGIC 3.1, X8) are never stored, so they always run on their default, Automatic.
+    function v2Systems() { return ['v1', 'v2']; }
+    function v2Modes() { return ['Automatic', 'AskFirst', 'Off']; }
+    function v2Locked() {
+      return ['auto.calendarSync', 'auto.liveNow', 'auto.feedbackOpen', 'auto.attendanceMark', 'auto.eligibility'];
+    }
+    function v2TrackOk(x) {
+      return x is map
+        && x.keys().hasOnly(['id', 'name', 'description', 'active', 'overrides', 'seats'])
+        && x.get('id', null) is string && x.id.matches('^[a-z][a-z0-9-]{0,39}$')
+        && x.get('name', null) is string && x.name.size() >= 1 && x.name.size() <= 80
+        && optStr(x, 'description', 500)
+        && optBool(x, 'active')
+        && (!('overrides' in x) || (x.overrides is map && x.overrides.size() <= 30))
+        // seats (Decisions, 24 Nov 2026): optional whole number 1 to 500; admins only, like the rest of the cohort
+        && (!('seats' in x) || (x.seats is int && x.seats >= 1 && x.seats <= 500));
+    }
+    function v2TrackAt(t, i) { return t.size() <= i || v2TrackOk(t[i]); }
+    function v2TracksOk(t) {
+      return t is list && t.size() <= 4
+        && v2TrackAt(t, 0) && v2TrackAt(t, 1) && v2TrackAt(t, 2) && v2TrackAt(t, 3);
+    }
+    function v2SettingsOk(s) {
+      return s is map && s.keys().hasOnly(['windows', 'automations'])
+        && (!('windows' in s) || (s.windows is map && s.windows.size() <= 100))
+        && (!('automations' in s) || (s.automations is map && s.automations.size() <= 100
+              && s.automations.values().toSet().hasOnly(v2Modes())
+              && !s.automations.keys().hasAny(v2Locked())));
+    }
+    function cohortConfigOk(d) {
+      return (!('system' in d) || d.system in v2Systems())
+        && (!('tracks' in d) || v2TracksOk(d.tracks))
+        && (!('sessionLengthMin' in d) || (d.sessionLengthMin is int && d.sessionLengthMin >= 30
+              && d.sessionLengthMin <= 480 && d.sessionLengthMin % 30 == 0))
+        && (!('sessionCount' in d) || (d.sessionCount is int && d.sessionCount >= 1 && d.sessionCount <= 20))
+        && (!('settings' in d) || v2SettingsOk(d.settings));
+    }
+
+    // ---------- members/{cohortId}_{uid} ----------
+    // One per person per cohort (I3, I4): {cohortId, uid, role, trackId, status, groupId, onboarding, tz, availability,
+    // createdAt, updatedAt}. No email or contact detail lives here (I37), so a facilitator may read the records of their
+    // groups' members. Readers: the member, admins, operators with people or groups, facilitators of the member's group.
+    // The member writes only their free hours (availability: up to 336 distinct half hour slot ids) and zone.
+    function memberSelfKeys() { return ['availability', 'tz', 'updatedAt']; }
+    function memberClosed() { return ['Removed', 'Withdrew', 'MovedToNext', 'Ended', 'Past']; }
+    function v2TzRe() { return '^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$'; }
+    // [2.11 RULES-ATTACK R3] a member may save only a zone the server can use and only real slot ids: one bad value
+    // would stop grouping for the whole track (Intl throws on an unknown zone). v2ZoneAreas() holds every IANA name that both
+    // Java's tz list and Node's Intl accept and that matches v2TzRe (583 names, generated 2026-11-03 by W3);
+    // v2Slots() is every V2_PATTERNS.SLOT id (7 days x 48 half hours). firebase/test/cohort-v2.rules.test.mjs (R3)
+    // checks both lists against Intl and the pattern.
+    // one pattern per area (the part before the first /): a rules regex is at most 4,096 characters, and a chain of
+    // + pieces is 'too complex' for the compiler. v2ZoneOk(tz) is true only for a name in the list.
+    function v2ZoneAreas() {
+      return {
+        'Africa': '^Africa/(Abidjan|Accra|Addis_Ababa|Algiers|Asmara|Asmera|Bamako|Bangui|Banjul|Bissau|Blantyre|Brazzaville|Bujumbura|Cairo|Casablanca|Ceuta|Conakry|Dakar|Dar_es_Salaam|Djibouti|Douala|El_Aaiun|Freetown|Gaborone|Harare|Johannesburg|Juba|Kampala|Khartoum|Kigali|Kinshasa|Lagos|Libreville|Lome|Luanda|Lubumbashi|Lusaka|Malabo|Maputo|Maseru|Mbabane|Mogadishu|Monrovia|Nairobi|Ndjamena|Niamey|Nouakchott|Ouagadougou|Porto-Novo|Sao_Tome|Timbuktu|Tripoli|Tunis|Windhoek)$',
+        'America': '^America/(Adak|Anchorage|Anguilla|Antigua|Araguaina|Argentina/Buenos_Aires|Argentina/Catamarca|Argentina/ComodRivadavia|Argentina/Cordoba|Argentina/Jujuy|Argentina/La_Rioja|Argentina/Mendoza|Argentina/Rio_Gallegos|Argentina/Salta|Argentina/San_Juan|Argentina/San_Luis|Argentina/Tucuman|Argentina/Ushuaia|Aruba|Asuncion|Atikokan|Atka|Bahia|Bahia_Banderas|Barbados|Belem|Belize|Blanc-Sablon|Boa_Vista|Bogota|Boise|Buenos_Aires|Cambridge_Bay|Campo_Grande|Cancun|Caracas|Catamarca|Cayenne|Cayman|Chicago|Chihuahua|Ciudad_Juarez|Coral_Harbour|Cordoba|Costa_Rica|Coyhaique|Creston|Cuiaba|Curacao|Danmarkshavn|Dawson|Dawson_Creek|Denver|Detroit|Dominica|Edmonton|Eirunepe|El_Salvador|Ensenada|Fort_Nelson|Fort_Wayne|Fortaleza|Glace_Bay|Godthab|Goose_Bay|Grand_Turk|Grenada|Guadeloupe|Guatemala|Guayaquil|Guyana|Halifax|Havana|Hermosillo|Indiana/Indianapolis|Indiana/Knox|Indiana/Marengo|Indiana/Petersburg|Indiana/Tell_City|Indiana/Vevay|Indiana/Vincennes|Indiana/Winamac|Indianapolis|Inuvik|Iqaluit|Jamaica|Jujuy|Juneau|Kentucky/Louisville|Kentucky/Monticello|Knox_IN|Kralendijk|La_Paz|Lima|Los_Angeles|Louisville|Lower_Princes|Maceio|Managua|Manaus|Marigot|Martinique|Matamoros|Mazatlan|Mendoza|Menominee|Merida|Metlakatla|Mexico_City|Miquelon|Moncton|Monterrey|Montevideo|Montreal|Montserrat|Nassau|New_York|Nipigon|Nome|Noronha|North_Dakota/Beulah|North_Dakota/Center|North_Dakota/New_Salem|Nuuk|Ojinaga|Panama|Pangnirtung|Paramaribo|Phoenix|Port-au-Prince|Port_of_Spain|Porto_Acre|Porto_Velho|Puerto_Rico|Punta_Arenas|Rainy_River|Rankin_Inlet|Recife|Regina|Resolute|Rio_Branco|Rosario|Santa_Isabel|Santarem|Santiago|Santo_Domingo|Sao_Paulo|Scoresbysund|Shiprock|Sitka|St_Barthelemy|St_Johns|St_Kitts|St_Lucia|St_Thomas|St_Vincent|Swift_Current|Tegucigalpa|Thule|Thunder_Bay|Tijuana|Toronto|Tortola|Vancouver|Virgin|Whitehorse|Winnipeg|Yakutat|Yellowknife)$',
+        'Antarctica': '^Antarctica/(Casey|Davis|DumontDUrville|Macquarie|Mawson|McMurdo|Palmer|Rothera|South_Pole|Syowa|Troll|Vostok)$',
+        'Arctic': '^Arctic/(Longyearbyen)$',
+        'Asia': '^Asia/(Aden|Almaty|Amman|Anadyr|Aqtau|Aqtobe|Ashgabat|Ashkhabad|Atyrau|Baghdad|Bahrain|Baku|Bangkok|Barnaul|Beirut|Bishkek|Brunei|Calcutta|Chita|Choibalsan|Chongqing|Chungking|Colombo|Dacca|Damascus|Dhaka|Dili|Dubai|Dushanbe|Famagusta|Gaza|Harbin|Hebron|Ho_Chi_Minh|Hong_Kong|Hovd|Irkutsk|Istanbul|Jakarta|Jayapura|Jerusalem|Kabul|Kamchatka|Karachi|Kashgar|Kathmandu|Katmandu|Khandyga|Kolkata|Krasnoyarsk|Kuala_Lumpur|Kuching|Kuwait|Macao|Macau|Magadan|Makassar|Manila|Muscat|Nicosia|Novokuznetsk|Novosibirsk|Omsk|Oral|Phnom_Penh|Pontianak|Pyongyang|Qatar|Qostanay|Qyzylorda|Rangoon|Riyadh|Saigon|Sakhalin|Samarkand|Seoul|Shanghai|Singapore|Srednekolymsk|Taipei|Tashkent|Tbilisi|Tehran|Tel_Aviv|Thimbu|Thimphu|Tokyo|Tomsk|Ujung_Pandang|Ulaanbaatar|Ulan_Bator|Urumqi|Ust-Nera|Vientiane|Vladivostok|Yakutsk|Yangon|Yekaterinburg|Yerevan)$',
+        'Atlantic': '^Atlantic/(Azores|Bermuda|Canary|Cape_Verde|Faeroe|Faroe|Jan_Mayen|Madeira|Reykjavik|South_Georgia|St_Helena|Stanley)$',
+        'Australia': '^Australia/(ACT|Adelaide|Brisbane|Broken_Hill|Canberra|Currie|Darwin|Eucla|Hobart|LHI|Lindeman|Lord_Howe|Melbourne|NSW|North|Perth|Queensland|South|Sydney|Tasmania|Victoria|West|Yancowinna)$',
+        'Brazil': '^Brazil/(Acre|DeNoronha|East|West)$',
+        'CET': '^CET$',
+        'Canada': '^Canada/(Atlantic|Central|Eastern|Mountain|Newfoundland|Pacific|Saskatchewan|Yukon)$',
+        'Chile': '^Chile/(Continental|EasterIsland)$',
+        'Cuba': '^Cuba$',
+        'EET': '^EET$',
+        'Egypt': '^Egypt$',
+        'Eire': '^Eire$',
+        'Etc': '^Etc/(GMT|GMT\\+0|GMT\\+1|GMT\\+10|GMT\\+11|GMT\\+12|GMT\\+2|GMT\\+3|GMT\\+4|GMT\\+5|GMT\\+6|GMT\\+7|GMT\\+8|GMT\\+9|GMT-0|GMT-1|GMT-10|GMT-11|GMT-12|GMT-13|GMT-14|GMT-2|GMT-3|GMT-4|GMT-5|GMT-6|GMT-7|GMT-8|GMT-9|GMT0|Greenwich|UCT|UTC|Universal|Zulu)$',
+        'Europe': '^Europe/(Amsterdam|Andorra|Astrakhan|Athens|Belfast|Belgrade|Berlin|Bratislava|Brussels|Bucharest|Budapest|Busingen|Chisinau|Copenhagen|Dublin|Gibraltar|Guernsey|Helsinki|Isle_of_Man|Istanbul|Jersey|Kaliningrad|Kiev|Kirov|Kyiv|Lisbon|Ljubljana|London|Luxembourg|Madrid|Malta|Mariehamn|Minsk|Monaco|Moscow|Nicosia|Oslo|Paris|Podgorica|Prague|Riga|Rome|Samara|San_Marino|Sarajevo|Saratov|Simferopol|Skopje|Sofia|Stockholm|Tallinn|Tirane|Tiraspol|Ulyanovsk|Uzhgorod|Vaduz|Vatican|Vienna|Vilnius|Volgograd|Warsaw|Zagreb|Zaporozhye|Zurich)$',
+        'GB': '^GB$',
+        'GMT': '^GMT$',
+        'Greenwich': '^Greenwich$',
+        'Hongkong': '^Hongkong$',
+        'Iceland': '^Iceland$',
+        'Indian': '^Indian/(Antananarivo|Chagos|Christmas|Cocos|Comoro|Kerguelen|Mahe|Maldives|Mauritius|Mayotte|Reunion)$',
+        'Iran': '^Iran$',
+        'Israel': '^Israel$',
+        'Jamaica': '^Jamaica$',
+        'Japan': '^Japan$',
+        'Kwajalein': '^Kwajalein$',
+        'Libya': '^Libya$',
+        'MET': '^MET$',
+        'Mexico': '^Mexico/(BajaNorte|BajaSur|General)$',
+        'NZ': '^NZ$',
+        'Navajo': '^Navajo$',
+        'PRC': '^PRC$',
+        'Pacific': '^Pacific/(Apia|Auckland|Bougainville|Chatham|Chuuk|Easter|Efate|Enderbury|Fakaofo|Fiji|Funafuti|Galapagos|Gambier|Guadalcanal|Guam|Honolulu|Johnston|Kanton|Kiritimati|Kosrae|Kwajalein|Majuro|Marquesas|Midway|Nauru|Niue|Norfolk|Noumea|Pago_Pago|Palau|Pitcairn|Pohnpei|Ponape|Port_Moresby|Rarotonga|Saipan|Samoa|Tahiti|Tarawa|Tongatapu|Truk|Wake|Wallis|Yap)$',
+        'Poland': '^Poland$',
+        'Portugal': '^Portugal$',
+        'ROK': '^ROK$',
+        'Singapore': '^Singapore$',
+        'Turkey': '^Turkey$',
+        'UCT': '^UCT$',
+        'US': '^US/(Alaska|Aleutian|Arizona|Central|East-Indiana|Eastern|Hawaii|Indiana-Starke|Michigan|Mountain|Pacific|Samoa)$',
+        'UTC': '^UTC$',
+        'Universal': '^Universal$',
+        'WET': '^WET$',
+        'Zulu': '^Zulu$'
+      };
+    }
+    function v2ZoneOk(tz) { return tz.matches(v2ZoneAreas().get(tz.split('/')[0], '^$')); }
+    function v2Slots() {
+      return [
+        'mon-00:00', 'mon-00:30', 'mon-01:00', 'mon-01:30', 'mon-02:00', 'mon-02:30', 'mon-03:00', 'mon-03:30',
+        'mon-04:00', 'mon-04:30', 'mon-05:00', 'mon-05:30', 'mon-06:00', 'mon-06:30', 'mon-07:00', 'mon-07:30',
+        'mon-08:00', 'mon-08:30', 'mon-09:00', 'mon-09:30', 'mon-10:00', 'mon-10:30', 'mon-11:00', 'mon-11:30',
+        'mon-12:00', 'mon-12:30', 'mon-13:00', 'mon-13:30', 'mon-14:00', 'mon-14:30', 'mon-15:00', 'mon-15:30',
+        'mon-16:00', 'mon-16:30', 'mon-17:00', 'mon-17:30', 'mon-18:00', 'mon-18:30', 'mon-19:00', 'mon-19:30',
+        'mon-20:00', 'mon-20:30', 'mon-21:00', 'mon-21:30', 'mon-22:00', 'mon-22:30', 'mon-23:00', 'mon-23:30',
+        'tue-00:00', 'tue-00:30', 'tue-01:00', 'tue-01:30', 'tue-02:00', 'tue-02:30', 'tue-03:00', 'tue-03:30',
+        'tue-04:00', 'tue-04:30', 'tue-05:00', 'tue-05:30', 'tue-06:00', 'tue-06:30', 'tue-07:00', 'tue-07:30',
+        'tue-08:00', 'tue-08:30', 'tue-09:00', 'tue-09:30', 'tue-10:00', 'tue-10:30', 'tue-11:00', 'tue-11:30',
+        'tue-12:00', 'tue-12:30', 'tue-13:00', 'tue-13:30', 'tue-14:00', 'tue-14:30', 'tue-15:00', 'tue-15:30',
+        'tue-16:00', 'tue-16:30', 'tue-17:00', 'tue-17:30', 'tue-18:00', 'tue-18:30', 'tue-19:00', 'tue-19:30',
+        'tue-20:00', 'tue-20:30', 'tue-21:00', 'tue-21:30', 'tue-22:00', 'tue-22:30', 'tue-23:00', 'tue-23:30',
+        'wed-00:00', 'wed-00:30', 'wed-01:00', 'wed-01:30', 'wed-02:00', 'wed-02:30', 'wed-03:00', 'wed-03:30',
+        'wed-04:00', 'wed-04:30', 'wed-05:00', 'wed-05:30', 'wed-06:00', 'wed-06:30', 'wed-07:00', 'wed-07:30',
+        'wed-08:00', 'wed-08:30', 'wed-09:00', 'wed-09:30', 'wed-10:00', 'wed-10:30', 'wed-11:00', 'wed-11:30',
+        'wed-12:00', 'wed-12:30', 'wed-13:00', 'wed-13:30', 'wed-14:00', 'wed-14:30', 'wed-15:00', 'wed-15:30',
+        'wed-16:00', 'wed-16:30', 'wed-17:00', 'wed-17:30', 'wed-18:00', 'wed-18:30', 'wed-19:00', 'wed-19:30',
+        'wed-20:00', 'wed-20:30', 'wed-21:00', 'wed-21:30', 'wed-22:00', 'wed-22:30', 'wed-23:00', 'wed-23:30',
+        'thu-00:00', 'thu-00:30', 'thu-01:00', 'thu-01:30', 'thu-02:00', 'thu-02:30', 'thu-03:00', 'thu-03:30',
+        'thu-04:00', 'thu-04:30', 'thu-05:00', 'thu-05:30', 'thu-06:00', 'thu-06:30', 'thu-07:00', 'thu-07:30',
+        'thu-08:00', 'thu-08:30', 'thu-09:00', 'thu-09:30', 'thu-10:00', 'thu-10:30', 'thu-11:00', 'thu-11:30',
+        'thu-12:00', 'thu-12:30', 'thu-13:00', 'thu-13:30', 'thu-14:00', 'thu-14:30', 'thu-15:00', 'thu-15:30',
+        'thu-16:00', 'thu-16:30', 'thu-17:00', 'thu-17:30', 'thu-18:00', 'thu-18:30', 'thu-19:00', 'thu-19:30',
+        'thu-20:00', 'thu-20:30', 'thu-21:00', 'thu-21:30', 'thu-22:00', 'thu-22:30', 'thu-23:00', 'thu-23:30',
+        'fri-00:00', 'fri-00:30', 'fri-01:00', 'fri-01:30', 'fri-02:00', 'fri-02:30', 'fri-03:00', 'fri-03:30',
+        'fri-04:00', 'fri-04:30', 'fri-05:00', 'fri-05:30', 'fri-06:00', 'fri-06:30', 'fri-07:00', 'fri-07:30',
+        'fri-08:00', 'fri-08:30', 'fri-09:00', 'fri-09:30', 'fri-10:00', 'fri-10:30', 'fri-11:00', 'fri-11:30',
+        'fri-12:00', 'fri-12:30', 'fri-13:00', 'fri-13:30', 'fri-14:00', 'fri-14:30', 'fri-15:00', 'fri-15:30',
+        'fri-16:00', 'fri-16:30', 'fri-17:00', 'fri-17:30', 'fri-18:00', 'fri-18:30', 'fri-19:00', 'fri-19:30',
+        'fri-20:00', 'fri-20:30', 'fri-21:00', 'fri-21:30', 'fri-22:00', 'fri-22:30', 'fri-23:00', 'fri-23:30',
+        'sat-00:00', 'sat-00:30', 'sat-01:00', 'sat-01:30', 'sat-02:00', 'sat-02:30', 'sat-03:00', 'sat-03:30',
+        'sat-04:00', 'sat-04:30', 'sat-05:00', 'sat-05:30', 'sat-06:00', 'sat-06:30', 'sat-07:00', 'sat-07:30',
+        'sat-08:00', 'sat-08:30', 'sat-09:00', 'sat-09:30', 'sat-10:00', 'sat-10:30', 'sat-11:00', 'sat-11:30',
+        'sat-12:00', 'sat-12:30', 'sat-13:00', 'sat-13:30', 'sat-14:00', 'sat-14:30', 'sat-15:00', 'sat-15:30',
+        'sat-16:00', 'sat-16:30', 'sat-17:00', 'sat-17:30', 'sat-18:00', 'sat-18:30', 'sat-19:00', 'sat-19:30',
+        'sat-20:00', 'sat-20:30', 'sat-21:00', 'sat-21:30', 'sat-22:00', 'sat-22:30', 'sat-23:00', 'sat-23:30',
+        'sun-00:00', 'sun-00:30', 'sun-01:00', 'sun-01:30', 'sun-02:00', 'sun-02:30', 'sun-03:00', 'sun-03:30',
+        'sun-04:00', 'sun-04:30', 'sun-05:00', 'sun-05:30', 'sun-06:00', 'sun-06:30', 'sun-07:00', 'sun-07:30',
+        'sun-08:00', 'sun-08:30', 'sun-09:00', 'sun-09:30', 'sun-10:00', 'sun-10:30', 'sun-11:00', 'sun-11:30',
+        'sun-12:00', 'sun-12:30', 'sun-13:00', 'sun-13:30', 'sun-14:00', 'sun-14:30', 'sun-15:00', 'sun-15:30',
+        'sun-16:00', 'sun-16:30', 'sun-17:00', 'sun-17:30', 'sun-18:00', 'sun-18:30', 'sun-19:00', 'sun-19:30',
+        'sun-20:00', 'sun-20:30', 'sun-21:00', 'sun-21:30', 'sun-22:00', 'sun-22:30', 'sun-23:00', 'sun-23:30'
+      ];
+    }
+    function memberSelfOk(memberId) {
+      let d = request.resource.data;
+      return verified()
+        && resource.data.uid == request.auth.uid
+        && memberId == resource.data.cohortId + '_' + request.auth.uid
+        && !(resource.data.get('status', '') in memberClosed())
+        && changed().hasOnly(memberSelfKeys())
+        && d.updatedAt == request.time
+        && (!('availability' in d) || (d.availability is list && d.availability.size() <= 336
+              && d.availability.toSet().size() == d.availability.size()
+              && d.availability.hasOnly(v2Slots())))
+        && (!('tz' in d) || (d.tz is string && d.tz.size() <= 64 && d.tz.matches(v2TzRe()) && v2ZoneOk(d.tz)));
+    }
+    match /members/{memberId} {
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid
+            || hasAnyPower(resource.data.cohortId, ['people', 'groups'])
+            || leadsGroup(resource.data.get('groupId', null)));
+      allow update: if memberSelfOk(memberId);
+      allow create, delete: if false;
+    }
+
+    // ---------- groups/{groupId} ----------
+    // {cohortId, trackId, name, status, facilitatorUids, memberUids, capacity, visitorCap, schedule, calendar, ...}.
+    // Readers: its facilitators and members, admins, operators with groups, sessions or people. Server writes only.
+    // Deferred: a groupsPublic/{groupId} projection with members' first names for participants (they see uids only here).
+    match /groups/{groupId} {
+      allow read: if signedIn()
+        && (request.auth.uid in resource.data.facilitatorUids
+            || request.auth.uid in resource.data.memberUids
+            || hasAnyPower(resource.data.cohortId, ['groups', 'sessions', 'people']));
+      allow write: if false;
+    }
+
+    // ---------- sessions/{sessionId}: one scheduled instance of session k of a group ----------
+    // {cohortId, groupId, number, startsAt (UTC), durationMin, status (LOGIC 2.7), version, checkIn, checkInDeadlineAt,
+    // substituteUids, visitorUids, ...}. Readers: the group's facilitators and members, its substitutes and booked
+    // visitors, admins, operators with sessions, attendance or groups.
+    // Check-in (LOGIC 2.7, 4.3): checkIn {result Held | Moved | NotHeld, note?, by: the writer, at: server time,
+    // happenedAt? (Moved only)}, from 15 minutes before the end, while the session is in checkInStatuses(). A facilitator
+    // or substitute before checkInDeadlineAt; the team (sessions power) any time, with a note. Nothing else changes.
+    function checkInStatuses() { return ['Live', 'Ended', 'Unconfirmed', 'Held', 'PresumedHeld', 'NotHeld']; }
+    function checkInResults() { return ['Held', 'Moved', 'NotHeld']; }
+    function checkInShapeOk(c) {
+      return c is map
+        && c.keys().hasOnly(['result', 'note', 'by', 'at', 'happenedAt'])
+        && c.keys().hasAll(['result', 'by', 'at'])
+        && c.result in checkInResults()
+        && optStr(c, 'note', 500)
+        && c.by == request.auth.uid
+        && c.at == request.time
+        && (!('happenedAt' in c) || (c.result == 'Moved' && c.happenedAt is timestamp));
+    }
+    function sessionCheckInOk() {
+      let s = resource.data;
+      let d = request.resource.data;
+      return verified()
+        && changed().hasOnly(['checkIn', 'updatedAt'])
+        && d.updatedAt == request.time
+        && checkInShapeOk(d.checkIn)
+        // [2.11 RULES-ATTACK R4] members of the group read the session, so no browser writes a note on it; a team
+        // check-in with a note goes through the checkin callable, which keeps the note in checkins/ (server only)
+        && !('note' in d.checkIn)
+        && s.status in checkInStatuses()
+        && request.time >= s.startsAt + duration.value(s.durationMin - 15, 'm')
+        && (((request.auth.uid in s.get('substituteUids', []) || leadsGroup(s.groupId))
+              && request.time < s.checkInDeadlineAt)
+            || hasPower(s.cohortId, 'sessions'));   // the team, with no note here (a note goes through the callable)
+    }
+    match /sessions/{sessionId} {
+      allow read: if signedIn()
+        && (request.auth.uid in resource.data.get('substituteUids', [])
+            || request.auth.uid in resource.data.get('visitorUids', [])
+            || leadsGroup(resource.data.groupId)
+            || inGroup(resource.data.groupId)
+            || hasAnyPower(resource.data.cohortId, ['sessions', 'attendance', 'groups']));
+      allow update: if sessionCheckInOk();
+      allow create, delete: if false;
+    }
+
+    // ---------- requests/{requestId} ----------
+    // {cohortId, kind, status (LOGIC 2.9 by kind), requesterUid, memberId, payload, version, ...}. Made and decided only
+    // through the server (guards, seat checks, locks: LOGIC 2.9, 4.4). Readers: the requester, admins, and operators
+    // with the power that decides its kind.
+    function requestPower(kind) {
+      return {'switchWeek': 'groups', 'switchGroup': 'groups', 'switchTrack': 'groups', 'defer': 'groups',
+              'substitute': 'sessions', 'notPlaced': 'groups', 'move': 'sessions',
+              'attendanceClaim': 'attendance'}.get(kind, '');
+    }
+    match /requests/{requestId} {
+      allow read: if signedIn()
+        && (resource.data.requesterUid == request.auth.uid
+            || hasPower(resource.data.cohortId, requestPower(resource.data.kind)));
+      allow write: if false;
+    }
+
+    // ---------- events/{eventId}: the cohort system's audit log (I28) ----------
+    // {cohortId, type, actorUid ('system' or a uid), actorRole?, power?, objectRef, before, after, at, reason}. Append
+    // only and written ONLY by the server in the same transaction as the change: no browser creates, changes or deletes
+    // an entry, admins included. Readers: admins; operators with auditRead for that cohort; any operator their own
+    // actions (LOGIC 4.3; the history of one object is served by a function).
+    match /events/{eventId} {
+      allow read: if isAdmin()
+        || (isOperator() && ((resource.data.actorUid == request.auth.uid && resource.data.get('cohortId', null) is string
+                                && teamOpen(resource.data.cohortId))   // [RULES-ATTACK R5] not after access ends; a list filters cohortId
+                             || hasPower(resource.data.cohortId, 'auditRead')));
+      allow write: if false;
+    }
+    // ==================== COHORT SYSTEM v2 EXTRA (G9, 2.11 stages 2 to 4) ====================
+    // Drafted in firebase/rules-draft/cohort-extra.rules (G9), merged here with the asks of INTEGRATION G1, G8, G10,
+    // T07, T11, T12, T20, T24, T25, T26, T28 and G12 (one block per collection; the draft is now history). It uses the stage 1A helpers above it: signedIn, isAdmin, isOperator, opPowers, hasPower, hasAnyPower, leadsGroup,
+    // inGroup. Tests: firebase/test/cohort-v2-extra.rules.test.mjs (it splices this file in when the block is not pasted).
+    //
+    // Same law as stage 1A: every state change goes through the server (Admin SDK, which skips these rules) with an
+    // events entry. So every block below is reads only, and no browser writes any of these collections, admins included.
+    // A read keyed on resource.data refuses a document that does not exist, so an id guess tells nobody anything.
+    // Firestore rules cannot hide fields: each reader below may see the whole document, so the server keeps contact
+    // details and private text out of anything a person or facilitator may read.
+
+    // ---------- cohortsPublic/{cohortId} (T07): the public projection of a cohort ----------
+    // Name, number, format, public status, application window, start, home zone, active tracks. Written only by the
+    // cohortPublic function. Anyone may read and list it (the site server lists it over REST with the public web key).
+    match /cohortsPublic/{cohortId} {
+      allow get, list: if true;
+      allow write: if false;
+    }
+
+    // ---------- cohortPrivate/{cohortId} (RULES-ATTACK R1): the team's test mode addresses and uids ----------
+    // {testRecipients, testRecipientUids}. Server only: jobs, slack and wire read it with the Admin SDK.
+    match /cohortPrivate/{cohortId} { allow read, write: if false; }
+
+    // ---------- approvals/{id} (LOGIC 1.1 object 30, the Needs you items; T04, T08, T12, T15, T19, T24, T25, G2) ----------
+    // {cohortId, kind, subject, payload, preview, state, askAgainAt, powerNeeded, version, lockedBy, lockedAt, ...}.
+    // powerNeeded is one power ('attendance') or a list (['decide', 'approve']). Readers: admins (any cohort, and the
+    // items with no cohort such as calendarFailed); an operator with approve AND every power in powerNeeded, in that
+    // cohort, while the cohort is open to the team. An item with no powerNeeded is for admins only.
+    // Operators get one item at a time; lists are admins only (RULES-ATTACK R2), the operator count comes from the
+    // listApprovals callable. [G1] Three kinds are for admins only even with a powerNeeded (goLive, ambassadorBadge,
+    // googleSignIn).
+    function approvalAdminOnly(a) { return a.get('kind', '') in ['goLive', 'ambassadorBadge', 'googleSignIn']; }
+    function approvalNeedOk(a) {
+      let need = a.get('powerNeeded', '');
+      return (need is string && opPowers(a.cohortId).hasAll([need]))
+        || (need is list && need.size() > 0 && opPowers(a.cohortId).hasAll(need));
+    }
+    function approvalReadOk(a) {
+      return hasPower(a.get('cohortId', null), 'approve') && (isAdmin() || approvalNeedOk(a));
+    }
+    match /approvals/{approvalId} {
+      allow get: if signedIn() && resource != null && approvalReadOk(resource.data)
+        && (isAdmin() || !approvalAdminOnly(resource.data));   // resource != null: a missing id is refused, admins included
+      // [RULES-ATTACK R2] list is admins only: a list cannot check the kind, so an admin only kind with a powerNeeded
+      // (ambassadorBadge carries growth) would reach operators. Operators list through the listApprovals callable (G1).
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // ---------- requests counts and settings/org for operators: not here (RULES-ATTACK R5, R6) ----------
+    // A list cannot check a request's kind, so an operator list of requests would cross power lines; the badge count
+    // comes from cohortStats or a callable. settings/org reaches operators through the orgSettings callable (G1), which
+    // checks their access; the rules give it to admins only (settings block above).
+
+    // ---------- cohortStats/{cohortId} (T08): server written track scores for the Today cards ----------
+    // {tracks: {<trackId>: {attendance 0..1, feedback 1..5}}, updatedAt}, written by G1's cohortStats job. Readers:
+    // admins, operators with people, groups, reports or attendance in that cohort (G9 and G1 merged). No list.
+    match /cohortStats/{cohortId} {
+      allow get: if hasAnyPower(cohortId, ['people', 'groups', 'reports', 'attendance']);
+      allow write: if false;
+    }
+
+    // ---------- windows/{sessionId} (T24): the feedback window of one session ----------
+    // {cohortId, sessionId, groupId, trackId, number, state, opensAt, closesAt, extendedUntil, ...} (state and times
+    // only). Readers: admins, operators with attendance or sessions, the group's facilitators and members.
+    match /windows/{sessionId} {
+      allow read: if signedIn()
+        && (hasAnyPower(resource.data.cohortId, ['attendance', 'sessions'])
+            || leadsGroup(resource.data.get('groupId', null))
+            || inGroup(resource.data.get('groupId', null)));
+      allow write: if false;
+    }
+
+    // ---------- marks/{cohortId}_{uid}_{k} (T24): one attendance mark per person per session number ----------
+    // Readers: the person (their own), admins, operators with attendance. Not facilitators (their view is served).
+    match /marks/{markId} {
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || hasPower(resource.data.cohortId, 'attendance'));
+      allow write: if false;
+    }
+
+    // ---------- corrections/{id} (T24, LOGIC object 26): a changed mark, with its reason ----------
+    // Readers: admins, operators with attendance. The person hears through the R10 notice, not this record.
+    match /corrections/{correctionId} {
+      allow read: if hasPower(resource.data.cohortId, 'attendance');
+      allow write: if false;
+    }
+
+    // ---------- waitlists (T15, T12; LOGIC object 17) and T11's flat waitlist ----------
+    // waitlists/{cohortId}_{trackId} {cohortId, trackId, releasedAt, pausedAt, closedAt, sanityOverride} and
+    // .../entries/{applicationId} {applicationId, personId, cohortId, trackId, rank, state, ...}. Readers: admins,
+    // operators with people or decide. Never the person: the rank is never shown to them (LOGIC 2.3), their offer card
+    // comes from offers/. waitlist/{cohortId}_{uid} is the flat shape T11's import writes today; same readers until T11
+    // moves to waitlists/ (see INTEGRATION-G9.md), then delete that match.
+    match /waitlists/{listId} {
+      allow read: if hasAnyPower(resource.data.cohortId, ['people', 'decide']);
+      allow write: if false;
+      match /entries/{entryId} {
+        allow read: if hasAnyPower(resource.data.cohortId, ['people', 'decide']);
+        allow write: if false;
+      }
+    }
+    match /waitlist/{entryId} {
+      allow read: if hasAnyPower(resource.data.cohortId, ['people', 'decide']);
+      allow write: if false;
+    }
+
+    // ---------- offers/{id} (T12, T14, T15; LOGIC object 18) ----------
+    // {personId, cohortId, trackId, kind, sentAt, expiresAt, state, ...}. Readers: the person (their own offer card),
+    // admins, operators with people or decide.
+    match /offers/{offerId} {
+      allow read: if signedIn()
+        && (resource.data.personId == request.auth.uid || hasAnyPower(resource.data.cohortId, ['people', 'decide']));
+      allow write: if false;
+    }
+
+    // ---------- facilitators/{cohortId}_{uid} (T12): an invited or accepted facilitator ----------
+    // Holds invitedEmail, so: the person, admins, operators with people (who may see contact details, LOGIC 4.1).
+    match /facilitators/{facilitatorId} {
+      allow read: if signedIn()
+        && (resource.data.personId == request.auth.uid || hasPower(resource.data.cohortId, 'people'));
+      allow write: if false;
+    }
+
+    // ---------- decisionBatches/{id}, decisionLocks/{id} (T12): admins and operators with decide ----------
+    match /decisionBatches/{batchId} {
+      allow read: if hasPower(resource.data.cohortId, 'decide');
+      allow write: if false;
+    }
+    match /decisionLocks/{lockId} {
+      allow read: if hasPower(resource.data.cohortId, 'decide');
+      allow write: if false;
+    }
+
+    // ---------- cohortImports/{cohortId} (T11): the import run record and lock ----------
+    match /cohortImports/{cohortId} {
+      allow get: if hasPower(cohortId, 'people');
+      allow write: if false;
+    }
+
+    // ---------- server only: no browser reads or writes, admins included ----------
+    // The final deny-all already covers these; they are named so nobody opens one by accident with a wider match.
+    //   jobs, jobRate (T04 runner) · undoHolds (T16) · powerGrants (T10) · cohortCalendar (T20, uids only) ·
+    //   cohortSlack (T21) · outbox (T19, T24, T26 mail queue) · answers, feedbackPrivate, attendance, feedbackWindows,
+    //   visits (T23, served by its callables) · checkins (T25 history) · digests (T28, X20 is enforced by the server)
+    //   pushDevices, pushPrefs, pushSends (T29, G8: FCM tokens, push choices, send records) · rollovers (T26)
+    match /jobs/{id}            { allow read, write: if false; }
+    match /jobRate/{id}         { allow read, write: if false; }
+    match /undoHolds/{id}       { allow read, write: if false; }
+    match /powerGrants/{id}     { allow read, write: if false; }
+    match /cohortCalendar/{id}  { allow read, write: if false; }
+    match /cohortSlack/{id}     { allow read, write: if false; }
+    match /outbox/{id}          { allow read, write: if false; }
+    match /answers/{id}         { allow read, write: if false; }
+    match /feedbackPrivate/{id} { allow read, write: if false; }
+    match /attendance/{id}      { allow read, write: if false; }
+    match /feedbackWindows/{id} { allow read, write: if false; }
+    match /visits/{id}          { allow read, write: if false; }
+    match /checkins/{id}        { allow read, write: if false; }
+    match /digests/{id}         { allow read, write: if false; }
+    match /pushDevices/{id}     { allow read, write: if false; }
+    match /pushPrefs/{id}       { allow read, write: if false; }
+    match /pushSends/{id}       { allow read, write: if false; }
+    match /rollovers/{id}       { allow read, write: if false; }
+    // ================================== end COHORT SYSTEM v2 EXTRA ==================================
+    // ================================== end COHORT SYSTEM v2 ==================================
+
+    // ==================== AISIN DOCS: start (docs/build/DOCS-DATA.md, security/docs-forms-review.md) ====================
+    // Every part (the shared top, each person's row, the private facilitator block) is its own Yjs document at its own
+    // path, because these rules cannot read inside a Yjs update (review Y1). The browser only appends updates; the
+    // compacted state, the doc itself, links, history and Trash are written by the callables (functions/src/docs/).
+    // Nothing here allows a delete.
+    function docOf(docId) { return get(docPath('docs', docId)).data; }
+    function docLive(d) { return d.get('trashed', false) == false; }
+    function docShareRole(d) {
+      let a = d.get('access', {}).get(request.auth.uid, null);
+      return a == null ? '' : ((a.get('until', null) == null || request.time < a.until) ? a.get('role', '') : '');
+    }
+    function docSubstitute(sessionId) {
+      return sessionId is string
+        && request.auth.uid in get(docPath('sessions', sessionId)).data.get('substituteUids', []);
+    }
+    // the group's facilitators and the session's substitutes
+    function docLeads(d) {
+      return d.get('groupId', null) is string && (leadsGroup(d.groupId) || docSubstitute(d.get('sessionId', null)));
+    }
+    // a member of the group while the doc is open to members (membersFrom gates the contents, not the doc document)
+    function docMember(d) {
+      return d.get('groupId', null) is string && d.get('accessOpen', false) == true && inGroup(d.groupId);
+    }
+    function docMemberOpen(d) {
+      return docMember(d) && (d.get('membersFrom', null) == null || request.time >= d.membersFrom);
+    }
+    function docTeam(d) { return hasPower(d.get('cohortId', null), 'docs'); }
+    function docCanEdit(d) {
+      return verified() && (isAdmin()
+        || (docLive(d) && (docLeads(d)
+            || (d.get('kind', '') == 'template' && docTeam(d))
+            || docShareRole(d) == 'edit'
+            || (docMemberOpen(d) && d.get('memberRole', 'comment') == 'edit'))));
+    }
+    function docCanComment(d) {
+      return docCanEdit(d)
+        || (verified() && docLive(d)
+            && ((docMemberOpen(d) && d.get('memberRole', 'comment') == 'comment') || docShareRole(d) == 'comment'));
+    }
+    // read the contents (parts, rows, comments, history, presence)
+    function docCanRead(d) {
+      return docCanComment(d)
+        || (verified() && docLive(d) && (docMemberOpen(d) || docShareRole(d) == 'view' || docTeam(d)));
+    }
+    // see the doc document itself (title, dates): also members before membersFrom
+    function docCanSee(d) { return docCanRead(d) || (verified() && docLive(d) && docMember(d)); }
+    // a row: its own person inside the members' edit window, or the group's facilitators and substitutes, or an admin
+    function docRowWriteOk(d, rowUid) {
+      return verified() && (isAdmin()
+        || (docLive(d) && (docLeads(d)
+            || (rowUid == request.auth.uid && docMemberOpen(d)
+                && d.get('membersEditUntil', null) != null && request.time < d.membersEditUntil))));
+    }
+    // the private block: admins, the group's facilitators, the session's substitutes; on templates the docs power.
+    // Never members, never shares, never links.
+    function docPrivCan(docId) {
+      let p = get(docPath('docPrivate', docId)).data;
+      return verified() && (isAdmin()
+        || (docLive(docOf(docId))
+            && ((p.get('groupId', null) is string && leadsGroup(p.groupId))
+                || docSubstitute(p.get('sessionId', null))
+                || (p.get('kind', '') == 'template' && hasPower(p.get('cohortId', null), 'docs')))));
+    }
+    // one Yjs update: exactly {u, by, at, v}, u at most max bytes (review Y2), with my rate doc written in the same batch
+    // (review Y4: the rate doc's own rule keeps 200 ms between my batches in this doc). The update's id is
+    // uid_n, n the rate doc's counter after the batch (review N1): one batch, one new n, so at most one update per part.
+    function docUpdateOk(docId, max, id) {
+      let n = request.resource.data;
+      let r = getAfter(/databases/$(database)/documents/docs/$(docId)/rate/$(request.auth.uid)).data;
+      return n.keys().hasOnly(['u', 'by', 'at', 'v']) && n.keys().hasAll(['u', 'by', 'at', 'v'])
+        && n.u is bytes && n.u.size() >= 1 && n.u.size() <= max
+        && n.by == request.auth.uid
+        && n.at == request.time
+        && n.v == 1
+        && r.get('last', null) == request.time
+        && id == request.auth.uid + '_' + string(r.n);
+    }
+    // the rate doc {last, n, dayN}: last is server time, n counts my batches in this doc, dayN my batches today (UTC);
+    // at most 3,000 a day per member per doc (review N2; the reasons are in docs/build/INTEGRATION-PLAN.md item 14)
+    function docRateShapeOk() {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['last', 'n', 'dayN']) && n.keys().hasAll(['last', 'n', 'dayN'])
+        && n.last == request.time
+        && n.n is int && n.n >= 0
+        && n.dayN is int && n.dayN >= 1 && n.dayN <= 3000;
+    }
+    function docCommentOk(docId) {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['part', 'rowUid', 'quote', 'anchor', 'at', 'body', 'authorUid', 'parentId', 'createdAt', 'resolved'])
+        && n.keys().hasAll(['part', 'body', 'authorUid', 'createdAt', 'resolved'])
+        && n.part in ['main', 'row']
+        && (n.part == 'main'
+            || (n.get('rowUid', null) is string && n.rowUid.matches('^[A-Za-z0-9]{1,128}$')
+                && exists(/databases/$(database)/documents/docs/$(docId)/rows/$(n.rowUid))))
+        && optStr(n, 'quote', 300)
+        && (!('anchor' in n) || (n.anchor is bytes && n.anchor.size() <= 512))
+        && (!('at' in n) || (n.at is int && n.at >= 0 && n.at <= 1000000))
+        && n.body is string && n.body.size() >= 1 && n.body.size() <= 2000
+        && n.authorUid == request.auth.uid
+        && (n.get('parentId', null) == null
+            || (n.parentId is string && n.parentId.matches('^[A-Za-z0-9]{1,40}$')
+                && exists(/databases/$(database)/documents/docs/$(docId)/comments/$(n.parentId))))
+        && n.createdAt == request.time
+        && n.resolved == false;
+    }
+    // resolve or reopen a thread: its author or an editor; nothing else changes
+    function docResolveOk(d) {
+      let p = resource.data;
+      let n = request.resource.data;
+      return changed().hasOnly(['resolved', 'resolvedBy', 'resolvedAt'])
+        && p.get('parentId', null) == null
+        && n.resolved is bool
+        && n.resolvedBy == request.auth.uid
+        && n.resolvedAt == request.time
+        && docCanComment(d)
+        && (p.authorUid == request.auth.uid || docCanEdit(d));
+    }
+    function docPresenceOk(id) {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['docId', 'uid', 'part', 'rowUid', 'typing', 'at', 'expiresAt'])
+        && n.keys().hasAll(['docId', 'uid', 'part', 'typing', 'at', 'expiresAt'])
+        && n.docId is string && n.docId.matches('^[A-Za-z0-9_-]{1,120}$')
+        && id == n.docId + '_' + request.auth.uid
+        && n.uid == request.auth.uid
+        && n.part in ['list', 'main', 'row']
+        && (n.part != 'row'
+            || (n.get('rowUid', null) is string && n.rowUid.matches('^[A-Za-z0-9]{1,128}$')
+                && exists(/databases/$(database)/documents/docs/$(n.docId)/rows/$(n.rowUid))))
+        && n.typing is bool
+        && n.at == request.time
+        && n.expiresAt is timestamp
+        && n.expiresAt > request.time
+        && n.expiresAt <= request.time + duration.value(2, 'm');
+    }
+
+    // Lists must be filtered: groupId (members, facilitators), cohortId (the team) or shareUids, with trashed == false.
+    match /docs/{docId} {
+      allow get: if signedIn() && docCanSee(resource.data);
+      allow list: if verified() && (isAdmin()
+        || (resource.data.trashed == false
+            && (hasPower(resource.data.cohortId, 'docs')
+                || leadsGroup(resource.data.groupId)
+                || (resource.data.accessOpen == true && inGroup(resource.data.groupId))
+                || request.auth.uid in resource.data.shareUids)));
+      allow write: if false;
+
+      match /parts/{partId} {
+        allow read: if signedIn() && partId == 'main' && docCanRead(docOf(docId));
+        allow write: if false;
+        match /updates/{u} {
+          allow read: if signedIn() && partId == 'main' && docCanRead(docOf(docId));
+          allow create: if signedIn() && partId == 'main' && docCanEdit(docOf(docId)) && docUpdateOk(docId, 65536, u);
+          allow update, delete: if false;
+        }
+      }
+      match /rows/{rowUid} {
+        allow read: if signedIn() && docCanRead(docOf(docId));
+        allow write: if false;
+        match /updates/{u} {
+          allow read: if signedIn() && docCanRead(docOf(docId));
+          allow create: if signedIn() && docRowWriteOk(docOf(docId), rowUid)
+            && exists(/databases/$(database)/documents/docs/$(docId)/rows/$(rowUid))
+            && docUpdateOk(docId, 32768, u);
+          allow update, delete: if false;
+        }
+      }
+      // my last update batch in this doc; at least 200 ms apart, the counter one up, the day count one up (or 1 on a
+      // new UTC day)
+      match /rate/{uid} {
+        allow get: if isMe(uid);
+        allow create: if verified() && isMe(uid) && exists(docPath('docs', docId)) && docRateShapeOk()
+          && request.resource.data.n == 0 && request.resource.data.dayN == 1;
+        allow update: if verified() && isMe(uid) && docRateShapeOk()
+          && request.time >= resource.data.last + duration.value(200, 'ms')
+          && request.resource.data.n == resource.data.get('n', -1) + 1
+          && request.resource.data.dayN == (resource.data.last.date() == request.time.date() ? resource.data.get('dayN', 0) + 1 : 1);
+        allow list, delete: if false;
+      }
+      match /comments/{commentId} {
+        allow read: if signedIn() && docCanRead(docOf(docId));
+        allow create: if signedIn() && docCanComment(docOf(docId)) && docCommentOk(docId);
+        allow update: if signedIn() && docResolveOk(docOf(docId));
+        allow delete: if false;
+      }
+      match /history/{h} {
+        allow read: if signedIn() && docCanRead(docOf(docId));
+        allow write: if false;
+      }
+    }
+
+    match /docPrivate/{docId} {
+      allow get: if signedIn() && docPrivCan(docId);
+      allow list, write: if false;
+      match /updates/{u} {
+        allow read: if signedIn() && docPrivCan(docId);
+        allow create: if signedIn() && docPrivCan(docId) && docUpdateOk(docId, 32768, u);
+        allow update, delete: if false;
+      }
+      match /history/{h} {
+        allow read: if signedIn() && docPrivCan(docId);
+        allow write: if false;
+      }
+    }
+
+    match /docPresence/{id} {
+      allow read: if signedIn() && docCanRead(docOf(resource.data.docId));
+      allow create, update: if signedIn() && docPresenceOk(id) && docCanRead(docOf(request.resource.data.docId));
+      allow delete: if false;
+    }
+
+    // server only
+    match /docLinks/{id}      { allow read, write: if false; }
+    match /docLinkRate/{id}   { allow read, write: if false; }
+    match /docQuarantine/{id} { allow read, write: if false; }
+    // ==================== AISIN DOCS: end ====================
+
+    // ==================== AISIN FORMS: start (ENGINEERING-DOCS-FORMS.md 2.2, 3.1; security/docs-forms-review.md) ====================
+    // Generic forms. Server writes only: create, publish, settings, answers and results go through the callables in
+    // functions/src/forms/forms.js, which check the same roles. A respondent never reads a form here; formLoad serves
+    // the live version, so an open form needs no account (owner decision 6). Nothing here deletes.
+    //   forms/{formId}            access {uid: 'edit' | 'results' | 'resultsGroup' | 'view'}, shareUids, cohortId?
+    //   forms/{formId}/versions/n immutable once written
+    //   formAnswers, formAnswersPrivate, formRate   server only, admin included
+    // The website's public forms (submissions/{id}, no sign in) keep their own rule in SUBMISSIONS above: an anonymous
+    // create with exactly type, status 'new', name, email, answers, consents, createdAt (request.time), ref?, page?;
+    // no public read, update or delete. firebase/test/forms-submissions.rules.test.mjs holds it.
+    function formRole(f) { return f.get('access', {}).get(request.auth.uid, ''); }
+    function formCanEdit(f) {
+      return verified() && (isAdmin() || formRole(f) == 'edit' || hasPower(f.get('cohortId', null), 'forms'));
+    }
+    function formCanResults(f) { return formCanEdit(f) || (verified() && formRole(f) in ['results', 'resultsGroup']); }
+    function formCanView(f) { return formCanResults(f) || (verified() && formRole(f) == 'view'); }
+    match /forms/{formId} {
+      allow get: if signedIn() && formCanView(resource.data);
+      allow list: if verified() && (isAdmin()
+        || request.auth.uid in resource.data.get('shareUids', [])
+        || hasPower(resource.data.get('cohortId', null), 'forms'));
+      allow write: if false;
+      match /versions/{v} {
+        allow read: if signedIn() && formCanView(get(docPath('forms', formId)).data);
+        allow write: if false;
+      }
+    }
+    match /formAnswers/{id}        { allow read, write: if false; }
+    match /formAnswersPrivate/{id} { allow read, write: if false; }
+    match /formRate/{id}           { allow read, write: if false; }
+    // ==================== AISIN FORMS: end ====================
+
+    // ==================== REPORT A PROBLEM: start (connector 4; functions/src/report/) ====================
+    // Problem reports are submissions/{id} of type 'problem', written only by the reportProblem callable (Admin SDK).
+    // subCreateOk above refuses the type from a browser because 'problem' is never in subTypes() (keep it out:
+    // firebase/test/report.rules.test.mjs fails if it gets in). Staff read and work them in the Inbox under the
+    // SUBMISSIONS rules; Mark fixed and its email go through the reportFixed callable. rateLimits/report_* hold the
+    // stored limits: functions only, nobody reads or writes them from a browser.
+    match /rateLimits/{id} { allow read, write: if false; }
+    // ==================== REPORT A PROBLEM: end ====================
+
+    // ==================== PEOPLE GALLERY (Community): start ====================
+    // Admin v3 night task 3, 24 Nov 2026 (mockups/m18-people; docs/build/PEOPLE-PROTECTION-RULES.md). LOCAL ONLY, not
+    // deployed. Tests: firebase/test/people.rules.test.mjs. The server parts (galleryAccess written per member, the
+    // daily cap of 50, revealLink, the signals log, view counts) are in docs/build/ADMIN-V3-BACKEND-PLAN.md.
+    //   galleryAccess/{uid}        { member: true, paused: bool, name }, server only: who may open Community at all, and
+    //                              the name on their member record (the profile must carry exactly this name, S9)
+    //   galleryProfiles/{uid}      only opted in profiles exist (choosing Nobody deletes it); the owner writes it. The
+    //                              owner may pause it (paused). The server's pause (functions src/gallery/pause.js)
+    //                              sets visibility 'held' (the old one kept in heldVisibility): no read and no list
+    //                              returns it, since every list filters on visibility, and the owner cannot undo it (S10)
+    //   galleryLinks/{uid}         the link people use: the owner only; others get it through revealLink (counted)
+    //   galleryViews/{uid}/by/{v}  open views: the viewer writes their own row, the person viewed reads them
+    //   galleryConsent/{uid}       the choice at cohort start, end or in settings; the owner and admins read it
+    //   galleryReports/{id}        a report about a member, admins read it
+    //   galleryAppeals/{uid}       the appeal to Maithili after a pause
+    function galleryMember() {
+      return verified() && get(docPath('galleryAccess', request.auth.uid)).data.get('member', false) == true;
+    }
+    function galleryAccessOk() {
+      return galleryMember() && get(docPath('galleryAccess', request.auth.uid)).data.get('paused', false) != true;
+    }
+    // a profile shows to a member when its owner chose everyone, or chose their group and the reader is in it
+    function galleryReadOk(d) {
+      return d.get('paused', false) != true
+        && (d.get('visibility', '') == 'everyone' || (d.get('visibility', '') == 'group' && inGroup(d.get('groupId', null))));
+    }
+    function galleryListOk(d, k, n) { return !(k in d) || (d[k] is list && d[k].size() <= n); }
+    function galleryProfileOk(d) {
+      return d.keys().hasOnly(['name', 'visibility', 'groupId', 'groupName', 'paused', 'fields', 'role', 'city', 'bio', 'type', 'aff',
+                               'cohort', 'hub', 'tracks', 'open', 'exp', 'foc', 'hasLink', 'photo', 'updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        // the name is the one on the member record the server wrote, so nobody shows as someone else (S9)
+        && d.name == get(docPath('galleryAccess', request.auth.uid)).data.get('name', '')
+        && d.visibility in ['everyone', 'group']
+        // nobody puts themselves in a group they are not in
+        && (d.visibility != 'group' || inGroup(d.get('groupId', null)))
+        && (!('groupId' in d) || (d.groupId is string && d.groupId.size() <= 128))
+        && d.get('paused', null) is bool && optBool(d, 'hasLink')
+        && (!('fields' in d) || (d.fields is map && d.fields.keys().hasOnly(['role', 'city', 'bio', 'open', 'cohort'])))
+        && optStr(d, 'groupName', 80) && optStr(d, 'role', 120) && optStr(d, 'city', 60) && optStr(d, 'bio', 400)
+        && optStr(d, 'type', 80) && optStr(d, 'aff', 120) && optStr(d, 'cohort', 80) && optStr(d, 'hub', 60)
+        && (!('photo' in d) || (d.photo is string && d.photo.size() <= 300 && d.photo.matches('^(/[A-Za-z0-9_.-][A-Za-z0-9_./-]*|https://(images[.]lumacdn[.]com|lu[.]ma)/.*)?$')))
+        && galleryListOk(d, 'tracks', 3) && galleryListOk(d, 'open', 3) && galleryListOk(d, 'exp', 8) && galleryListOk(d, 'foc', 8)
+        && d.updatedAt == request.time;
+    }
+    match /galleryAccess/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /galleryProfiles/{uid} {
+      // a profile whose owner the server paused never shows to others, even if the profile itself was not marked (S10)
+      allow get: if isAdmin() || isMe(uid) || (galleryAccessOk() && galleryReadOk(resource.data)
+        && get(docPath('galleryAccess', uid)).data.get('paused', false) != true);
+      // one page of 24 at most: there is no bulk read (the gallery's search runs on the server)
+      // a list must also ask for paused == false (S21): rules do not filter, so a profile its owner paused would otherwise
+      // come back in a list that never names the field; every profile carries paused (galleryProfileOk)
+      allow list: if request.query.limit <= 24 && (isAdmin() || (galleryAccessOk() && galleryReadOk(resource.data) && resource.data.paused == false));
+      // the owner never writes or clears the server's pause: visibility 'held' and heldVisibility are server only (S10)
+      allow create: if isMe(uid) && galleryAccessOk() && galleryProfileOk(request.resource.data);
+      allow update: if isMe(uid) && galleryAccessOk() && galleryProfileOk(request.resource.data)
+        && resource.data.get('visibility', '') != 'held';
+      allow delete: if isMe(uid) || isAdmin();
+    }
+    match /galleryLinks/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create, update: if isMe(uid) && galleryAccessOk()
+        && request.resource.data.keys().hasOnly(['link', 'updatedAt'])
+        && request.resource.data.link is string && request.resource.data.link.size() <= 220
+        && request.resource.data.link.matches('^https://[^ "<>@]+$')
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isMe(uid) || isAdmin();
+    }
+    match /galleryViews/{viewed}/by/{viewer} {
+      allow read: if isMe(viewed) || isAdmin();
+      allow create, update: if isMe(viewer) && viewer != viewed && galleryAccessOk()
+        // only on a profile the viewer may read (S13)
+        && galleryReadOk(get(docPath('galleryProfiles', viewed)).data)
+        && request.resource.data.keys().hasOnly(['viewerUid', 'name', 'at'])
+        && request.resource.data.viewerUid == viewer
+        // the name shown in "Who viewed you" is the viewer's own profile name, never typed (S11)
+        && request.resource.data.name == get(docPath('galleryProfiles', viewer)).data.name
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+    }
+    match /galleryConsent/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      // a paused member can still hide themselves, so this needs membership, not access
+      allow create, update: if isMe(uid) && galleryMember()
+        && request.resource.data.keys().hasOnly(['choice', 'moment', 'cohortId', 'name', 'at'])
+        && request.resource.data.choice in ['everyone', 'group', 'nobody']
+        && request.resource.data.moment in ['start', 'end', 'settings']
+        && optStr(request.resource.data, 'cohortId', 128) && optStr(request.resource.data, 'name', 100)
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+    }
+    match /galleryReports/{id} {
+      allow read: if isAdmin();
+      allow create: if galleryMember()
+        && request.resource.data.keys().hasOnly(['reporterUid', 'about', 'why', 'at'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.about is string && request.resource.data.about.size() <= 128
+        && request.resource.data.about != request.auth.uid
+        && request.resource.data.why in ['Not a real person', 'Copying or scraping profiles', 'Spam or selling', 'Made me uncomfortable', 'Something else']
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+    match /galleryAppeals/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create, update: if isMe(uid) && galleryMember()
+        && request.resource.data.keys().hasOnly(['text', 'at'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+    }
+    // ==================== PEOPLE GALLERY (Community): end ====================
+
+    // Everything else: no. (Firestore denies by default; this is here so nobody adds a wildcard by accident.)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

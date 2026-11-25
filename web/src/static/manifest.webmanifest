@@ -1,0 +1,38 @@
+{
+  "name": "AI Safety India",
+  "short_name": "AI Safety India",
+  "description": "Courses, events and hubs for the AI safety community in India.",
+  "id": "./",
+  "start_url": "/account?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#9B1C2E",
+  "theme_color": "#F5F3EE",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "logo/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "logo/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

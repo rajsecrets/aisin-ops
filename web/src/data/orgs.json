@@ -1,0 +1,348 @@
+{
+ "_about": "The organisations directory seed (/orgs). 25 published entries copied from the Airtable directory view \"AI Safety Orgs in India\" (appDvnrS335eb7xyr/shrQEJVqHXilb3k4O) on 2026-10-20: name, type, city or hub, focus areas and website exactly as listed there (Bangalore written Bengaluru; \"Discord only\" means no website). The view has no descriptions. Plus the three partners on the homepage, hidden: they work with us but are not Indian organisations, so an admin decides. v2.7 (CHANGES.md W2), checked on 2026-10-28: BASIS links to its own domain (the github.io address redirects there), Digital Futures Lab is in Goa (its site's address), and the Global South Network for Trustworthy AI has no link (it linked to Digital Futures Lab's site; the network has no site of its own yet). firebase/scripts/import-orgs.mjs writes these to Firestore orgs/{slug}; after that the directory is edited in admin-orgs.html, and this file is only the page's built-in fallback.",
+ "orgs": [
+  {
+   "name": "AI Safety DU",
+   "slug": "ai-safety-du",
+   "type": "university",
+   "city": "Delhi",
+   "website": "https://aisafetydelhi.org/",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "NIT Agartala",
+   "slug": "nit-agartala",
+   "type": "university",
+   "city": "Agartala",
+   "website": "https://aisafetyindia.org/ai-safety-nit-agartala",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Govern AI",
+   "slug": "govern-ai",
+   "type": "community",
+   "city": "Remote",
+   "website": "https://www.governai.info/",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "AI Safety India",
+   "slug": "ai-safety-india",
+   "type": "community",
+   "city": "Remote",
+   "website": "https://aisafetyindia.org/",
+   "description": "",
+   "focus": [
+    "Technical safety",
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "BASIS",
+   "slug": "basis",
+   "type": "community",
+   "city": "Bengaluru",
+   "website": "https://basisresearch.org",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Groundless Alignment",
+   "slug": "groundless-alignment",
+   "type": "research-lab",
+   "city": "Remote",
+   "website": "https://groundless.ai",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Agyeya Research Foundation",
+   "slug": "agyeya-research-foundation",
+   "type": "research-lab",
+   "city": "Bengaluru",
+   "website": "https://agyeya.com",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Amrita AI Safety Research Lab",
+   "slug": "amrita-ai-safety-research-lab",
+   "type": "research-lab",
+   "city": "Other",
+   "website": "https://amrita.edu",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Mech Interp (India)",
+   "slug": "mech-interp-india",
+   "type": "community",
+   "city": "Remote",
+   "website": "",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "SAAR",
+   "slug": "saar",
+   "type": "community",
+   "city": "Remote",
+   "website": "",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "CeRAI, IIT Madras",
+   "slug": "cerai-iit-madras",
+   "type": "research-lab",
+   "city": "Chennai",
+   "website": "https://cerai.iitm.ac.in",
+   "description": "",
+   "focus": [
+    "Technical safety",
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "CCG, NLU Delhi",
+   "slug": "ccg-nlu-delhi",
+   "type": "research-lab",
+   "city": "Delhi",
+   "website": "https://ccgdelhi.org",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Digital Futures Lab",
+   "slug": "digital-futures-lab",
+   "type": "research-lab",
+   "city": "Goa",
+   "website": "https://digitalfutureslab.in",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "IndiaAI Mission (MeitY)",
+   "slug": "indiaai-mission-meity",
+   "type": "government",
+   "city": "Delhi",
+   "website": "https://indiaai.gov.in",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Aapti Institute",
+   "slug": "aapti-institute",
+   "type": "think-tank",
+   "city": "Bengaluru",
+   "website": "https://aapti.in",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Esya Centre",
+   "slug": "esya-centre",
+   "type": "think-tank",
+   "city": "Delhi",
+   "website": "https://esyacentre.org",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Synergia Foundation",
+   "slug": "synergia-foundation",
+   "type": "think-tank",
+   "city": "Bengaluru",
+   "website": "https://synergiafoundation.org",
+   "description": "",
+   "focus": [
+    "AI governance",
+    "Digital inclusion"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Secure AI Futures Lab",
+   "slug": "secure-ai-futures-lab",
+   "type": "research-lab",
+   "city": "Delhi",
+   "website": "https://secureaifutureslab.com",
+   "description": "",
+   "focus": [
+    "AI governance",
+    "Technical safety"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Takshashila Institution",
+   "slug": "takshashila-institution",
+   "type": "think-tank",
+   "city": "Bengaluru",
+   "website": "https://takshashila.org.in",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "IndiaAI Safety Institute",
+   "slug": "indiaai-safety-institute",
+   "type": "government",
+   "city": "Delhi",
+   "website": "https://indiaai.gov.in",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Carnegie India",
+   "slug": "carnegie-india",
+   "type": "think-tank",
+   "city": "Delhi",
+   "website": "https://carnegieendowment.org/india",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Observer Research Foundation",
+   "slug": "observer-research-foundation",
+   "type": "think-tank",
+   "city": "Delhi",
+   "website": "https://orfonline.org",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "ISAIL",
+   "slug": "isail",
+   "type": "community",
+   "city": "Remote",
+   "website": "https://indian.substack.com",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Global South Network for Trustworthy AI",
+   "slug": "global-south-network-for-trustworthy-ai",
+   "type": "international",
+   "city": "Delhi",
+   "website": "",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "AI Knowledge Consortium (AIKC)",
+   "slug": "ai-knowledge-consortium-aikc",
+   "type": "community",
+   "city": "Delhi",
+   "website": "https://aiknowledgeconsortium.substack.com",
+   "description": "",
+   "focus": [
+    "AI governance"
+   ],
+   "status": "published"
+  },
+  {
+   "name": "Apart Research",
+   "slug": "apart-research",
+   "type": "international",
+   "city": "Remote",
+   "website": "https://apartresearch.com/",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "hidden",
+   "logoUrl": "/assets/partners/apart-research-colour.png"
+  },
+  {
+   "name": "Electric Sheep",
+   "slug": "electric-sheep",
+   "type": "international",
+   "city": "Remote",
+   "website": "https://www.electricsheep.is/",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "hidden",
+   "logoUrl": "/assets/partners/electric-sheep-colour.png"
+  },
+  {
+   "name": "AI Safety Atlas",
+   "slug": "ai-safety-atlas",
+   "type": "international",
+   "city": "Remote",
+   "website": "https://ai-safety-atlas.com/",
+   "description": "",
+   "focus": [
+    "Technical safety"
+   ],
+   "status": "hidden",
+   "logoUrl": "/assets/partners/ai-safety-atlas.svg"
+  }
+ ]
+}

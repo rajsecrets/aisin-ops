@@ -1,0 +1,170 @@
+/* The new Admin (v3), Team (owner approved 18 Nov 2026, mockups/admin-desk/apple-team.src.html, with the shared fixes
+   of REVIEW-APPLE.md: grey at .62, readable initials (#8E8E93 to #636366, white), glass toolbar buttons, crimson only
+   for the one main button and the switches as drawn; the picked face is ink, not crimson). Satoshi only, always light.
+   The shared ax- classes are in src/styles/admin-v3.css; everything here is tm- and scoped to this screen. */
+.tm-root, .tm-bar, #ax-sub { --ax-label-2: #515154; }
+.tm-root .ax-inner.tm { max-width: var(--ax-w-list); }
+.tm-root .ax-inner.tm h1:focus { outline: none; }
+/* the person in a side panel beside the table: the table keeps its place, the panel scrolls on its own */
+.tm-root .ax-inner.tm.tm-split { max-width: var(--ax-w-table); display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--ax-s6); align-items: start; }
+.tm-side { position: sticky; top: var(--ax-top); max-height: calc(100vh - var(--ax-bar-h) - var(--ax-s6)); overflow-y: auto; scrollbar-width: thin; }
+.tm-side > .tm-whois:first-child { margin-top: 0; }
+@container v2 (max-width: 1279px) {
+  .tm-root .ax-inner.tm.tm-split { display: block; max-width: var(--ax-w-list); }
+  .tm-side { position: static; max-height: none; overflow: visible; }
+  .tm-side > .tm-whois:first-child { margin-top: 20px; }
+}
+
+/* ---------- the toolbar: Back on All powers, then Cancel and the one main button before the search ---------- */
+.tm-bar { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tm-bar:not(:empty) + .ax-tools { margin-left: 0; }
+.tm-tools .p-toolbar-btn { min-height: 28px; font: 500 14px var(--f); color: var(--ax-label); white-space: nowrap; }
+.ax-body .tm-btn { min-height: 28px; display: inline-flex; align-items: center; padding: 0 12px; margin: 0; font: 500 14px var(--f); }
+.tm-back { display: inline-flex; align-items: center; gap: 2px; min-height: 28px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; font: 500 14px var(--f); color: var(--ax-label); cursor: pointer; }
+.tm-back:hover { background: rgba(0, 0, 0, .05); }
+.tm-back .ax-ic { width: 12px; height: 12px; }
+
+/* ---------- the faces, as in Family Sharing ---------- */
+.tm-faces { list-style: none; margin: 0; padding: 4px; display: flex; gap: 4px; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } /* one row: 8 faces of 80 fit the 720 column; more, or a phone, scroll sideways */
+.tm-faces::-webkit-scrollbar { display: none; }
+.tm-face { flex: none; width: 80px; padding: 12px 4px 12px; border: 0; border-radius: var(--ax-radius); background: none; text-align: center; font: 400 14px var(--f); color: var(--ax-label); cursor: pointer; }
+.tm-face i { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; background: #E3E3E8; color: #fff; font-style: normal; font-size: 24px; font-weight: 500; }
+.tm-face b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-face:hover { background: rgba(0, 0, 0, .03); }
+.tm-face.on { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .08); }
+.tm-face.on i { background: linear-gradient(#48484A, #1C1C1E); box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(0, 0, 0, .85); }
+.tm-face.wait i { background: #fff; color: var(--ax-label); box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .35); }
+.tm-face.wait.on i { box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .35), 0 0 0 2px #fff, 0 0 0 4px rgba(0, 0, 0, .85); }
+.tm-face.more i { background: none; box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .35); color: var(--ax-label); font-size: 16px; }
+.tm-face:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+
+/* ---------- the person ---------- */
+.tm-whois { margin-top: 20px; padding: 0 var(--ax-pad); text-align: left; } /* the name on the text line (60), left like the list under it (audit 25 Nov) */
+.tm-root .tm-whois h1 { font-size: 24px; line-height: 28px; }
+.ax-body .tm-whois p { color: var(--ax-label-2); margin-top: 0; line-height: var(--ax-line); }
+.tm-gap { margin-top: var(--ax-gap-group); }
+.ax-body .tm-note { margin: var(--ax-gap-note) var(--ax-pad) 0; font-size: 12px; color: var(--ax-label-2); }
+.tm-note.tm-center { text-align: left; }
+.ax-body .tm-root .tm-note:last-child { margin-top: 16px; }
+.ax-body .tm-err { margin: 16px 12px 0; padding: 12px 12px; border-radius: var(--ax-radius); background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06); font-weight: 500; color: var(--aisin); }
+.tm-root .ax-row > div { min-width: 0; }
+.tm-root .ax-row p .ax-ic { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; stroke-width: 2; }
+.tm-pw.locked b { color: var(--ax-label-2); }
+
+/* the switch: ink when on, as on every other Admin page; a real button with a 28px target */
+.tm-sw { position: relative; margin-left: auto; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: #D1D1D6; cursor: pointer; flex: none; }
+.tm-pw .ax-end + .tm-sw { margin-left: 0; }
+.tm-sw::before { content: ""; position: absolute; inset: -2px; }
+.tm-sw span { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: left .15s; }
+.tm-sw[aria-checked="true"] { background: var(--ax-label); } /* one toggle colour across the Admin: ink, as elsewhere */
+.tm-sw[aria-checked="true"] span { left: 18px; } /* 40 - 2 - 20 */
+.tm-sw:disabled { opacity: .45; cursor: default; }
+.tm-sw:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+
+/* an action row: the whole row is the button */
+.tm-root .ax-row.tm-actrow { padding: 0; }
+.tm-act { display: flex; align-items: center; gap: var(--ax-row-gap); width: 100%; min-height: var(--ax-row-1); padding: 8px 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tm-act:hover { background: rgba(0, 0, 0, .025); }
+/* the row clips what sits outside it (the group rounds and hides overflow), so the ring is drawn inside, in full strength */
+.tm-act:focus-visible { outline: 2px solid var(--ax-ring, var(--ax-label)); outline-offset: -2px; }
+.tm-act > span:first-child { min-width: 0; }
+.tm-act > .ax-ic { width: 12px; height: 12px; color: var(--ax-label-3); flex: none; }
+.tm-act > span:first-child + .ax-ic { margin-left: auto; }
+
+/* a confirm, inside its row */
+.tm-confirm > div { width: 100%; }
+.tm-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* fields: label on the left, the value on the right, as in System Settings */
+.tm-field { gap: 12px; }
+.tm-k { font-weight: 500; flex: none; min-width: 120px; }
+.tm-input { flex: 1; min-width: 0; min-height: 28px; padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .05); font: 400 14px var(--f); color: var(--ax-label); }
+.tm-input:focus { outline: 2px solid var(--ax-label); outline-offset: 0; background: #fff; }
+.pt-pick.tm-input:focus { background: rgba(0, 0, 0, .05); }
+.pt-pick.tm-input:focus:not(:focus-visible) { outline: 0; }
+.tm-select { flex: 0 1 auto; margin-left: auto; cursor: pointer; }
+.tm-confirm .tm-input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
+.tm-label { display: block; margin-top: 8px; font-size: 12px; font-weight: 500; color: var(--ax-label-2); }
+
+/* All powers: "All cohorts | <Cohort> only" beside each switched on power */
+.tm-prow { flex-wrap: wrap; }
+.tm-prow > div:first-child { flex: 1 1 220px; }
+.tm-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(0, 0, 0, .06); }
+.tm-seg button { min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: 500 12px var(--f); color: var(--ax-label); cursor: pointer; white-space: nowrap; }
+.tm-seg button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); font-weight: 500; }
+.tm-seg button:disabled { color: var(--ax-label-2); cursor: default; }
+.tm-prow .tm-sw { margin-left: 0; }
+
+/* ---------- tablet and phone ---------- */
+@container v2 (max-width: 760px) {
+  .tm-face i { width: 52px; height: 52px; font-size: 18px; }
+  .tm-k { min-width: 0; }
+  .tm-prow .tm-seg { order: 3; flex-basis: 100%; }
+}
+
+/* ---------- the redraw (20 Nov 2026): folds, quiet rows, one sheet ---------- */
+.tm-top { margin-top: 0; }
+.ax-body .tm-done { margin: 4px 0 0; font-size: 12px; color: var(--ax-label-2); }
+.tm-fact { min-height: var(--ax-row-1); }
+.tm-fact > span:first-child { color: var(--ax-label-2); }
+.tm-quiet b { font-weight: 400; color: var(--ax-label-2); }
+.tm-quiet:hover b { color: var(--ax-label); }
+.tm-sub > div b { font-weight: 400; }
+.tm-cancel { min-height: 28px; font: 500 14px var(--f); color: var(--ax-label); white-space: nowrap; }
+.tm-pw .ax-end { margin-right: 8px; }
+
+/* the sheet: one dialog for Invite someone, Role and the question before access ends */
+dialog.tm-sheet { padding: 0; border: 0; border-radius: 12px; background: #fff; color: #1D1D1F; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 24px 64px rgba(0, 0, 0, .24); width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; font: 400 14px/20px var(--f); color-scheme: light; }
+dialog.tm-sheet::backdrop { background: rgba(0, 0, 0, .3); }
+.tm-sheet-in { padding: 24px; }
+.tm-sheet h2 { margin: 0 0 8px; font: 500 17px/24px var(--f); letter-spacing: 0; }
+.tm-sheet h2:focus { outline: none; }
+.tm-sheet p { margin: 0; color: #515154; }
+.tm-lab { display: block; margin: 16px 0 4px; font-size: 12px; font-weight: 500; color: #515154; }
+.tm-sheet .tm-input { display: block; width: 100%; box-sizing: border-box; min-height: 36px; margin: 0; padding: 4px 12px; border-radius: 8px; }
+.tm-sheet-note { margin-top: 16px !important; font-size: 12px; }
+.ax-body .tm-sheet .tm-err, .tm-sheet .tm-err { margin: 16px 0 0; padding: 0; background: none; box-shadow: none; font-weight: 500; color: var(--aisin); }
+.tm-sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 8px; }
+.tm-sheet-row .tm-sw { margin-left: 0; }
+.tm-sheet-b { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+.tm-sheet .tm-btn { min-height: 36px; display: inline-flex; align-items: center; padding: 0 16px; font: 500 14px var(--f); }
+.tm-sheet .tm-btn:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.tm-picks { margin: 16px 0 0; padding: 0; border: 0; display: grid; gap: 4px; }
+.tm-pick { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 12px; border-radius: 8px; cursor: pointer; }
+.tm-pick:hover { background: rgba(0, 0, 0, .04); }
+.tm-pick:has(input:checked) { background: rgba(0, 0, 0, .06); }
+.tm-pick input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: #1D1D1F; }
+.tm-pick input:disabled + span { opacity: .45; }
+.tm-pick b { display: block; font-weight: 500; }
+.tm-pick small { display: block; font-size: 12px; color: #515154; }
+.tm-whois + .tm-top { margin-top: var(--ax-gap-card); }
+
+/* faces, never initials (owner, 24 Nov 2026): the drawn face fills the circle */
+.tm-face i { overflow: hidden; background: #F7F5F0; }
+.tm-face i .tm-face-img, .tm-face i img, .tm-face i svg { width: 100%; height: 100%; display: block; }
+/* one scrolling row (audit 25 Nov); the first circle sits on the text line: 48 + 4 + (80 - 64) / 2 = 60 */
+
+/* ---------- the team as one compact table (owner, 25 Nov 2026: "who does what" at a glance) ----------
+   36 px rows, a 24 px face beside each name, grey 12 px heads, the picked person in white; a click opens their powers
+   under the table, the right-click menu holds Open, All powers, Change role, Copy email, Remove access. */
+.tm-tbl { border-radius: var(--ax-radius); background: var(--ax-group); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04); overflow: hidden; }
+.tm-th, .tm-tr { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: 12px; align-items: center; padding: 0 var(--ax-pad); }
+.tm-th { height: var(--ax-row-head); font-size: 12px; font-weight: 500; color: var(--ax-label-2); border-bottom: .5px solid var(--ax-sep); }
+.tm-tbl .tm-faces { display: block; margin: 0; padding: 0; list-style: none; overflow: visible; }
+.tm-tbl .tm-faces > li + li .tm-tr { box-shadow: inset 0 .5px 0 var(--ax-sep); }
+.tm-tr { box-sizing: border-box; width: 100%; height: 36px; border: 0; background: none; font: 400 14px/20px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; }
+.tm-tr:hover { background: rgba(0, 0, 0, .025); }
+.tm-tr.on { background: rgba(0, 0, 0, .05); }
+.tm-tr:focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+.tm-nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tm-nm i { flex: none; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; background: #F7F5F0; }
+.tm-nm i img, .tm-nm i svg { width: 100%; height: 100%; display: block; }
+.tm-nm b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-rl, .tm-cd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ax-label-2); }
+.tm-tr.wait .tm-nm i { opacity: .5; }
+/* where a power reaches: the kit menu, sized as a 28 px capsule */
+.tm-prow .tm-where { flex: 0 0 auto; min-height: 28px; margin-left: auto; font-size: 12px; }
+@container v2 (max-width: 620px) {
+  .tm-th, .tm-tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .tm-th span:last-child, .tm-cd { display: none; }
+}

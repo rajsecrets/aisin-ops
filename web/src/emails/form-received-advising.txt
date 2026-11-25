@@ -1,0 +1,27 @@
+Hi {{{first_name}}}, let's find a time.
+
+I got your advising request. Thanks for the detail: it helps me prep before we talk. The next step is yours. Pick a slot that suits you.
+
+Book your 30-minute call:
+https://aditya-raj.com/meet
+
+{{#if any_sent}}HERE IS WHAT YOU SENT
+
+{{#if track}}Track
+{{{track}}}
+
+{{/if}}{{/if}}BEFORE THE CALL
+
+The call is 30 minutes. Bring the one decision you are most stuck on. I will have read your request before we meet, so we can start there.
+
+Want to add something first? Just reply to this email.
+
+Talk soon,
+Aditya Raj
+Founder, AI Safety India
+https://aisafetyindia.org
+
+--
+You're getting this because you asked for career advising on aisafetyindia.org.
+Questions? Write to contact@aisafetyindia.org.
+Reference {{{ref}}}
