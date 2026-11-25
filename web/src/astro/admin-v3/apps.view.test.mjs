@@ -404,5 +404,7 @@ test('appHere: a prefix of the path by whole segments only, with the query and t
 
 test('Menu: a hostile app name or path cannot reach the row as markup', () => {
   const html = S.sidebarHtml(model({ active: 'apps', path: '/docs/"><img src=x onerror=1>' }), deps);
-  assert.doesNotMatch(html, /<img/);
+  // the only picture in the sidebar is our own logo at the foot; the hostile path never becomes one
+  assert.deepEqual(html.match(/<img[^>]*>/g), ['<img class="ax-flogo" src="/logo/horizontal.svg" alt="AI Safety India" width="120" height="24">']);
+  assert.doesNotMatch(html, /<img src=x|onerror=1>/);
 });
