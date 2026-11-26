@@ -25,7 +25,7 @@ export function sample(now = SAMPLE_NOW) {
 }
 export function sampleResults(now = SAMPLE_NOW) {
   const s = sample(now);
-  const words = ['More of the clips with no context. The boat race made it click.', 'Less reading aloud; we have read it already.', 'Keep the ten minutes for our own examples.', '<b>not bold</b> stays as typed', '=SUM(A1) is only text here'];
+  const words = ['More of the clips with no context. The boat race made it click.', 'Less reading aloud; we have read it already.', 'Keep the ten minutes for our own examples.', 'More time on our own examples, fewer slides.', 'The CoinRun clip was the best ten minutes of the week.'];
   return {
     form: { title: s.form.title, purpose: s.form.purpose, who: 'open', state: 'open', closesAt: s.form.closesAt, answerCount: 18, liveVersion: 2 },
     role: 'edit', serverNow: now,
@@ -110,6 +110,14 @@ function liveApi() {
       if (Number.isInteger(form.liveVersion)) version = (await S.getDoc(S.doc(db, 'forms', id, 'versions', String(form.liveVersion)))).data() || null;
       return { id, form, version };
     },
+    // the form's own count (the number the Forms home shows): one document read, never a listener on the answers, so
+    // a room of 500 answering costs the screen that shows it the same as a room of 5 (Show it in the room)
+    async answerCount(id) {
+      const { S, db } = await fsMod();
+      const f = await S.getDoc(S.doc(db, 'forms', id));
+      const n = Number(f.get('answerCount'));
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+    },
     create: (d) => call('formCreate', d),
     publish: (d) => call('formPublish', d),
     settings: (d) => call('formSettings', d),
@@ -141,6 +149,7 @@ function mockApi(q) {
   let failNext = q.get('fail');
   const s = sample();
   const sent = new Set();
+  let roomT0 = null;
   return {
     mock: true,
     user: async () => (st === 'signIn' ? null : { uid: 'mock', email: 'kavya@example.com', displayName: 'Kavya' }),
@@ -157,6 +166,13 @@ function mockApi(q) {
     async getForm() {
       await wait();
       return st === 'draft' ? { id: s.id, form: { ...s.form, liveVersion: null, state: 'Draft', answerCount: 0 }, version: null } : s;
+    },
+    // the room's count: the meetup sign up goes up by one every 2.6 seconds from 42 to 60; the others hold still
+    async answerCount(id) {
+      const base = { sampleFormEvent1: 42, [s.id]: s.form.answerCount }[id] ?? 0;
+      if (id !== 'sampleFormEvent1') return base;
+      roomT0 ??= Date.now();
+      return Math.min(60, base + Math.floor((Date.now() - roomT0) / 2600));
     },
     create: async () => (await wait(), { formId: 'sampleFormNew001' }),
     async publish({ baseVersion }) {

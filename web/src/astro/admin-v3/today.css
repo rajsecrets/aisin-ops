@@ -12,6 +12,7 @@
 .td-greet h1:focus { outline: none; }
 .td-greet .ax-lead { margin: 8px 0 0; font-size: 14px; color: var(--ax-label-2); }
 .td-greet .ax-btn { margin-top: 12px; }
+.td-date { display: none; }
 
 /* the bento: twelve columns, cards of different sizes */
 .td-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; grid-auto-flow: row dense; }
@@ -58,7 +59,7 @@
 .td-rt b { font: 400 24px/32px var(--td-serif); color: var(--ax-label); }
 
 /* Needs you: every item, each row opens its page */
-.td-needs { display: flex; flex-direction: column; }
+.td-needs { display: flex; flex-direction: column; align-self: start; } /* as tall as its rows, no empty white under them (U06) */
 .td-needs.calm { display: grid; place-items: center; }
 .td-needs .ax-calm { margin: 0; font-size: 14px; color: var(--ax-label-2); }
 .td-list { list-style: none; margin: 12px -8px 0; padding: 0; display: grid; gap: 2px; }
@@ -76,14 +77,14 @@
 .ax-today .ax-notnow:focus-visible { opacity: 1; pointer-events: auto; }
 
 /* This week: small tickets */
-.td-tix { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 12px; margin-top: 16px; }
+.td-tix { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-top: 16px; } /* every day card the same height (U05) */
 .td-tk { display: grid; grid-template-columns: 56px minmax(0, 1fr); overflow: hidden; border-radius: 12px; background: var(--ax-group); box-shadow: 0 0 0 1px var(--td-hair); color: inherit; text-decoration: none; transition: transform .2s var(--td-ease), box-shadow .2s var(--td-ease); }
 a.td-tk:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 8px 16px rgba(0, 0, 0, .07); }
 a.td-tk:focus-visible { outline-offset: 2px; }
 .td-stub { display: grid; align-content: center; justify-items: center; gap: 2px; background: var(--td-well); border-right: 1.5px dashed rgba(0, 0, 0, .1); }
 .td-stub small { font-size: 12px; color: var(--ax-label-2); }
 .td-stub b { font: 400 24px/28px var(--td-serif); }
-.td-tb { display: grid; gap: 2px; padding: 12px; min-width: 0; }
+.td-tb { display: grid; align-content: start; gap: 2px; padding: 12px; min-width: 0; } /* the same line spacing in every card (U05) */
 .td-tb > b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .td-tb > small { font-size: 12px; color: var(--ax-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .td-tb em { margin-top: 4px; font-style: normal; font-size: 12px; font-weight: 500; color: var(--ax-label-2); }
@@ -138,4 +139,138 @@ dialog.ax-sheet::backdrop { background: rgba(0, 0, 0, .18); }
   .td-card:not(.td-done) { padding: 16px; }
   .td-greet h1 { font-size: 24px; line-height: 32px; }
 }
-@media (prefers-reduced-motion: reduce) { .ax-today * { transition-duration: 0s !important; } }
+/* the phone (under 760 px, the shell's one phone width: docs/build/PHONE-PLAN.md, mockups/m26-phone screens-1 Today):
+   the date under the large title; the class in progress is the Now strip, so its card is not drawn again; the ring is
+   left for the desktop; Needs you rows are 17 px lines that swipe for Not now and Done (the menu has the same, by a long
+   press), so the small Not now link goes; every tap target 44 px */
+@media (max-width: 760px) {
+  .ax[data-active="today"] #ax-sub { display: none; }
+  .td-greet { padding: 8px 0 20px; }
+  .td-date { display: block; margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ax-label-2); }
+  .td-greet .ax-lead { margin-top: 4px; }
+  .td-bento { gap: 12px; }
+  .td-hero:has(.td-eyb.live) { display: none; }
+  .td-hero { padding: 20px; gap: 0; }
+  .td-hero .td-hr { display: none; }
+  .ax-today a.td-pri { height: 44px; }
+  .td-needs { padding: 12px 16px 8px; }
+  .td-list { margin: 8px -16px 0; gap: 0; }
+  .td-list .ax-row { border-radius: 0; }
+  .td-list .ax-row + .ax-row { box-shadow: inset 0 .5px 0 var(--td-hair); }
+  .td-list .ax-row[hidden] { display: none; }
+  .td-list .ax-rowlink { align-items: center; min-height: 56px; padding: 8px 16px; }
+  .td-list .ax-rowlink b { font-size: 17px; font-weight: 400; line-height: 22px; }
+  .ax-today .td-list .ax-notnow { display: none; }
+  .td-go { min-height: 44px; font-size: 14px; }
+  .td-unhide { height: 44px; font-size: 14px; }
+}
+/* the phone Home, variation A "Lock screen" (owner chose it 25 Nov 2026: mockups/m28-phone-innovation/home.html,
+   docs/build/PHONE-PLAN.md section 9). today.view.js phoneHome draws it on every width; it shows under 760 px only, in
+   place of the greeting, the cream hero, the Needs you card and Done for you. This week stays under it. Course colours:
+   Governance teal #123B3D, Technical wine #5A1A2A (brand.css); the one crimson is the count, the decision and Check in. */
+.td-ph { display: none; }
+@media (max-width: 760px) {
+  .td-greet { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the heading stays for a screen reader */
+  .td-hero, .td-needs, .td-needs.calm, .td-done { display: none; }
+  .td-ph { display: block; padding-top: 4px; }
+  .td-pd { margin: 0; font-size: 17px; line-height: 22px; font-weight: 500; color: var(--ax-label-2); }
+
+  /* the hero: the one live or next thing, in its course colour */
+  .td-lk { --td-lk: #1D1D1F; position: relative; margin-top: 12px; padding: 16px 16px 16px 20px; border-radius: 28px; color: #fff; cursor: pointer;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--td-lk) 82%, #fff) 0%, var(--td-lk) 70%); box-shadow: 0 12px 28px color-mix(in srgb, var(--td-lk) 28%, transparent); }
+  .td-lk.gov { --td-lk: #123B3D; }
+  .td-lk.tech { --td-lk: #5A1A2A; }
+  .td-lk[hidden] { display: none; }
+  .td-lk:focus-visible { outline-offset: 3px; }
+  .td-lk-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, .8); }
+  .td-lk-live { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 500; }
+  .td-lk-live i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: td-pulse 1.6s ease-in-out infinite; }
+  .td-lk-big { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .td-cd { font: 400 72px/80px var(--td-serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+  .td-cd.td-cd-day { font-size: 48px; line-height: 64px; letter-spacing: -0.02em; }
+  .td-lk-u { font-size: 17px; line-height: 22px; color: rgba(255, 255, 255, .8); }
+  .td-lk-t { margin: 0; font-size: 17px; line-height: 22px; color: rgba(255, 255, 255, .92); }
+  .td-lk-foot { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, .85); }
+  .td-lk-foot .pt-stack .pt-face { box-shadow: 0 0 0 2px var(--td-lk); }
+  .td-lk-foot > span:not(.pt-stack) { white-space: nowrap; }
+  .ax-today a.td-lk-btn { display: inline-flex; align-items: center; flex: none; height: 44px; margin-left: auto; padding: 0 20px; border-radius: 22px; background: #fff; color: var(--aisin); font-size: 17px; font-weight: 700; text-decoration: none; transition: opacity .16s var(--td-ease); }
+  .ax-today a.td-lk-btn:active { opacity: .8; }
+  /* Check in keeps the card's 16 px inside on a phone: four faces at most (six ran the pill to the card's edge at 390) */
+  .td-lk-foot .pt-stack .pt-face:nth-child(n+5) { display: none; }
+  @media (max-width: 359px) { .td-lk-foot .pt-stack .pt-face:nth-child(n+3) { display: none; } .ax-today a.td-lk-btn { padding: 0 16px; } }
+
+  /* Needs you: a stack of cards, the top one full, two peeking under it. No buttons: swipe the card (owner, 25 Nov 2026:
+     mockups/m31-needs-you-gesture A, the kit's ui/swipecard.js). The top card follows the finger by --swc-dx and tilts by
+     --swc-r; behind it the list shows the words of the way it is going: the card's action on the left edge (ink, crimson
+     only to take a person out) or Not now on the right (grey), faded in by --td-swp (today.stack.js) */
+  .td-stw { margin-top: 28px; }
+  .td-sl { display: flex; align-items: baseline; gap: 8px; }
+  .td-sl h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ax-label-2); }
+  .td-stw .td-ct { font-size: 14px; }
+  .td-calm { margin: 0; font-size: 14px; line-height: 20px; color: var(--ax-label-2); }
+  .td-stk { position: relative; display: grid; margin: 8px 0 0; padding: 0 0 20px; list-style: none; }
+  .td-stk::before, .td-stk::after { position: absolute; z-index: 3; inset: 0 0 20px; display: flex; align-items: center; padding: 0 24px; border-radius: 22px;
+    font: 700 17px/22px var(--f); opacity: 0; pointer-events: none; transition: font-size .15s var(--td-ease); }
+  .td-stk::before { content: attr(data-act); justify-content: flex-start; background: var(--ax-label); color: #fff; }
+  .td-stk::after { content: "Not now"; justify-content: flex-end; background: #DCDCE1; color: var(--ax-label); }
+  .td-stk.td-swr-danger::before { background: var(--aisin); }
+  .td-stk[data-swr="r"]::before, .td-stk[data-swr="l"]::after { opacity: var(--td-swp, 0); }
+  .td-stk.td-swr-past::before, .td-stk.td-swr-past::after { font-size: 19px; } /* past the line: the words grow a little, for a haptic tick */
+  .td-sc { grid-area: 1 / 1; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 12px; padding: 16px; border-radius: 22px; background: var(--ax-group);
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 8px 22px rgba(0, 0, 0, .07); transform-origin: 50% 100%; touch-action: pan-y;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer;
+    transition: transform .22s var(--td-ease), opacity .22s var(--td-ease), background-color .1s var(--td-ease); }
+  .td-sc[hidden] { display: none; }
+  .td-sc:nth-child(1) { z-index: 4; transform: translateX(var(--swc-dx, 0px)) rotate(var(--swc-r, 0deg)); }
+  .td-sc:nth-child(1):active:not(.swc-drag) { background: color-mix(in srgb, var(--ax-group) 96%, #000); }
+  .td-sc:nth-child(1):focus-visible { outline-offset: 3px; }
+  .td-sc.swc-nudge { transition-duration: .4s; }
+  .td-sc:nth-child(2) { z-index: 2; transform: translateY(10px) scale(.96); opacity: .7; }
+  .td-sc:nth-child(3) { z-index: 1; transform: translateY(20px) scale(.92); opacity: .4; }
+  .td-sc:nth-child(n+2) { position: absolute; inset: 0 0 20px; } /* as tall as the top card, whatever their words */
+  .td-sc:nth-child(n+2) > * { visibility: hidden; } /* the cards behind only peek: their edge, never their words */
+  .td-sc:nth-child(n+4) { visibility: hidden; }
+  .td-sc.swc-drag { transition: none; cursor: grabbing; }
+  .td-sc.gone { transform: translateX(-110%) rotate(-6deg); opacity: 0; }
+  .td-sc.gone[data-swc="r"] { transform: translateX(110%) rotate(6deg); }
+  .td-sc > .pt-face, .td-sc-ic { width: 44px; height: 44px; border-radius: 50%; }
+  .td-sc-ic { display: grid; place-items: center; background: var(--td-well); color: var(--ax-label-2); }
+  .td-sc-ic .ax-ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .td-sc-tx { min-width: 0; }
+  .td-sc-tx b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 17px; line-height: 22px; font-weight: 500; color: var(--ax-label); }
+  .td-sc-tx span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--ax-label-2); }
+
+  /* This week follows the stack, on the same edge */
+  .td-ph + .td-bento { margin-top: 16px; }
+}
+@keyframes td-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ax-today * { transition-duration: 0s !important; } .td-lk-live i { animation: none; } }
+
+/* Get started (admin-v2/guide.js guideCardV3): the first-run checklist under Today, the kit's inset group of rows.
+   A circle that fills with a check when a step is done, the title over one quiet line, a chevron; the count and two
+   plain buttons under it (no filled button: law 2) */
+#v2-gd { padding: 0 var(--ax-pad) 64px; }
+#today:has(+ #v2-gd:not([hidden])) .td-wrap { padding-bottom: 8px; } /* the checklist follows the greeting, no gap */
+#v2-gd[hidden] { display: none; }
+.gd { margin: 0; padding: 0; }
+.gd .gd-h { margin: 0 0 8px; }
+.gd-list .ax-rowlink { align-items: center; color: inherit; text-decoration: none; }
+.gd-list .ax-row + .ax-row::before { left: calc(var(--ax-pad) + 22px + var(--ax-row-gap)); }
+.gd-c { flex: none; display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--ax-label-3); color: #fff; }
+.gd-c svg { width: 14px; height: 14px; }
+.gd-r.done .gd-c { border-color: var(--ax-label); background: var(--ax-label); } /* done is ink, never green (admin-v3.css: fine has no colour) */
+.gd-r.done b { color: var(--ax-label-2); }
+.gd-list .ax-rowlink b { line-height: 20px; }
+.gd-list .ax-rowlink p { margin: 0; line-height: 16px; }
+.gd-chev svg { width: 14px; height: 14px; color: var(--ax-label-3); }
+.gd-foot { margin: 8px var(--ax-pad) 0; font-size: 12px; line-height: 16px; color: var(--ax-label-2); }
+.gd-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.gd-b.quiet { background: transparent; box-shadow: none; color: var(--ax-label-2); }
+@media (max-width: 760px) {
+  #v2-gd { padding: 0 0 32px; }
+  .gd-list .ax-rowlink { min-height: 56px; padding: 8px 16px; }
+  .gd-list .ax-rowlink b { font-size: 17px; font-weight: 400; line-height: 22px; }
+  .gd-list .ax-row + .ax-row::before { left: calc(16px + 22px + var(--ax-row-gap)); }
+  .gd-foot { margin-left: 16px; }
+  .gd-b { min-height: 44px; }
+}

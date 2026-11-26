@@ -407,13 +407,60 @@ export function renderPage(vm) {
   const narrowed = !!String(S.q || '').trim() || filterWords({ S, F, tab, team, me }).length > 0;
   const empty = narrowed ? 'No applications match.' : tab === 'needs' ? 'Every application here has two reviews.' : tab === 'shortlisted' ? 'No one is shortlisted yet.' : tab === 'waitlist' ? 'No one is on the waitlist.' : 'No applications yet.';
   const need2 = list.filter((a) => reviewers(a).length < 2 && ['received', 'review'].includes(a.status)).length;
-  const line = list.length ? `${list.length} ${list.length === 1 ? 'application' : 'applications'}${tab !== 'needs' && need2 ? `, ${need2} still need two reviews` : ''}` : '';
+  // a Reviews or Score column with nothing in any row is not drawn (U07)
+  // the tab already says how many (U09): the line only adds what the tab does not
+  const line = list.length && tab !== 'needs' && need2 ? `${need2} still need two reviews` : '';
   const body =
     !list.length && !narrowed && vm.emptyPane
       ? `<div class="apx-empty">${vm.emptyPane}</div>`
-      : tableHtml({ columns: appColumns({ tab, me, now, zone }), rows: list, rowKey: (a) => a.id, sort: vm.sort || null, density: 'compact', frozen: true, label: 'Applications', empty, active: vm.active || null });
+      : tableHtml({ columns: appColumns({ tab, me, now, zone }).filter((c) => !['reviews', 'score'].includes(c.key) || list.some((a) => c.cell(a))), rows: list, rowKey: (a) => a.id, sort: vm.sort || null, density: 'compact', frozen: true, label: 'Applications', empty, active: vm.active || null });
+  // a phone (vm.phone, under 760 px) gets the phone rows instead of the table
+  if (vm.phone && (list.length || narrowed || !vm.emptyPane)) return `<div class="apx apx-on-ph"><h1 class="apx-plt">Applications</h1><div class="apx-seg" id="ap-segslot"></div>${phoneHtml(vm)}</div>`; // the large title, then the segmented control (the client moves the bar's tabs in)
   return `<div class="apx"><h1 class="vh">Applications</h1><div class="apx-head"><p class="apx-line">${esc(line)}</p>${headHtml({ S, F, tab, team, me })}</div>${body}</div>`;
 }
+
+// ---------- the phone (under 760 px: docs/build/PHONE-PLAN.md phase 2, mockups/m26-phone screens-1) ----------
+// The list as phone rows (a face, the name, one quiet line, the day it came) under one big number, how many are left for
+// you to read, with Start reading low on the screen. Reading is one applicant per screen with four verdicts at the
+// bottom, now "Your ladder" (applications.ladder.js). applications.css shows these under 760 px only; the desktop keeps its table and side peek.
+
+/** The four verdicts of the phone, as the existing save keeps them: each of the four marks and the recommendation. */
+export const VERDICTS = Object.freeze([
+  { label: 'Strong no', mark: 1, rec: 'no' },
+  { label: 'No', mark: 2, rec: 'no' },
+  { label: 'Yes', mark: 4, rec: 'yes' },
+  { label: 'Strong yes', mark: 5, rec: 'yes' },
+]);
+/** The marks a verdict saves: every mark of the rubric set to the verdict's one. */
+export const verdictScores = (v) => Object.fromEntries(CRIT.map(([k]) => [k, VERDICTS[v].mark]));
+
+/** Your reading queue: what waits for a review and has none from you, and how many of the waiting ones you have read. */
+export function queueOf(apps, S, me, F = null) {
+  const all = rowsOf(apps, 'needs', S, me, F);
+  const todo = all.filter((a) => !reviewedBy(a, me?.uid));
+  return { todo, done: all.length - todo.length, all: all.length };
+}
+
+/** The page on a phone: the big number, the phone rows, Start reading in thumb reach. */
+export function phoneHtml(vm) {
+  need();
+  const list = rowsOf(vm.apps, vm.tab, vm.S, vm.me, vm.F || NO_FILTER);
+  const q = queueOf(vm.apps, vm.S, vm.me, vm.F || NO_FILTER);
+  const left = q.todo.length;
+  const PH_ROWS = 7; // the first seven, then Show all (APPLE-MOBILE-GUIDE section 8: content first, not a wall of rows)
+  const cut = !vm.allRows && list.length > PH_ROWS;
+  const rows = (cut ? list.slice(0, PH_ROWS) : list)
+    .map((a) => {
+      const line = [a.track || 'No track', a.city].filter(Boolean).join(', ');
+      return `<li><button type="button" class="apx-r" data-read="${esc(a.id)}" data-ctx="row">${faceHtml({ uid: a.uid || a.id, photo: a.photo }, { size: 40 })}<span class="apx-rt"><b>${esc(a.name)}</b><span title="${esc(line)}">${esc(line)}</span></span><span class="apx-re">${esc(whenShort(a.at, vm.now, vm.zone))}</span></button></li>`;
+    })
+    .join('');
+  const empty = '<p class="apx-pe">No applications here.</p>';
+  const more = cut ? `<li><button type="button" class="apx-r apx-all" data-show-all>${esc(`Show all ${list.length}`)}</button></li>` : '';
+  return `<div class="apx-ph"><div class="apx-hero"><b class="apx-big">${esc(left)}</b><p><b>left for you to read</b><span>${esc(`You have read ${q.done} of ${q.all}`)}</span></p></div>${list.length ? `<ul class="apx-ls">${rows}${more}</ul>` : empty}<div class="apx-go"><button type="button" class="p-button p-button-primary apx-start" data-read-start${left ? '' : ' disabled'}>${left ? 'Start reading' : 'Nothing left to read'}</button></div></div>`;
+}
+
+// Reading on a phone is "Your ladder": applications.ladder.js (the screens) and applications.ladder.client.js.
 
 /** The toolbar's part of the page: the tabs, the one main button and the "more" button. */
 export function barHtml({ tab, counts, hrefs, sel, me, closed }) {

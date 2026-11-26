@@ -193,17 +193,19 @@ export function mountColour(el, o = {}) {
   const E = el.querySelector('.pt-col-err');
   const OUT = el.querySelector('.pt-col-out');
   const CU = el.querySelector('.pt-col-cu');
-  const sample = esc(o.sample || (mode === 'tag' ? 'Program' : 'Apply now'));
+  // a preview of the colour in use, labelled as one, never a button that looks live (first-run test 25 Nov 2026); the
+  // contrast is said in words, no ratio
+  const sample = esc(o.sample || (mode === 'tag' ? 'Track' : 'Apply'));
   const out = () => {
     if (mode === 'tag') {
       const t = tonalOf(val);
-      OUT.innerHTML = `<span class="pt-tag pt-tone pt-col-tag">${sample}</span><span class="pt-col-num">Text on the pill ${esc(t.ratio)}</span>`;
+      OUT.innerHTML = `<span class="pt-col-k">Preview</span><span class="pt-tag pt-tone pt-col-tag" aria-hidden="true">${sample}</span>`;
       paintTonal(OUT.querySelector('.pt-col-tag'), val);
       return;
     }
     const fix = readableOf(val);
     const ok = contrastOf('#FFFFFF', val) >= 4.5;
-    OUT.innerHTML = `<span class="pt-col-btn" data-c="${esc(val)}">${sample}</span><span class="pt-col-num">White text ${esc(ratioText('#FFFFFF', val))}${ok ? ', easy to read' : ''}</span>${
+    OUT.innerHTML = `<span class="pt-col-k">Preview</span><span class="pt-col-btn" data-c="${esc(val)}" aria-hidden="true">${sample}</span><span class="pt-col-num">${ok ? 'White text reads well on it' : ''}</span>${
       ok ? '' : `<div class="pt-col-warn"><span>White text on this colour is hard to read. A slightly darker shade fixes it.</span><button type="button" class="pt-col-fix" data-fix="${esc(fix)}"><i data-c="${esc(fix)}"></i>Use ${esc(fix)}</button></div>`
     }`;
     paintColours(OUT);

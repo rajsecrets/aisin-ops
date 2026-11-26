@@ -18,13 +18,13 @@ function memStorage() {
 
 test('form: the approved copy, ten taps per scale, the facilitator name, times as the server wrote them', () => {
   const h = V.page(view(), ui());
-  assert.match(h, /Class 1 feedback · Group A/);
+  assert.match(h, /Class 3 feedback, Group B/);
   assert.match(h, /How was today&#39;s class\?/);
   assert.match(h, /How well did Rahul run the class\?/);
   assert.match(h, /How well did Rahul run it\?/);
   assert.equal((h.match(/name="q-value"/g) || []).length, 10);
   assert.equal((h.match(/name="q-facilitation"/g) || []).length, 10);
-  assert.match(h, /Open until 1:00 am IST/);
+  assert.match(h, /Open until 2:00 am IST/);
   assert.match(h, /when 4 or more people have answered/);
   assert.match(h, /Sending this also marks you present/);
   assert.match(V.page(view(), ui({ more: true })), /Goes to the course team, not your facilitator\./);
@@ -44,7 +44,7 @@ test('form: the two scales are the page; the optional boxes fold behind Say more
 });
 
 test('form: another day says "the class"; an edit keeps the answers and says Save changes', () => {
-  assert.match(V.page(view({ todayText: 'Wed 18 Nov' }), ui()), /How was the class\?/);
+  assert.match(V.page(view({ todayText: 'Thu 3 Dec' }), ui()), /How was the class\?/);
   const h = V.page(view({ state: 'sent', answer: mock.answer }), ui({ editing: true, values: mock.answer.values }));
   assert.match(h, /value="8" checked/);
   assert.match(h, /value="30 to 60 min" data-i="1" checked/);
@@ -69,17 +69,17 @@ test('form: everything is escaped', () => {
 test('visitor: the host group, and the visit counts as their session', () => {
   const v = view(mock.visitor);
   const h = V.page(v, ui());
-  assert.match(h, /Class 1 feedback · Visiting Group C/);
-  assert.match(h, /How well did Arjun run the class\?/);
-  assert.match(h, /counts your visit to Group C as Class 1 for you/);
-  assert.match(V.page({ ...v, state: 'sent' }, ui({ result: { markedPresent: true, asVisitor: true } })), /Your visit to Group C counts as Class 1 for you\./);
+  assert.match(h, /Class 3 feedback, visiting Group A/);
+  assert.match(h, /How well did Priya run the class\?/);
+  assert.match(h, /counts your visit to Group A as Class 3 for you/);
+  assert.match(V.page({ ...v, state: 'sent' }, ui({ result: { markedPresent: true, asVisitor: true } })), /Your visit to Group A counts as Class 3 for you\./);
 });
 
 test('done: marked present with the edit time; no second credit says so plainly', () => {
   const v = view({ state: 'sent' });
   const h = V.page(v, ui({ result: { markedPresent: true, closesText: '1:00 am IST' } }));
-  assert.match(h, /Thank you, Priya/);
-  assert.match(h, /You are marked present for Class 1\. You can change your answers until 1:00 am IST\./);
+  assert.match(h, /Thank you, Pooja/);
+  assert.match(h, /You are marked present for Class 3\. You can change your answers until 1:00 am IST\./);
   assert.match(h, /data-act="edit">Edit my answers/);
   assert.match(h, /Back to Today/);
   assert.match(V.page(v, ui({ result: { markedPresent: false } })), /already counts for you from another group/);
@@ -87,15 +87,15 @@ test('done: marked present with the edit time; no second credit says so plainly'
 });
 
 test('queued and every notice state have plain words and a way on', () => {
-  assert.match(V.page(view(), ui({ queued: true })), /Not sent yet[\s\S]*before 1:00 am IST/);
+  assert.match(V.page(view(), ui({ queued: true })), /Not sent yet[\s\S]*before 2:00 am IST/);
   const words = {
-    notYet: /opens when the class starts, Tue 17 Nov, 7:00 pm IST/,
-    closed: /closed at Wed 18 Nov, 1:00 am IST/,
+    notYet: /opens when the class starts, Wed 2 Dec, 8:00 pm IST/,
+    closed: /closed at Thu 3 Dec, 2:00 am IST/,
     void: /marked as not held[\s\S]*nothing counts against you/,
     cancelled: /was cancelled/,
-    facilitator: /Check in for Class 1[\s\S]*href="\/account\/checkin\?session=mock-session"/,
+    facilitator: /Check in for Class 3[\s\S]*href="\/account\/checkin\?session=mock-session"/,
     away: /visiting another group[\s\S]*href="\?session=host%2F1"/,
-    notExpected: /for the members of Group A/,
+    notExpected: /for the members of Group B/,
   };
   for (const [state, re] of Object.entries(words)) {
     const h = V.page(view({ state, hostSessionId: 'host/1' }), ui());

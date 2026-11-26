@@ -208,7 +208,9 @@ export function avsHtml(names) {
 /** The toolbar's part: the four views as one capsule. */
 export function barHtml(view) {
   need();
-  return `<div class="p-toolbar-group hk-seg" role="tablist" aria-label="Views">${VIEWS.map(([k, n]) => `<button type="button" role="tab" class="p-toolbar-btn p-toolbar-text-btn" data-v="${esc(k)}" aria-selected="${k === view}">${esc(n)}</button>`).join('')}</div>`;
+  return `<div class="p-toolbar-group hk-seg" role="tablist" aria-label="Views">${VIEWS.map(([k, n]) => `<button type="button" role="tab" class="p-toolbar-btn p-toolbar-text-btn" data-v="${esc(k)}" aria-selected="${k === view}">${esc(n)}</button>`).join('')}</div>` +
+    // the phone: New event is an action, so it is the plus low on the trailing side, not a tab (declutter review 25 Nov)
+    `<button type="button" class="hk-fab pt-fab" data-new${view === 'new' || view === 'event' ? ' hidden' : ''}>New event</button>`;
 }
 
 // ================= the month strip (everything is placed in percent of the strip) =================
@@ -502,11 +504,143 @@ export function renderEvent(m, e, ui, canEdit) {
   return `<div class="hk-head">
       <div>${selectHtml({ id: 'hk-evsel', title: true, cls: 'hk-h1 hk-h1sel', label: 'Event', value: ev.id, options: m.items.map((x) => [x.ev.id, x.ev.name]) })}
         <p class="hk-sub">${esc(ev.city)}, ${esc(H.fmt(ev.d))}, ${esc(when(e.n))}</p></div>
-      <button type="button" class="hk-team" id="hk-teambtn" aria-expanded="false" aria-label="Team and modules"><span class="hk-avs">${people.map((p) => faceHtml({ id: p, name: p }, { size: 26, cls: 'hk-av' })).join('')}${openRoles.map(() => '<i class="hk-av none"></i>').join('')}</span><span class="hk-tl">${openRoles.length ? plural(openRoles.length, 'role') + ' open' : 'Team'}</span></button>
+      <button type="button" class="hk-team" id="hk-teambtn" aria-expanded="false" aria-label="Team and modules"><span class="hk-avs">${people.map((p) => faceHtml({ id: p, name: p }, { size: 26, cls: 'hk-av' })).join('')}${openRoles.map(() => '<i class="hk-av none"></i>').join('')}</span><span class="hk-tl">${openRoles.length ? plural(openRoles.length, 'role') + ' open' : 'Team'}</span>${people.length ? '' : '<span class="hk-tlp">No team yet</span>'}</button>
     </div>
     <div class="hk-nowbar">${nowHtml}${canEdit && e.phases.length ? '<p class="hk-hint">Drag a phase to move it, or its ends to change its dates. Right click for more.</p>' : ''}</div>
-    ${strip}
-    <div class="hk-focus" id="hk-evfocus">${ph ? `<div class="hk-sh"><h2 class="hk-h2">${esc(ph.name)}</h2><span class="hk-rng">${esc(H.fmt(ph.a))} to ${esc(H.fmt(ph.b))}</span></div>` : ''}<div id="hk-evsheet">${eventSheetHtml(m, e, { ...ui, week: H.addDays(range.start, w * 7) }, canEdit)}</div></div>`;
+    ${strip}${phonePlanHtml(e, m.today, canEdit, !ph && e.phases.length > 0)}
+    <div class="hk-focus" id="hk-evfocus">${ph ? `<div class="hk-sh"><h2 class="hk-h2">${esc(ph.name)}</h2><span class="hk-rng">${esc(H.fmt(ph.a))} to ${esc(H.fmt(ph.b))}</span></div>` : ''}<div id="hk-evsheet">${eventSheetHtml(m, e, { ...ui, week: H.addDays(range.start, w * 7) }, canEdit)}</div></div>
+    ${phoneEventHtml(m, e, { week: H.addDays(range.start, w * 7), all: !!ui.all }, canEdit)}`;
+}
+
+/** Week before and Week after, for a phone, where the strip's week marker is too small to drag (data-<attr>: -1, 1) */
+export function weekStepsHtml(attr) {
+  const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+  return `<div class="hk-pwk"><button type="button" class="p-button" data-${attr}="-1">${arrow('m15 6-6 6 6 6')}Week before</button><button type="button" class="p-button" data-${attr}="1">Week after${arrow('m9 6 6 6-6 6')}</button></div>`;
+}
+
+/** The plan on a phone (760 px and under; hackathons.css shows it there in place of the strip, which is a desktop
+ * editor): the week before and after, for the steps under it, then the phases and checks as a folded list. */
+export function phonePlanHtml(e, today, canEdit, weeks = true) {
+  need();
+  const wk = weeks ? weekStepsHtml('wkstep') : '';
+  const { ph, gates } = planRows(e, today);
+  if (!ph.length && !gates.length) return `<div class="hk-pplan">${wk}</div>`;
+  return `<div class="hk-pplan">${wk}<details class="hk-pdet"><summary>The plan<span>${esc(`${ph.length} phases, ${gates.length} checks`)}</span></summary><ul>${ph.join('')}${gates.join('')}</ul>${canEdit ? '<p class="hk-pfoot">Change the phases and checks on a computer.</p>' : ''}</details></div>`;
+}
+
+/** the plan's rows (phases, then checks), shared by the folded plan and the plan sheet of the phone Event */
+function planRows(e, today) {
+  const ph = e.phases.map((p) => {
+    const st = p.b < today ? 'Done' : p.a <= today ? 'Now' : '';
+    return `<li><span><b>${esc(p.name)}</b><small>${esc(p.a === p.b ? H.fmt(p.a) : `${H.fmt(p.a)} to ${H.fmt(p.b)}`)}</small></span>${st ? `<em class="${st === 'Now' ? 'now' : ''}">${esc(st)}</em>` : ''}</li>`;
+  });
+  const gates = e.gates.map((g) => {
+    const st = g.state === 'miss' ? 'Not met' : g.state === 'done' ? 'Passed' : '';
+    const why = g.state === 'miss' && g.bad?.length ? `Not met: ${g.bad.map((c) => lower(c.text)).join(', ')}` : g.needs || '';
+    return `<li><span><b>${esc(`${g.name} check, ${H.fmt(g.date)}`)}</b>${why ? `<small>${esc(why)}</small>` : ''}</span>${st ? `<em class="${g.state === 'miss' ? 'late' : ''}">${esc(st)}</em>` : ''}</li>`;
+  });
+  return { ph, gates };
+}
+
+// ---------- the Event view on a phone: variation A made calmer (docs/build/PHONE-PLAN.md section 12) ----------
+// One question: what do I do next for this event? The name as the large title and one quiet line; the phase as one quiet
+// line with a thin progress line; "This week"; one Next card with Done (the one crimson thing); the rest as one line rows.
+// Everything else (the team, the checks, Why it matters, Assign) waits behind a tap, in a sheet.
+
+/** the day at the end of a phone row: "Today" or "26 Nov" (a late one is the same day in ink; its button says "late") */
+export const phoneDay = (t) => (t.state === 'today' ? 'Today' : short(t.date));
+/** how far today is from the first phase's start to the event day, 0 to 1 */
+export function planFrac(e, today) {
+  const a = e.phases.length ? e.phases[0].a : null;
+  if (!a) return 0;
+  const all = H.daysBetween(a, e.ev.d);
+  return all > 0 ? Math.max(0, Math.min(1, H.daysBetween(a, today) / all)) : 1;
+}
+/** the steps the phone shows for a week, not done, by day: this week also has every late one */
+export function phoneSteps(e, { week, thisWeek, today }) {
+  return weekSteps(e, { week, thisWeek, today })
+    .filter((t) => t.state !== 'done')
+    .map((t, i) => [t, i])
+    .sort((x, y) => x[0].date.localeCompare(y[0].date) || x[1] - y[1])
+    .map(([t]) => t);
+}
+const ARROW = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+
+/** rows a phone list shows before "Show all" (MINIMALISM-GUIDE section 3: 5 to 7) */
+export const PHONE_ROWS = 6;
+/** the whole phone Event: ui { week, all } (the Monday shown; all: every row, not the first PHONE_ROWS). canEdit draws
+ *  Done, the swipe and New step. */
+export function phoneEventHtml(m, e, ui, canEdit) {
+  need();
+  const ev = e.ev;
+  const thisWeek = monOf(m.today);
+  const range = eventRange(ev);
+  const w = Math.round(H.daysBetween(range.start, ui.week) / 7);
+  const now = T.nowLine(e.phases, m.today);
+  const phase = now.text
+    ? `<button type="button" class="hk-pe-ph" data-pe="plan" aria-haspopup="dialog" aria-label="${esc(`The plan. ${now.kind === 'now' ? '' : 'Next: '}${now.text}. Open the plan`)}"><span>${esc(now.text)}</span><span class="hk-pe-bar" aria-hidden="true"><i style="width:${(planFrac(e, m.today) * 100).toFixed(1)}%"></i></span></button>`
+    : '';
+  const isNow = ui.week === thisWeek;
+  const lab = isNow ? 'This week' : `Week of ${H.fmt(ui.week)}`;
+  const wk = `<div class="hk-pe-wk" data-pe-wk>${w > 0 ? `<button type="button" class="hk-pe-arr" data-pewk="-1" aria-label="Week before">${ARROW('m15 6-6 6 6 6')}</button>` : '<span class="hk-pe-arr" aria-hidden="true"></span>'}<p class="hk-pe-lab" aria-live="polite">${esc(lab)}</p>${w < range.weeks - 1 ? `<button type="button" class="hk-pe-arr" data-pewk="1" aria-label="Week after">${ARROW('m9 6 6 6-6 6')}</button>` : '<span class="hk-pe-arr" aria-hidden="true"></span>'}</div>`;
+  const left = phoneSteps(e, { week: ui.week, thisWeek, today: m.today });
+  const first = isNow ? left[0] : null;
+  const rest = first ? left.slice(1) : left;
+  const who = (t) => (t.who && t.who.length ? listOf(t.who) : 'Nobody yet');
+  const card = first
+    ? `<div class="hk-pe-card" data-pk="${esc(first.id)}"><p class="hk-pe-k"><span>Next</span><span>${esc(first.state === 'over' ? `Late since ${H.fmt(first.date)}` : first.state === 'today' ? 'Today' : H.fmt(first.date))}</span></p><h2 class="hk-pe-ct"><button type="button" class="hk-pe-open" data-pstep="${esc(first.id)}" aria-haspopup="dialog">${esc(first.title)}</button></h2><p class="hk-pe-who">${esc(who(first))}</p>${canEdit ? `<button type="button" class="p-button p-button-primary hk-pe-done" data-pdone="${esc(first.id)}">Done</button>` : ''}</div>`
+    : '';
+  const empty = !left.length ? `<p class="hk-pe-none">${isNow ? 'All done this week' : 'Nothing planned that week'}</p>` : '';
+  const fold = !ui.all && rest.length > PHONE_ROWS + 1;
+  const rows = (fold ? rest.slice(0, PHONE_ROWS) : rest)
+    .map((t) => `<li class="hk-pe-row${t.state === 'over' ? ' late' : ''}" data-pk="${esc(t.id)}"><button type="button" class="hk-pe-rb" data-pstep="${esc(t.id)}" aria-haspopup="dialog" aria-label="${esc(`${t.title}, ${t.state === 'over' ? `late since ${H.fmt(t.date)}` : H.fmt(t.date)}`)}"><span class="t">${esc(t.title)}</span><span class="d">${esc(phoneDay(t))}</span></button></li>`)
+    .join('');
+  const more = fold ? `<li class="hk-pe-add"><button type="button" class="hk-pe-rb" data-pmore="1"><span class="t">${esc(`Show all ${rest.length}`)}</span></button></li>` : '';
+  const add = canEdit ? '<li class="hk-pe-add"><button type="button" class="hk-pe-rb" data-pnew="1"><span class="t">New step</span></button></li>' : '';
+  const list = rows || add ? `<ul class="hk-pe-list">${rows}${more}${add}</ul>` : '';
+  return `<div class="hk-pe" id="hk-pe">
+    <h1 class="hk-pe-t"><button type="button" data-pe="event" aria-haspopup="dialog" aria-label="${esc(`${ev.name}. Change event, see the team`)}">${esc(ev.name)}</button></h1>
+    <p class="hk-pe-q">${esc(`${ev.city}, ${H.fmt(ev.d)}, ${when(e.n)}`)}</p>
+    ${phase}${wk}${card}${empty}${list}</div>`;
+}
+
+/** the sheet a tap on the title opens: the events to switch to, then the team */
+export function phoneEventSheetHtml(m, e) {
+  need();
+  const evs = m.items
+    .map((x) => `<li><button type="button" class="hk-ps-r" data-pev="${esc(x.ev.id)}" aria-current="${x.ev.id === e.ev.id}"><span><b>${esc(x.ev.name)}</b><small>${esc(`${x.ev.city}, ${H.fmt(x.ev.d)}`)}</small></span>${x.ev.id === e.ev.id ? `<i class="hk-ps-on">${ARROW('m5 12.5 4.5 4.5L19 7.5')}</i>` : ''}</button></li>`)
+    .join('');
+  const ev = e.ev;
+  const team = rolesNeeded(ev)
+    .map((r) => `<li class="hk-ps-i"><span>${esc(r)}</span><em${person(ev, r) ? '' : ' class="no"'}>${esc(person(ev, r) || 'Nobody yet')}</em></li>`)
+    .join('');
+  return `<ul class="hk-ps-g">${evs}</ul><p class="hk-ps-h">Team</p><ul class="hk-ps-g">${team}</ul>`;
+}
+
+/** the plan sheet: the checks not met said once on top, then the phases and checks */
+export function phonePlanSheetHtml(e, today, canEdit) {
+  need();
+  const { ph, gates } = planRows(e, today);
+  const miss = e.gates.filter((g) => g.state === 'miss').length;
+  return `${miss ? `<p class="hk-ps-q">${esc(plural(miss, 'check') + ' not met')}</p>` : ''}<ul class="hk-ps-g hk-pdet-l">${ph.join('')}${gates.join('')}</ul>${canEdit ? '<p class="hk-ps-f">Change the phases and checks on a computer.</p>' : ''}`;
+}
+
+/** the step sheet: who and when, Why it matters, then the actions (Remove last, in red) */
+export function phoneStepSheetHtml(e, t, canEdit) {
+  need();
+  const who = t.who && t.who.length ? `${listOf(t.who)}, ${lower(t.role)}` : `${t.role}, nobody yet`;
+  const day = t.state === 'over' ? `Late since ${H.fmt(t.date)}` : whenText({ start: t.date, end: T.okIso(t.end) ? t.end : null, time: t.at || '' });
+  const why = whyOf(t);
+  const acts = canEdit
+    ? `<ul class="hk-ps-g">${[['done', t.done ? 'Mark not done' : 'Mark done'], ['assign', 'Assign people'], ['when', 'Change date']].map(([k, l]) => `<li><button type="button" class="hk-ps-r" data-pact="${k}">${esc(l)}</button></li>`).join('')}<li><button type="button" class="hk-ps-r danger" data-pact="rm">Remove</button></li></ul>`
+    : '';
+  return `<p class="hk-ps-q">${esc(who)}</p><p class="hk-ps-q">${esc(day)}</p>${why ? `<p class="hk-ps-h">Why it matters</p><p class="hk-ps-p">${esc(why)}</p>` : ''}${acts}`;
+}
+
+/** the New step sheet: one field and Add */
+export function phoneNewStepHtml() {
+  need();
+  return `<form class="hk-ps-new" data-pnewf><input class="hk-ps-in" maxlength="${LIMITS.step}" placeholder="New step" aria-label="New step" autocomplete="off" enterkeyhint="done"><button type="submit" class="hk-ps-add">Add</button></form>`;
 }
 
 export function teamPopHtml(e) {
@@ -550,7 +684,26 @@ export function renderPipeline(m) {
     })
     .join('');
   const broken = brokenRules(m);
-  return `<div class="hk-head"><div><h1 class="hk-h1">Hackathons</h1>${broken.length ? `<p class="hk-sub">${esc(broken.join('. '))}.</p>` : ''}</div></div>${stripHtml({ start, weeks, lanes, label: 'All events by date', cls: 'named pl', today: m.today })}`;
+  return `<div class="hk-head"><div><h1 class="hk-h1">Hackathons</h1>${broken.length ? `<p class="hk-sub">${esc(broken.join('. '))}.</p>` : ''}</div></div>${stripHtml({ start, weeks, lanes, label: 'All events by date', cls: 'named pl', today: m.today })}${pipelineListHtml(m)}`;
+}
+
+/** The pipeline on a phone (760 px and under; hackathons.css shows it there and the strip above it): one row per event,
+ * the name and its date, the city and stage, the next step and who does it (crimson when late), the next check.
+ * A tap opens the event, as the lane does; the long press and swipe give the lane's menu. */
+export function pipelineListHtml(m) {
+  need();
+  const rows = m.items
+    .map((e) => {
+      const t = nextOf(e);
+      const who = t ? person(e.ev, t.role) || t.role : '';
+      const step = t ? `${t.title}, ${who ? `${who}, ` : ''}${t.state === 'over' ? `was due ${H.fmt(t.date)}` : t.state === 'today' ? 'today' : H.fmt(t.date)}` : 'Nothing waiting';
+      const g = (e.gates || []).find((x) => x.state !== 'done');
+      const gate = g ? `${g.name} check, ${H.fmt(g.date)}${g.state === 'miss' ? ', not met' : ''}` : '';
+      const late = overOf(e).length;
+      return `<li><button type="button" class="hk-pr" data-open="${esc(e.ev.id)}" data-ctx="event" aria-label="${esc(`Open ${e.ev.name}`)}"><span class="hk-pr-t"><b>${esc(e.ev.name)}</b><span class="hk-pr-e">${esc(H.fmt(e.ev.d))}</span></span><span class="hk-pr-q">${esc([e.ev.city, stageName(e.stage)].filter(Boolean).join(', '))}</span><span class="hk-pr-q${t?.state === 'over' ? ' late' : ''}" title="${esc(`${step}${late > 1 ? `, ${late} late` : ''}`)}">${esc(step)}${late > 1 ? esc(`, ${late} late`) : ''}</span>${gate ? `<span class="hk-pr-q${g.state === 'miss' ? ' late' : ''}">${esc(gate)}</span>` : ''}</button></li>`;
+    })
+    .join('');
+  return `<ul class="hk-plist" aria-label="All events by date">${rows}</ul>`;
 }
 
 // ---------- the New event view ----------
@@ -657,7 +810,7 @@ export function renderSync(m, ui, tick = true) {
   const w = Math.max(0, Math.min(weeks - 1, H.daysBetween(start, ui.syncWeek) / 7));
   const lanes = m.items.map((e) => laneHtml(e, { mode: 'name', slot: true, cur: e.stage, thin: true }, start, weeks * 7)).join('');
   return `<div class="hk-head"><div><h1 class="hk-h1">Weekly sync</h1><p class="hk-sub" id="hk-syncsub">${esc(syncSub(H.addDays(start, w * 7)))}</p></div></div>
-    ${stripHtml({ start, weeks, lanes, lens: w, pick: true, label: 'Pick the week', cls: 'named', today: m.today })}<div class="hk-focus" id="hk-syfocus">${syncSheetHtml(m, H.addDays(start, w * 7), ui.syncDone || new Set(), null, tick).html}</div>`;
+    ${stripHtml({ start, weeks, lanes, lens: w, pick: true, label: 'Pick the week', cls: 'named', today: m.today })}<div class="hk-pplan">${weekStepsHtml('syncstep')}</div><div class="hk-focus" id="hk-syfocus">${syncSheetHtml(m, H.addDays(start, w * 7), ui.syncDone || new Set(), null, tick).html}</div>`;
 }
 
 // ---------- the states of the page ----------

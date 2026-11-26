@@ -7,6 +7,7 @@
 // Review states (never on the live host): ?mock=1&state=prompt|ios|installed|installed-off|desktop|unsupported|denied|
 //   signed-out|no-key|busy|error. Taps work on the sample: Install installs, Turn on goes busy then on.
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { deviceOf, installCard, page, pushBlock, STATES } from './app-install.view.js';
 
 // keep the keyboard place across a re-render (A11Y F-04): the focused control's id, or its tag and data attributes
@@ -23,7 +24,7 @@ function refocus(root, key) {
   if (el && el !== document.activeElement) el.focus({ preventScroll: true });
 }
 
-const LIVE_HOST = /^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 const LATER_KEY = 'aisin-app-install-later';
 const PUSH_KEY = 'aisin-app-push';
 

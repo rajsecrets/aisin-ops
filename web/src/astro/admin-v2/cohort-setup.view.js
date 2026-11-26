@@ -31,6 +31,7 @@
 //
 // Icons: Lucide (ISC licence, https://lucide.dev, https://github.com/lucide-icons/lucide), paths copied inline.
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { esc } from '../../static/esc.js';
 import { zoneAbbr } from '../../../../shared/time.js';
 import { actorFor, liveStore, mockStore } from './cohort-setup.data.js';
@@ -135,7 +136,7 @@ const HOME = (() => {
   return m;
 })();
 
-const LIVE_HOST = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 
 /**
  * @param {HTMLElement} root

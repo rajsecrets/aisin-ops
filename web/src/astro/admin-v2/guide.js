@@ -4,11 +4,13 @@
 //
 // THE CARD (under Today's own content, so Needs you stays first): "Get started", then one row a step, each a title,
 // one line ("Done", "In Settings", "Optional, in Settings") and a chevron; one tap opens the screen that does it.
+// In the order a new founder needs them (first-run test 25 Nov: a form belongs to a cohort, so the cohort comes first):
 //   1 Set the home time zone      Settings #zone        done: the org record names a home zone
 //   2 Add your team               Team                  done: more than one person on the team
-//   3 Connect Calendar and Slack (optional)   Settings #connectors   done: Google Calendar and Slack both connected
-//   4 Create your first cohort    Cohorts #new          done: a cohort exists (always real data)
-//   5 Check the application form  Forms                 done: the form was checked
+//   3 Connect mail, Calendar and Slack (optional)   Settings #connectors   done: Google Calendar and Slack connected
+//                                 (and the mail sender, when the record says)
+//   4 Create your first cohort    Cohorts #new (admin v3: Settings #cohort-new)   done: a cohort exists (real data)
+//   5 Check the application form  Forms (admin v3: the Suite's /forms/)   done: the form was checked
 //   6 Load demo data to try things (optional)           Settings #demo, only on a test host, never aisafetyindia.org
 // Progress comes from real data where the source has it (setup(): the orgSettings record, plus teamCount,
 // formChecked and demo when known); a step with no answer there is remembered per admin in this browser, and counts
@@ -23,24 +25,35 @@
 //
 // Plain ES module with no imports, so the browser and node --test load the same file.
 
-const LIVE_HOST = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+// a test host only (none of the live hosts of shared/sites.js matches it, so no live host list is needed here)
 const TEST_HOST = /^(test\.aisafetyindia\.org|localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.localhost)\.?$/i;
 const CONNECTED = new Set(['connected', 'ok', 'on', 'ready', 'live', 'true']);
 
 // the demo data step shows only where trying things is safe: localhost or the test site, never the live site
 export const isTestHost = (host) => {
   const h = String(host || '').toLowerCase();
-  return !LIVE_HOST.test(h) && TEST_HOST.test(h);
+  return TEST_HOST.test(h);
 };
+
+// the services step, in the same words as the Setup assistant's last screen (admin-v3/setup.view.js)
+export const CONNECT_LABEL = 'Connect mail, Calendar and Slack';
+
+// where a step goes in the new Admin (admin v3), when it is not the page of the same name there
+export const V3_PLACES = Object.freeze({
+  cohort: Object.freeze({ page: 'settings', hash: '#cohort-new', where: 'Settings' }),
+  form: Object.freeze({ path: '/forms/', where: 'Forms' }),
+});
 
 export const GUIDE_STEPS = Object.freeze(
   [
     { key: 'zone', label: 'Set the home time zone', page: 'settings', hash: '#zone', where: 'Settings' },
-    { key: 'team', label: 'Add your team', page: 'team', hash: '', where: 'Team' },
-    { key: 'connect', label: 'Connect Calendar and Slack', page: 'settings', hash: '#connectors', where: 'Settings', optional: true },
+    // the new Admin has no Cohorts or Forms page of its own: a cohort is made in Settings (the Cohorts tile's New
+    // cohort sheet) and the form is the Suite's Forms page (V3_PLACES)
     { key: 'cohort', label: 'Create your first cohort', page: 'cohorts', hash: '#new', where: 'Cohorts' },
     { key: 'form', label: 'Check the application form', page: 'forms', hash: '', where: 'Forms' },
-    { key: 'demo', label: 'Load demo data to try things', page: 'settings', hash: '#demo', where: 'Settings', optional: true, testOnly: true },
+    { key: 'team', label: 'Add your team', page: 'team', hash: '', where: 'Team' },
+    { key: 'connect', label: CONNECT_LABEL, page: 'settings', hash: '#connectors', where: 'Settings', optional: true },
+    { key: 'demo', label: 'Try it with sample people', page: 'settings', hash: '#demo', where: 'Settings', optional: true, testOnly: true },
   ].map((s) => Object.freeze(s)),
 );
 
@@ -96,7 +109,8 @@ export function fromData(key, { setup, cohorts }) {
   }
   if (key === 'connect') {
     if (!s.connectors || typeof s.connectors !== 'object') return null;
-    return connected(s.connectors.calendar) && connected(s.connectors.slack) ? true : null;
+    const c = s.connectors;
+    return connected(c.calendar) && connected(c.slack) && (!('mail' in c) || connected(c.mail)) ? true : null;
   }
   if (key === 'form') return typeof s.formChecked === 'boolean' ? s.formChecked : null;
   if (key === 'demo') return typeof s.demo === 'boolean' ? s.demo : null;
@@ -104,25 +118,58 @@ export function fromData(key, { setup, cohorts }) {
 }
 
 // input: { me, cohorts, setup, memory, host, href(page, hash) }
+// the new Admin's links: href('today') is a page of /admin-v3/
+const isV3 = (href) => {
+  try {
+    return /^\/admin-v3\//.test(String(href('today', '') || ''));
+  } catch {
+    return false;
+  }
+};
+// a link outside the Admin's pages (the Suite's Forms) keeps only the sample word, as the sidebar's Suite links do
+const suiteHref = (path, href) => (/[?&]mock=1(&|#|$)/.test(String(href('today', '') || '')) ? `${path}?mock=1` : path);
+
 export function guideModel({ me, cohorts = [], setup, memory, host, href = (p, h) => `/admin-v2/${p}${h}` }) {
   const mem = readMemory(memory);
   const test = isTestHost(host);
+  const v3 = isV3(href);
   const steps = GUIDE_STEPS.filter((s) => !s.testOnly || test).map((s) => {
     const data = fromData(s.key, { setup, cohorts });
     const done = data === true || (data !== false && mem.done[s.key] === true);
-    return { ...s, done, remembered: data == null, href: href(s.page, s.hash) };
+    const at = v3 && V3_PLACES[s.key] ? { ...s, ...V3_PLACES[s.key] } : s;
+    return { ...at, done, remembered: data == null, href: at.path ? suiteHref(at.path, href) : href(at.page, at.hash) };
   });
   const needed = steps.filter((s) => !s.optional);
   const doneCount = needed.filter((s) => s.done).length;
   const allDone = doneCount === needed.length;
   const admin = me?.role === 'admin';
   const show = admin && !mem.hidden && (mem.again || !(cohorts || []).length || !allDone);
-  return { show, steps, doneCount, total: needed.length, allDone, toured: mem.toured };
+  // the line under the rows counts the rows shown (first-run test: "0 of 4 done" sat under six rows)
+  return { show, steps, doneCount, total: needed.length, allDone, shownDone: steps.filter((s) => s.done).length, toured: mem.toured, v3 };
 }
 
-const stepLine = (s) => (s.done ? 'Done' : s.testOnly ? 'Optional, test site only' : s.optional ? `Optional, in ${s.where}` : `In ${s.where}`);
+const stepLine = (s) => (s.done ? 'Done' : s.testOnly ? 'Optional, in Settings, Data' : s.optional ? `Optional, in ${s.where}` : `In ${s.where}`);
+
+// the new Admin's checklist, from its kit (an inset group of rows, ax-group; today.css draws the circle and the check)
+function guideCardV3(vm, deps) {
+  const e = deps.esc;
+  const rows = vm.steps
+    .map(
+      (s) =>
+        `<li class="ax-row plain gd-r${s.done ? ' done' : ''}"><a class="ax-rowlink" href="${e(s.href)}" data-step="${e(s.key)}"><span class="gd-c" aria-hidden="true">${s.done ? deps.icon('check') : ''}</span><div><b>${e(s.label)}</b><p>${e(stepLine(s))}</p></div><span class="ax-end gd-chev" aria-hidden="true">${deps.icon('chevron-right')}</span></a></li>`,
+    )
+    .join('');
+  const foot = vm.allDone ? 'All set. Hide the guide when you like.' : `${vm.shownDone} of ${vm.steps.length} done`;
+  return `<section class="ax-inner gd" aria-labelledby="v2-gd-t">
+<h2 class="ax-gh gd-h" id="v2-gd-t" tabindex="-1">Get started</h2>
+<ul class="ax-group gd-list">${rows}</ul>
+<p class="gd-foot">${e(foot)}</p>
+<div class="gd-acts"><button type="button" class="p-button gd-b" data-gd-tour>Show me around</button><button type="button" class="p-button gd-b quiet" data-gd-hide>Hide the guide</button></div>
+</section>`;
+}
 
 export function guideCardHtml(vm, deps) {
+  if (vm.v3) return guideCardV3(vm, deps);
   const e = deps.esc;
   const rows = vm.steps
     .map(
@@ -130,7 +177,7 @@ export function guideCardHtml(vm, deps) {
         `<li><a class="cm-row v2-gd-r${s.done ? ' done' : ''}" href="${e(s.href)}" data-step="${e(s.key)}"><span class="v2-gd-c" aria-hidden="true">${s.done ? deps.icon('check') : ''}</span><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${e(s.label)}</span><span class="cm-ts">${e(stepLine(s))}</span></span><span class="cm-chev" aria-hidden="true">${deps.icon('chevron-right')}</span></span></a></li>`,
     )
     .join('');
-  const foot = vm.allDone ? 'All set. Hide the guide when you like.' : `${vm.doneCount} of ${vm.total} done`;
+  const foot = vm.allDone ? 'All set. Hide the guide when you like.' : `${vm.shownDone ?? vm.doneCount} of ${vm.steps.length} done`;
   return `<div class="cm-pg v2-gd-pg"><section class="cm-sec v2-gd" aria-labelledby="v2-gd-t">
 <h2 class="cm-label" id="v2-gd-t" tabindex="-1">Get started</h2>
 <ul class="cm-group">${rows}</ul>

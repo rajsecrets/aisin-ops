@@ -71,14 +71,14 @@ test('Needs you: four items in the design order, one tap each', () => {
     [
       ['Remove Arjun M. from Group C', 'Remove'],
       ['Correct a mark for Isha B.', 'Correct'],
-      ['Group F, session 2 was not held', 'New date'],
-      ['Group D has not checked in', 'Call Sana'],
+      ['Group F, class 2 was not held', 'New date'],
+      ['Group B, session 2 has not checked in', 'Call Rahul'],
     ],
   );
   const d = vm.needs.items[3];
-  assert.equal(d.text, 'Session 2 ended 10:00 pm IST. We emailed Sana K. once; no answer yet.');
+  assert.equal(d.text, 'Session 2 ended 10:00 pm IST. We emailed Rahul D. once; no answer yet.');
   assert.equal(d.snoozable, false);
-  assert.match(d.age, /^Waiting 6 days · Sessions power$/);
+  assert.match(d.age, /^Waiting 5 days · Sessions power$/);
   assert.equal(vm.needs.items[0].snoozeDays, 7, 'removal snoozes 7 days (R7)');
   assert.equal(vm.needs.items[1].snoozeDays, 2, 'every other kind needsYou.snoozeDays');
   assert.equal(vm.needs.items[0].tag, '', 'one cohort only: no cohort tag');
@@ -250,7 +250,7 @@ test('view: escapes every value, no dashes, routes to the shell pages', () => {
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt; &quot;q&quot;'));
   assert.doesNotMatch(html, DASH);
   assert.match(html, /href="\/admin-v2\/people\?cohort=cohort-2#approval-ap-removal-arjun"/);
-  assert.match(html, /href="\/admin-v2\/sessions\?cohort=cohort-2#session-d-2"/);
+  assert.match(html, /href="\/admin-v2\/sessions\?cohort=cohort-2#session-b-2"/);
   assert.match(html, /data-snooze="ap-claim-isha" data-version="1" data-days="2"/);
   assert.equal((html.match(/<h1>/g) || []).length, 1);
   for (const s of ['full', 'calm', 'system', 'empty']) for (const as of ['admin', 'operator']) assert.doesNotMatch(renderToday(buildToday(mockInput({ as, state: s }))), DASH);

@@ -31,8 +31,8 @@ const CHEV = '<span class="cm-chev" aria-hidden="true"><svg width="16" height="1
 // or fewer are left; the full count, the first session and a late start are on the next screen, Check your choice.
 export function choiceHtml(c, i) {
   const e = esc;
-  const detail = [c.when, c.fromSessionNumber > 1 ? `From class ${c.fromSessionNumber} of ${c.sessionCount}` : '', c.seatsLeft <= 2 ? seats(c.seatsLeft) : ''].filter(Boolean).map(e).join(' · ');
-  const fits = c.fits ? '<span class="cg-fits">Fits your free hours</span> · ' : '';
+  const detail = [c.when, c.fromSessionNumber > 1 ? `From class ${c.fromSessionNumber} of ${c.sessionCount}` : '', c.seatsLeft <= 2 ? seats(c.seatsLeft) : ''].filter(Boolean).map(e).join(', ');
+  const fits = c.fits ? '<span class="cg-fits">Fits your free hours</span>, ' : '';
   return `<div class="cg-li" role="listitem"><label class="cg-opt" for="cg-${i}"><input type="radio" name="cg" id="cg-${i}" value="${e(c.groupId)}">`
     + `<span class="cg-tx"><b>${e(c.name)}</b><span class="cg-when">${fits}${detail}</span></span><span class="cg-on" aria-hidden="true">${VIEW_CHECK}</span></label></div>`;
 }
@@ -48,12 +48,14 @@ export function viewHtml(v, { error = '' } = {}) {
       const by = v.pickBy ? ` Please choose by ${e(v.pickBy)}.` : '';
       return `<p class="cm-lead lede">These are the${track} groups with a free seat.${by}</p>${alert}`
         + `<form id="cg-form" novalidate><fieldset class="cg-list"><legend class="vh">Groups you can join</legend><div role="list">${v.choices.map(choiceHtml).join('')}</div></fieldset>`
-        + '<div class="cm-acts"><button type="submit" class="cm-btn cm-fill" id="cg-go">Choose this group</button></div>'
-        + '<p class="cm-foot">Your free hours did not match a group, so pick the time that suits you best. Times are in your time zone.</p></form>';
+        // one true line under the button (U81): the "did not match" sentence only when no group fits the free hours;
+        // the button waits, grey, until a group is picked
+        + '<div class="cm-acts"><button type="submit" class="cm-btn cm-fill" id="cg-go" disabled>Choose this group</button></div>'
+        + `<p class="cm-foot">${v.choices.some((c) => c.fits) ? '' : 'Your free hours did not match a group, so pick the time that suits you best. '}Times are in your time zone.</p></form>`;
     }
     case 'confirm': {
       const c = v.choice;
-      const late = c.fromSessionNumber > 1 ? `You join from class ${e(c.fromSessionNumber)} of ${e(c.sessionCount)}. The sessions before it do not count against you. ` : '';
+      const late = c.fromSessionNumber > 1 ? `You join from class ${e(c.fromSessionNumber)} of ${e(c.sessionCount)}. The classes before it do not count against you. ` : '';
       return `<p class="cm-lead lede">Join <b>${e(c.name)}</b>, ${e(c.when)}?</p>${alert}`
         + '<div class="cm-acts"><button type="button" class="cm-btn cm-fill" id="cg-yes">Yes, join</button><button type="button" class="cm-btn cm-gray" id="cg-no">Back</button></div>'
         + `<div class="cm-sec"><div class="cm-group"><div class="cm-row"><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">First class</span><span class="cm-ts">${e(c.firstSession)}</span></span><span class="cm-val">${e(seats(c.seatsLeft))}</span></span></div></div>`
@@ -101,11 +103,14 @@ function mockView(state) {
     const weekday = d.toLocaleDateString('en-GB', { weekday: 'long' });
     return { first: `${day}, ${time}`, when: `${weekday}s, ${time}` };
   };
-  const a = fmt(2, 19, 0), b = fmt(5, 10, 0), c = fmt(3, 20, 30);
+  // the Technical groups of the Admin's sample week (admin-v3/sample.cohort.js): B Wednesday 8:00 pm, A Tuesday 7:00 pm,
+  // C Thursday 7:30 pm, each on its next such day
+  const next = (dow, h, m) => fmt((dow - new Date().getDay() + 7) % 7 || 7, h, m);
+  const a = next(3, 20, 0), b = next(2, 19, 0), c = next(4, 19, 30);
   const choices = [
     { groupId: 'mB', name: 'Group B', when: a.when, firstSession: a.first, fits: true, seatsLeft: 1, fromSessionNumber: 1, sessionsLeft: 6, sessionCount: 6 },
-    { groupId: 'mE', name: 'Group E', when: b.when, firstSession: b.first, fits: false, seatsLeft: 3, fromSessionNumber: 1, sessionsLeft: 6, sessionCount: 6 },
-    { groupId: 'mF', name: 'Group F', when: c.when, firstSession: c.first, fits: false, seatsLeft: 2, fromSessionNumber: 2, sessionsLeft: 5, sessionCount: 6 },
+    { groupId: 'mA', name: 'Group A', when: b.when, firstSession: b.first, fits: false, seatsLeft: 3, fromSessionNumber: 1, sessionsLeft: 6, sessionCount: 6 },
+    { groupId: 'mC', name: 'Group C', when: c.when, firstSession: c.first, fits: false, seatsLeft: 2, fromSessionNumber: 2, sessionsLeft: 5, sessionCount: 6 },
   ];
   if (state === 'placed') return { state, name: 'Group B', firstSession: a.first };
   // 'seat-gone' shows the choices, then the pick fails as if the seat had just gone
@@ -169,6 +174,10 @@ function wire({ picked = '' } = {}) {
   const form = document.getElementById('cg-form');
   if (form) {
     if (picked) { const r = [...form.querySelectorAll('input[name="cg"]')].find((x) => x.value === picked); if (r) r.checked = true; }
+    const go = document.getElementById('cg-go');
+    const ready = () => { if (go) go.disabled = !form.querySelector('input[name="cg"]:checked'); };
+    ready();
+    form.addEventListener('change', ready);
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const r = form.querySelector('input[name="cg"]:checked');

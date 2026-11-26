@@ -4,7 +4,7 @@
 // presenter tab of this browser; with no presenter open the phone shows the room's second question on its own.
 import { whenReady } from '../forms/fx.frame.js';
 import { OFF, makeApi } from './api.js';
-import { normCode } from './model.js';
+import { codeWords, normCode } from './model.js';
 import { paint } from './paint.js';
 import { answer, blank, placeOf, reactLimiter } from './tally.js';
 import { phoneHtml } from './view.js';
@@ -28,7 +28,10 @@ export async function boot(root) {
   view.className = 'sl-phwrap';
   root.append(view);
   const me = { id: pid(), name: '' };
-  const st = { step: api.off ? 'off' : 'code', text: OFF.join, code: new URLSearchParams(location.search).get('code') || '', err: '' };
+  const st = { step: api.off ? 'off' : 'code', text: OFF.join, code: '', err: '' };
+  // a code in the link: written as the big screen writes it (482 913), and joined at once, no Join tap (UI issue U75)
+  const linkCode = new URLSearchParams(location.search).get('code') || '';
+  st.code = codeWords(linkCode) || linkCode.slice(0, 7);
   const mine = new Map(); // slideId -> what I sent
   const limit = reactLimiter(3000);
   let room = null, alone = null, focusNext = true;
@@ -130,4 +133,5 @@ export async function boot(root) {
   });
   view.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-act="map"]')) { e.preventDefault(); st.pin = [0.5, 0.5]; draw(); } });
   draw();
+  if (st.step === 'code' && normCode(linkCode)) join(linkCode);
 }

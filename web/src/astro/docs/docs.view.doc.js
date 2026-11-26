@@ -60,9 +60,12 @@ export function docSetTitle(text) {
   if (t) t.textContent = text;
 }
 
-/** Both back controls (the team's Back link and a guest's round button) go to the same place. */
-export function docBackTo(href) {
+/** Both back controls (the team's Back link and a guest's round button) go to the same place. label: on a phone the
+ * team's Back names the parent (Apple: "Docs", not "Back"; declutter review 25 Nov 2026); the computer keeps "Back". */
+export function docBackTo(href, label = '') {
   for (const a of document.querySelectorAll('.suite-back, .suite-teamback')) a.setAttribute('href', href);
+  const words = document.querySelector('.suite-teamback span');
+  if (words && label && globalThis.matchMedia?.('(max-width: 760px)').matches) words.textContent = label;
 }
 
 // ---------- the toolbar tools and the saved word ----------
@@ -108,7 +111,7 @@ export function banner(kind, text, act) {
 
 // ---------- the groups of the page ----------
 
-/** One quiet line at the top of the page: "Group 4, Week 3, Sunday 22 November, 7:00 pm", then the doc's title on the page
+/** One quiet line at the top of the page: "Group B, Week 3, Wednesday 2 December, 8:00 pm", then the doc's title on the page
  *  in Libre Baskerville (M6, approved 24 Nov 2026). The title is a person's text: textContent only. */
 export function docHead(doc, zone, cohortName = '') {
   const meta = doc.kind === 'template' ? ['Weekly template', cohortName] : [doc.groupName, doc.week ? `Week ${doc.week}` : ''];

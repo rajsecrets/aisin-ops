@@ -230,6 +230,17 @@ test('the sample: a member or a facilitator sees only their own group; an admin 
   for (const d of await api.listDocs()) assert.ok(powers(d, api.me, Date.now()).see);
 });
 
+test('the sample names groups by letter, as Today, People and Groups do, never by number (U32)', async () => {
+  globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+  const { mockApi } = await import('./docs.mock.js');
+  const docs = await mockApi(new URLSearchParams('mock=1&as=admin')).listDocs();
+  const named = docs.filter((d) => d.groupName);
+  assert.ok(named.length >= 5);
+  for (const d of named) assert.match(d.groupName, /^Group [A-Z]$/, d.id);
+  // the page writes what the data says: no group label is made up from a number in the Docs code
+  for (const f of ['docs.view.doc.js', 'docs.view.list.js', 'docs.sessions.client.js', 'docs.model.js']) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), 'utf8'), /Group \d|`Group \$\{/, f);
+});
+
 // ---------- style rules for docs.list.css ----------
 
 test('css: light only, our fonts, no italic, no dash, no style tag', () => {

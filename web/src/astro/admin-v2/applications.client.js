@@ -17,9 +17,11 @@ export async function mockApi(R, shell) {
   const team = V.MOCK_TEAM(D);
   const reviewer = shell?.me?.role !== 'admin';
   const me = reviewer ? { ...team[1], role: 'reviewer' } : team[0];
-  const apps = R.state === 'empty' ? [] : V.hydrateMock(D);
+  // each sample cohort its own applicants, by the sidebar's ids (admin-v3/sample.applications.js, audit 25 Nov U59)
+  const { sampleCohortApps } = await import('../admin-v3/sample.applications.js');
+  const { apps, cohorts } = sampleCohortApps(R.state === 'empty' ? [] : V.hydrateMock(D), D.cohorts);
   return {
-    me, team, apps, cohorts: D.cohorts, now: new Date(`${D.now}:00+05:30`), mock: true,
+    me, team, apps, cohorts, now: new Date(`${D.now}:00+05:30`), mock: true,
     async save() { await K.wait(150); },
     async move(steps) { await K.wait(250); return { ok: steps.map((s) => s.id), failed: [] }; },
     async assign() { await K.wait(200); },

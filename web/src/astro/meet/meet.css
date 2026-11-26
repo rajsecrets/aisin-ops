@@ -89,5 +89,6 @@
   .mt-pg h1 { font-size: 24px; line-height: 32px; }
   .mt-wrap { max-height: 60vh; }
   .mt-ghd, .mt-gbd { grid-template-columns: 48px minmax(0, 1fr); }
-  .mt-slots { grid-template-columns: repeat(3, 96px); } /* whole-pixel columns: every slot starts on the 4 px grid */
+  .mt-slots { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } /* the row fills the width: no empty strip at the end (U77) */
+  .mt-slot { height: 44px; }
 }

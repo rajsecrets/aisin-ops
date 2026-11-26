@@ -196,3 +196,15 @@ test('T01 files: no em or en dashes', { skip: 'stays with the website (public pa
   ];
   for (const f of files) assert.ok(!DASHES.test(readFileSync(join(ROOT, f), 'utf8')), f);
 });
+
+test('avatar: no grey head flash; the face at once once the drawing has loaded (phone review round 2, item 17)', async () => {
+  const A = await imp('src/static/cohort/avatar.js');
+  A._setLoader(null);
+  const blank = A.avatarImg('uid_z', { size: 32, blank: true });
+  assert.ok(blank.includes('data-avatar-seed="uid_z"') && !blank.includes('cy%3D%2240%22'), 'a plain paper circle, no head, until the face comes');
+  await A.loadDiceBear();
+  const now = A.avatarImg('uid_z', { size: 32, now: true, blank: true });
+  assert.ok(!now.includes('data-avatar-seed'), 'nothing left to upgrade');
+  assert.ok(now.includes(A.avatarSrcNow('uid_z').replace(/"/g, '&quot;').slice(0, 60)));
+  assert.equal(A.avatarSrcNow(''), '');
+});

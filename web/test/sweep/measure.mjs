@@ -63,6 +63,17 @@ export function MEASURE(cfg) {
     const leaf = wide.filter((e) => !wide.some((o) => o !== e && e.contains(o))).slice(0, 3);
     add('scroll', leaf[0] || 'html', `page is ${sw} px wide in a ${vw} px window${leaf.length ? `; past the edge: ${leaf.map(sel).join(', ')}` : ''}`);
   }
+  // 1. a strip inside the page that scrolls sideways with no cue: things hide past its edge and nothing says so. A cue is
+  //    a soft edge (mask-image), or a scrollbar people can see (not hidden, not thin). A table in its own scroller is fine:
+  //    its cut columns are the cue. Round 3, 25 Nov 2026: the Settings tiles at 800 px scrolled with no hint.
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el.closest(LAYERS) || el.matches('table, pre, code, textarea, [contenteditable="true"]') || el.querySelector(':scope > table')) continue;
+    const cs = getComputedStyle(el);
+    if (!/auto|scroll/.test(cs.overflowX) || el.scrollWidth <= el.clientWidth + 8 || el.clientHeight < 24 || !vis(el)) continue;
+    const mask = [cs.maskImage, cs.webkitMaskImage].some((m) => m && m !== 'none');
+    const bar = cs.scrollbarWidth === 'auto' && el.offsetHeight - el.clientHeight > 4;
+    if (!mask && !bar) add('side-scroll', el, `scrolls sideways (${el.scrollWidth} in ${el.clientWidth} px) with no cue: give it a soft edge (mask-image) or let it wrap`);
+  }
   // 1. text that overflows its box, or is cut with an ellipsis nobody can read in full
   for (const el of textEls) {
     if (el.closest(LAYERS)) continue;
@@ -95,6 +106,23 @@ export function MEASURE(cfg) {
     }
   }
 
+  // 1. a control that sticks out of its card: the nearest box with a fill or a shadow around it must hold it whole.
+  //    Round 3, 25 Nov 2026: the Settings "No email" hours ran 26 px past their card at 390 px.
+  for (const el of document.querySelectorAll('button, input:not([type=hidden]), select, textarea, [role=button], .pt-pick')) {
+    if (el.closest(LAYERS) || !vis(el)) continue;
+    const r = el.getBoundingClientRect();
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.overflowX !== 'visible' || cs.position === 'fixed' || cs.position === 'sticky') break; // a scroller or a bar holds its own
+      const filled = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.boxShadow !== 'none';
+      if (!filled) continue;
+      const b = a.getBoundingClientRect();
+      if (b.width < 40 || b.height < 20 || b.width >= vw - 1) break; // the page itself, not a card
+      const past = Math.round(Math.max(b.left - r.left, r.right - b.right));
+      if (past > 2) add('overflow', el, `control runs ${past} px past its card ${sel(a)} ("${(el.textContent || el.value || el.getAttribute('aria-label') || '').trim().slice(0, 30)}")`);
+      break;
+    }
+  }
   // 2. overlap: text lines and controls that sit on each other
   const CTRL = 'a[href], button, input:not([type=hidden]), textarea, [role=button], [role=tab], [role=switch], [role=checkbox], [role=link], [role=menuitem], [contenteditable="true"], summary';
   const boxes = [];
@@ -143,7 +171,7 @@ export function MEASURE(cfg) {
   }
 
   // 3. type scale and weights
-  const SIZES = new Set(cfg.sizes);
+  const SIZES = new Set(innerWidth <= 760 ? [...cfg.sizes, ...(cfg.phoneSizes || [])] : cfg.sizes);
   const DENSE = 'td, th, [role=cell], [role=gridcell], .pt-row, .pt-table';
   for (const el of textEls) {
     if (cfg.scaled && el.closest(cfg.scaled)) continue; // a slide drawn to scale: its text follows the slide's width
@@ -308,7 +336,9 @@ export function COVERED() {
     const r0 = el.getBoundingClientRect();
     if (r0.width < 4 || r0.height < 4) continue;
     el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-    const r = el.getBoundingClientRect();
+    // a link that wraps over two lines: its box's middle can fall between the lines, so test its first line, as a click does
+    const rs = [...el.getClientRects()].filter((q) => q.width >= 4 && q.height >= 4);
+    const r = getComputedStyle(el).display === 'inline' && rs.length > 1 ? rs[0] : el.getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
     if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
@@ -452,4 +482,40 @@ export function RING() {
   });
   const r = el.getBoundingClientRect();
   return { sel: sel(el), label: (el.getAttribute('aria-label') || el.innerText || '').trim().slice(0, 30), rings, kinds, hint, bad, shown: r.width > 0 && r.height > 0 };
+}
+
+// Check 2b (reach), phones only: the tab bar floats over the page (PHONE-PLAN.md section 8, variation B), so rows pass
+// under it while the page scrolls, and that is by design (allow.mjs drops those overlap rows). What must hold instead:
+// scrolled to its end, the page's last row sits fully above the bar, so everything can be reached and tapped.
+export function REACH() {
+  const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const bar = ['#v2-tabs .pt-pt', '#v2-tabs', 'nav.cp-tabs', 'nav.mt-tabs'].map((q) => document.querySelector(q)).find((e) => e && vis(e) && getComputedStyle(e.closest('#v2-tabs') || e).position === 'fixed');
+  if (!bar) return [];
+  const top = bar.getBoundingClientRect().top;
+  if (top < innerHeight / 2) return []; // a bar at the top of the screen is not this case
+  const content = document.getElementById('v2-content') || document.querySelector('main') || document.body;
+  const own = content.scrollHeight > content.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(content).overflowY);
+  const scroller = own ? content : document.scrollingElement;
+  const was = scroller.scrollTop;
+  scroller.scrollTop = scroller.scrollHeight;
+  const inFlow = (e) => {
+    for (let p = e; p && p !== content; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.position === 'fixed' || s.position === 'sticky') return false;
+      if (p !== e && s.overflowY !== 'visible') return false;
+    }
+    return true;
+  };
+  let low = 0;
+  let last = null;
+  for (const e of content.querySelectorAll('*')) {
+    if (bar.contains(e) || e.closest('[hidden], .vh, #v2-tabs, #ax-now, .pt-toast, [role=dialog]')) continue;
+    if (!vis(e) || !inFlow(e)) continue;
+    const b = e.getBoundingClientRect().bottom;
+    if (b > low) { low = b; last = e; }
+  }
+  scroller.scrollTop = was;
+  if (low <= top + 1) return [];
+  const sel = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].slice(0, 2).join('.')}` : ''}`;
+  return [{ check: 'reach', sel: sel(last), detail: `scrolled to the end, the last row ends at ${Math.round(low)} px, under the floating bar (it starts at ${Math.round(top)} px)` }];
 }

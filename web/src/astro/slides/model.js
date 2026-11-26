@@ -4,7 +4,7 @@
 //   KINDS              the 11 slide types: name, what it is for, the Tonal pill hue
 //   newSlide(type)     a slide with sensible words, ready to edit
 //   addSlide / moveSlide / removeSlide / duplicateSlide / setField    deck edits; each returns a new deck
-//   THEMES, themeOf    seven deck themes, one hue each through one OKLCH rule, checked for a projector
+//   THEMES, themeOf    five deck themes, one hue each through one OKLCH rule, checked for a projector
 //   TRACKS             the course colours from the website (rule 12): Technical wine, Governance teal
 //   tonal(hex)         a Tonal pill (light background, thin border, darker text) in the hue of a colour
 //   normCode / codeWords   the six digit room code
@@ -182,18 +182,17 @@ function inGamut(L, C, h) {
 
 // background, surface, text, muted, accent, accent fill: fixed lightness and chroma; only the hue and a chroma factor change
 export const RULE = Object.freeze({
-  dark: { bg: [0.2, 0.05], sf: [0.27, 0.055], tx: [0.97, 0.012], mu: [0.8, 0.035], ac: [0.82, 0.12], af: [0.36, 0.08] },
+  dark: { bg: [0.2, 0.05], sf: [0.27, 0.055], tx: [0.97, 0.012], mu: [0.8, 0.035], ac: [0.84, 0.06], af: [0.36, 0.07] }, // a quiet accent: no pink or bright cyan on a dark slide
   light: { bg: [0.985, 0.008], sf: [0.945, 0.02], tx: [0.24, 0.03], mu: [0.47, 0.035], ac: [0.5, 0.15], af: [0.91, 0.045] },
 });
-// Technical takes the website's wine hue, Governance its teal (rule 12); the rest are the approved round 2 hues
+// Technical takes the website's wine hue, Governance its teal (rule 12). Only our colours: paper, the dark stage, crimson,
+// wine and teal; the lavender blue, the green and the saffron went (UI issue U30), and a deck that had one shows the stage
 export const THEMES = Object.freeze([
   { id: 'paper', name: 'Paper', mode: 'light', h: 70, k: 0.55, note: 'Warm white, for a bright room' },
-  { id: 'stage', name: 'Dark stage', mode: 'dark', h: 330, k: 1, note: 'The default for a projector' },
+  { id: 'stage', name: 'Dark stage', mode: 'dark', h: hueOf('#9B1C2E'), k: 0.25, note: 'The default for a projector' }, // near ink with a breath of crimson, never magenta
   { id: 'crimson', name: 'Technical', mode: 'dark', h: hueOf(TRACKS.technical.dot), k: 1, note: 'The Technical AI Safety wine', track: 'technical' },
   { id: 'teal', name: 'Governance', mode: 'dark', h: hueOf(TRACKS.governance.dot), k: 0.9, note: 'The AI Governance teal', track: 'governance' },
-  { id: 'indigo', name: 'Indigo', mode: 'dark', h: hueOf(TRACKS.taig.dot), k: 1, note: 'Kept for Technical AI Governance' },
-  { id: 'forest', name: 'Forest', mode: 'dark', h: 150, k: 0.85, note: 'Calm green, for long sessions' },
-  { id: 'saffron', name: 'Saffron', mode: 'light', h: 75, k: 1.1, note: 'Bright and warm, for an open evening' },
+  { id: 'red', name: 'Crimson', mode: 'dark', h: hueOf('#9B1C2E'), k: 1, note: 'The AI Safety India crimson' },
 ].map((t) => Object.freeze(t)));
 export const DEFAULT_THEME = 'stage';
 

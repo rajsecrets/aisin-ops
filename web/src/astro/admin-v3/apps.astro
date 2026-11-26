@@ -1,15 +1,17 @@
 ---
 /*
- * The new Admin (v3), Apps, in the Apple look: the suite's apps as one short list (docs/build/ADMIN-V3-APPS-PLAN.md).
- * Drawn here, when the site is built, by admin-v3/apps.view.js; apps.client.js only redraws the links for review mode.
- * Styles: apps.css for the icon box, the rest is admin-v3.css (the grouped list and its rows).
+ * The new Admin (v3), the Suite home: U3 "Live and recent" (mockups/m25-declutter/u3.html, approved 25 Nov 2026;
+ * docs/build/ADMIN-V3-DESIGN-FIX-PLAN.md, "U3 Suite home"). The title and four quiet frames are drawn here when the site
+ * is built; apps.client.js reads the five apps the person may see and draws the live row and the recent files.
+ * Styles: apps.css.
  */
+import '../ui/parts.css'; // the right-click menu, the toast and the faces (kit)
 import './apps.css';
 import { esc } from '../../static/esc.js';
-import { appsVm, renderApps, useEscape } from './apps.view.js';
+import { renderLoading, useEscape } from './apps.view.js';
 
 useEscape(esc);
-const html = renderApps(appsVm({ mock: false }));
+const html = renderLoading();
 ---
 <div id="apps-v3" class="ax-apps-root" set:html={html} />
 <script>

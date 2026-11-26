@@ -1,4 +1,4 @@
-// People gallery (Community): the browser side. Draws with people-gallery.view.js, decides with people-gallery.model.js.
+// People gallery (Community, C1 Face wall): the browser side. Draws with people-gallery.view.js, decides with people-gallery.model.js.
 // LIVE: signs in through /firebase/firebase-auth.js and reads with people-gallery.data.js (opted in profiles only).
 // Sample (off on aisafetyindia.org): ?mock=1, plus &consent=start|end to show the consent card and
 // &sim=normal|check|paused|cap to show a state without waiting for it.
@@ -6,7 +6,8 @@
 // Client protections (deterrents; the real limits are on the server, docs/build/PEOPLE-PROTECTION-RULES.md):
 //   a faint per-viewer watermark, the page blurs while the window is in the background, print and save are off,
 //   links show only on click and count toward the daily cap, and automation signals lead to a check, then a pause.
-import { closeMenu, bindMenu, openMenu } from '../ui/ctx.js';
+import { isLiveHost } from '../../../../shared/sites.js';
+import { closeMenu, bindMenu } from '../ui/ctx.js';
 import { upgradeFaces } from '../ui/face.js';
 import { mountPeek } from '../ui/peek.js';
 import { showToast } from '../ui/toast.js';
@@ -14,8 +15,9 @@ import * as M from './people-gallery.model.js';
 import { firestoreStore } from './people-gallery.data.js';
 import { SAMPLE_CONSENT, SAMPLE_LINK_OPENS, SAMPLE_ME, SAMPLE_PEOPLE, SAMPLE_VIEWERS } from './people-gallery.mock.js';
 import * as V from './people-gallery.view.js';
+import { SAMPLE_NOW } from '../admin-v3/sample.today.js';
 
-const LIVE_HOST = /^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 export { SAMPLE_CONSENT };
 
 const zoneOf = () => {
@@ -27,8 +29,8 @@ const zoneOf = () => {
 };
 
 /** The day's count of opens and reveals, mirrored in this browser (the server keeps the one that counts). */
-export function capStore(uid, zone, ls = globalThis.localStorage) {
-  const key = () => `aisin-pg:${uid}:${M.dayKey(Date.now(), zone)}`;
+export function capStore(uid, zone, ls = globalThis.localStorage, clock = Date.now) {
+  const key = () => `aisin-pg:${uid}:${M.dayKey(clock(), zone)}`;
   return {
     get() {
       try {
@@ -91,7 +93,9 @@ export async function start(root) {
   const q = new URLSearchParams(location.search);
   const mock = !LIVE_HOST.test(location.hostname) && q.get('mock') === '1';
   const sim = mock ? q.get('sim') : null;
-  const zone = zoneOf();
+  // the sample reads the one sample moment of every sample (admin-v3/sample.today.js) in its home zone, never the real clock
+  const zone = mock ? 'Asia/Kolkata' : zoneOf();
+  const now = () => (mock ? SAMPLE_NOW : Date.now());
   root.innerHTML = V.messageHtml('Community', 'Loading the people who chose to be found');
 
   let src;
@@ -111,13 +115,13 @@ export async function start(root) {
   }
 
   const { me, store } = src;
-  const cap = capStore(me.uid, zone);
-  const S = { f: {}, rules: false, revealed: new Set(), viewed: new Set(), opens: [], inputs: 0, failed: false, passed: sim === 'normal', env: mock ? [] : M.envSignals(navigator, window), simUsed: sim === 'cap' ? M.DAY_CAP : null };
+  const cap = capStore(me.uid, zone, undefined, now);
+  const S = { f: {}, revealed: new Set(), viewed: new Set(), opens: [], inputs: 0, failed: false, passed: sim === 'normal', env: mock ? [] : M.envSignals(navigator, window), simUsed: sim === 'cap' ? M.DAY_CAP : null };
   const used = () => S.simUsed ?? cap.get();
   const find = (id) => src.people.find((p) => p.uid === id);
   // the person check guards the live page only: the sample never asks (a test browser reads as automated)
   const state = () => M.pageState({ mock, sim, paused: src.paused, env: S.env, behaviour: M.behaviourSignals(S.opens, S.inputs), failed: S.failed, passed: S.passed });
-  const vm = () => ({ me, f: S.f, rules: S.rules, left: M.leftToday(used()), stamp: M.stampOf(me, Date.now(), zone), list: M.galleryOf(src.people, me, S.f), revealed: S.revealed, viewers: src.viewers, linkOpens: src.linkOpens, my: src.my, mine: src.mine });
+  const vm = () => ({ me, f: S.f, left: M.leftToday(used()), stamp: M.stampOf(me, now(), zone), list: M.galleryOf(src.people, me, S.f), revealed: S.revealed, viewers: src.viewers, linkOpens: src.linkOpens, my: src.my, mine: src.mine });
 
   const peek = mountPeek({
     label: 'Profile',
@@ -143,7 +147,6 @@ export async function start(root) {
     }
     root.innerHTML = V.galleryHtml(vm());
     upgradeFaces(root);
-    fitPills(root);
     if (keepFocus) {
       const el = root.querySelector(keepFocus.sel);
       if (el) {
@@ -172,8 +175,9 @@ export async function start(root) {
     S.viewed.add(id);
     const p = find(id);
     if (p) p.views = (Number(p.views) || 0) + 1;
-    // the rules take the viewer's name from their own profile (S11), so only a member with a profile leaves a view row
-    if (src.my.who !== 'nobody') store?.view(p, me.name).catch(() => {});
+    // a row with my name only when they may see my own profile (R4-2, the rules check the same); otherwise the open is
+    // counted without a name. The rules take the name from my profile (S11), so no profile means no row either.
+    if (p && M.viewNamed(M.myCard(vm()), p)) store?.view(p, me.name).catch(() => {});
     afterSpend();
   }
   function openPerson(id, el) {
@@ -182,9 +186,9 @@ export async function start(root) {
     peek.open(id, el);
   }
   function afterSpend() {
-    const n = root.querySelector('[data-left]');
-    if (n) n.textContent = String(M.leftToday(used()));
     if (state() !== 'normal' || M.leftToday(used()) <= 0) draw();
+    // the profile says how many opens are left today: draw it again with the new count (a second show is not counted)
+    else if (peek.isOpen) peek.refresh();
   }
   async function reveal(id) {
     const p = find(id);
@@ -202,7 +206,6 @@ export async function start(root) {
     }
     S.revealed.add(id);
     afterSpend();
-    if (peek.current === id) peek.refresh();
   }
 
   // ----- dialogs: consent, my profile, the check, the appeal, a report -----
@@ -346,14 +349,14 @@ export async function start(root) {
   root.addEventListener('click', (e) => {
     const card = e.target.closest('.pg-card');
     if (card) return openPerson(card.dataset.row, card);
-    const b = e.target.closest('[data-act], [data-fm]');
-    if (!b) return;
-    if (b.dataset.fm) return filterMenu(b);
-    const act = b.dataset.act;
-    if (act === 'rules') {
-      S.rules = !S.rules;
-      return draw({ sel: '[data-act="rules"]' });
+    const seg = e.target.closest('[data-seg]');
+    if (seg) {
+      S.f.who = seg.dataset.seg === 'group' ? 'group' : '';
+      return draw({ sel: `[data-seg="${seg.dataset.seg}"]` });
     }
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const act = b.dataset.act;
     if (act === 'me') return openLayer('sheet', V.sheetHtml(vm()));
     if (act === 'appeal') return openLayer('appeal', V.appealHtml());
   });
@@ -376,19 +379,10 @@ export async function start(root) {
     const b = e.target.closest('[data-act="reveal"]');
     if (b && !b.disabled) reveal(b.dataset.id);
   });
-  function filterMenu(btn) {
-    const key = btn.dataset.fm;
-    const vals = M.filterValues(src.people, me, key);
-    const r = btn.getBoundingClientRect();
-    openMenu(r.left, r.bottom + 6, [{ key: '', label: 'Any' }, '-', ...vals.map((v) => ({ key: v, label: v }))], (v) => {
-      S.f[key] = v || '';
-      draw({ sel: `[data-fm="${key}"]` });
-    }, { back: btn });
-  }
   bindMenu(root, '.pg-card', (el) => {
     const id = el.dataset.row;
     const you = id === me.uid;
-    return you ? [{ key: 'open', label: 'Open profile' }, { key: 'me', label: 'My profile and privacy' }] : [{ key: 'open', label: 'Open profile' }, { key: 'reveal', label: 'Connect', disabled: !find(id)?.link && !find(id)?.hasLink }, '-', { key: 'report', label: 'Report', danger: true }];
+    return you ? [{ key: 'open', label: 'Open profile' }, { key: 'me', label: 'My profile' }] : [{ key: 'open', label: 'Open profile' }, { key: 'reveal', label: 'Show their link', disabled: !find(id)?.link && !find(id)?.hasLink }, '-', { key: 'report', label: 'Report', danger: true }];
   }, (k, el) => {
     const id = el.dataset.row;
     if (k === 'open') return openPerson(id, el);
@@ -445,12 +439,4 @@ export async function start(root) {
     }
   }, 5000);
   return { draw, close: () => closeMenu() };
-}
-
-/** Pill rows show every pill (never "+N"); they wrap, and a pill too long for the card is cut with its full text as a title. */
-export function fitPills(root) {
-  for (const t of root.querySelectorAll('.pg-pills .pt-tag')) {
-    if (t.scrollWidth > t.clientWidth + 1) t.title = t.textContent;
-    else t.removeAttribute('title');
-  }
 }

@@ -27,7 +27,9 @@ test('People: one table with Name, Group and Classes, a row per person linking t
   const { vm } = await list();
   const html = V.renderList(vm);
   // the last column has no heading: it holds a standing word only on the rows that are not normal
-  assert.match(html, /<span>Name<\/span><span>Group<\/span><span>Classes<\/span><span>Status<\/span><\/span><\/li>/);
+  // each header with the kit table's field icon before its name, as Applications and Decisions (U44)
+  const fi = '<svg class="pt-fi"[^>]*>.*?</svg>';
+  assert.match(html, new RegExp(`<span>${fi}Name</span><span>${fi}Group</span><span>${fi}Classes</span><span>${fi}Status</span></span></li>`));
   assert.equal((html.match(/class="pv-tr" href="#person-/g) || []).length, vm.items.length);
   assert.equal((html.match(/data-person="/g) || []).length, vm.items.length);
   assert.match(html, /class="pv-dots" role="img" aria-label="Class 1: /);
@@ -58,6 +60,8 @@ test('People: the tabs for the toolbar carry the counts and data-tab the client 
   assert.match(seg, new RegExp(`data-tab="participants" aria-pressed="true">Participants ${vm.counts.participants}<`));
   assert.match(seg, /data-tab="facilitators" aria-pressed="false">Facilitators \d+</);
   assert.match(seg, /data-tab="waitlist" aria-pressed="false">Waitlist</);
+  // the Waitlist says its number like the other two once the client knows it (U44)
+  assert.match(V.segHtml({ ...vm, counts: { ...vm.counts, waitlist: 9 } }), /data-tab="waitlist" aria-pressed="false">Waitlist 9</);
   assert.deepEqual([...seg.matchAll(/data-tab="([a-z]+)"/g)].map((x) => x[1]), ['participants', 'facilitators', 'waitlist']);
   // the page takes the list's HTML as its one input and keeps the [data-body] the client fills
   assert.match(V.renderPage('<p>x</p>'), /<div data-body><p>x<\/p><\/div>/);
@@ -65,15 +69,15 @@ test('People: the tabs for the toolbar carry the counts and data-tab the client 
   // the toolbar's frame: a place for the tabs, the search field with what was typed (escaped), a place for the buttons
   const bar = V.barShell('a"<b>');
   assert.match(bar, /^<span data-slot="seg"><\/span>/);
-  assert.match(bar, /<form class="pv-search" role="search" data-search>/);
-  assert.match(bar, /<input id="pv-q" name="q" type="search" placeholder="Search" value="a&quot;&lt;b&gt;"/);
+  assert.match(bar, /<form class="pt-search pv-search" role="search" data-search>/, 'the kit search field (ui/search.js)');
+  assert.match(bar, /<input type="search" id="pv-q" name="q" value="a&quot;&lt;b&gt;" placeholder="Search" aria-label="Search people by name or email"/);
   assert.match(bar, /<span class="pv-acts" data-slot="acts"><\/span>/);
 });
 
 test('People: facilitators show their groups and status, no class dots', async () => {
   const { vm } = await list('owner', { tab: 'facilitators' });
   const html = V.renderList(vm);
-  assert.match(html, /<span>Groups<\/span>/);
+  assert.match(html, /<\/svg>Groups<\/span><span><\/span><span><svg class="pt-fi"/);
   assert.doesNotMatch(html, /pv-dots/);
 });
 

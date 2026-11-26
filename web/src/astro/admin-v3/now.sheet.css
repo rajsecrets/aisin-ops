@@ -1,0 +1,29 @@
+/* The Now strip's sheet (docs/build/PHONE-PLAN.md section 14, now.sheet.js). The kit sheet (ui/sheet.js, ui/phone.css),
+   placed above the floating tab bar (now.sheet.js place), with Class now's faces (sessions.css) inside. Crimson once:
+   Check in. The ring is ink here, so the crimson stays for the one action. */
+.pt-bs.ax-nw[data-detent] { min-height: 0; }
+.ax-nw .pt-bs-b { padding-bottom: 4px; }
+.ax-nw .nw-h { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; }
+.ax-nw .nw-h .pt-now-ring { flex: none; width: 44px; height: 44px; }
+.ax-nw .nw-h .pt-now-arc { stroke: var(--pt-ink, #1D1D1F); }
+.ax-nw .nw-h p { margin: 0; font: 400 15px/20px var(--pt-f); color: var(--pt-ink-2, #515154); }
+.ax-nw .ss-cn { display: block; margin-top: 8px; }
+.ax-nw .nw-say { margin: 12px 0 0; font: 400 15px/20px var(--pt-f); color: var(--pt-ink-2, #515154); }
+.ax-nw .nw-q { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.ax-nw .nw-q.one { grid-template-columns: 1fr; }
+.ax-nw .nw-b { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 8px; border: 0; border-radius: 24px; background: #F0F0F3; color: var(--pt-ink, #1D1D1F);
+  font: 500 15px/20px var(--pt-f); text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ax-nw .nw-b:active { background: #E5E5EA; }
+.ax-nw .nw-b:focus-visible { outline: 2px solid var(--pt-cr); outline-offset: 2px; }
+/* Message the group by email: People's Write to people form, in this sheet (its title is the sheet's) */
+.ax-nw-mail .pv-form { display: grid; gap: 8px; padding: 0 0 8px; }
+.ax-nw-mail .pv-form h2 { display: none; }
+.ax-nw-mail .pv-form label { margin-top: 4px; font: 400 13px/18px var(--pt-f); color: var(--pt-ink-2, #515154); }
+.ax-nw-mail .pv-form :is(input, textarea) { width: 100%; box-sizing: border-box; min-height: 44px; padding: 12px; border: 0; border-radius: 12px; background: #F2F2F7; color: inherit; font: 400 17px/20px var(--pt-f); }
+.ax-nw-mail .pv-form textarea { min-height: 140px; resize: vertical; }
+.ax-nw-mail .pv-form :is(input, textarea):focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(155, 28, 46, .28); }
+.ax-nw-mail .pv-quiet { margin: 0; font: 400 13px/18px var(--pt-f); color: var(--pt-ink-2, #515154); }
+.ax-nw-mail .pv-bad { margin: 2px 0 0; font: 500 13px/18px var(--pt-f); color: var(--pt-cr); }
+.ax-nw-mail .pv-sheet-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ax-nw-mail .pv-sheet-b .p-button { min-height: 48px; margin: 0; border-radius: 24px; font: 500 17px var(--pt-f); }
+.ax-nw .ss-cn-in { height: auto; min-height: 50px; border-radius: 25px; font-size: 17px; }

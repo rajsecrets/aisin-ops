@@ -26,7 +26,7 @@ export function labelOf(q, v, short = false) {
   return text.replace('{facilitator}', v.facilitator || 'your facilitator');
 }
 
-const visitLine = (v) => (v.asVisitor ? ` · Visiting ${esc(v.group.name)}` : ` · ${esc(v.group.name)}`);
+const visitLine = (v) => (v.asVisitor ? `, visiting ${esc(v.group.name)}` : `, ${esc(v.group.name)}`);
 
 function privacyLine(v) {
   const d = v.digest || {};
@@ -42,7 +42,7 @@ function presentLine(v) {
 }
 
 function top(v, until = true) {
-  const track = v.track?.name ? ` · ${esc(v.track.name)}` : '';
+  const track = v.track?.name ? `, ${esc(v.track.name)}` : '';
   return `<header class="fbk-top">
   <a class="fbk-later" href="${TODAY_HREF}">Later</a>
   <span class="fbk-ctx">AI Safety India${track}</span>

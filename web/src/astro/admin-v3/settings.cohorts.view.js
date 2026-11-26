@@ -7,8 +7,10 @@
 //   #cohorts      the cohorts, newest first, five lines then "Show all"; the one main button is New cohort
 //   #cohort-new   a name and what to start from (the defaults, or a copy of a cohort); one button, Create cohort
 //   #cohort       one cohort: name and format, its tracks (on or off, add one), then four folded parts, one line each
-//                 until opened: Test mode, Rules, Windows, Automations. All tracks or one track. One button, Save.
-// The application dates are not here: they are set once, with the Applications switch at the top of Settings.
+//                 until opened: Who gets emails (test mode), Rules, Dates and deadlines (windows), Automatic steps
+//                 (automations). All tracks or one track. One button, Save: a sheet saves with its button, the page's
+//                 own controls save as you make them (the line under the Settings title says both).
+// #cohort-new asks for the name, the tracks with their seats, and the three dates (open, close, course start).
 //
 // The hooks the client wires to:
 //   data-co="open" + data-id | "new" | "all" | "reload" | "add-track" | "revert" | "save"
@@ -21,7 +23,7 @@
 import * as L from '../admin-v2/cohort-setup.logic.js';
 import * as T from '../admin-v2/cohort-setup.testmode.js';
 import { sheet, switchHtml } from './settings.view.js';
-import { timeHtml } from '../ui/datepick.js';
+import { dateHtml, timeHtml } from '../ui/datepick.js';
 import { selectHtml } from '../ui/select.js';
 import { stepperHtml } from '../ui/stepper.js';
 
@@ -58,6 +60,28 @@ export function recordOf(c) {
   const x = JSON.parse(JSON.stringify(c));
   for (const k of META) delete x[k];
   return x;
+}
+
+/**
+ * The tracks a new cohort starts with: the organisation's tracks from Setup and Settings, Colours (settings.setup.js
+ * programs), one source for both (first-run test 25 Nov 2026: setup said Technical and Governance, the new cohort said
+ * Technical AI Safety and AI Governance). A track with a usual id keeps the usual description and rules; seats go in
+ * the track's own seats field. null when there are none, so the defaults stand.
+ */
+export function tracksFromPrograms(programs, seats = {}) {
+  const list = (programs || []).map((p) => String(p?.name || '').trim()).filter(Boolean);
+  if (!list.length) return null;
+  const usual = L.defaultTracks();
+  const taken = [];
+  return list.map((name) => {
+    const id = L.trackIdFor(name, taken);
+    taken.push(id);
+    const d = usual.find((t) => t.id === id);
+    const t = d ? { ...JSON.parse(JSON.stringify(d)), name } : { id, name, active: true };
+    const n = Number(seats[name]);
+    if (Number.isInteger(n) && n >= 1 && n <= 500) t.seats = n;
+    return t;
+  });
 }
 
 /** How many changes wait to be saved. */
@@ -146,12 +170,27 @@ ${can ? '<div class="ax-sheet-acts"><a class="p-button p-button-primary ax-st-bt
 function newSheet(C, ui) {
   const f = C.newForm || { name: '', src: '' };
   const sources = sortCohorts(C.cohorts || []).filter((c) => c.system === 'v2');
-  const opts = [['', 'The defaults'], ...sources.map((c) => [c.id, `A copy of ${c.name}`])];
+  const opts = [['', 'Your tracks'], ...sources.map((c) => [c.id, `A copy of ${c.name}`])];
+  const tracks = f.src ? [] : (C.programs || []).map((p) => String(p?.name || '').trim()).filter(Boolean);
+  const seat = (name, i) =>
+    row(name, stepperHtml({ id: `co-new-seat-${i}`, labelledBy: `co-new-t-${i}`, min: 1, max: 500, value: f.seats?.[name] ?? C.seatsDefault?.[name] ?? 20, unit: 'seat', data: { coNewSeat: name } }), '', `co-new-t-${i}`);
+  const date = (key, label, line) =>
+    row(label, dateHtml({ cls: 'ax-co-in', label: `${label}, date`, value: f[key] || '', placeholder: 'Not set', data: { coNd: key } }), line, `co-nd-${key}`);
+  // one group for the three dates, the same three as the Applications switch (first-run test: Opens, Closes and
+  // Course starts together, so "the course must start after applications close" has its field beside it)
+  const dates = [
+    date('openDate', 'Applications open', 'Empty: they open with the switch'),
+    date('closeDate', 'Applications close', '11:59 pm that day'),
+    date('startDate', 'Course starts', 'The first class week'),
+  ];
   const body = `<form data-coform="new" novalidate>
-<label class="ax-field"><span>Name</span><input id="co-new-name" maxlength="80" autocomplete="off" value="${esc(f.name)}"${f.err ? ' aria-invalid="true" aria-describedby="co-new-e"' : ''}></label>
+<label class="ax-field"><span>Name</span><input id="co-new-name" maxlength="80" autocomplete="off" placeholder="Cohort 1" value="${esc(f.name)}"${f.err ? ' aria-invalid="true" aria-describedby="co-new-e"' : ''}></label>
 <div class="ax-field"><span id="co-new-src-l">Start from</span>${selectHtml({ id: 'co-new-src', labelledBy: 'co-new-src-l', value: f.src || '', options: opts })}</div>
+${f.src ? '<p class="ax-sheet-note">The copy takes the tracks, rules, dates and deadlines, and automatic steps. It takes no people, groups or dates.</p>' : part('co-new-tracks-h', 'Tracks and seats', tracks.map(seat))}
+${f.src || tracks.length ? '' : '<p class="ax-sheet-note">No tracks yet. Add them in Settings, Colours, or in the Setup assistant.</p>'}
+${part('co-new-dates-h', 'Dates', dates)}
 ${f.err ? `<p class="ax-st-err" id="co-new-e" role="alert">${esc(f.err)}</p>` : ''}
-<p class="ax-sheet-note">${esc(f.src ? 'The copy takes the tracks, rules, windows and automations. It takes no people, groups or dates.' : 'It starts in Planning with the two usual tracks. Set its dates with the Applications switch.')}</p>
+<p class="ax-sheet-note">It starts in Planning. Nobody can apply until you turn on Take applications, in Applications.</p>
 <div class="ax-sheet-acts"><button type="submit" class="p-button p-button-primary ax-st-btn" data-key="co-create"${f.busy ? ' disabled aria-busy="true"' : ''}>${f.busy ? 'Creating' : 'Create cohort'}</button></div>
 </form>`;
   return sheet(ui, 'cohort-new', 'co-new-h', 'New cohort', body, { back: BACK });
@@ -192,23 +231,23 @@ function editSheet(C, ui) {
   const test = fold(
     C,
     'test',
-    'Test mode',
-    ts.on ? 'On' : 'Off',
-    `<ul class="ax-group">${row('Test mode', switchHtml('co:test', ts.on, 'co-test-l', ts.on ? !tcan.goLive : !tcan.edit).replace(/data-sw="[^"]*"/, 'data-co-sw="test"'), ts.on ? 'Emails go only to the addresses below' : 'Real emails go to real people', 'co-test-l')}</ul>
+    'Who gets emails',
+    ts.on ? 'Only your team, for now' : 'Real people',
+    `<ul class="ax-group">${row('Only your team gets emails', switchHtml('co:test', ts.on, 'co-test-l', ts.on ? !tcan.goLive : !tcan.edit).replace(/data-sw="[^"]*"/, 'data-co-sw="test"'), ts.on ? 'Emails go only to the addresses below' : 'Real emails go to real people', 'co-test-l')}</ul>
 <label class="ax-field"><span>Test addresses for this cohort, one a line</span><textarea id="co-test-to" rows="3" spellcheck="false" autocomplete="off"${dis(tcan.edit)}>${esc(C.testText ?? ts.recipients.join('\n'))}</textarea></label>`,
   );
 
   const rulesParts = L.RULES.map((g, i) => part(`co-r-${i}`, g.title === 'Missed sessions' ? 'Missed classes' : g.title, g.fields.map((f) => settingRow(d, wordsOf(f), lvl, can.settings))));
   if (lvl != null) rulesParts.push(part('co-r-g', 'Group size', L.GROUP_FIELDS.map((f) => settingRow(d, wordsOf(f), lvl, can.settings))));
   const rules = fold(C, 'rules', 'Rules', `Certificate at ${L.certificateText(d, lvl ?? d.tracks?.[0]?.id ?? null)}`, rulesParts.join(''));
-  const windows = fold(C, 'windows', 'Windows', plural(L.WINDOWS.reduce((n, g) => n + g.fields.length, 0), 'setting'), L.WINDOWS.map((g, i) => part(`co-w-${i}`, wordsOf(g).title, g.fields.map((f) => settingRow(d, wordsOf(f), lvl, can.settings)))).join(''));
+  const windows = fold(C, 'windows', 'Dates and deadlines', 'When each step happens', L.WINDOWS.map((g, i) => part(`co-w-${i}`, wordsOf(g).title, g.fields.map((f) => settingRow(d, wordsOf(f), lvl, can.settings)))).join(''));
   const v = (k) => L.valueOf(d, lvl, k);
   const notAuto = L.AUTOMATIONS.reduce((n, g) => n + g.rows.filter((r) => v(r.key) !== 'Automatic').length, 0);
   const autos = fold(
     C,
     'automations',
-    'Automations',
-    notAuto ? `${notAuto} not automatic` : 'All automatic',
+    'Automatic steps',
+    notAuto ? `${notAuto} wait for you or are off` : 'All run by themselves',
     L.AUTOMATIONS.map((g, i) => part(`co-a-${i}`, wordsOf(g).title, g.rows.map((r) => row(classWords(r.name), control(d, r.key, lvl, can.automations, idOf(r.key)), classWords(r.when(v)), idOf(r.key))))).join(''),
   );
 

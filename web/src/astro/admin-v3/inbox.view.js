@@ -16,6 +16,7 @@
 // http and https addresses made into links after a safe link check (target _blank, rel noopener noreferrer). The
 // server's cleaned `html` is never put into the page and no remote picture or script from a mail is ever loaded.
 
+import { searchHtml as kitSearch } from '../ui/search.js';
 import { FQ, FT, inboxRows, REPLIES, repliesFor, roleName, snippet, SST } from '../admin-v2/inbox.view.js';
 import { deviceLine, pageLink } from '../admin-v2/report/inbox-report.view.js';
 import * as SX from './split.view.js';
@@ -241,13 +242,13 @@ export function pickerHtml({ mail = null, forms = null, cur }) {
 /** The round "New email" button beside the mailbox picker (apple-inbox-compose). */
 export const newButtonHtml = (on = false) => {
   need();
-  return `<button type="button" class="ib3-new" data-act="new" title="New email" aria-label="New email"${on ? ' aria-pressed="true"' : ''}><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/></svg></button>`;
+  return `<button type="button" class="ib3-new pt-fab" data-act="new" title="New email" aria-label="New email"${on ? ' aria-pressed="true"' : ''}><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/></svg></button>`;
 };
 
 /** The search field at the top of the list, always there (the frame's own search circle searches the whole Admin). */
 export const searchHtml = (q) => {
   need();
-  return `<label class="ib3-q"><span class="ib3-vh">Search this mailbox</span><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input type="search" id="ib3-q" value="${esc(q)}" placeholder="Search" autocomplete="off" maxlength="200"></label>`;
+  return kitSearch({ id: 'ib3-q', value: q, placeholder: 'Search', label: 'Search this mailbox', cls: 'ib3-q', maxlength: 200 });
 };
 
 /** A form message as a list row (split.view.js): the person and the time, the form in ink, one line of the message. */
@@ -291,6 +292,8 @@ const I = {
   clip: '<path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7"/>',
   person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/>',
   down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  chev: '<path d="M15 5l-7 7 7 7"/>',
 };
 const ic = (k) => `<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${I[k]}</svg>`;
 const tbtn = ({ act, icon, label, off = false, why = '' }) =>
@@ -381,7 +384,7 @@ const bodyNote = (m) => {
 export const messageBody = (m, note = true) => `<div class="ib3-text">${textHtml(m.text || '')}</div>${attachHtml(m)}${note ? bodyNote(m) : ''}`;
 
 /** A whole conversation: one message as a letter; more as cards, oldest first, the newest open and the others one line. */
-export function threadPaneHtml(thread, messages, { now, tz, address = '', open = null, note = '', reply = null }) {
+export function threadPaneHtml(thread, messages, { now, tz, address = '', open = null, note = '', reply = null, fold = false }) {
   need();
   // the team's own replies: read from Sent (m.sent, set by the screen), or sent from the team's address
   const ours = (m) => m.sent === true || (!!address && String(m.from?.address || '').toLowerCase() === String(address).toLowerCase());
@@ -399,7 +402,8 @@ export function threadPaneHtml(thread, messages, { now, tz, address = '', open =
     // a reply read from Sent has its own uid numbers, so its key carries an s
     const key = `${m.sent ? 's' : ''}${m.uid}`;
     // as apple-inbox-thread: the newest and the team's own replies open, the rest one line each
-    const show = open == null ? i === last || ours(m) : String(open) === key || i === last;
+    // on a phone (fold) every older message folds, ours too: the newest is open, a tap opens another
+    const show = open == null ? i === last || (!fold && ours(m)) : String(open) === key || i === last;
     const who = show ? whoHtml(m.from) : esc(m.from?.name || m.from?.address || 'No sender'); // a folded card is one button, so its name is words only
     const head = `<div class="ib3-from sm">${avatar(m.from, ours(m), faces)}<div><b>${who}${ours(m) ? '<span class="ib3-tag">Sent</span>' : ''}</b>${show ? `<p class="ib3-to">To: ${esc(people(m.to) || 'No recipient')}</p>` : `<p class="ib3-one" title="${esc(String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 300))}">${esc(String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 160))}</p>`}</div><time datetime="${esc(m.date)}">${esc(whenList(m.date, now, tz))}</time></div>`;
     return show
@@ -534,13 +538,25 @@ export function composerHtml(c) {
   const rich = cleanRich(c.rich != null ? c.rich : textToRich(c.text || ''));
   const ph = c.mode === 'forward' ? 'Add a note to go with it' : 'Write your message';
   const fmt = `<div class="ib3-fmt" role="toolbar" aria-label="Formatting">${FORMAT.map(([k, label, keys, d]) => `<button type="button" class="ib3-fb" data-fmt="${k}" title="${esc(keys ? `${label}, ${keys}` : label)}" aria-label="${esc(label)}">${fmtIc(d)}</button>`).join('')}<span class="ib3-lnk" hidden><input id="ib3-lnkin" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="2000" placeholder="aisafetyindia.org or a full link" aria-label="Link address"><button type="button" class="ib3-pill" data-fmt="linkdo">Add</button></span></div>`;
-  return `<form class="ib3-sheet ib3-inline" id="ib3-compose" aria-labelledby="ib3-ct" novalidate>
+  return `<form class="ib3-sheet ib3-inline" id="ib3-compose" aria-labelledby="ib3-ct"${c.quick ? ' data-quick' : ''} novalidate>
 <header>${kinds ? `<span class="ib3-vh"><b id="ib3-ct">${esc(TITLES[c.mode] || 'Reply')}</b></span>${kinds}` : `<b id="ib3-ct">${esc(TITLES[c.mode] || 'Reply')}</b>`}<span class="ib3-saved" id="ib3-saved" aria-live="polite">${c.saved ? 'Draft saved' : ''}</span><span><button type="button" class="ib3-pill" data-act="cancel">Cancel</button></span></header>
 ${rows.join('')}
 <div id="ib3-text" class="ib3-write" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message" spellcheck="true" data-ph="${esc(ph)}">${rich}</div>
 ${fmt}${files}${err}<div class="ib3-cfoot">${quoted}${c.note ? `<p class="ib3-small">${esc(c.note)}</p>` : ''}<span class="ib3-send"><span class="ib3-kb">Ctrl Enter</span><button type="submit" class="ib3-pill go"${c.busy ? ' disabled aria-busy="true"' : ''}>${c.busy ? 'Sending' : esc(c.sendLabel || 'Send')}</button></span></div>
 </form>`;
 }
+
+// ---------- the phone (PHONE-PLAN.md phase 2; the m26 phone mockups, screens 2, "Email thread") ----------
+
+/** The one reply field at the foot of a conversation on a phone, signed by the voice (Maithili by default). text: what is
+ *  typed so far (kept over a redraw). Send wakes when there are words. */
+export function dockHtml({ voice = 'Maithili', text = '', busy = false } = {}) {
+  need();
+  const label = `Reply as ${voice}`;
+  return `<form class="ib3-dock" data-dock novalidate><label class="ib3-dfld"><span class="ib3-vh">${esc(label)}</span><input id="ib3-dock" type="text" maxlength="5000" autocomplete="off" placeholder="${esc(label)}" value="${esc(text)}"${busy ? ' disabled' : ''}></label><button type="submit" class="ib3-dsnd" aria-label="Send"${busy || !text.trim() ? ' disabled' : ''}>${ic('send')}</button></form>`;
+}
+/** Back to the list, at the start of the conversation's bar on a phone. */
+export const phoneBackHtml = (label = 'Inbox') => `<button type="button" class="ib3-pback" data-act="phoneback">${ic('chev')}<span>${esc(label)}</span></button>`;
 
 // ---------- a question before a step that cannot be undone, and the toast ----------
 

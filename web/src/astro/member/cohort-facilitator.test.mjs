@@ -65,9 +65,9 @@ test('header: greeting, eyebrow with cohort and track, the zone, the switch for 
   const v = buildView(input());
   assert.equal(v.state, 'dashboard');
   assert.equal(v.hello, 'Hi Priya');
-  assert.equal(v.eyebrow, 'Facilitator · Sample cohort · Technical AI Safety');
+  assert.equal(v.eyebrow, 'Facilitator, Sample cohort, Technical AI Safety');
   assert.equal(v.zoneAbbr, 'IST');
-  assert.deepEqual(v.groups.map((g) => g.label), ['Group A · Tue', 'Group C · Thu']);
+  assert.deepEqual(v.groups.map((g) => g.label), ['Group A, Tue', 'Group C, Thu']);
 });
 
 test('check-in due: one card for the class that just ended, with the live form count', () => {
@@ -75,7 +75,7 @@ test('check-in due: one card for the class that just ended, with the live form c
   assert.equal(v.due.length, 1);
   const d = v.due[0];
   assert.equal(d.sessionId, 'a3');
-  assert.equal(d.title, 'Group A · Class 3');
+  assert.equal(d.title, 'Group A, Class 3');
   assert.equal(d.when, 'ended 9:00 pm IST');
   assert.match(d.formLine, /^Feedback form open until Wed 30 Dec, 1:00 am IST\. 5 of 8 sent so far\.$/);
   assert.equal(d.lowShare, '');
@@ -109,7 +109,7 @@ test('a check-in that can still change shows once, with Change; Not held asks fo
   const v = buildView(input({ sessions: s }));
   assert.equal(v.due.length, 0);
   const c = v.checked.find((x) => x.sessionId === 'a3');
-  assert.match(c.text, /^Group A · Class 3: checked in as not held\. Pick a new date by .+ IST\. After that the team picks one\.$/);
+  assert.match(c.text, /^Group A, Class 3: checked in as not held\. Pick a new date by .+ IST\. After that the team picks one\.$/);
   assert.equal(c.action, 'Pick a new date');
   assert.match(c.href, /kind=move/);
 });
@@ -119,8 +119,8 @@ test('next classes: one per group, co-facilitator, Join as co-host, doc, substit
   assert.deepEqual(v.next.map((n) => n.sessionId), ['c1s3', 'a4']);
   const c = v.next[0];
   assert.equal(c.rel, 'In 2 days');
-  assert.equal(c.title, 'Group C · Thu 31 Dec, 7:30 pm IST');
-  assert.equal(c.meta, 'Class 3 · Technical AI Safety · 8 people · 2 hours · with Nisha V.');
+  assert.equal(c.title, 'Group C, Thu 31 Dec, 7:30 pm IST');
+  assert.equal(c.meta, 'Class 3, Technical AI Safety, 8 people, 2 hours, with Nisha V.');
   assert.deepEqual(c.actions.map((a) => a.label), ['Join the call', 'Class doc', 'Need a substitute']);
   assert.deepEqual(c.visitors, ['Sneha P., visitor from Group B']);
   assert.match(c.move, /kind=move&session=c1s3/);
@@ -186,7 +186,7 @@ test('grid rows: short names, each zone, At risk, marks from forms, sorted by na
   assert.equal(tara.risk, true);
   assert.equal(tara.cells[1].mark, 'x');
   assert.equal(a.when, 'Tue 7:00 pm IST');
-  assert.equal(buildView(input()).attendance[1].when, 'Thu 7:30 pm IST · with Nisha V.');
+  assert.equal(buildView(input()).attendance[1].when, 'Thu 7:30 pm IST, with Nisha V.');
 });
 
 test('grid: a Not held session is its own column; the next instance of that number replaces it', () => {
@@ -200,11 +200,11 @@ test('digest: sent ones newest first, scores of 10, no names; rolled over ones s
   const rolled = [...digests(), { id: 'gA_w3', groupId: 'gA', sessionIds: ['a3'], sessionNumbers: [3], state: 'RolledOver', answerCount: 3 }];
   const dg = buildView(input({ digests: rolled })).digest;
   assert.equal(dg.items.length, 3);
-  assert.equal(dg.items[0].title, 'Group A · Class 2');
-  assert.equal(dg.items.find((i) => i.groupId === 'gC').title, 'Group C · Classes 1 and 2');
-  assert.equal(dg.items.find((i) => i.title === 'Group A · Class 1').value, '8.6');
-  assert.match(dg.items[0].meta, /^7 answers · sent Sun 27 Dec, 7:00 pm IST$/);
-  assert.deepEqual(dg.waiting.map((w) => w.text), ['Group A · Class 3: not enough answers yet. They go into the next summary.']);
+  assert.equal(dg.items[0].title, 'Group A, Class 2');
+  assert.equal(dg.items.find((i) => i.groupId === 'gC').title, 'Group C, Classes 1 and 2');
+  assert.equal(dg.items.find((i) => i.title === 'Group A, Class 1').value, '8.6');
+  assert.match(dg.items[0].meta, /^7 answers, sent Sun 27 Dec, 7:00 pm IST$/);
+  assert.deepEqual(dg.waiting.map((w) => w.text), ['Group A, Class 3: not enough answers yet. They go into the next summary.']);
   assert.match(dg.nextText, /^Next feedback summary: Sun 3 Jan, 10:00 am IST\.$/);
   assert.equal(dg.min, 4);
 });
@@ -344,12 +344,12 @@ test('page view: the dashboard renders all four parts, escaped', () => {
   assert.match(html, /<h1 class="cm-title" id="fd-h" tabindex="-1">Did the class happen\?<\/h1>/);
   assert.match(html, /Check-in due/);
   assert.match(html, /data-held="a3"/);
-  assert.match(html, /Who came · from feedback forms/);
+  assert.match(html, /Who came, from feedback forms/);
   assert.match(html, /<caption class="vh">Who came to Group A, from feedback forms<\/caption>/);
-  assert.match(html, /Feedback · nameless/);
+  assert.match(html, /Feedback, nameless/);
   assert.match(html, /Why nameless/);
   assert.match(html, /aria-pressed="true"><span class="fd-long">Both my groups<\/span><span class="fd-short" aria-hidden="true">Both<\/span>/);
-  assert.match(html, /<span class="fd-short" aria-hidden="true">A · Tue<\/span>/);
+  assert.match(html, /<span class="fd-short" aria-hidden="true">A, Tue<\/span>/);
   assert.match(html, /<p class="cm-small fd-hi"><span class="fd-face" id="fd-face"><\/span><span id="fd-hello">/);
   assert.match(html, /rel="noopener" target="_blank">Join the call</);
 });
@@ -367,7 +367,7 @@ test('page view: hidden cells say why to screen readers; other states have one c
     const out = V.viewHtml({ state, hello: 'Hi Priya', eyebrow: 'Facilitator', cohorts: [] });
     assert.equal((out.match(/class="fd-card"/g) || []).length, 1, state);
   }
-  assert.equal(V.switchHtml([{ id: 'gA', label: 'Group A · Tue' }]), '');
+  assert.equal(V.switchHtml([{ id: 'gA', label: 'Group A, Tue' }]), '');
   assert.equal(V.errorText('nope'), 'That did not save. Please try again.');
 });
 
@@ -382,7 +382,7 @@ test('no em or en dashes in any T28 file', () => {
 });
 
 test('the page: review states are off on the live site, and no hard-coded dates in the server view', () => {
-  assert.match(page, /aisafetyindia\\\.\(org\|com\)/);
+  assert.match(page, /if \(\/\*IS_LIVE_HOST\*\/false\) \['mock'/); // member/data.ts writes in the one list of live hosts
   assert.ok(!/20\d\d-\d\d-\d\d/.test(read('cohort-facilitator.server.js')));
   assert.ok(!/20\d\d-\d\d-\d\d/.test(page));
 });
@@ -397,4 +397,11 @@ test('W7: marks come only from T24 marks/ (the old attendance/ path is not read;
   const t = facilitatorCallables({ db: fakeDb(store()), now: () => NOW, org: { homeZone: 'Asia/Kolkata' } });
   const now = await t.facilitatorDashboard({ auth: { uid: ME }, data: { zone: 'Asia/Kolkata' } });
   assert.notDeepEqual(old.attendance[0].rows.map((r) => r.cells), now.attendance[0].rows.map((r) => r.cells));
+});
+
+test('U56: the facilitator lines separate with commas like the Admin, never middle dots (the server source and the page)', () => {
+  for (const f of ['cohort-facilitator.server.js', 'cohort-facilitator.main.html']) {
+    const src = readFileSync(new URL(`./${f}`, import.meta.url), 'utf8').split('\n').filter((l) => !/const SYM = /.test(l)).join('\n');
+    assert.doesNotMatch(src, / · /, `${f} joins words with a middle dot`);
+  }
 });

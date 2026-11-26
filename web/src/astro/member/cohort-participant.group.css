@@ -1,0 +1,78 @@
+/* Participant Group A, the round table made cleaner (M30, approved 25 Nov 2026; mockups/m30-member-portal/group.html).
+   The one picture: the facilitator and the members as faces around a plain table, a quiet tick in the track colour on
+   each member who wrote this week's row, one line under it. Then the newest rows as quiet quotes and one crimson
+   button. The website frame on this panel: 17 body, 13 meta, Satoshi; Libre Baskerville for the title only.
+   Seats sit on a circle by their place in the list (--i of --n), so the page has no inline style. */
+.cp-panel.cp-gt[data-tab="group"] { max-width: 880px; font-size: 17px; line-height: 1.45; }
+.cp-gt .cp-label, .cp-gt .cp-lead { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--ink-2); }
+.gt { --tone: var(--ink); display: grid; gap: 32px; }
+.gt.t-wine { --tone: #5A1A2A; }
+.gt.t-teal { --tone: #123B3D; }
+.gt-main { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+
+/* the table: seats on a ring, the table a plain disc inside it */
+.gt-ring { --size: 400px; --face: 56px; --r: calc(var(--size) / 2 - 40px); --n: 1; position: relative; width: var(--size); height: var(--size); list-style: none; margin: 0; padding: 0; flex: none; }
+.gt-ring::before { content: ""; position: absolute; inset: calc(var(--size) / 2 - var(--r) + var(--face) / 2 + 30px); border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 7px var(--paper-2), 0 1px 2px rgba(28,26,23,.05), 0 18px 40px -24px rgba(28,26,23,.28); }
+.gt-seat { --a: calc(var(--i, 0) * 1turn / var(--n)); position: absolute; left: 50%; top: 50%; width: var(--face); height: var(--face); margin: calc(var(--face) / -2) 0 0 calc(var(--face) / -2); transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a))); }
+.gt-seat:nth-child(1) { --i: 0; }
+.gt-seat:nth-child(2) { --i: 1; }
+.gt-seat:nth-child(3) { --i: 2; }
+.gt-seat:nth-child(4) { --i: 3; }
+.gt-seat:nth-child(5) { --i: 4; }
+.gt-seat:nth-child(6) { --i: 5; }
+.gt-seat:nth-child(7) { --i: 6; }
+.gt-seat:nth-child(8) { --i: 7; }
+.gt-seat:nth-child(9) { --i: 8; }
+.gt-seat:nth-child(10) { --i: 9; }
+.gt-seat:nth-child(11) { --i: 10; }
+.gt-seat:nth-child(12) { --i: 11; }
+.gt-seat:nth-child(13) { --i: 12; }
+.gt-seat:nth-child(14) { --i: 13; }
+.gt-seat:nth-child(15) { --i: 14; }
+.gt-seat:nth-child(16) { --i: 15; }
+.gt-ring.n1 { --n: 1; } .gt-ring.n2 { --n: 2; } .gt-ring.n3 { --n: 3; } .gt-ring.n4 { --n: 4; } .gt-ring.n5 { --n: 5; } .gt-ring.n6 { --n: 6; } .gt-ring.n7 { --n: 7; } .gt-ring.n8 { --n: 8; } .gt-ring.n9 { --n: 9; } .gt-ring.n10 { --n: 10; } .gt-ring.n11 { --n: 11; } .gt-ring.n12 { --n: 12; } .gt-ring.n13 { --n: 13; } .gt-ring.n14 { --n: 14; } .gt-ring.n15 { --n: 15; } .gt-ring.n16 { --n: 16; }
+.gt-tap { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; border-radius: 50%; }
+button.gt-tap { cursor: pointer; }
+button.gt-tap:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.gt-face { position: relative; display: block; width: 100%; height: 100%; transition: transform .22s cubic-bezier(.2,.7,.2,1); }
+button.gt-tap:hover .gt-face { transform: translateY(-2px); }
+.gt-face img { width: var(--face); height: var(--face); box-shadow: 0 0 0 3px var(--paper); }
+.gt-seat.fac .gt-face img { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--tone); }
+.gt-ok { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--tone); color: #fff; box-shadow: 0 0 0 2px var(--paper); display: grid; place-items: center; }
+.gt-ok svg { width: 12px; height: 12px; stroke-width: 3; }
+.gt-nm { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 13px; line-height: 16px; color: var(--ink-2); white-space: nowrap; }
+.gt-seat.you .gt-nm { color: var(--ink); font-weight: 500; }
+.gt-count { margin: 32px 0 0; font-size: 17px; line-height: 24px; color: var(--ink); text-align: center; }
+
+/* the newest rows, then the one button */
+.gt-side { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.gt-qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; width: 100%; }
+.gt-q { display: flex; gap: 12px; align-items: flex-start; }
+.gt-q .avatar { margin-top: 2px; }
+.gt-q p { margin: 0; min-width: 0; font-size: 17px; line-height: 24px; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.gt-qn { display: block; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.cp-gt .gt-write { margin-top: 28px; min-height: 48px; font-size: 17px; font-weight: 500; }
+.gt-qs + .gt-write { margin-top: 32px; }
+
+/* the facilitator's sheet: the face, the name, Message and the group channel */
+.gt-sh { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; }
+.cp-gt .gt-sheet h2 { font: 500 17px/22px var(--sans); margin: 0; }
+.cp-gt .gt-sheet .cp-rt span { font-size: 13px; line-height: 18px; }
+.cp-gt .gt-sheet .cp-row { font-size: 17px; min-height: 52px; }
+.cp-gt .gt-sheet .cp-row svg { color: var(--ink-2); flex: none; }
+
+@media (min-width: 1024px) {
+  .gt { grid-template-columns: 400px minmax(0, 1fr); gap: 64px; align-items: center; }
+  .gt.solo { grid-template-columns: 400px; }
+}
+@media (max-width: 767.98px) {
+  .gt-ring { --size: min(342px, calc(100vw - 48px)); --face: 44px; --r: calc(var(--size) / 2 - 32px); }
+  .gt-ok { width: 20px; height: 20px; right: -5px; bottom: -5px; }
+  .gt-ok svg { width: 11px; height: 11px; }
+  .cp-gt .cp-label, .cp-gt .cp-lead, .gt-nm, .gt-qn { font-size: 13px; line-height: 18px; }
+  .gt-count { margin-top: 28px; }
+  .cp-gt .gt-write { width: 100%; min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt-face { transition: none; }
+}

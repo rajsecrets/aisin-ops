@@ -91,6 +91,9 @@ export function makeToast(doc = document) {
       });
       el.append(b);
     }
+    // on a phone the toast sits above the floating dock: the frame keeps the dock's height on #v2 (shell.phone.js)
+    const dock = doc.getElementById('v2')?.style.getPropertyValue('--ax-dock');
+    if (dock) el.style.setProperty('--ax-dock', dock); // CSSOM, never an inline style attribute
     doc.body.append(el);
     timer = setInterval(() => {
       left -= 1;

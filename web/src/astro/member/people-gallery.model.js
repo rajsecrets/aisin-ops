@@ -47,12 +47,26 @@ export function visibleTo(p, me) {
   return p.visibility === 'group' && !!p.groupId && p.groupId === me?.groupId;
 }
 
+/** The viewer's own profile as others see it: their choice (my.who), their pause and the group on their profile. */
+export const myCard = (vm) => ({ ...(vm?.mine || {}), uid: vm?.me?.uid, visibility: vm?.my?.who || 'nobody', paused: vm?.my?.paused === true || vm?.mine?.paused === true });
+
+/**
+ * Does opening p leave a row with the viewer's name (R4-2)? Only when p may see the viewer's own profile: a viewer who
+ * is hidden, paused, or My group only while p is outside that group is counted without a name, so the open never
+ * tells someone the viewer chose to stay hidden from. The rules check the same (galleryViews create).
+ */
+export function viewNamed(mine, p) {
+  if (!mine?.uid || !p?.uid || p.uid === mine.uid) return false;
+  return visibleTo({ ...mine, uid: mine.uid }, { uid: p.uid, groupId: p.groupId || '' });
+}
+
 /** A field the person chose to hide never reaches the card or the panel. */
 export const shows = (p, field) => p?.fields?.[field] !== false;
 
 const lower = (s) => String(s ?? '').toLowerCase();
-/** The filters: profile type, expertise, focus area, city, and the search over the shown words. */
-export function matches(p, f = {}) {
+/** The filters: Everyone or My group, profile type, expertise, focus area, city, and the search over the shown words. */
+export function matches(p, f = {}, me = null) {
+  if (f.who === 'group' && (!me?.groupId || p.groupId !== me.groupId)) return false;
   if (f.type && p.type !== f.type) return false;
   if (f.exp && !(p.exp || []).includes(f.exp)) return false;
   if (f.foc && !(p.foc || []).includes(f.foc)) return false;
@@ -65,15 +79,15 @@ export function matches(p, f = {}) {
 /** The gallery for one viewer: visible people, filtered, the viewer first, then by name. */
 export function galleryOf(people, me, f = {}) {
   return (people || [])
-    .filter((p) => visibleTo(p, me) && matches(p, f))
+    .filter((p) => visibleTo(p, me) && matches(p, f, me))
     .sort((a, b) => (b.uid === me?.uid) - (a.uid === me?.uid) || String(a.name).localeCompare(String(b.name)));
 }
 
-/** The values each filter menu offers, from the people the viewer may see. */
-export function filterValues(people, me, key) {
-  const list = (people || []).filter((p) => visibleTo(p, me));
-  const vals = list.flatMap((p) => (key === 'city' ? (shows(p, 'city') ? [p.city] : []) : Array.isArray(p[key]) ? p[key] : [p[key]]));
-  return [...new Set(vals.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+/** The one quiet line under a face (C1 Face wall): the role up to its first comma, then the city; hidden fields never. */
+export function quietLine(p) {
+  const role = shows(p, 'role') ? String(p.role || '').split(',')[0].trim() : '';
+  const city = shows(p, 'city') ? String(p.city || '').trim() : '';
+  return [role, city].filter(Boolean).join(', ');
 }
 
 /** The day key in the viewer's zone, so the cap resets at their midnight. */

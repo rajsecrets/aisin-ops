@@ -183,6 +183,7 @@ export function impactVm(model, { period = 'all', showAll = false, mock = false 
 
 const H1 = '<h1 class="vh" id="ax-im-h" tabindex="-1">Impact</h1>';
 const CHECK = '<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12.5l4 4 8-9"/></svg>';
+const MORE = '<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg>';
 const UPDOWN = '<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg>';
 
 const stepHtml = (s) =>
@@ -245,6 +246,8 @@ export function barHtml(vm) {
     .join('');
   return `<div class="ax-im-perwrap"><div class="p-toolbar-group"><button type="button" class="p-toolbar-btn p-toolbar-text-btn ax-im-per" id="ax-im-per" aria-haspopup="menu" aria-expanded="false" aria-controls="ax-im-menu" aria-label="${esc(`Period, ${vm.period.name}`)}"><span>${esc(vm.period.name)}</span>${UPDOWN}</button></div>` +
     `<div class="ax-im-menu" id="ax-im-menu" role="menu" aria-label="Period" hidden>${items}</div></div>` +
+    // on a phone Export CSV waits in More (the one crimson button left the top of the screen: phone review round 2, item 13)
+    '<button type="button" class="p-toolbar-circle ax-im-more" id="ax-im-more" aria-haspopup="menu" aria-label="More">' + MORE + '</button>' +
     '<button type="button" class="p-button p-button-primary ax-im-main" id="ax-im-export">Export CSV</button>';
 }
 

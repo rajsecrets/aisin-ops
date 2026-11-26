@@ -26,13 +26,16 @@ import { liveApi, mockApi } from '../admin-v2/applications.client.js';
 import * as K from '../admin-v2/inbox.kit.js';
 import * as NS from './nextstep.js';
 import { upgradeFaces } from './parts/face.js';
-import { copyWithToast } from '../ui/ctx.js';
+import { bindMenu, copyWithToast } from '../ui/ctx.js';
+import { PHONE_MEDIA } from '../ui/phone.js';
 import { mountPeek } from './parts/peek.js';
 import { mountTable, nextSort } from './parts/table.js';
 import * as V from './applications.view.js';
 import { tabHrefs } from './applications.view.js';
 import { liveSwitchApi, mockSwitchApi, mountSwitch } from './applications.switch.client.js';
+import { emptyIntroHtml, useEscape as useEscapeSwitch } from './applications.switch.view.js';
 import { openAlert, openMenu, showToast } from './applications.ui.js';
+import { mountLadder } from './applications.ladder.client.js';
 
 const DAY = 864e5;
 export const TAB_KEYS = [...V.LIST_TABS];
@@ -67,6 +70,8 @@ export async function boot({ root = document.getElementById('applications') } = 
   }
   const switchState = R.mock && /^switch/.test(R.state || '') ? R.state : null;
   if (switchState) api.apps.length = 0;
+  // a new organisation (the frame has no cohort at all): the sample's applications are not shown, the empty page is
+  if (api.mock && !(shell?.cohorts || []).length) api.apps.length = 0;
   // review only: every sample application decided, so the Next line can be looked at
   if (R.mock && R.state === 'decided') api.apps.forEach((a, i) => { a.status = ['accepted', 'waitlist', 'rejected'][i % 3]; });
   const me = api.me;
@@ -76,7 +81,10 @@ export async function boot({ root = document.getElementById('applications') } = 
   // the cohort chosen in the sidebar; the review sample has its own cohorts, so its open one stands in there
   let sc = shell?.cohort || null;
   const sampleHas = (id) => api.apps.some((a) => a.cohort === id);
-  const cohortOf = () => (sc?.id && (!api.mock || sampleHas(sc.id) || switchState || R.state === 'empty') ? sc.id : openCohort());
+  // the sample stands in for a sidebar cohort it has no rows for, except a new cohort (Planning): that one shows its
+  // own empty page and the switch, as on the site (first-run test: the switch was only reachable with ?state=switch-)
+  const isNew = (c) => /^planning$/i.test(String(c?.status || ''));
+  const cohortOf = () => (sc?.id && (!api.mock || sampleHas(sc.id) || switchState || R.state === 'empty' || isNew(sc)) ? sc.id : openCohort());
   const S = { q: '', cohort: cohortOf(), track: '', status: '', sort: 'new' };
   const F = { ...V.NO_FILTER }; // the Filter sheet: applying as, score, reviewer
   const team = api.team || [];
@@ -112,7 +120,8 @@ export async function boot({ root = document.getElementById('applications') } = 
     swHost.className = 'ap-switch';
     let rec = { ...sc };
     if (switchState) rec = mockSwitchCohort(sc, switchState, now(), zone, addDaysInZone);
-    const count = Number.isFinite(rec.counts?.applications) ? rec.counts.applications : api.apps.filter((a) => a.cohort === sc.id).length;
+    // the switch shows only while this cohort has no applications here, so its count is that, never a stale record count
+    const count = api.apps.filter((a) => a.cohort === sc.id).length;
     mountSwitch(swHost, {
       cohort: rec,
       zone: shell?.org?.homeZone || null,
@@ -180,11 +189,20 @@ export async function boot({ root = document.getElementById('applications') } = 
     const inCohort = api.apps.some((x) => S.cohort === 'all' || x.cohort === S.cohort);
     const ready = ui.heard >= 2;
     const showSwitch = ready && !inCohort && !!sc && S.cohort === sc.id;
+    // no applications in this cohort, or no cohort at all: one true sentence and the next step, never an empty table
+    // head under "Every application here has two reviews" (first-run test 25 Nov 2026)
+    const noneYet = ready && !inCohort && (!sc || S.cohort === sc.id);
+    useEscapeSwitch(esc);
+    const intro = noneYet ? emptyIntroHtml({ cohortName: sc?.name || '', newCohortHref: '/admin-v3/settings#cohort-new', formsHref: R.mock ? '/forms/?mock=1' : '/forms/', canAct: me.role === 'admin' }) : '';
     const n0 = ae?.id === 'ap-notes' ? [ae.selectionStart, ae.selectionEnd] : null;
     const q0 = ae?.id === 'ap-q' ? [ae.selectionStart, ae.selectionEnd] : null;
-    root.innerHTML = V.renderPage({ apps: api.apps, tab: ui.tab, S, F, me, team, now: now(), zone, sort: ui.sort, active: a?.id || null, emptyPane: showSwitch ? '<div id="ap-switch-slot"></div>' : ready ? '' : V.renderLoading() });
+    root.innerHTML = V.renderPage({ allRows: ui.allRows, apps: api.apps, tab: ui.tab, S, F, me, team, now: now(), zone, sort: ui.sort, active: a?.id || null, phone: !!globalThis.matchMedia?.(PHONE_MEDIA).matches, emptyPane: noneYet ? `${intro}${showSwitch ? '<div id="ap-switch-slot"></div>' : ''}` : ready ? '' : V.renderLoading() });
     if (showSwitch) root.querySelector('#ap-switch-slot')?.replaceWith(switchHost());
     bar.innerHTML = V.barHtml({ tab: ui.tab, counts: V.countsOf(api.apps, S, me), hrefs, sel: a, me, closed: closedOf(a) });
+    // a phone: the tabs sit under the large title in the page; anywhere else they go back to the toolbar
+    const segSlot = root.querySelector('#ap-segslot');
+    if (segSlot) segSlot.append(bar);
+    else if (!bar.isConnected || root.contains(bar)) (sub || doc.querySelector('.ax-bar'))?.after(bar);
     if (sub) sub.textContent = cohortName();
     NS.putNext(root, nextLine());
     upgradeFaces(root);
@@ -250,6 +268,26 @@ export async function boot({ root = document.getElementById('applications') } = 
       draw();
     }
   };
+
+  // ----- reading on a phone: "Your ladder" (PHONE-PLAN.md section 13, applications.ladder.*) -----
+  // Read and keep a line, place the person on one of the four steps of the existing verdict, side by side with your
+  // last one there, and the ten on your ladder. The saves go through the same call as the marks (api.save, saveReview),
+  // written on this phone first (ui/queue.js). The screen covers the tabs (a focus screen); Close or Esc leaves it.
+  const ladder = mountLadder({
+    doc,
+    api,
+    me,
+    queue: () => {
+      const q = V.queueOf(api.apps, S, me, F);
+      return { todo: q.todo.map((x) => x.id), done: q.done, all: q.all };
+    },
+    cohort: () => S.cohort,
+    cohortName: () => cohortName(),
+    closedOf,
+    onClose: () => draw(),
+  });
+  const openRead = (id, back) => ladder.open(id, back);
+  const closeRead = () => ladder.close();
 
   // ----- a move (admin v2's move, step by step through the status machine, with Undo) -----
   const runSteps = async (a, from, to) => {
@@ -424,6 +462,36 @@ export async function boot({ root = document.getElementById('applications') } = 
       root.querySelector(`[data-sort="${CSS.escape(k)}"]`)?.focus();
     },
   });
+  // the phone rows: a tap reads that person; Start reading begins your queue; right click or a long press has the menu
+  const phoneMq = globalThis.matchMedia?.(PHONE_MEDIA) || null;
+  phoneMq?.addEventListener?.('change', () => {
+    if (!phoneMq.matches) closeRead();
+    draw();
+  });
+  root.addEventListener('click', (e) => {
+    const r = e.target.closest('[data-read]');
+    if (r) return openRead(r.dataset.read, r);
+    const s = e.target.closest('[data-read-start]');
+    if (s && !s.disabled) openRead(null, s);
+    if (e.target.closest('[data-show-all]')) {
+      ui.allRows = true;
+      draw();
+    }
+  });
+  bindMenu(
+    root,
+    '.apx-r[data-ctx="row"]',
+    (el) => {
+      const a = api.apps.find((x) => x.id === el.dataset.read);
+      return [{ key: 'open', label: 'Read the application' }, ...(a?.email ? [{ key: 'email', label: 'Copy email' }] : [])];
+    },
+    (key, el) => {
+      if (key === 'open') return openRead(el.dataset.read, el);
+      const a = api.apps.find((x) => x.id === el.dataset.read);
+      if (key === 'email' && a?.email) copyWithToast(a.email, 'Copied the email');
+    },
+    { doc },
+  );
   const onPaneClick = (e) => {
     const s = e.target.closest('[data-score]');
     if (s && !s.disabled) {

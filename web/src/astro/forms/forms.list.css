@@ -20,8 +20,22 @@
 .fx .fx-hnew { font-size: 12px; line-height: 16px; color: var(--fx-grey); }
 .fx .fx-home > .fx-label { margin: 28px 0 8px; }
 .fx .fx-tablebox { border-radius: 12px; overflow: hidden; background: var(--fx-card); box-shadow: 0 0 0 1px var(--fx-hair); }
-.fx .fx-h1 { margin: 8px 0 16px; font: 700 24px/32px var(--f); letter-spacing: -.01em; }
+/* the toolbar says Forms (one title pattern for the Suite, U39): the page's h1 is kept for screen readers and the focus only */
+.fx .fx-h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fx .fx-h1:focus { outline: none; }
 .fx .fx-tname { display: inline-block; font-weight: 500; line-height: 20px; }
 .fx .fx-tname:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { .fx .fx-hero { grid-template-columns: 1fr; gap: 16px; } }
+
+/* the phone (under 760 px, mockups/m27-phone-declutter/forms.html, approved 25 Nov 2026): the large title, then the forms as
+   short groups of rows (Open, Not live yet), answers as the quiet line, when it closes at the end. The Live card and the
+   table are the desktop's. New form stays on a computer: the toolbar's button is not drawn and one quiet line says so.
+   The rows are the shared phone rows of forms.css. */
+@media (max-width: 760px) {
+  .fx .fx-home > :not(.fx-ph) { display: none; }
+  .fx .fx-home > .fx-ph { display: block; }
+  #v2-topr [data-act="new"] { display: none; }
+  .fx .fx-pls > li + li::before { left: 60px; }
+  .fx .fx-ptile { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--fx-fill); }
+  .fx .fx-ptile .fx-ic { width: 20px; height: 20px; }
+}

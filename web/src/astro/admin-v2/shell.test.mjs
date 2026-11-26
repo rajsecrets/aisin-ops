@@ -322,7 +322,7 @@ test('the layout wraps Admin.astro and loads the shell with its deps', () => {
     assert.ok(astro.includes(`\${root}${mod}`), mod);
   assert.match(astro, /<slot \/>/);
   assert.match(astro, /<slot name="head" \/>/);
-  assert.match(astro, /aisafetyindia/); // the review states are off on the live host before first paint too
+  assert.match(astro, /if \(\$\{IS_LIVE_HOST_JS\}\) \{ q\.delete\('w'\)/); // the review states are off on the live host before first paint too (the one list, shared/sites.js)
 });
 
 test('the stylesheet: brand tokens, container sizes, reduced motion, no new colours', () => {

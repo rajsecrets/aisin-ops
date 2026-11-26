@@ -117,6 +117,11 @@ test('members: memberSelfOk equals cohort-limits.js', () => {
   const m = fn('memberSelfOk');
   check('MEMBER.maxSlots', num(m, /availability\.size\(\) <= (\d+)/, 'slots'));
   check('MEMBER.tz.max', num(m, /tz\.size\(\) <= (\d+)/, 'tz max'));
+  assert.match(m, /readingsDoneOk\(d\.readingsDone\)/, 'the member write checks the Today ticks');
+  const rd = fn('readingsDoneOk');
+  check('MEMBER.readingsDone.max', num(rd, /m\.size\(\) <= (\d+)/, 'ticks max'));
+  assert.match(rd, /m\.values\(\)\.hasOnly\(\[true\]\)/, 'a tick is only true');
+  check('V2_PATTERNS.READING_TICK', `^${unquote(one(fn('readingTickRe'), /return '([^']*)'/, 'tick id')[1])}$`);
   assert.match(matchBody('members'), /allow create, delete: if false;/);
 });
 

@@ -330,8 +330,8 @@ test("T27's page reads the output as it is: the missed moment with its make-up a
   const vm = buildParticipant(input);
   assert.equal(vm.moment.kind, 'missed');
   assert.equal(vm.moment.options.length, 1);
-  assert.match(vm.moment.options[0].title, /^Group gB · /);
-  assert.match(vm.moment.options[0].sub, /Rahul V\. · 2 spaces for visitors/);
+  assert.match(vm.moment.options[0].title, /^Group gB, /); // the member page joins with commas, like the Admin (U56)
+  assert.match(vm.moment.options[0].sub, /Rahul V\., 2 spaces for visitors/);
   assert.equal(vm.weeks[0].chip.text, 'Attended');
   assert.equal(vm.weeks[1].chip.text, 'Can make up');
   assert.equal(vm.weeks[0].title, 'Why it matters');

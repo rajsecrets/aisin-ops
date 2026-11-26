@@ -5,30 +5,97 @@
    through the CSSOM (model.js applyTheme). Positions and lengths come from data-* through the CSSOM too (paint). */
 
 .sl { --sl-serif: "Libre Baskerville", Georgia, serif; }
-.sl-col { max-width: 1040px; }
-.sl-h1 { font: 700 24px/32px var(--f); letter-spacing: -.01em; margin: 8px 0 4px; }
-.sl-h1:focus { outline: none; }
-.sl-sub { color: var(--fx-grey); margin-bottom: 16px; }
 .sl-empty { margin-inline: auto; }
 
-/* the deck list */
-.sl-dn { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.sl-dl { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sl-dl:hover { text-decoration: underline; text-underline-offset: 3px; }
-.sl-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--fx-red); }
-.sl-livew { font-weight: 500; }
-.sl-kinds { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
-.sl-n { min-width: 16px; color: var(--fx-grey); }
-/* a narrow window keeps the count and the first slide type: a pill is never cut at the cell's edge */
-@media (max-width: 1200px) { .sl-kinds .pt-tag ~ .pt-tag { display: none; } }
+/* ---------- the home: a deck wall (S1, approved 25 Nov 2026, mockups/m25-declutter/s1.html) ----------
+   The live deck is a dark hero; every other deck is a card drawn from its own first slide. Sizes 12, 14, 24, the 28
+   serif title and the one big 40 number. Crimson only for the live dot and New deck. */
+.sl-col { max-width: 1200px; padding-bottom: 32px; }
+/* one title pattern for the Suite (U39): the toolbar title says Slides; on a phone this h1 is the large title (the shell sets its size) */
+.sl-h1 { margin: 8px 0 16px; color: var(--fx-ink); font: 700 24px/32px var(--f); }
+.sl-h1:focus { outline: none; }
+@media (min-width: 761px) { .sl-h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.sl-find { display: inline-flex; align-items: center; gap: 8px; width: 220px; height: 36px; padding: 0 12px; border-radius: 999px; background: rgba(0, 0, 0, .06); color: var(--fx-grey); }
+.sl-find input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; outline: none; color: var(--fx-ink); font: 400 14px/20px var(--f); -webkit-appearance: none; appearance: none; }
+.sl-find input { --ax-ring: transparent; } /* the Admin draws its ring from this value: the field is ringed once, on the pill */
+.sl-find input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.sl-find input::placeholder { color: var(--fx-grey); opacity: 1; }
+.sl-find:focus-within { outline: 2px solid var(--fx-ink); outline-offset: 2px; }
+.sl-find input:focus-visible { outline: none; }
+@media (pointer: coarse) { .sl-find input { font-size: 16px; } }
+.fx-tools .fx-btn .fx-ic, #v2-topr .fx-btn .fx-ic { margin-left: -4px; }
+
+.sl-hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 32px; align-items: center; padding: 24px; border-radius: 16px; background: #1D1D1F; color: #FFFFFF; cursor: pointer; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+.sl-hero:hover { transform: translateY(-2px); }
+.sl-hero.pt-on { box-shadow: 0 0 0 2px var(--fx-ink); }
+.sl-hpicw { min-width: 0; }
+.sl-mini.sl-hpic { border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+.sl-hside { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.sl-hlive { display: inline-flex; align-items: center; gap: 8px; margin: 0; font: 500 12px/16px var(--f); color: #FFFFFF; }
+.sl-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #E0475C; }
+.sl-hname { display: grid; gap: 8px; min-width: 0; }
+.sl-h2 { margin: 0; font: 400 28px/36px var(--sl-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.sl-hby { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 12px/16px var(--f); color: #C7C7CC; }
+.sl-hrow { display: flex; align-items: flex-end; gap: 32px; }
+.sl-hnum { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.sl-hcode { display: grid; gap: 2px; }
+.sl-hbig { font: 400 40px/44px var(--sl-serif); letter-spacing: -.01em; white-space: nowrap; }
+.sl-hcd { font: 700 24px/32px var(--f); letter-spacing: .08em; white-space: nowrap; }
+.sl-qt { margin: 0; font: 400 12px/16px var(--f); color: var(--fx-grey); }
+.sl-hero .sl-qt { color: #C7C7CC; }
+.sl-hbar { display: block; height: 4px; margin-top: 8px; border-radius: 999px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.sl-hbar[hidden] { display: none; }
+.sl-hbar i { display: block; width: var(--w, 0%); height: 100%; border-radius: 999px; background: #FFFFFF; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+/* a link button: .ax-body a:not(.btn) would make its text inherit the hero's white */
+.sl a.fx-btn.sl-hgo, .sl a.fx-btn.sl-hgo:hover { background: #FFFFFF; color: var(--fx-ink); }
+.sl a.fx-btn.sl-hgo:hover { background: #F0F0F3; }
+.sl-hgo .fx-ic, .sl-pacts .fx-ic { margin-left: -4px; fill: currentColor; }
+
+.sl-sec { margin: 32px 0 12px; font: 400 12px/16px var(--f); color: var(--fx-grey); }
+.sl-sec.is-top { margin-top: 8px; }
+.sl-wallg { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 28px 20px; margin: 0; padding: 0; list-style: none; }
+.sl-wallg li[hidden] { display: none; }
+.sl-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; border-radius: 12px; color: inherit; text-decoration: none; }
+.sl-mini.sl-cpic { border-radius: 10px; transition: transform .24s cubic-bezier(.2, .8, .2, 1), box-shadow .24s cubic-bezier(.2, .8, .2, 1); }
+.sl-card:hover .sl-cpic { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 24px rgba(0, 0, 0, .12); }
+.sl-card:active .sl-cpic { transform: scale(.98); }
+.sl-card.pt-on .sl-cpic { box-shadow: 0 0 0 2px var(--fx-ink); }
+.sl-ct { display: grid; gap: 2px; padding: 0 2px; min-width: 0; }
+.sl-ct b { font: 500 14px/20px var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-ct small { font: 400 12px/16px var(--f); color: var(--fx-grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-none { margin: 0; color: var(--fx-grey); }
+.sl-none[hidden] { display: none; }
+
+/* the opened deck, in the side peek */
+.sl-pk-h { margin: 0 0 4px; font: 400 24px/32px var(--sl-serif); overflow-wrap: anywhere; }
+.sl-pstripw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 20px; }
+.sl-pstripw[aria-busy="true"] { min-height: 120px; }
+.sl-pstripw figure { display: grid; gap: 6px; margin: 0; min-width: 0; }
+.sl-pstripw figcaption { font: 400 12px/16px var(--f); color: var(--fx-grey); }
+.sl-pdl { display: grid; margin: 0 0 20px; }
+.sl-pdl div { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .06); }
+.sl-pdl dt { font: 400 12px/16px var(--f); color: var(--fx-grey); }
+.sl-pdl dd { margin: 0; font: 400 14px/20px var(--f); min-width: 0; }
 .sl-by { display: inline-flex; align-items: center; gap: 8px; }
+.sl-pacts { display: flex; justify-content: flex-end; gap: 8px; }
+.sl .sl-pacts a.fx-btn.is-dark, .sl .sl-pacts a.fx-btn.is-dark:hover { background: var(--fx-ink); color: #FFFFFF; }
+
+@media (max-width: 1000px) { .sl-hero { grid-template-columns: 1fr; gap: 20px; } }
+@media (max-width: 700px) {
+  .sl-hero { padding: 12px 12px 16px; border-radius: 14px; }
+  .sl-h2 { font-size: 24px; line-height: 32px; }
+  .sl-wallg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .sl-find { width: 36px; padding: 0; justify-content: center; }
+  .sl-find:focus-within { width: 160px; padding: 0 12px; justify-content: flex-start; }
+  .sl-find:not(:focus-within) input { position: absolute; width: 1px; opacity: 0; }
+}
 /* the course colours of the website through the Tonal rule (model.js tonal, tested in slides.test.mjs) */
 .sl-track-technical { background: #FCEEEF; color: #632533; --pt-bd: #EAC7CB; }
 .sl-track-governance { background: #E6F5F6; color: #084649; --pt-bd: #B3D9DB; }
 .sl-track-taig { background: #EFF1FD; color: #34366B; --pt-bd: #CBCFEC; }
 
 /* ---------- the slide ---------- */
-.sl-frame { position: relative; container-type: inline-size; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; border-radius: 12px; background: var(--sl-bg, #2A1424); color: var(--sl-tx, #F7F2F5); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.sl-frame { position: relative; container-type: inline-size; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; border-radius: 12px; background: var(--sl-bg, #1B1414); color: var(--sl-tx, #F7F4F4); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .sl-mini .sl-frame, .sl-mini { border-radius: 6px; }
 .sl-slide { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 1.6cqw; padding: 4.4cqw 5.6cqw 6cqw; }
 .sl-eb { font: 500 1.4cqw/1.4 var(--f); color: var(--sl-mu); letter-spacing: .02em; }
@@ -134,7 +201,9 @@
 
 /* ---------- the editor ---------- */
 .sl-ed { display: grid; grid-template-columns: 132px minmax(0, 1fr) 264px; gap: 24px; align-items: start; padding: 8px 24px 24px; }
-.sl-strip { display: grid; gap: 8px; max-height: calc(100vh - 120px); overflow: auto; padding: 2px; }
+.sl-strip { display: grid; gap: 8px; max-height: calc(100vh - 140px); overflow: auto; padding: 2px; }
+/* Add slide stays in sight at the foot of the strip however long the deck is (UI issue U40) */
+.sl-strip > li:last-child:has(.sl-add) { position: sticky; bottom: -2px; z-index: 1; padding: 6px 0 2px; background: var(--ax-bg, #F5F5F7); }
 .sl-th { display: grid; grid-template-columns: 20px 1fr; align-items: start; gap: 6px; width: 100%; padding: 4px; border: 0; border-radius: 8px; background: none; text-align: left; }
 .sl-th:hover { background: rgba(0, 0, 0, .04); }
 .sl-th.on { background: rgba(0, 0, 0, .06); }
@@ -157,7 +226,7 @@
 .sl-short { width: 96px; }
 .sl-opts { display: grid; gap: 6px; margin-top: 4px; }
 .sl-opts li { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 6px; }
-.sl-on { font: 500 12px/16px var(--f); color: var(--fx-faint); text-align: center; }
+.sl-on { font: 500 12px/16px var(--f); color: var(--fx-grey); /* text, so the grey ink that reads at 4.5 to 1, not the faint one for lines */ text-align: center; }
 .sl-right { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; }
 .sl-right i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fx-faint); }
 .sl-right[aria-checked="true"] i { background: var(--fx-ink); box-shadow: inset 0 0 0 4px var(--fx-card), 0 0 0 1.5px var(--fx-ink); }
@@ -170,6 +239,9 @@
 .sl-sw i { display: block; width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg, var(--sl-bg) 50%, var(--sl-ac) 50%); }
 .sl-sw[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--fx-ink); }
 .sl-notes-f { margin-top: 4px; }
+/* the notes' lists start where the words start: no 40 px browser indent with no bullet (UI issue U40) */
+.sl-notes-f ul { margin: 0; padding-left: 20px; list-style: disc; }
+.sl-notes-f ol { margin: 0; padding-left: 20px; list-style: decimal; }
 
 /* ---------- go live ---------- */
 .sl-live { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 16px; background: var(--fx-card); color: var(--fx-ink); box-shadow: 0 24px 64px rgba(0, 0, 0, .2); font: 400 14px/20px var(--f); }
@@ -210,7 +282,9 @@
 .sl-prog { display: block; height: 4px; border-radius: 999px; background: var(--fx-fill); overflow: hidden; }
 .sl-prog i { display: block; height: 100%; width: var(--w, 0%); background: var(--fx-ink); transition: width .25s ease; }
 .sl-wide { width: 100%; }
-.sl-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sl-ctl { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; } /* More sits in the row, not alone under it (UI issue U72) */
+/* the presenter's card says the answered number; the slide in Now does not say it again (the projector still does) */
+.sl-pres .sl-now .sl-count { visibility: hidden; }
 .sl-pnh { font: 700 14px/20px var(--f); margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; }
 .sl-pnh span { font-weight: 400; font-size: 12px; color: var(--fx-grey); }
 .sl-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
@@ -306,9 +380,19 @@
 }
 @media (max-width: 760px) {
   .sl-ed { grid-template-columns: 1fr; padding: 8px 16px 16px; }
+  /* the editor on a phone: Back, Go live, Present and the face fill the bar, so the deck name (its own field below)
+     leaves the bar instead of running under Go live */
+  body:has(main.sl-ed) .ax-bar .ax-title { display: none; }
   .sl-strip { grid-auto-flow: column; grid-auto-columns: 132px; max-height: none; overflow-x: auto; }
   .sl-pres { padding: 8px 16px 16px; }
   .sl-ctl { grid-template-columns: 1fr 1fr; }
 }
 /* a phone: the frozen deck name keeps half the width, so the other columns can scroll into view beside it */
-@media (max-width: 760px) { .sl .pt-frozen .pt-frz { width: 50vw; min-width: 0; max-width: 50vw; white-space: normal; } .sl .pt-frozen .pt-frz :is(a, button) { white-space: normal; } }
+
+/* the phone (declutter review 25 Nov 2026): New deck is the plus low on the trailing side (ui/phone.css pt-fab); the
+   live card has one big number, the answers; the join code is a quiet line beside it */
+@media (max-width: 760px) {
+  .sl-hcode { display: flex; flex-direction: column-reverse; align-self: end; }
+  .sl-hcode .sl-hcd { font: 500 15px/20px var(--f); letter-spacing: .04em; }
+  html body #v2-topr .pt-fab.pt-fab.pt-fab[data-act="new"] { display: grid; } /* the Forms list leaves its New off the phone; Slides keeps the plus */
+}

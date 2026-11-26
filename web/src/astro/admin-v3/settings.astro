@@ -29,6 +29,8 @@ import './parts/parts.css';
   import { showToast } from './parts/toast.js';
   import { bindLinkMenu } from '../ui/ctx.js';
   import { mountCohorts } from './settings.cohorts.client.js';
+  import { loadSetup } from './settings.setup.js'; // the organisation's tracks: a new cohort starts with them
+  import { SEATS_DEFAULT } from './settings.prefs.js';
   import cohortMock from '../admin-v2/cohort-setup.mock.json';
   import { mountTiles, memoryStore } from './settings.tiles.client.js';
   import { SAMPLE, sampleHistory } from './settings.tiles.mock.js';
@@ -97,7 +99,7 @@ import './parts/parts.css';
     const tiles = mountTiles(root, { mock: R.mock, store, toast, sample: R.mock ? SAMPLE : null, log: R.mock ? sampleHistory() : [], loadTeam });
     boot({ esc, views: tiles.wrap(views) });
     const q = new URLSearchParams(location.search);
-    mountCohorts(root, { esc, mock: R.mock ? cohortMock : null, as: q.get('as') === 'operator' ? 'operator' : 'admin', fail: q.get('fail') === '1', toast: (t) => showToast(t), eager: true, onLoad: (list) => tiles.cohorts(list) });
+    mountCohorts(root, { esc, mock: R.mock ? cohortMock : null, as: q.get('as') === 'operator' ? 'operator' : 'admin', fail: q.get('fail') === '1', toast: (t) => showToast(t), eager: true, onLoad: (list) => tiles.cohorts(list), programs: () => loadSetup(store).programs, seats: () => SEATS_DEFAULT });
     mountPrefs(root, { esc, mock: R.mock, store, group: false, onChange: () => tiles.refresh(), toast });
     mount(window.aisinShell || shell);
     if (root) new MutationObserver(place).observe(root, { childList: true, subtree: true });

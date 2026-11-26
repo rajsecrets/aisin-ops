@@ -131,7 +131,7 @@ test('tab bar: hidden by default, shown on hover, focus, a menu or pin; Esc hide
   assert.equal(s.shown, true, 'pinned stays');
   const html = tabbarHtml({ spaces: [{ key: 'home', label: 'Home', href: '/admin-v3/today' }, { key: 'cohort', label: 'Cohort 2', href: '/admin-v3/decisions', count: 3 }], current: 'cohort' });
   assert.match(html, /data-space="cohort" aria-current="page">Cohort 2<span class="pt-tb-n"/);
-  assert.match(html, /<nav class="pt-tb" aria-label="Spaces">/);
+  assert.match(html, /<nav class="pt-tb pt-fade-x" aria-label="Spaces">/);
   assert.match(html, /data-shown="false"/);
 });
 
@@ -158,4 +158,45 @@ test('rich text look: the bubble floats dark, docks above the keyboard on phones
   assert.match(rule('.pt-rt[data-rt-style="composer"]:focus-within'), /box-shadow: inset 0 0 0 1.5px var\(--ax-label\)/);
   assert.match(css, /\.pt-rt-pop \.pt-rt-url, \.pt-rt-pop \.pt-rt-url:focus \{[^}]*box-shadow: none; outline: 0/, 'the link field rings through its row only');
   assert.doesNotMatch(css, /\.pt-rt-hint|\.pt-rt-no\b/, 'the old hint and Cancel button are gone');
+});
+
+// U13: one search field. Every Admin page draws the kit's (ui/search.js); its look lives once, in ui/parts.css and, on a
+// phone, ui/phone.css. Left on their own: the old Admin (admin-v2, never shown), the website frame's Community, the
+// Suite's Slides list (its own collapsing field) and the frame's search sheet (admin-v2/shell.js).
+test('U13: every Admin page draws the kit search field; no page restyles it', async () => {
+  const { readdirSync, readFileSync: read } = await import('node:fs');
+  const dir = new URL('../admin-v3/', import.meta.url);
+  const own = [];
+  for (const f of readdirSync(dir)) {
+    if (!/\.js$/.test(f) || /test/.test(f)) continue;
+    if (/type="search"/.test(read(new URL(f, dir), 'utf8'))) own.push(f);
+  }
+  assert.deepEqual(own, [], 'these Admin files draw their own search field');
+  const { searchHtml } = await import('./search.js');
+  const h = searchHtml({ id: 'x-q', value: '"<b>', label: 'Search people', cls: 'x-find', attrs: 'data-x' });
+  assert.match(h, /^<label class="pt-search x-find"><svg class="pt-search-ic"[^>]*>.*<\/svg><input type="search" id="x-q" value="&quot;&lt;b&gt;" placeholder="Search" aria-label="Search people" autocomplete="off" spellcheck="false" maxlength="120" data-x><\/label>$/);
+  assert.match(searchHtml({ tag: 'form', formAttrs: 'role="search"', name: 'q' }), /^<form class="pt-search" role="search">.*name="q".*<\/form>$/);
+  // no Admin stylesheet gives the kit field its own background, height, radius or font
+  for (const f of readdirSync(dir)) {
+    if (!/\.css$/.test(f)) continue;
+    const css = read(new URL(f, dir), 'utf8');
+    for (const cls of ['dk-find', 'ce-search', 'ib3-q', 'pv-search', 'pj-search', 'sx-find']) {
+      for (const m of css.matchAll(new RegExp(`\\.${cls}(?![\\w-])[^{]*\\{([^}]*)\\}`, 'g'))) assert.doesNotMatch(m[1], /(^|[;\s])(background|height|border-radius|font)(-[a-z]+)?\s*:/, `${f}: .${cls} restyles the kit field`);
+    }
+  }
+});
+
+// U54: the account pages switch with the kit segmented control (ui/parts.css .pt-seg), not a control of their own
+test('U54: the account pages use the kit segmented control, one chosen page, and account.css only places it', () => {
+  for (const f of ['account', 'account-application', 'account-journey', 'account-settings']) {
+    const html = readFileSync(new URL(`../member/${f}.main.html`, import.meta.url), 'utf8');
+    const nav = /<nav class="pt-seg acc-seg" id="acc-pages" aria-label="Account pages">(.*?)<\/nav>/.exec(html);
+    assert.ok(nav, `${f}: the kit segmented control`);
+    assert.equal((nav[1].match(/<a data-acc /g) || []).length, 4, `${f}: four pages`);
+    assert.equal((nav[1].match(/aria-current="page"/g) || []).length, 1, `${f}: one chosen`);
+  }
+  const css = readFileSync(new URL('../member/account.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /\.seg[\s.{[]/, 'no segmented control of its own');
+  const parts = readFileSync(here('parts.css'), 'utf8');
+  assert.match(parts, /\.pt-seg > \[aria-pressed="true"\], \.pt-seg > \[aria-selected="true"\], \.pt-seg > \[aria-current="page"\]/);
 });

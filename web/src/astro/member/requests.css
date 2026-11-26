@@ -18,9 +18,9 @@ html[data-rq="loading"] .rq > :not(.rq-load):not(.cm-tabs) { display: none; }
 .rq-opt label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 14px 12px 16px; color: var(--ink); cursor: pointer; }
 .rq-opt label > span:first-child { flex: 1; min-width: 0; font-weight: 500; }
 .rq-opt .side { color: var(--ink-3); white-space: nowrap; font-size: 12px; }
-.rq-on { display: none; color: var(--cm-link); flex: none; }
+.rq-on { display: none; color: var(--ink); flex: none; }
 .rq-opt input:checked + label .rq-on { display: flex; }
-.rq-opt input:checked + label > span:first-child { color: var(--cm-link); }
+.rq-opt input:checked + label > span:first-child { font-weight: 700; } /* one crimson per view: the picked row is bold ink with an ink tick (U82) */
 .rq-opt:hover label { background: var(--cm-fill); }
 .rq-opt input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: -2px; }
 .rq-opt input:disabled + label { color: var(--ink-3); cursor: not-allowed; }
@@ -82,9 +82,12 @@ html[data-rq="loading"] .rq > :not(.rq-load):not(.cm-tabs) { display: none; }
 .cm-fill:hover { background: var(--red-hover); }
 .cm-gray { background: var(--cm-fill); color: var(--ink); }
 .cm-gray:hover { background: var(--cm-fill-2); }
-.cm-plain { background: transparent; color: var(--cm-link); padding: 0 12px; }
+.cm-plain { background: transparent; color: var(--ink); padding: 0 12px; }
+.cm-plain:hover { background: var(--cm-fill); }
 .cm-btn:focus-visible, .cm-row:focus-visible, .cm-tabs a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .cm-btn[disabled] { opacity: .55; cursor: default; }
+/* a filled button that cannot be used yet is grey, not a faded crimson (U80, U81) */
+.cm-fill[disabled] { background: var(--cm-fill-2); color: var(--ink-2); opacity: 1; }
 .cm-sec { margin-top: 32px; }
 .cm-sec > .cm-head { font-size: 12px; line-height: 18px; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; padding: 0 16px; }
 .cm-group { background: var(--card); border-radius: 16px; overflow: hidden; list-style: none; margin: 0; padding: 0; }
@@ -114,9 +117,9 @@ a.cm-row:hover, button.cm-row:hover, label.cm-row:hover { background: var(--cm-f
 .cm-pick { position: relative; }
 .cm-pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .cm-pick .cm-row { pointer-events: none; }
-.cm-pick .cm-on { color: var(--cm-link); display: none; flex: none; }
+.cm-pick .cm-on { color: var(--ink); display: none; flex: none; }
 .cm-pick input:checked + .cm-row .cm-on { display: flex; }
-.cm-pick input:checked + .cm-row .cm-tt { color: var(--cm-link); }
+.cm-pick input:checked + .cm-row .cm-tt { font-weight: 700; }
 .cm-pick input:focus-visible + .cm-row { outline: 2px solid var(--focus); outline-offset: -2px; }
 .cm-pick input:disabled + .cm-row { color: var(--ink-3); }
 .cm-pick:hover .cm-row { background: var(--cm-fill); }

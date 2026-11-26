@@ -20,6 +20,7 @@
 // Nothing is cut here: the page refuses text over a limit with a message, and the rules refuse it too.
 // On create, onSubmissionCreated (functions/src/instant.js) emails a confirmation and a team notice.
 
+import { isLiveHost } from '../shared/sites.js';
 import { auth, db, SDK } from './firebase-auth.js';
 
 const { collection, doc, setDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
@@ -44,7 +45,7 @@ const sentToday = () => { try { const c = JSON.parse(localStorage.getItem(SENDS)
 const countSend = () => { try { localStorage.setItem(SENDS, JSON.stringify({ day: today(), n: sentToday() + 1 })); } catch (e) { /* storage blocked */ } };
 // v2.10 (red team C1, second lock): review states are parsed with URLSearchParams and never honoured on the live host, so
 // a crafted ?mock=1 link on aisafetyindia.org can never make a real send look sent while writing nothing.
-export const LIVE_HOST = /^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i;
+export const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 // (test/review-states.test.mjs reads the key list inside isReview: every key must be one the server drops on the live host.)
 const isReview = () => {
   if (LIVE_HOST.test(String(location.hostname || ''))) return false;

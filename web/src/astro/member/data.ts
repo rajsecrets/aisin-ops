@@ -29,15 +29,44 @@ import { confirmCss, confirmSpec } from './confirm';
 import { requestsCss, requestsSpec } from './requests';
 import signinMain from './signin.main.html?raw';
 import signupMain from './signup.main.html?raw';
+import { LIVE_HOSTS } from '../../../../shared/sites.js';
+import { FIRST_WEEK } from '../admin-v3/sample.cohort.js';
+import { SAMPLE_NOW } from '../admin-v3/sample.today.js';
 
 /** A raw file as the page writes it: LF line endings, without the one line break that ends the file. */
 export const raw = (s: string): string => s.replace(/\r\n/g, '\n').replace(/\n$/, '');
 
+/**
+ * R5-6: the live hosts in an inline script, from the one list in shared/sites.js (isLiveHost), never a regex in a page.
+ * An expression that is true on a live host: the host lower cased, without one trailing dot, is in LIVE_HOSTS.
+ */
+export const IS_LIVE_HOST_JS = `${JSON.stringify(LIVE_HOSTS)}.indexOf(location.hostname.toLowerCase().replace(/\\.$/, '')) >= 0`;
+/** a sign in page's markup with its live host test written in (the marker in the raw file is replaced once) */
+export const withLiveHosts = (s: string): string => {
+  if (s.split('/*IS_LIVE_HOST*/false').length !== 2) throw new Error('member/data.ts: the page needs exactly one /*IS_LIVE_HOST*/false marker');
+  return s.replace('/*IS_LIVE_HOST*/false', IS_LIVE_HOST_JS);
+};
+
 // the sample person of the account pages' ?mock=1 preview (account.py ME): the header shows her name
-export const MOCK_NAME = 'Priya Sharma';
-// her face in the sample (ui/face.js seeds; mockups/avatars-cast/CAST.json gives Priya the seed "Kabir", a face that fits
-// the name). Live, the seed is always the person's user id, never a name.
+/**
+ * The head script that asks for the Firebase SDK modules on live pages only (U96): in sample mode (?mock=1 on a host that
+ * is not the live site, the same rule as every member page's review states) nothing reads Firebase, so the page never
+ * fetches it from gstatic.
+ */
+export const sdkPreload = (urls: string[]): string => `\n<script>(function () { if (new URLSearchParams(location.search).get('mock') === '1' && !(${IS_LIVE_HOST_JS})) return;
+  ${JSON.stringify(urls)}.forEach(function (h) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = h; document.head.appendChild(l); }); })();</script>`;
+
+// The sample member (?mock=1): Pooja Bhat, a participant in Group B of the Admin's sample Cohort 2 (admin-v3/sample.cohort.js,
+// Wednesday 8:00 pm with Rahul Desai), never a facilitator. Every account and course page talks about her.
+export const MOCK_NAME = 'Pooja Bhat';
+// her face in the sample (ui/face.js seeds; admin-v3/sample.cast.js castSeed gives Pooja the seed "Kabir", a face that
+// fits the name). Live, the seed is always the person's user id, never a name.
 export const MOCK_FACE = 'Kabir';
+// The facilitator pages' sample person: Priya Sharma, who leads Group A (and Group C with Nisha) in the Admin's sample.
+// Her cast seed is "Kabir" too (sample.cast.js), so the header face is the same.
+export const MOCK_FACILITATOR = 'Priya Sharma';
+/** the account pages whose sample is the facilitator's, not the member's */
+export const FACILITATOR_PAGES: readonly string[] = ['account/facilitator', 'account/checkin'];
 
 export const applyCss = raw(applyCssRaw);
 export const accountCss = raw(accountCssRaw);
@@ -84,20 +113,23 @@ function accountMain(page: string): string {
   const [key, markup] = ACCOUNT[page];
   const parts = raw(accountScript).split('__PAGE__');
   if (parts.length !== 2) throw new Error(`account.script.html must hold __PAGE__ exactly once (found ${parts.length - 1})`);
-  return `${raw(markup)}\n${parts.join(key)}`;
+  // the sample's clock and course start: the one sample moment (Tue 1 Dec) and Cohort 2's first week, so Today and Journey
+  // read week 3 of 6 like the Admin's sample, whatever the real date
+  const script = parts.join(key).replace('__SAMPLE_NOW__', String(SAMPLE_NOW)).replace('__SAMPLE_START__', `${FIRST_WEEK}T00:00:00+05:30`);
+  return `${raw(markup)}\n${script}`;
 }
 
 const SPECS: Record<Member, () => Spec> = {
   signin: () => ({
     title: 'Sign in · AI Safety India',
     description: 'Sign in to AI Safety India to see your applications, events and next step.',
-    main: raw(signinMain),
+    main: withLiveHosts(raw(signinMain)),
     current: 'signin.html',
   }),
   signup: () => ({
     title: 'Create an account · AI Safety India',
     description: 'Create an AI Safety India account: apply, follow your application, find events near you and see your next step.',
-    main: raw(signupMain),
+    main: withLiveHosts(raw(signupMain)),
   }),
   apply: () => ({
     title: 'Apply for a free AI safety course · AI Safety India',
@@ -147,5 +179,6 @@ ${raw(chooseGroupScript)}`,
 export function member(page: Member): Spec {
   const spec = SPECS[page]();
   if (spec.main.includes('—')) throw new Error(`${page}: em dash found`);
-  return spec;
+  // every page's review states switch off on a live host: the test written in from the one list (IS_LIVE_HOST_JS)
+  return { ...spec, main: spec.main.split('/*IS_LIVE_HOST*/false').join(IS_LIVE_HOST_JS) };
 }

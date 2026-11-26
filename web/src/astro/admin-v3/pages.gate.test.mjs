@@ -57,10 +57,14 @@ test('every page that checks a power says it with the one line, and Settings tra
 test('Decisions: a page title in every state, and the gate says which power (no Try again)', () => {
   const m = D.buildModel(overview(), { now: NOW, people });
   assert.match(D.renderLoading(), /<h1 class="vh">Decisions<\/h1>/);
-  // the page itself: the track is the title (M8 variation C, 24 Nov 2026); the letters line follows the letters model
-  const desk = D.renderDesk(D.deskModel({ apps: [], tracks: D.tracksOf(null), track: 'all' }), { letters: m });
+  // the page itself: the track is the title (M8 variation C, 24 Nov 2026); the letters line follows the letters model,
+  // and an empty page says one true thing, with no letters line under it (7f70d6a)
+  const empty = D.deskModel({ apps: [], tracks: D.tracksOf(null), track: 'all' });
+  const desk = D.renderDesk(empty, { letters: m });
   assert.match(desk, /<h1 class="dk-h1"><button type="button" class="dk-title"[^>]*>All tracks<svg/);
-  assert.match(desk, /<p class="dk-foot">Letters: /);
+  assert.doesNotMatch(desk, /dk-foot/);
+  const some = D.renderDesk({ ...empty, counts: { ...empty.counts, all: 1 } }, { letters: m });
+  assert.match(some, /<p class="dk-foot">Letters: /);
   const gate = D.renderGate('no-access');
   assert.match(gate, /<h1[^>]*>Decisions<\/h1>/);
   assert.match(gate, /You need the Decide places power for this\. Ask an admin\./);

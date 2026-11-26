@@ -5,7 +5,7 @@
 //     person (as=...), so the sample never lands on the sign-in wall or a guest page
 //   - no link points to a page that does not exist (the old /orgs 404)
 //   - a depth 2 page (Decisions, Alumni, Team, Organisations, Analytics) has one Back arrow, to its parent
-// Then Docs and Forms, opened from the Suite cell, show the sidebar too.
+// Then the Suite cell opens the Suite home, and Docs, opened from its sidebar row, shows the sidebar too.
 //   npm run build, then: node --test --test-concurrency=1 web/src/astro/admin-v3/walk.test.mjs
 // Serves web/dist itself on a free port. Skipped (not failed) when dist is not built or no browser can start.
 import assert from 'node:assert/strict';
@@ -123,8 +123,16 @@ test('the walk: every Admin page, every team role: a sidebar, links that keep th
       await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), cell.first().click()]);
       await p.waitForTimeout(1500);
       const r = await p.evaluate(() => ({ path: location.pathname, side: !!document.querySelector('#v2-side .ax-nav'), guest: document.getElementById('v2')?.hasAttribute('data-guest') }));
-      if (!/^\/docs/.test(r.path)) failures.push(`the Suite cell opens ${r.path}, not Docs`);
-      if (!r.side || r.guest) failures.push('Docs opened from the Admin has no sidebar (a guest page)');
+      if (r.path !== '/admin-v3/apps') failures.push(`the Suite cell opens ${r.path}, not the Suite home`);
+      // then the Docs row of the open Suite part: Docs from the Admin keeps the sidebar
+      const docs = p.locator('#v2-side a[data-app="docs"]');
+      if (await docs.count()) {
+        await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), docs.first().click()]);
+        await p.waitForTimeout(1500);
+        const d = await p.evaluate(() => ({ path: location.pathname, side: !!document.querySelector('#v2-side .ax-nav'), guest: document.getElementById('v2')?.hasAttribute('data-guest') }));
+        if (!/^\/docs/.test(d.path)) failures.push(`the Docs row opens ${d.path}, not Docs`);
+        if (!d.side || d.guest) failures.push('Docs opened from the Admin has no sidebar (a guest page)');
+      } else failures.push('Suite home as owner: no Docs row in the sidebar');
     } else failures.push('inbox as owner: no Suite cell in the sidebar');
     await ctx.close();
   } finally {

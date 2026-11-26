@@ -9,13 +9,15 @@ import { mountRichText, richHtml } from '../ui/richtext.js';
 import { showToast } from '../ui/toast.js';
 import { mountBar, openDialog, whenReady } from '../forms/fx.frame.js';
 import { OFF, makeApi } from './api.js';
-import { KINDS, TYPES, addSlide, duplicateSlide, moveSlide, problems, removeSlide, setDeck, setField } from './model.js';
+import { KINDS, LIMITS, TYPES, addSlide, duplicateSlide, moveSlide, problems, removeSlide, setDeck, setField } from './model.js';
 import { paint } from './paint.js';
 import { answer, blank, reactLimiter, startAfter, toCsv } from './tally.js';
-import { editTools, editorHtml, goLiveHtml, inspectorHtml, joinAt, offHtml, panelHtml, presentTools, presenterHtml, signInHtml, stageHtml, stripHtml, svg } from './view.js';
+import { editTools, editorHtml, goLiveHtml, inspectorHtml, joinAt, offHtml, panelHtml, presentTools, presenterHtml, remoteHtml, remoteLiveHtml, remoteTools, signInHtml, stageHtml, stripHtml, svg } from './view.js';
+import { PHONE_MEDIA } from '../ui/phone.js';
 import '../ui/parts.css';
 import '../forms/forms.css';
 import './slides.css';
+import './remote.css';
 
 const typing = (e) => !!e.target.closest?.('input, textarea, select, [contenteditable="true"]');
 
@@ -57,6 +59,7 @@ export async function boot(root) {
   function drawEdit() {
     bar = mountBar(root, { titled: true, title: deck.title, back, tools: editTools(deck, api.mock) });
     show(editorHtml(deck, S.sel, sumOf));
+    view.querySelector('.sl-strip')?.classList.add('pt-fade-x'); // on a narrow window the strip scrolls sideways: its edge fades (ui/parts.css)
     mountNotes();
   }
   function mountNotes() {
@@ -71,7 +74,7 @@ export async function boot(root) {
     const f = view.querySelector('.sl-canvas .sl-frame');
     if (f) { f.innerHTML = stageHtml(s, sumOf(s), { mode: 'canvas' }); f.dataset.theme = deck.theme; paint(f); }
     const strip = view.querySelector('.sl-strip');
-    if (strip) { const sc = strip.scrollTop; strip.outerHTML = stripHtml(deck, S.sel, sumOf); const n = view.querySelector('.sl-strip'); n.scrollTop = sc; paint(n); }
+    if (strip) { const sc = strip.scrollTop; strip.outerHTML = stripHtml(deck, S.sel, sumOf); const n = view.querySelector('.sl-strip'); n.classList.add('pt-fade-x'); n.scrollTop = sc; paint(n); }
   };
   const redrawInspector = () => {
     const s = deck.slides.find((x) => x.id === S.sel);
@@ -116,6 +119,18 @@ export async function boot(root) {
       select(deck.slides[Math.min(i, deck.slides.length - 1)].id);
       showToast('Slide deleted', { undo: () => { deck = was; save(); select(sid); } });
     }
+  });
+  // an answer option in the inspector: Remove option (the model keeps 2 to 6), with Undo; it had data-ctx and no menu
+  bindMenu(view, '[data-ctx="option"]', () => {
+    const s = deck.slides.find((x) => x.id === S.sel);
+    return [{ key: 'optrm', label: 'Remove option', danger: true, disabled: !s?.options || s.options.length <= LIMITS.options[0] }];
+  }, (k, t) => {
+    if (k !== 'optrm') return;
+    const was = deck;
+    const next = setField(deck, S.sel, `removeOption:${Number(t.dataset.opt)}`);
+    if (next === deck) return;
+    deck = next; save(); redrawSlide(); redrawInspector();
+    showToast('Option removed', { undo: () => { deck = was; save(); redrawSlide(); redrawInspector(); } });
   });
   // the presenter's clock: one Reset only (the answers' Clear sits in More); the timer resets from its right-click
   bindMenu(view, '[data-ctx="timer"]', () => [{ key: 'timereset', label: 'Reset the timer' }], () => { S.timer = 0; const c = view.querySelector('[data-clock]'); if (c) c.textContent = '00:00'; });
@@ -163,13 +178,23 @@ export async function boot(root) {
 
   // ---------- the presenter ----------
   const panelOpts = () => ({ here: S.here, hubs, team: S.team, named: S.named, sim: S.sim, mock: api.mock, meter: S.meter, sumOf });
+  // a phone (760 px and under) gets the slides remote (mockups/m26-phone/screens-3.html): the slide, the room's ring,
+  // notes, Back and one big Next; the computer keeps the presenter as it is
+  const phoneNow = () => !!window.matchMedia?.(PHONE_MEDIA).matches;
   function drawPresent() {
-    bar = mountBar(root, { titled: true, title: deck.title, back: `deck?d=${encodeURIComponent(deck.id)}${mockQ}`, tools: presentTools() });
+    const remote = phoneNow();
+    if (remote) S.running = true; // the remote's clock runs from the first slide; there is no Start button on a phone
+    // the remote's Back names its parent, Slides (UI issue U97); the computer keeps Back to the deck's editor
+    bar = remote
+      ? mountBar(root, { titled: true, title: deck.title, back, backLabel: 'Slides', tools: remoteTools({ timer: S.timer }) })
+      : mountBar(root, { titled: true, title: deck.title, back: `deck?d=${encodeURIComponent(deck.id)}${mockQ}`, tools: presentTools() });
     const s = cur(); const sum = sumOf(s);
     if (!sum.openedAt) sum.openedAt = Date.now();
-    show(presenterHtml(deck, S.i, sum, { ...stageOpts(), ...panelOpts(), timer: S.timer, running: S.running }));
+    show(remote ? remoteHtml(deck, S.i, sum, { here: S.here }) : presenterHtml(deck, S.i, sum, { ...stageOpts(), ...panelOpts(), timer: S.timer, running: S.running }));
+    document.documentElement.classList.toggle('sl-remote-on', remote); // the frame's tab bar steps away on this focus screen
     push();
   }
+  window.matchMedia?.(PHONE_MEDIA).addEventListener?.('change', () => { if (S.v === 'present') drawPresent(); });
   let liveT = 0;
   function drawLive(force = false) {
     if (S.v !== 'present') return;
@@ -177,6 +202,8 @@ export async function boot(root) {
     if (now - liveT < 240 && S.sim && !force) return; // a run redraws at most four times a second
     liveT = now;
     const s = cur(); const sum = sumOf(s);
+    const rl = view.querySelector('[data-rlive]');
+    if (rl) { rl.innerHTML = remoteLiveHtml(s, sum, S.here); paint(rl); push(); return; } // the remote: only the room's ring and count
     const st = view.querySelector('[data-stage]');
     if (st) { const keep = [...(st.querySelector('.sl-react')?.children || [])]; st.innerHTML = stageHtml(s, sum, { ...stageOpts(), mode: 'stage' }); keep.forEach((k) => st.querySelector('.sl-react')?.appendChild(k)); paint(st); }
     const p = view.querySelector('[data-panel]');
@@ -224,11 +251,26 @@ export async function boot(root) {
     if (act === 'close') { const sm = sumOf(cur()); sm.closed = !sm.closed; stopSim(true); return drawLive(); }
     if (act === 'reset') { const was = sumOf(cur()); stopSim(true); S.sums.set(cur().id, blank(cur(), hubs)); S.sums.get(cur().id).openedAt = Date.now(); drawPresent(); return showToast('Answers cleared for this question', { undo: () => { S.sums.set(cur().id, was); drawPresent(); } }); }
     if (act === 'csv') return downloadCsv();
+    if (act === 'next' || act === 'prev') return step(act === 'next' ? 1 : -1);
+    if (act === 'screen') return void window.open(`deck?d=${encodeURIComponent(deck.id)}&v=screen${mockQ}`, 'aisin-slides-screen', 'noopener');
     if (act === 'pmore') {
       const b = a.getBoundingClientRect();
       const items = [{ key: 'reset', label: 'Clear answers' }, { key: 'csv', label: 'Export CSV' }, ...(api.mock ? ['-', { key: 'sim', label: S.sim ? 'Stop the simulation' : 'Simulate 500 phones (sample)' }] : [])];
       return openMenu(b.left, b.bottom + 4, items, (k) => { closeMenu(); const x = document.createElement('button'); x.dataset.act = k; view.append(x); x.click(); x.remove(); }, { back: a });
     }
+    if (act === 'rmore') return remoteMore(a);
+  });
+  // the remote's More, in the bar beside the time: what the desktop presenter shows as buttons, as one sheet
+  function remoteMore(a) {
+    const sm = sumOf(cur());
+    const b = a.getBoundingClientRect();
+    const items = [{ key: 'show', label: sm.show ? 'Hide results' : 'Show results' }, { key: 'close', label: sm.closed ? 'Open voting' : 'Close voting' }, '-', { key: 'screen', label: 'Open projector' }, { key: 'reset', label: 'Clear answers' }, ...(api.mock ? ['-', { key: 'sim', label: S.sim ? 'Stop the simulation' : 'Simulate 500 phones (sample)' }] : [])];
+    return openMenu(b.left, b.bottom + 4, items, (k) => { closeMenu(); const x = document.createElement('button'); x.dataset.act = k; view.append(x); x.click(); x.remove(); }, { back: a });
+  }
+  view.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-act]');
+    if (!a) return;
+    const act = a.dataset.act;
     if (act === 'phase') { const sm = sumOf(cur()); if (sm.phase === 'before') startAfter(sm); else sm.phase = 'before'; return drawPresent(); }
     if (act === 'savewall') return showToast(api.mock ? 'Saved into the class doc (sample: nothing leaves this page)' : OFF.team);
     if (act === 'named') { S.named = a.checked; return drawLive(); }
@@ -242,6 +284,7 @@ export async function boot(root) {
     if (!a) return;
     if (a.dataset.act === 'present') { S.i = Math.max(0, deck.slides.findIndex((s) => s.id === S.sel)); return go('present'); }
     if (a.dataset.act === 'golive') return goLive();
+    if (a.dataset.act === 'rmore') return remoteMore(a);
     if (a.dataset.act === 'edit') { stopSim(true); return go('edit'); }
     if (a.dataset.act === 'screen') { window.open(`deck?d=${encodeURIComponent(deck.id)}&v=screen${mockQ}`, 'aisin-slides-screen', 'noopener'); }
   });
@@ -375,7 +418,7 @@ export async function boot(root) {
   // the timer, the quiz clock and the takeaway pages: one tick a second
   setInterval(() => {
     if (S.v !== 'present') return;
-    if (S.running) { S.timer++; const c = view.querySelector('[data-clock]'); if (c) c.textContent = `${String(Math.floor(S.timer / 60)).padStart(2, '0')}:${String(S.timer % 60).padStart(2, '0')}`; }
+    if (S.running) { S.timer++; const c = view.querySelector('[data-clock]') || document.querySelector('#v2-topr [data-clock], .fx-tools [data-clock]'); if (c) c.textContent = `${String(Math.floor(S.timer / 60)).padStart(2, '0')}:${String(S.timer % 60).padStart(2, '0')}`; }
     const s = cur(); const sm = sumOf(s);
     if (s.type === 'quiz' && !S.sim) drawLive();
     if (s.type === 'takeaway' && sm.lines.length > 12 && Date.now() % 8000 < 1000) { sm.page = (sm.page || 0) + 1; if (sm.page * 12 >= sm.lines.length) sm.page = 0; drawLive(); }
@@ -388,6 +431,7 @@ export async function boot(root) {
     if (v === 'edit') u.searchParams.delete('v'); else u.searchParams.set('v', v);
     history.replaceState(null, '', u.pathname + u.search);
     root.classList.toggle('sl-screenmode', v === 'screen');
+    if (v !== 'present') document.documentElement.classList.remove('sl-remote-on');
     if (v === 'edit') drawEdit();
     else if (v === 'present') drawPresent();
     else { drawScreen(); room?.send({ kind: 'hello' }); }

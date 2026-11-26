@@ -27,11 +27,7 @@
 .ce-line:has(.ce-grp.on) .ce-grp:not(.on) .ce-faces { opacity: .45; }
 
 /* the search field */
-.ce-search { display: flex; align-items: center; gap: 8px; height: 32px; width: 320px; max-width: calc(100% - 24px); box-sizing: border-box; margin: 16px 12px 0; padding: 0 12px; border-radius: 8px; background: rgba(0, 0, 0, .05); color: var(--ax-label-2); }
-.ce-search .ax-ic { width: 14px; height: 14px; flex: none; }
-.ce-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: 0; font: 400 14px var(--f); color: var(--ax-label); }
-.ce-search input::placeholder { color: var(--ax-label-2); opacity: 1; }
-.ce-search:focus-within { background: #fff; outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.ce-search { width: 320px; max-width: calc(100% - 24px); margin: 16px 12px 0; }
 
 /* the badges */
 .ce-count { margin: 24px 12px 8px; font-size: 12px; font-weight: 500; color: var(--ax-label-2); }
@@ -54,8 +50,53 @@ a.ce-bd:hover { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 8px 20px rgba(0, 0,
 .ax-ce-btn.p-button { margin: 12px 0 0; min-height: 28px; padding: 0 12px; font: 500 14px var(--f); }
 @media (prefers-reduced-motion: reduce) { .ce-bd, .ce-grp { transition: none; } a.ce-bd:hover { transform: none; } }
 
-/* one focus ring per field (owner, 24 Nov 2026): the box around this search shows the ring, so the text inside does not add the Admin's outline too */
-.ax-body .ce-search input:focus-visible { outline: none !important; }
 
 /* a phone-wide toolbar: the subtitle steps aside rather than being cut (audit 25 Nov) */
 @container v2 (max-width: 620px) { body:has(.ax-ce-root) .ax-bar .ax-sub { display: none; } }
+/* a phone: the search field is a 44 px target at the full width (APPLE-MOBILE-GUIDE section 9, item 7) */
+@media (max-width: 760px) {
+  .ce-search { width: auto; max-width: none; margin: 16px 0 0; }
+}
+
+/* ---------- the phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/certificates.html; APPLE-MOBILE-GUIDE.md) ----------
+   Under 760 px the desktop parts step aside for .ce-ph: the large title, one big number with what is left to do and one
+   quiet line, one crimson Issue pill under it (review mode only), then Ready, Not yet and Issued as inset groups of rows
+   (a 40 px face, the name at 17, one quiet line at 15). The issued are one row of faces that pushes the full list with
+   its search at the top. Every tap target 44 px or more. Above 760 px none of this is drawn. */
+.ce-ph { display: none; }
+@media (max-width: 760px) {
+  .ax-ce { max-width: none; }
+  .ax-ce > :not(.ce-ph), .ax-ce-bar { display: none !important; }
+  .ce-ph { display: block; padding-bottom: 24px; }
+  .ce-plt { margin: 0; }
+  .ce-plt:focus { outline: none; }
+  .ce-hero { display: flex; align-items: flex-end; gap: 12px; padding-top: 16px; }
+  .ce-pnum { font: 500 56px/56px var(--f); letter-spacing: -1px; font-variant-numeric: tabular-nums; color: var(--ax-label); }
+  .ce-hx { display: flex; flex-direction: column; min-width: 0; padding-bottom: 4px; }
+  .ce-hx b { font: 500 17px/22px var(--f); color: var(--ax-label); }
+  .ce-hx span { font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .ce-pact { padding-top: 16px; }
+  .ce-pill { min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--aisin, #9B1C2E); color: #fff; font: 500 17px/22px var(--f); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .1s ease-out, opacity .1s ease-out; }
+  .ce-pill:active { transform: scale(.97); opacity: .9; }
+  .ce-pill:disabled { opacity: .4; cursor: default; }
+  .ce-psh { margin: 24px 16px 4px; font: 400 13px/20px var(--f); color: var(--ax-label-2); }
+  .ce-pls { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: #fff; overflow: hidden; }
+  .ce-pls li { position: relative; }
+  .ce-pls li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 68px; right: 0; height: .5px; background: rgba(60, 60, 67, .18); }
+  .ce-prow { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 64px; padding: 12px 12px 8px 16px; border: 0; background: #fff; font: inherit; color: var(--ax-label); text-align: left; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  :is(a, button).ce-prow { cursor: pointer; }
+  :is(a, button).ce-prow:active, .ce-prow[data-ce-ready]:active { background: #F2F2F4; }
+  .ce-prow > .pt-face { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+  .ce-prt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ce-prt b { font: 400 17px/22px var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ce-prt span { font: 400 15px/20px var(--f); color: var(--ax-label-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ce-pstack { flex: none; display: flex; padding-left: 8px; }
+  .ce-pstack .pt-face { width: 28px; height: 28px; margin-left: -8px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+  .ce-pch { flex: none; width: 16px; height: 16px; color: #8A8A8F; stroke-width: 2.2; }
+  .ce-pempty { margin: 16px 0 0; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  /* the issued list, pushed: Back to Certificates, the title, the search at the top */
+  .ce-pback { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -8px; padding: 0 8px 0 0; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); cursor: pointer; }
+  .ce-pback .ax-ic { width: 24px; height: 24px; stroke-width: 2; }
+  .ce-psearch { margin: 12px 0 16px; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { .ce-pill { transition: none; } .ce-pill:active { transform: none; } }

@@ -21,7 +21,8 @@ import { gateHtml, needPower, plain } from './plain.js';
 import * as V from './people.view.js';
 import * as W from './people.waitlist.js';
 import { bindMenu as bindRowMenu } from './parts/ctx.js';
-import { bindLinkMenu } from '../ui/ctx.js';
+import { bindLinkMenu, closeMenu as closeKitMenu, openMenu as openKitMenu } from '../ui/ctx.js';
+import { PHONE_MEDIA } from '../ui/phone.js';
 import { upgradeFaces } from './parts/face.js';
 import { showToast } from './parts/toast.js';
 
@@ -133,70 +134,64 @@ export function openSheet(html, { onSubmit = null, onClick = null } = {}) {
   return self;
 }
 
-let menu = null;
-function closeMenu(refocus = false) {
+// the toolbar's menus (Filter, more, a person's more) are the kit's menu (ui/ctx.js): under its button on a computer, a
+// bottom sheet on a phone (PHONE-PLAN.md phase 2). The views still write each menu as buttons (people.view.js
+// filterMenu, moreMenu, personMenu); this reads them into the kit's items: the chosen one says "On", a count shows on
+// the right, a link item opens its address.
+let menu = null; // { btn }
+function closeMenu() {
   if (!menu) return;
-  const { el, btn, off } = menu;
+  menu.btn.setAttribute('aria-expanded', 'false');
   menu = null;
-  off();
-  el.remove();
-  btn.setAttribute('aria-expanded', 'false');
-  if (refocus && btn.isConnected) btn.focus();
+  closeKitMenu();
 }
-/** A menu under a toolbar button, on <body> (the toolbar clips what overflows it). onPick(event) gets each tap. */
+/** The kit's items from a view's menu HTML, and the elements behind them (their data-* say what a pick does). */
+export function menuItems(html, doc = document) {
+  const box = doc.createElement('div');
+  box.innerHTML = html;
+  const els = [];
+  const items = [];
+  for (const el of box.children) {
+    if (el.matches('hr')) {
+      if (items.length && items[items.length - 1] !== '-') items.push('-');
+      continue;
+    }
+    if (!el.matches('.pv-mi')) continue;
+    const value = el.querySelector('.pv-miv')?.textContent || '';
+    const on = el.getAttribute('aria-checked') === 'true';
+    items.push({ key: String(els.length), label: el.querySelector('span')?.textContent || el.textContent.trim(), kbd: on ? 'On' : value });
+    els.push(el);
+  }
+  return { items, els };
+}
+/** A menu under a toolbar button. onPick(event, element) gets the pick, with the element's data-* as the view drew them. */
 function openMenu(btn, html, onPick) {
   const again = menu?.btn === btn;
   closeMenu();
   if (again || !html) return;
-  const el = document.createElement('div');
-  el.className = 'pv-pop';
-  el.setAttribute('role', 'menu');
-  el.setAttribute('aria-label', btn.getAttribute('aria-label') || btn.textContent.trim());
-  el.innerHTML = html;
-  document.body.append(el);
+  const { items, els } = menuItems(html);
+  if (!items.length) return;
   const r = btn.getBoundingClientRect();
-  el.style.top = `${Math.round(r.bottom + 6)}px`;
-  el.style.left = `${Math.round(Math.max(8, Math.min(r.left, window.innerWidth - el.offsetWidth - 8)))}px`;
-  const items = () => [...el.querySelectorAll('.pv-mi')];
-  const key = (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      return closeMenu(true);
-    }
-    if (e.key === 'Tab') return closeMenu();
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
-    e.preventDefault();
-    const list = items();
-    const i = list.indexOf(document.activeElement);
-    const to = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length;
-    list[to]?.focus();
-  };
-  const outside = (e) => {
-    if (!el.contains(e.target) && !btn.contains(e.target)) closeMenu();
-  };
-  const gone = () => closeMenu();
-  document.addEventListener('keydown', key, true);
-  document.addEventListener('pointerdown', outside, true);
-  window.addEventListener('resize', gone);
-  el.addEventListener('click', (e) => {
-    const item = e.target.closest('.pv-mi');
-    if (!item) return;
-    const link = item.matches('a[href]');
-    closeMenu(!link);
-    if (!link) onPick(e, item);
-  });
-  menu = {
-    el,
-    btn,
-    off() {
-      document.removeEventListener('keydown', key, true);
-      document.removeEventListener('pointerdown', outside, true);
-      window.removeEventListener('resize', gone);
-    },
-  };
+  menu = { btn };
   btn.setAttribute('aria-expanded', 'true');
-  (el.querySelector('[aria-checked="true"]') || items()[0])?.focus();
+  const el = openKitMenu(r.left, r.bottom + 4, items, (k) => {
+    if (menu?.btn === btn) closeMenu();
+    const item = els[Number(k)];
+    if (!item) return;
+    if (item.matches('a[href]')) return void (location.href = item.getAttribute('href'));
+    onPick(null, item);
+  }, { back: btn });
+  el.setAttribute('aria-label', btn.getAttribute('aria-label') || btn.textContent.trim());
+  // the kit closes its menu on Esc, a tap away or a scroll: the button no longer says it is open
+  const watch = new MutationObserver(() => {
+    if (el.isConnected) return;
+    watch.disconnect();
+    if (menu?.btn === btn) {
+      menu = null;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  watch.observe(document.body, { childList: true });
 }
 
 const trackShort = (name) => String(name || '').replace(/\bAI\b/g, '').replace(/\bSafety\b/g, '').replace(/\s+/g, ' ').trim() || name;
@@ -219,6 +214,7 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
     picked: new Map(), // uid -> name, for Write to n people (kept across pages, cleared when the cohort changes)
     selecting: false, // the boxes beside each name show only while choosing people
     wl: { view: null, error: null, tracks: [], track: null, all: false },
+    wlCounts: {}, // trackId -> people still on that list (Waiting and Offered), for the Waitlist tab's number (U44)
   };
   let person = null; // the open person: { uid, story, historyAll }
   let personSeq = 0;
@@ -230,11 +226,48 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
   const page = document.createElement('div');
   const personBox = document.createElement('div');
   personBox.hidden = true;
-  root.replaceChildren(page, personBox);
+  // on a phone (PHONE-PLAN.md phase 2) the list's toolbar sits in the page under the large title, not in the frame's bar:
+  // the title, the search field, then the three tabs. On a computer this stays empty and hidden.
+  const head = document.createElement('div');
+  head.className = 'pv-phead';
+  head.innerHTML = '<h1 class="pv-plt">People</h1><div class="pv-pbar" data-pbar></div>';
+  const pbar = head.lastElementChild;
+  root.replaceChildren(head, page, personBox);
   const sub = document.getElementById('ax-sub');
   const bar = sub?.closest('.ax-bar') || null;
+  const phone = window.matchMedia?.(PHONE_MEDIA);
+  const barHost = () => (phone?.matches ? pbar : sub);
 
   const zoneOf = (r) => st.zone || r?.homeZone;
+  // the Waitlist tab says its number like the other two (U44): the sum over the tracks, once every track is known
+  const wlTotal = () => {
+    const ids = (st.wl.tracks || []).map((t) => t.id);
+    return ids.length && ids.every((id) => Number.isInteger(st.wlCounts[id])) ? ids.reduce((n, id) => n + st.wlCounts[id], 0) : null;
+  };
+  const withWaitlist = (c) => {
+    const n = wlTotal();
+    return n == null ? c : { ...(c || {}), waitlist: n };
+  };
+  const stillOn = (view) => (view?.rows || []).filter((r) => r.state === 'Waiting' || r.state === 'Offered').length;
+  const wlTracksOf = async () => (wl.tracks ? await wl.tracks() : (st.tracks || window.aisinShell?.cohort?.tracks || []).filter((t) => t && t.id && t.active !== false).map((t) => ({ id: t.id, name: t.name || t.id })));
+  /** Each track's number: the sample's tracks carry it; otherwise the track's own list, read once per cohort and track. */
+  async function countWaitlist() {
+    const cohort = st.cohortId;
+    if (!cohort) return;
+    try {
+      const tracks = await wlTracksOf();
+      if (cohort !== st.cohortId) return;
+      if (!st.wl.tracks.length) st.wl.tracks = tracks;
+      const zone = st.zone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+      await Promise.all(tracks.filter((t) => !Number.isInteger(st.wlCounts[t.id])).map(async (t) => {
+        const n = Number.isInteger(t.count) ? t.count : stillOn(await wl.list({ cohortId: cohort, trackId: t.id, zone }));
+        if (cohort === st.cohortId) st.wlCounts[t.id] = n;
+      }));
+      if (cohort === st.cohortId && !person) drawBar();
+    } catch {
+      /* no number on the tab: the list itself says what went wrong when it is opened */
+    }
+  }
   const vm = () => {
     const p = st.page || { items: [], tracks: [] };
     const tracks = (p.tracks?.length ? p.tracks : st.tracks || []).map((t) => ({ ...t, short: trackShort(t.name) }));
@@ -245,7 +278,7 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
       filter: st.filter,
       trackId: st.trackId,
       q: st.q,
-      counts: st.counts,
+      counts: withWaitlist(st.counts),
       total: st.counts ? (st.filter ? st.counts[st.filter] : st.counts[st.tab]) : null,
       pageSize: PAGE_SIZE,
       tracks,
@@ -260,15 +293,37 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
 
   // the toolbar: its frame is drawn once (so the search field keeps what is typed), the tabs and buttons each time
   function drawBar() {
-    if (!sub || person) return;
+    head.hidden = !!person;
+    const host = barHost();
+    if (!host || person) return;
     bar?.classList.remove('pv-person');
-    if (!sub.querySelector('[data-slot="seg"]')) sub.innerHTML = V.barShell(st.q);
+    const other = host === sub ? pbar : sub;
+    if (other?.querySelector('[data-slot="seg"]')) other.innerHTML = '';
+    if (!host.querySelector('[data-slot="seg"]')) host.innerHTML = V.barShell(st.q);
     const m = vm();
-    keepFocus(sub, () => {
-      sub.querySelector('[data-slot="seg"]').innerHTML = V.segHtml(m);
-      sub.querySelector('[data-slot="acts"]').innerHTML = V.actsHtml(m);
+    keepFocus(host, () => {
+      host.querySelector('[data-slot="seg"]').innerHTML = V.segHtml(m);
+      host.querySelector('[data-slot="acts"]').innerHTML = V.actsHtml(m);
     });
-    sub.querySelector('[data-search]').hidden = st.tab === 'waitlist';
+    host.querySelector('[data-search]').hidden = st.tab === 'waitlist';
+  }
+  phone?.addEventListener?.('change', () => drawBar());
+  // pull the list down at the top and the search field comes out from under the title (it stays out while it holds words)
+  {
+    const scroller = root.closest('.ax-content') || document.scrollingElement;
+    let y0 = null;
+    const reveal = () => {
+      if (pbar.classList.contains('pv-sopen')) return;
+      pbar.classList.add('pv-sopen');
+    };
+    scroller?.addEventListener('touchstart', (e) => (y0 = (scroller.scrollTop || 0) <= 0 ? e.touches[0].clientY : null), { passive: true });
+    scroller?.addEventListener('touchmove', (e) => {
+      if (y0 != null && e.touches[0].clientY - y0 > 48) reveal();
+    }, { passive: true });
+    scroller?.addEventListener('wheel', (e) => {
+      if (e.deltaY < -20 && (scroller.scrollTop || 0) <= 0) reveal();
+    }, { passive: true });
+    if (st.q) reveal();
   }
 
   const body = () => {
@@ -289,7 +344,7 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
     st.wl.error = null;
     draw();
     try {
-      const tracks = wl.tracks ? await wl.tracks() : (st.tracks || window.aisinShell?.cohort?.tracks || []).filter((t) => t && t.id && t.active !== false).map((t) => ({ id: t.id, name: t.name || t.id }));
+      const tracks = await wlTracksOf();
       if (mine !== seq) return;
       st.wl.tracks = tracks;
       if (!tracks.some((t) => t.id === st.wl.track)) st.wl.track = tracks.find((t) => t.id === st.trackId)?.id || tracks[0]?.id || null;
@@ -297,6 +352,7 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
       const view = st.wl.track ? await wl.list({ cohortId: st.cohortId, trackId: st.wl.track, zone }) : null;
       if (mine !== seq) return;
       st.wl.view = view || { rows: [], approvals: [] };
+      if (view && st.wl.track) st.wlCounts[st.wl.track] = stillOn(view); // the number follows what the list now shows
     } catch (e) {
       if (mine !== seq) return;
       st.wl.error = e;
@@ -546,6 +602,7 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
     page.hidden = true;
     personBox.hidden = false;
     personBox.innerHTML = V.renderPersonLoading();
+    head.hidden = true;
     personBar(null);
     root.closest?.('.ax-content')?.scrollTo?.(0, 0);
     try {
@@ -795,12 +852,12 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
     dropPicks();
     load();
   };
-  sub?.addEventListener('input', (e) => {
+  for (const el of [sub, pbar]) el?.addEventListener('input', (e) => {
     if (!e.target.matches('[data-search] input')) return;
     clearTimeout(typing);
     typing = setTimeout(() => search(e.target.value), 250);
   });
-  sub?.addEventListener('submit', (e) => {
+  for (const el of [sub, pbar]) el?.addEventListener('submit', (e) => {
     if (!e.target.matches('[data-search]')) return;
     e.preventDefault();
     search(e.target.q.value);
@@ -826,8 +883,10 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
       st.picked.clear();
       st.selecting = false;
       st.wl = { view: null, error: null, tracks: [], track: null, all: false };
+      st.wlCounts = {};
       st.zone = zone;
       load();
+      countWaitlist();
     } else if (zone !== st.zone) {
       st.zone = zone;
       if (person) drawPerson();
@@ -842,8 +901,9 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
     dropPicks();
     st.q = String(e.detail?.query || '').slice(0, 80);
     if (st.tab === 'waitlist') st.tab = 'participants';
-    const field = sub?.querySelector('#pv-q');
+    const field = barHost()?.querySelector('#pv-q');
     if (field) field.value = st.q;
+    if (st.q) pbar.classList.add('pv-sopen');
     load();
   });
   window.addEventListener('hashchange', openFromHash);
@@ -852,6 +912,7 @@ export function mountPeople(root, { api, review, wl = waitlistBackend(review) })
   st.cohortId = ctx.cohortId;
   st.zone = ctx.zone;
   load();
+  countWaitlist();
   return { state: st, reload: load };
 }
 

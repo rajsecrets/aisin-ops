@@ -189,3 +189,26 @@ test('S19: the Meet guest page loads no Admin file, and never reads the voice fr
   assert.doesNotMatch(src, /loadVoice/);
   assert.match(src, /from '\.\.\/ui\/voice\.js'/);
 });
+
+test('U76: the answer grid is the whole day, midnight to midnight, and each day head says its month', async () => {
+  const V = await import('./guest.view.js');
+  const { samplePoll } = await import('./guest.sample.js');
+  const p = samplePoll('2026-12-01', Date.UTC(2026, 11, 1, 6));
+  const g = { zone: 'Asia/Kolkata', view: 'paint', sel: new Set(), name: '', mine: null, drag: null, open: -1, narrow: false };
+  const html = V.gridHtml(p, g, []);
+  assert.equal(g.lo, 0, 'from midnight');
+  assert.match(html, /class="mt-gbd" style="height:1152px"/, '24 hours at 24 px a half hour');
+  assert.match(html, />1 am</);
+  assert.match(html, />11 pm</);
+  assert.match(html, /<div class="mt-dh"><small>Wed<\/small><b>2<\/b><small>Dec<\/small><\/div>/);
+});
+
+test('U77: the booking page fills its rows on a phone, 44 px slots, and the day tiles say the month', async () => {
+  const css = readFileSync(new URL('./meet.css', import.meta.url), 'utf8');
+  const phone = css.slice(css.indexOf('@media (max-width: 720px)'));
+  assert.match(phone, /\.mt-slots \{ grid-template-columns: repeat\(auto-fill, minmax\(96px, 1fr\)\); \}/);
+  assert.match(phone, /\.mt-slot \{ height: 44px; \}/);
+  const V = await import('./guest.view.js');
+  const html = V.bookHtml({ title: 'Advising', host: { uid: 'h', name: 'Meera Shah' }, lengthMin: 30, line: '30 minutes' }, { zone: 'Asia/Kolkata', day: '2026-12-02', slot: null }, ['2026-12-02'], [], { name: 'Maithili', sign: '' });
+  assert.match(html, /<small>Wed<\/small><b>2<\/b><small>Dec<\/small><\/button>/);
+});

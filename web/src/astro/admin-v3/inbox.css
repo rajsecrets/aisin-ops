@@ -39,10 +39,6 @@
 .ib3-box { position: relative; display: block; }
 .ib3-box .pt-pick { width: 100%; height: 32px; padding: 0 8px 0 12px; border-radius: 8px; background: rgba(0, 0, 0, .06); font: 500 14px var(--f); }
 .ib3-box .pt-pick:hover { background: rgba(0, 0, 0, .09); }
-.ib3-q { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12); color: var(--ax-label-2); }
-.ib3-q .ax-ic { width: 13px; height: 13px; flex: none; }
-.ib3-q input { flex: 1; min-width: 0; border: 0; background: none; font: 400 14px var(--f); color: var(--ax-label); outline: none; }
-.ib3-q:focus-within { outline: 2px solid var(--ax-label); outline-offset: 2px; }
 .ib3-note { margin: 4px 16px 0; font-size: 12px; color: var(--ax-label-2); }
 /* the mailbox not connected yet: a calm card above the form messages, and the same words in the pane */
 .ib3-off.sm { margin: 8px 8px 4px; padding: 12px 12px; border-radius: var(--ax-radius); background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08); font-size: 12px; color: var(--ax-label-2); }
@@ -201,4 +197,82 @@ img.ib3-av { display: block; flex: none; background: #F7F5F0; object-fit: cover;
 .ib3-rclosed svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* one focus ring per field (owner, 24 Nov 2026): the box around this search shows the ring, so the text inside does not add the Admin's outline too */
-.ax-body .ib3-q input:focus-visible { outline: none !important; }
+
+/* ---------- the phone (PHONE-PLAN.md phase 2; mockups/m26-phone/screens-2.html "Email thread"; APPLE-MOBILE-GUIDE.md) ----------
+   Under 760 px the list is one screen and the conversation its own: #inbox3.ib3-reading shows only the conversation, with
+   Back to the list at the start of the bar and the tab bar out of the way (a focus screen). Older messages fold. One
+   reply field sits at the foot, signed by the voice; Send wakes when there are words. Rows 17 px, quiet lines 15 px,
+   every tap target 44 px. Only #inbox3 is styled here (split.css is shared with Applications). */
+.ib3-dock, .ib3-pback { display: none; }
+@media (max-width: 760px) {
+  .ax-body .ax-content:has(#inbox3) { display: block; overflow-x: hidden; overflow-y: auto; padding: 4px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+  #inbox3, #inbox3 .sx, #inbox3 .ib3-col, #inbox3 .sx-pane { display: block; width: 100%; min-width: 0; max-width: 100%; }
+  #inbox3 .sx { height: auto; min-height: 0; border-top: 0; }
+  #inbox3:not(.ib3-reading) .sx-pane, #inbox3.ib3-reading .ib3-col { display: none; }
+  #inbox3.ib3-reading .sx-pane { display: block; height: auto; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0 0 24px; }
+  #inbox3 .ib3-col { height: auto; border: 0; background: none; }
+  #inbox3 .sx-list { overflow: visible; height: auto; }
+
+  /* the list: the mailbox picker, New, search, then the rows (a face, the sender and time, the subject, one line) */
+  #inbox3 .ib3-head { padding: 0 0 12px; }
+  #inbox3 .sx-list { padding: 0; background: none; }
+  #inbox3 :is(.ib3-box, .ib3-boxb, select, .pt-pick) { min-height: 44px; font-size: 17px; }
+  #inbox3 .ib3-new:not(.pt-fab) { width: 44px; height: 44px; }
+  #inbox3 .sx-rows { border-radius: 12px; background: #fff; overflow: hidden; }
+  #inbox3 .sx-row { min-height: 76px; padding: 12px 16px 8px 64px; border-radius: 0; }
+  #inbox3 .sx-face { left: 12px; top: 12px; width: 40px; height: 40px; }
+  #inbox3 .sx-face :is(img, svg) { width: 40px; height: 40px; }
+  #inbox3 .sx-dot { left: 4px; top: 30px; background: var(--aisin); }
+  #inbox3 .sx-rows > li + li::before { left: 64px; right: 0; }
+  #inbox3 .sx-row b { font: 400 17px/22px var(--f); }
+  #inbox3 .sx-row b span { font-size: 15px; }
+  #inbox3 .sx-row p { font-size: 15px; line-height: 20px; }
+  #inbox3 .sx-more { min-height: 44px; }
+
+  /* the conversation: the subject as the title, older messages one line each, the newest open */
+  #inbox3 .ib3-conv, #inbox3 .ib3-letter { padding: 0; max-width: none; }
+  #inbox3 .ib3-card, #inbox3 .ib3-letter { border-radius: 12px; }
+  #inbox3 .ib3-fold { min-height: 60px; }
+  #inbox3 .ib3-from b, #inbox3 .ib3-from h1 { font-size: 17px; }
+  #inbox3 :is(.ib3-to, .ib3-one, .ib3-n, .ib3-from time) { font-size: 15px; line-height: 20px; }
+  #inbox3 .ib3-text { font-size: 17px; line-height: 25px; }
+  #inbox3 .ib3-file { min-height: 44px; }
+  #inbox3 .ib3-replyin { display: none; }
+  #inbox3 .ib3-link, #inbox3 .pt-nm { min-height: 44px; display: inline-flex; align-items: center; }
+  #inbox3 .ib3-sheet.ib3-inline { margin: 16px 0 24px; }
+  #inbox3 .ib3-inline[data-quick]:not(:has(.ib3-err)) { display: none; }
+  #inbox3 :is(.ib3-pill, .ib3-kind button, .ib3-fb) { min-height: 44px; min-width: 44px; }
+
+  /* a focus screen: no tab bar while reading; the reply field takes the foot */
+  html:has(#inbox3.ib3-reading) .ax-body .ax .ax-tabs { display: none !important; }
+  #inbox3.ib3-docked .sx-pane { padding-bottom: 96px; }
+  .ib3-dock { display: flex; align-items: center; gap: 8px; position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 .5px 0 rgba(0, 0, 0, .2); }
+  @media (prefers-reduced-transparency: reduce) { .ib3-dock { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  .ib3-dfld { flex: 1; min-width: 0; display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px #D1D1D6; }
+  .ib3-dfld:focus-within { box-shadow: inset 0 0 0 1.5px var(--ax-label); }
+  .ib3-dfld input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0; background: none; font: 400 17px var(--f); color: var(--ax-label); }
+  .ax-body .ib3-dfld input:focus-visible { outline: none !important; }
+  .ib3-dfld input::placeholder { color: var(--ax-label-2); opacity: 1; }
+  .ib3-dsnd { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--aisin); color: #fff; display: grid; place-items: center; cursor: pointer; transition: background-color .2s ease, transform .12s ease; }
+  .ib3-dsnd:active { transform: scale(.94); }
+  .ib3-dsnd[disabled] { background: #D1D1D6; cursor: default; }
+  .ib3-dsnd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* the bar: Back to the list at the start, the one action and More at the end; empty on the list */
+  .ax-body .ax-bar .ib3-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 4px; padding: 0 8px; }
+  .ax-body .ax-bar .ib3-bar:not(:has(button)) { display: none; }
+  .ib3-pback { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-right: auto; padding: 0 8px 0 0; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); cursor: pointer; }
+  .ib3-pback .ax-ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ax-bar .ib3-tools :is(.p-toolbar-btn, button) { min-height: 44px; min-width: 44px; }
+  .ib3-toast { bottom: calc(var(--ax-dock, 0px) + 72px); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { .ib3-dsnd { transition: none; } }
+
+/* the phone (declutter review 25 Nov 2026): search is not on screen above a short list; pulling the list down at its
+   top shows it (inbox.client.js ib3-pulled), and it stays while it has focus or words in it */
+@media (max-width: 760px) {
+  #inbox3 .ib3-q { transition: max-height .2s ease-out, opacity .2s ease-out; max-height: 60px; }
+  #inbox3:not(.ib3-pulled) .ib3-q:not(:focus-within):not(:has(input:not(:placeholder-shown))) { max-height: 0; min-height: 0; margin: 0; padding-top: 0; padding-bottom: 0; border: 0; opacity: 0; overflow: hidden; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { #inbox3 .ib3-q { transition: none; } }

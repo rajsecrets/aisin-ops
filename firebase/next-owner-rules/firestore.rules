@@ -734,6 +734,10 @@ service cloud.firestore {
             && !exists(docPath('staff', request.auth.uid))
             && existsAfter(docPath('staff', request.auth.uid)));
     }
+    // inviteLinks/{email} (Copy invite link, 25 Nov 2026, firebase/functions/src/invite-link.js): the SHA-256 hash of a
+    // one-time token that grants what the invite says, and inviteLinkRate/{key}, the try counts. Deliberately NO match
+    // block: the catch-all at the end denies every browser read and write, admins included; only the functions
+    // (Admin SDK) make, check and use a link. Tested in firebase/test/invite-links.rules.test.mjs.
     // ================================== end TEAM ==================================
 
     // ==================== REMINDERS (automatic reminder emails, pages/REMINDERS.md) ====================
@@ -1259,8 +1263,20 @@ service cloud.firestore {
     // One per person per cohort (I3, I4): {cohortId, uid, role, trackId, status, groupId, onboarding, tz, availability,
     // createdAt, updatedAt}. No email or contact detail lives here (I37), so a facilitator may read the records of their
     // groups' members. Readers: the member, admins, operators with people or groups, facilitators of the member's group.
-    // The member writes only their free hours (availability: up to 336 distinct half hour slot ids) and zone.
-    function memberSelfKeys() { return ['availability', 'tz', 'updatedAt']; }
+    // The member writes only their free hours (availability: up to 336 distinct half hour slot ids), zone and Today ticks.
+    function memberSelfKeys() { return ['availability', 'tz', 'readingsDone', 'updatedAt']; }
+    // [member Today A, 25 Nov 2026] readingsDone: the readings and the class doc row the member ticked on Today, as tick
+    // id -> true (c3r1, c3row: class and reading 1 to 20); an untick deletes the id. Only true, only that id pattern
+    // (the keys joined with commas match, and none holds a comma), at most 100. Her own open record only (memberSelfOk).
+    function readingTickRe() { return 'c([1-9]|1[0-9]|20)(r([1-9]|1[0-9]|20)|row)'; }
+    function readingsDoneOk(m) {
+      return m is map && m.size() <= 100
+        && (m.size() == 0
+            || (m.values().hasOnly([true])
+                && m.keys().join(',').matches('^' + readingTickRe() + '(,' + readingTickRe() + ')*$')
+                // no key hides a comma: as many parts as keys
+                && m.keys().join(',').split(',').size() == m.size()));
+    }
     function memberClosed() { return ['Removed', 'Withdrew', 'MovedToNext', 'Ended', 'Past']; }
     function v2TzRe() { return '^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$'; }
     // [2.11 RULES-ATTACK R3] a member may save only a zone the server can use and only real slot ids: one bad value
@@ -1378,7 +1394,8 @@ service cloud.firestore {
         && (!('availability' in d) || (d.availability is list && d.availability.size() <= 336
               && d.availability.toSet().size() == d.availability.size()
               && d.availability.hasOnly(v2Slots())))
-        && (!('tz' in d) || (d.tz is string && d.tz.size() <= 64 && d.tz.matches(v2TzRe()) && v2ZoneOk(d.tz)));
+        && (!('tz' in d) || (d.tz is string && d.tz.size() <= 64 && d.tz.matches(v2TzRe()) && v2ZoneOk(d.tz)))
+        && (!('readingsDone' in d) || readingsDoneOk(d.readingsDone));
     }
     match /members/{memberId} {
       allow read: if signedIn()
@@ -1910,6 +1927,7 @@ service cloud.firestore {
     //                              sets visibility 'held' (the old one kept in heldVisibility): no read and no list
     //                              returns it, since every list filters on visibility, and the owner cannot undo it (S10)
     //   galleryLinks/{uid}         the link people use: the owner only; others get it through revealLink (counted)
+    //   galleryHidden/{uid}        the values of switched off fields (R4-1): the owner only, never in the profile
     //   galleryViews/{uid}/by/{v}  open views: the viewer writes their own row, the person viewed reads them
     //   galleryConsent/{uid}       the choice at cohort start, end or in settings; the owner and admins read it
     //   galleryReports/{id}        a report about a member, admins read it
@@ -1925,7 +1943,16 @@ service cloud.firestore {
       return d.get('paused', false) != true
         && (d.get('visibility', '') == 'everyone' || (d.get('visibility', '') == 'group' && inGroup(d.get('groupId', null))));
     }
+    // the same test for someone else: may uid see profile d? (R4-2: a view row only when the person viewed may see the viewer)
+    function galleryShowsTo(d, uid) {
+      return d.get('paused', false) != true
+        && (d.get('visibility', '') == 'everyone' || (d.get('visibility', '') == 'group' && d.get('groupId', null) is string
+          && uid in get(docPath('groups', d.get('groupId', ''))).data.get('memberUids', [])));
+    }
     function galleryListOk(d, k, n) { return !(k in d) || (d[k] is list && d[k].size() <= n); }
+    function galleryOffOk(d, sw, ks) {
+      return !('fields' in d) || d.fields.get(sw, true) != false || !d.keys().hasAny(ks);
+    }
     function galleryProfileOk(d) {
       return d.keys().hasOnly(['name', 'visibility', 'groupId', 'groupName', 'paused', 'fields', 'role', 'city', 'bio', 'type', 'aff',
                                'cohort', 'hub', 'tracks', 'open', 'exp', 'foc', 'hasLink', 'photo', 'updatedAt'])
@@ -1938,6 +1965,9 @@ service cloud.firestore {
         && (!('groupId' in d) || (d.groupId is string && d.groupId.size() <= 128))
         && d.get('paused', null) is bool && optBool(d, 'hasLink')
         && (!('fields' in d) || (d.fields is map && d.fields.keys().hasOnly(['role', 'city', 'bio', 'open', 'cohort'])))
+        // a field the member switched off is not in the document at all, so no member reads it with a get (R4-1)
+        && galleryOffOk(d, 'role', ['role']) && galleryOffOk(d, 'city', ['city']) && galleryOffOk(d, 'bio', ['bio'])
+        && galleryOffOk(d, 'open', ['open']) && galleryOffOk(d, 'cohort', ['cohort', 'groupName', 'hub'])
         && optStr(d, 'groupName', 80) && optStr(d, 'role', 120) && optStr(d, 'city', 60) && optStr(d, 'bio', 400)
         && optStr(d, 'type', 80) && optStr(d, 'aff', 120) && optStr(d, 'cohort', 80) && optStr(d, 'hub', 60)
         && (!('photo' in d) || (d.photo is string && d.photo.size() <= 300 && d.photo.matches('^(/[A-Za-z0-9_.-][A-Za-z0-9_./-]*|https://(images[.]lumacdn[.]com|lu[.]ma)/.*)?$')))
@@ -1962,6 +1992,18 @@ service cloud.firestore {
         && resource.data.get('visibility', '') != 'held';
       allow delete: if isMe(uid) || isAdmin();
     }
+    // the values of the fields the member switched off (R4-1): only the member reads or writes them
+    match /galleryHidden/{uid} {
+      allow read: if isMe(uid);
+      allow create, update: if isMe(uid) && galleryMember()
+        && request.resource.data.keys().hasOnly(['role', 'city', 'bio', 'open', 'cohort', 'groupName', 'hub', 'updatedAt'])
+        && optStr(request.resource.data, 'role', 120) && optStr(request.resource.data, 'city', 60)
+        && optStr(request.resource.data, 'bio', 400) && optStr(request.resource.data, 'cohort', 80)
+        && optStr(request.resource.data, 'groupName', 80) && optStr(request.resource.data, 'hub', 60)
+        && galleryListOk(request.resource.data, 'open', 3)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isMe(uid) || isAdmin();
+    }
     match /galleryLinks/{uid} {
       allow read: if isMe(uid) || isAdmin();
       allow create, update: if isMe(uid) && galleryAccessOk()
@@ -1980,6 +2022,8 @@ service cloud.firestore {
         && request.resource.data.viewerUid == viewer
         // the name shown in "Who viewed you" is the viewer's own profile name, never typed (S11)
         && request.resource.data.name == get(docPath('galleryProfiles', viewer)).data.name
+        // the name goes only to someone who may see the viewer's own profile: never past My group only, or a pause (R4-2)
+        && galleryShowsTo(get(docPath('galleryProfiles', viewer)).data, viewed)
         && request.resource.data.at == request.time;
       allow delete: if isAdmin();
     }
@@ -2014,6 +2058,30 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     // ==================== PEOPLE GALLERY (Community): end ====================
+
+    // ==================== SLIDES DECKS: start ====================
+    // R4-5 and R4-6 (docs/build/NIGHT-SECURITY.md round 4), before the Slides backend. LOCAL ONLY, not deployed. Tests:
+    // firebase/test/slides-decks.rules.test.mjs. The page: web/src/astro/slides/decks.data.js.
+    //   decks/{deckId}  ownerUid, editorUids, shareUids (the owner is always in it), the wall's fields, live, deletedAt
+    // Delete is a soft delete by the owner only (deletedAt now, Undo clears it), never on a live deck; no browser removes
+    // a deck. live is set by the room (server work in the plan), never by the page.
+    function deckReader(d) { return verified() && (d.get('ownerUid', '') == request.auth.uid || request.auth.uid in d.get('shareUids', [])); }
+    function deckEditor(d) { return verified() && (d.get('ownerUid', '') == request.auth.uid || request.auth.uid in d.get('editorUids', [])); }
+    function deckOwner(d)  { return verified() && d.get('ownerUid', '') == request.auth.uid; }
+    function deckChanged() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    match /decks/{deckId} {
+      allow get: if deckReader(resource.data);
+      // the wall is one bounded query: decks shared with me (the owner is in shareUids), not deleted, 48 at most (R4-6)
+      allow list: if verified() && request.query.limit <= 48
+        && request.auth.uid in resource.data.shareUids && resource.data.deletedAt == null;
+      // the soft delete and its Undo: the owner only, only these two fields, never while the room is live
+      allow update: if deckOwner(resource.data) && resource.data.get('live', false) != true
+        && deckChanged().hasOnly(['deletedAt', 'deletedBy'])
+        && ((request.resource.data.deletedAt == request.time && request.resource.data.deletedBy == request.auth.uid)
+          || (request.resource.data.deletedAt == null && request.resource.data.get('deletedBy', null) == null));
+      allow delete: if false;
+    }
+    // ==================== SLIDES DECKS: end ====================
 
     // Everything else: no. (Firestore denies by default; this is here so nobody adds a wildcard by accident.)
     match /{document=**} {

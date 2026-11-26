@@ -12,6 +12,7 @@ import * as K from '../admin-v2/inbox.kit.js';
 import { STARTER, liveApi, mockApi } from '../admin-v2/orgs.client.js';
 import * as O from '../admin-v2/orgs.view.js';
 import { bindMenu, copyWithToast } from '../ui/ctx.js';
+import { bindSwipe } from '../ui/swipe.js';
 import { afterDraw, orgsVm, renderLoading, renderMessage, renderOrgs, useEscape } from './orgs.view.js';
 
 export async function boot({ esc, root = document.getElementById('orgs-v3'), loc = location } = {}) {
@@ -81,18 +82,14 @@ export async function boot({ esc, root = document.getElementById('orgs-v3'), loc
   }
 
   // right click an organisation (owner rule 9): show or hide it on the site, or copy its name
-  bindMenu(
-    root,
-    '[data-ctx="org"]',
-    (el) => [
-      { key: 'sw', label: el.getAttribute('data-on') === '1' ? 'Hide from the site' : 'Show on the site', disabled: S.busy.has(el.dataset.slug) },
-      { key: 'name', label: 'Copy name' },
-    ],
-    (key, el) => (key === 'sw' ? flip(el.dataset.slug) : copyWithToast(el.querySelector('.ax-og-name')?.textContent || '', 'Copied the name')),
-  );
-
-  // a request waiting to be added: copy its name (it is added from the website's form flow, not here)
-  bindMenu(root, '[data-ctx="org-req"]', () => [{ key: 'name', label: 'Copy name' }], (key, el) => copyWithToast(el.querySelector('b')?.textContent || '', 'Copied the name'));
+  const orgItems = (el) => [
+    { key: 'sw', label: el.getAttribute('data-on') === '1' ? 'Hide from the site' : 'Show on the site', disabled: S.busy.has(el.dataset.slug) },
+    { key: 'name', label: 'Copy name' },
+  ];
+  const orgPick = (key, el) => (key === 'sw' ? flip(el.dataset.slug) : copyWithToast(el.querySelector('.ax-og-name')?.textContent || '', 'Copied the name'));
+  bindMenu(root, '[data-ctx="org"]', orgItems, orgPick);
+  // on a phone a swipe left shows the same two actions (ui/swipe.js); the long press opens the menu as a sheet
+  bindSwipe(root, '[data-ctx="org"]', orgItems, orgPick);
 
   const fail = (e) => {
     root.innerHTML = renderMessage(e?.code === 'permission-denied' ? 'The directory could not be read: access was refused. Ask an admin.' : 'The directory could not load. Try again in a minute.', R.mock);

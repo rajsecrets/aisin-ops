@@ -93,15 +93,29 @@ test('fonts: only var(--f) (Satoshi), no serif, font synthesis off', () => {
   assert.match(css.map((x) => x.text).join('\n'), /font-synthesis\s*:\s*none/);
 });
 
-test('weights are 400, 500 or 700; sizes are 12, 14, 16, 17 or 24, never under 12', () => {
+// inside a phone block (under 760 px) Apple's phone sizes are allowed too: 13 (footnote) and 15 (subhead), as every
+// phone screen of the Admin (docs/build/APPLE-MOBILE-GUIDE.md section 4; mockups/m27-phone-declutter)
+const phoneRanges = (c) => {
+  const out = [];
+  for (const m of c.matchAll(/@media \(max-width: 760px\)\s*\{/g)) {
+    let d = 1;
+    let i = m.index + m[0].length;
+    for (; i < c.length && d; i++) d += c[i] === '{' ? 1 : c[i] === '}' ? -1 : 0;
+    out.push([m.index, i]);
+  }
+  return out;
+};
+test('weights are 400, 500 or 700; sizes are 12, 14, 16, 17 or 24 (13 and 15 on a phone), never under 12', () => {
   for (const { f, text } of css) {
     const c = noComments(text);
+    const ph = phoneRanges(c);
+    const ok = (n, at) => [12, 14, 16, 17, 24].includes(n) || ([13, 15].includes(n) && ph.some(([a, b]) => at > a && at < b));
     for (const m of c.matchAll(/font-weight\s*:\s*([^;}]+)/g)) assert.match(m[1].trim(), /^(400|500|700|inherit)$/, `${f}: weight ${m[1]}`);
     for (const m of c.matchAll(/(?<![\w-])font\s*:\s*(?:(\d+)\s+)?(\d+)px/g)) {
       if (m[1]) assert.ok(['400', '500', '700'].includes(m[1]), `${f}: weight ${m[1]}`);
-      assert.ok([12, 14, 16, 17, 24].includes(Number(m[2])), `${f}: size ${m[2]}px`);
+      assert.ok(ok(Number(m[2]), m.index), `${f}: size ${m[2]}px`);
     }
-    for (const m of c.matchAll(/font-size\s*:\s*([\d.]+)px/g)) assert.ok([12, 14, 16, 17, 24].includes(Number(m[1])), `${f}: size ${m[1]}px`);
+    for (const m of c.matchAll(/font-size\s*:\s*([\d.]+)px/g)) assert.ok(ok(Number(m[1]), m.index), `${f}: size ${m[1]}px`);
   }
 });
 

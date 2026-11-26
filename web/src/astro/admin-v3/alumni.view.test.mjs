@@ -145,7 +145,7 @@ test('State: reminded today: the button goes, the lines say so, and undone it co
 test('State: a person: two answers, what was asked and when', () => {
   const vm = V.build(SAMPLE, { mock: true });
   const html = V.renderPerson(vm, 'mock-01');
-  assert.match(html, /<h1 class="vh"[^>]*>Aarav Mehta<\/h1>/);
+  assert.match(html, /<h1 class="vh[^"]*"[^>]*>Aarav Mehta<\/h1>/);
   assert.match(html, /<a class="al-back" href="\/admin-v3\/alumni\?mock=1" data-list>.*Follow alumni/);
   assert.match(html, /<h2 class="ax-gh">Where they are now<\/h2>/);
   assert.match(html, /<b>Research engineer at a safety lab<\/b><p>6 months, answered 14 April<\/p>/);
@@ -273,12 +273,13 @@ test('The CSS: Satoshi weights 400, 500, 700; sizes 12, 14, 24 and the one numer
   const weights = new Set([...css.matchAll(/font(?:-weight)?\s*:\s*(?:[a-z]+\s+)?(\d{3})\b/g)].map((m) => m[1]));
   for (const w of weights) assert.ok(['400', '500', '700'].includes(w), `weight ${w}`);
   const sizes = new Set([...css.matchAll(/font(?:-size)?\s*:\s*(?:\d{3}\s+)?(\d+)px/g)].map((m) => Number(m[1])));
-  for (const s of sizes) assert.ok([12, 14, 24, 40].includes(s), `size ${s}px`);
-  assert.deepEqual([...sizes].sort((a, b) => a - b), [12, 14, 24, 40]);
+  // 17: the phone's row text (APPLE-MOBILE-GUIDE.md section 4), for the Remind row
+  for (const s of sizes) assert.ok([12, 14, 17, 24, 40].includes(s), `size ${s}px`);
+  assert.deepEqual([...sizes].sort((a, b) => a - b), [12, 14, 17, 24, 40]);
   assert.doesNotMatch(css, /font-family|prefers-color-scheme: dark|@font-face/);
   assert.doesNotMatch(css, /(?<![\w-])(width|max-width)\s*:\s*(720|980)px/, 'the column is the grid\'s');
-  // crimson only on the one main button
-  assert.equal(count(css, /var\(--aisin\)|#9B1C2E/gi), 1);
+  // crimson only on the one main button (on the phone it is the Remind row, so the colour is written twice)
+  assert.equal(count(css, /var\(--aisin\)|#9B1C2E/gi), 2);
 });
 
 // ---------- the page, the plan, the sources ----------

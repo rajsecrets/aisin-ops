@@ -9,7 +9,7 @@
 .dk-head { margin-bottom: 16px; }
 .dk-h1 { margin: 0; font: inherit; }
 .dk-title { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 0 -8px; padding: 0 8px; height: 40px; border: 0; border-radius: 8px; background: none;
-  color: var(--ax-label); font: 700 28px/40px var(--f); letter-spacing: -0.01em; cursor: pointer; }
+  color: var(--ax-label); font: 400 28px/40px var(--serif, "Libre Baskerville", Georgia, serif); letter-spacing: -.2px; cursor: pointer; } /* page titles in the serif, as everywhere (U14) */
 .dk-title:hover, .dk-title[aria-expanded="true"] { background: rgba(0, 0, 0, .04); }
 .dk-title:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; }
 .dk-chev { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--ax-label-3); }
@@ -54,8 +54,7 @@
 .dk-coh:hover, .dk-coh[aria-expanded="true"] { background: rgba(0, 0, 0, .05); color: var(--ax-label); }
 .dk-coh:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 1px; }
 .dk-acts { gap: 8px; }
-.dk-find input { width: 200px; height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .05); font: 400 14px var(--f); color: var(--ax-label); outline: 0; }
-.dk-find input:focus { background: #fff; outline-offset: 2px; }
+.dk-find { width: 200px; }
 
 /* the side peek: the body scrolls, the four decisions stay pinned at the bottom (owner, 24 Nov 2026) */
 .dk-peek .pt-pk-body { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
@@ -118,7 +117,7 @@
 
 @media (max-width: 760px) {
   .dk { padding-top: 24px; }
-  .dk-find input { width: 140px; }
+  .dk-find { width: 140px; }
   .dk-pk-dec, .dk-vds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -127,3 +126,89 @@
 /* one focus ring per field (owner, 24 Nov 2026): the search draws its own ring, so it does not add the Admin's outline too */
 /* Send letters shows only when a track has letters to send (audit 25 Nov: a greyed button with no reason) */
 .ax-bar .dk-acts .ap-main[hidden] { display: none; }
+
+/* the phone (under 760 px, the shell's one phone width: docs/build/PHONE-PLAN.md phase 2, mockups/m26-phone screens-1,
+   APPLE-MOBILE-GUIDE.md): one track at a time as a segmented control, the seats left as one big number over the seat
+   bar, Accept the agreed ones as the one main button, then the reads that disagree and the agreed ones as phone rows
+   (60 px, a 40 px face) that swipe for Accept or Waitlist. Search, Send letters and More stay on the desktop */
+.dk-ph { display: none; }
+@media (max-width: 760px) {
+  .dk-acts { display: none !important; }
+  .dk-on-ph .dk-ph { display: block; }
+  .dk-on-ph { padding: 0 0 96px; } /* the frame's 16 px inset only, as the other phone pages (U17) */
+  .dk-plt { margin: 0 0 8px; }
+  .dk-psegs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 2px; border-radius: 10px; background: rgba(118, 118, 128, .12); }
+  .dk-pseg { min-height: 44px; border: 0; border-radius: 8px; background: none; font: 500 15px/20px var(--f); color: var(--ax-label); cursor: pointer; }
+  .dk-pseg[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); }
+  .dk-phero { display: flex; align-items: flex-end; gap: 12px; padding: 20px 4px 0; }
+  .dk-pbig { font: 700 56px/56px var(--f); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  .dk-phero p { margin: 0; padding-bottom: 4px; }
+  .dk-phero p b { display: block; font: 500 17px/22px var(--f); }
+  .dk-phero p span { display: block; font-size: 15px; line-height: 20px; color: var(--ax-label-2); }
+  .dk-pseats { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; padding: 16px 4px 0; }
+  .dk-pseats i { height: 8px; border-radius: 2px; background: #E6E6EA; }
+  .dk-pseats i.f { background: var(--ax-label); }
+  .dk-pact { padding: 16px 0 0; }
+  .ax-body .dk-pacc.p-button { width: 100%; height: auto; min-height: 50px; margin: 0; border-radius: 25px; font: 500 17px var(--f); }
+  .dk-plab { margin: 24px 4px 8px; font-size: 13px; line-height: 18px; color: var(--ax-label-2); }
+  .dk-pls { list-style: none; margin: 0; padding: 0; overflow: hidden; border-radius: 12px; background: var(--ax-group); }
+  .dk-pli { position: relative; }
+  .dk-pli + .dk-pli::before { content: ""; position: absolute; z-index: 1; top: 0; left: 68px; right: 0; height: .5px; background: rgba(60, 60, 67, .18); }
+  .dk-pr { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 16px; border: 0; background: none; font: inherit; color: var(--ax-label); text-align: left; cursor: pointer; }
+  .dk-pr:active { background: #F2F2F4; }
+  .dk-pr .pt-face { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+  .dk-prt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .dk-prt b { font: 400 17px/22px var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dk-prt span { font-size: 15px; line-height: 20px; color: var(--ax-label-2); }
+  .dk-pnone { margin: 24px 4px 0; font-size: 15px; color: var(--ax-label-2); }
+}
+
+/* ---------- one person on a phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/decide.html) ----------
+   The peek opens as the person's screen: its own bar (up, down, the count, close) steps aside for Back to Decisions and
+   More; the reads first, the two answers, the seats left, then Waitlist and Accept low on the screen (Accept the one
+   crimson pill). No keyboard hints. The name is this screen's large title. */
+@media (max-width: 760px) {
+  .dk-peek .pt-pk-bar { display: none; }
+  .dk-peek .pt-pk-body { display: block; overflow-y: auto; overscroll-behavior: contain; padding: 0; }
+  .dk-pp { min-height: 100%; display: flex; flex-direction: column; padding: 0 16px; box-sizing: border-box; }
+  .dk-pph { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin: 0 -16px; padding: 0 8px; background: rgba(245, 245, 247, .94); }
+  .dk-pback { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); cursor: pointer; }
+  .dk-pback .ax-ic { width: 24px; height: 24px; stroke-width: 2; }
+  .dk-pmore { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 22px; background: none; color: var(--ax-label); cursor: pointer; }
+  .dk-pmore .ax-ic { width: 24px; height: 24px; }
+  .dk-pback:active, .dk-pmore:active { background: rgba(0, 0, 0, .06); }
+  .dk-pwho { display: flex; align-items: center; gap: 16px; padding-top: 8px; }
+  .dk-pwho .pt-face { flex: none; width: 64px; height: 64px; border-radius: 50%; }
+  .dk-pnm { margin: 0; font: 400 28px/34px var(--serif); }
+  .dk-pnm:focus { outline: none; }
+  .dk-pwho p { margin: 2px 0 0; font-size: 15px; line-height: 20px; color: var(--ax-label-2); }
+  .dk-ptags { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0 0 80px; }
+  .dk-ptags:empty { display: none; }
+  .dk-pp .dk-pls li { position: relative; }
+  .dk-pp .dk-pls li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 68px; right: 0; height: .5px; background: rgba(60, 60, 67, .18); }
+  .dk-prow { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 16px 8px; }
+  .dk-prow .pt-face { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+  .dk-pp .dk-prt span { white-space: normal; }
+  .dk-pq { margin: 12px 4px 0; font-size: 15px; line-height: 20px; color: var(--ax-label-2); }
+  .dk-pqa { padding: 24px 4px 0; }
+  .dk-pqa h3 { margin: 0 0 4px; font: 400 15px/22px var(--f); color: var(--ax-label-2); }
+  .dk-pqa p { margin: 0 0 8px; font-size: 17px; line-height: 25px; }
+  .dk-pall { margin-top: 16px; }
+  .dk-pall > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; list-style: none; font: 500 15px var(--f); color: var(--ax-label-2); cursor: pointer; }
+  .dk-pall > summary::-webkit-details-marker { display: none; }
+  .dk-pseat { margin-top: 20px; }
+  .dk-pdock { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: auto -16px 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245, 245, 247, 0), #F5F5F7 24px); }
+  .dk-pwait, .dk-pyes { min-height: 50px; border: 0; border-radius: 25px; font: 500 17px/22px var(--f); cursor: pointer; transition: transform .1s ease-out; }
+  .dk-pwait { background: rgba(118, 118, 128, .12); color: var(--ax-label); }
+  .dk-pyes { background: var(--aisin, #9B1C2E); color: #fff; }
+  .dk-pwait:active, .dk-pyes:active { transform: scale(.97); }
+  .dk-pwait:disabled, .dk-pyes:disabled { opacity: .4; cursor: default; transform: none; }
+  /* the sheets from More: your read (four words), a note */
+  .dk-pvds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px 0; }
+  .dk-pvd { min-height: 50px; border: 0; border-radius: 12px; background: rgba(118, 118, 128, .12); font: 500 17px var(--f); color: var(--ax-label); cursor: pointer; }
+  .dk-pnote { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; font: 400 13px/18px var(--f); color: var(--ax-label-2); }
+  .dk-pnote input { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F2F2F7; font: 400 17px var(--f); color: var(--ax-label); }
+  .dk-psave { width: 100%; margin: 16px 0; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { .dk-pwait, .dk-pyes { transition: none; } .dk-pwait:active, .dk-pyes:active { transform: none; } }
+@media (max-width: 760px) { .dk-peek.pt-peek { background: var(--ax-bg, #F5F5F7); } } /* white groups on the grouped grey, as Settings */

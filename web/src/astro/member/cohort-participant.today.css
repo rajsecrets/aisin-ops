@@ -1,0 +1,112 @@
+/* Participant Today A, "Ticket and week sheet" (mockups/m30-member-portal/today.html, approved 25 Nov 2026).
+   The member page scale: 17 body, 13 meta, Satoshi; Libre Baskerville only for the big title (.cp-title). The ticket
+   is the track colour (Technical wine #5A1A2A, Governance teal #123B3D) with white text; crimson stays on the tab.
+   44 px targets on the phone. No inline styles: every state is a class. */
+.ct {
+  --ct-wine: #5A1A2A;
+  --ct-teal: #123B3D;
+  --ct-ink: #1C1A17;
+  --ct-sep: color-mix(in srgb, var(--ink) 11%, transparent);
+  font-family: var(--sans); font-size: 17px; line-height: 1.4;
+}
+.cp-panel[data-tab="today"]:has(.ct) { max-width: 760px; }
+.ct .ct-date { font-size: 13px; line-height: 18px; }
+.ct .ct-title { margin-bottom: 24px; }
+.ct p { margin: 0; }
+
+/* ---------- the ticket ---------- */
+.ct-ticket { --ct-tone: var(--ct-wine); display: grid; grid-template-columns: minmax(0, 1fr) 220px; border-radius: 18px; background: var(--ct-tone); color: #fff; position: relative; }
+.ct-ticket.t-teal { --ct-tone: var(--ct-teal); }
+.ct-ticket.t-ink { --ct-tone: var(--ct-ink); }
+.ct-main { padding: 24px 26px; display: flex; flex-direction: column; min-width: 0; }
+.ct-when, .ct-theirs { font-size: 13px; line-height: 18px; color: rgba(255,255,255,.82); }
+.ct-name { font-family: var(--sans); font-weight: 700; font-size: 28px; line-height: 1.2; letter-spacing: -.01em; margin: 8px 0 4px; color: #fff; text-wrap: balance; }
+.ct-lead { font-size: 17px; color: rgba(255,255,255,.88); }
+.ct-theirs { margin-top: 2px; }
+.ct-faces { display: flex; align-items: center; gap: 10px; margin-top: 22px; min-width: 0; }
+.ct-stack, .ct-fac { display: flex; flex: none; }
+.ct .ct-faces .avatar { border-radius: 50%; background: var(--paper-2); box-shadow: 0 0 0 2px var(--ct-tone); display: block; }
+.ct-stack .avatar + .avatar { margin-left: -8px; }
+.ct .ct-fac .avatar { box-shadow: 0 0 0 2px #fff; }
+.ct-who { font-size: 13px; line-height: 18px; color: rgba(255,255,255,.82); min-width: 0; }
+.ct-who.solo { margin-top: 22px; }
+.ct-stub { border-left: 2px dashed rgba(255,255,255,.3); padding: 24px 22px; display: flex; flex-direction: column; align-items: flex-start; position: relative; }
+.ct-stub::before, .ct-stub::after { content: ""; position: absolute; left: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); }
+.ct-stub::before { top: -11px; }
+.ct-stub::after { bottom: -11px; }
+.ct-big { font-family: var(--sans); font-weight: 700; font-size: 24px; line-height: 1.15; }
+.ct-small { font-size: 17px; color: rgba(255,255,255,.88); margin-bottom: auto; }
+.cp .ct a.ct-join { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; margin-top: 18px; border-radius: var(--r-pill, 999px); background: #fff; color: var(--ct-tone); font: 700 17px/1 var(--sans); text-decoration: none; white-space: nowrap; }
+.cp .ct a.ct-join:hover { background: color-mix(in srgb, #fff 90%, var(--ct-tone)); }
+.cp .ct a.ct-join:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ct-cal { font-size: 13px; line-height: 18px; color: rgba(255,255,255,.82); margin-top: 18px; }
+
+/* ---------- the sheet and the rows ---------- */
+.ct-card { background: var(--card); border-radius: 16px; margin-top: 16px; overflow: hidden; }
+.ct-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 16px 8px; }
+.ct-sh h2 { font-family: var(--sans); font-weight: 700; font-size: 17px; line-height: 1.3; margin: 0; color: var(--ink); }
+.ct-left { font-size: 13px; line-height: 18px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ct-items { list-style: none; margin: 0; padding: 0; }
+.ct-item { display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 4px 16px 4px 6px; }
+.ct-item + .ct-item, .ct-items + .ct-row { box-shadow: inset 0 1px 0 var(--ct-sep); }
+.ct-tick { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; color: #fff; position: relative; }
+.ct-tick::before { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px var(--ink-3); transition: background-color .2s ease, box-shadow .2s ease; }
+.ct-tick svg { position: relative; opacity: 0; transition: opacity .2s ease; }
+.ct-item.done .ct-tick::before { background: var(--ink); box-shadow: none; }
+.ct-item.done .ct-tick svg { opacity: 1; }
+.ct-tick:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+.ct-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 8px 0; color: var(--ink); text-decoration: none; }
+.ct a.ct-tx { color: var(--ink); }
+.ct-tx b, .ct-rt b { font-weight: 500; font-size: 17px; line-height: 1.3; color: var(--ink); }
+.ct-tx span, .ct-rt span { font-size: 13px; line-height: 18px; color: var(--ink-2); margin-top: 1px; }
+.ct-item.done .ct-tx b { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+a.ct-tx:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.ct-item.done a.ct-tx:hover b { text-decoration: line-through; }
+.ct-tx:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.ct-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; color: var(--ink); text-decoration: none; }
+.ct a.ct-row { color: var(--ink); }
+a.ct-row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.ct-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.ct-row > svg { flex: none; color: var(--ink-3); width: 20px; margin: 0 2px 0 6px; }
+.ct-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ct-fb.later .ct-rt b { color: var(--ink-2); }
+.ct-chev { color: var(--ink-3); display: flex; flex: none; }
+.ct-mini { display: flex; gap: 4px; flex: none; }
+.ct-mini i { width: 16px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.ct-mini i.m-d { background: var(--ct-wine); }
+.ct-mini.t-teal i.m-d { background: var(--ct-teal); }
+.ct-mini.t-ink i.m-d { background: var(--ct-ink); }
+.ct-mini i.m-n { background: color-mix(in srgb, var(--ct-wine) 35%, transparent); }
+.ct-mini.t-teal i.m-n { background: color-mix(in srgb, var(--ct-teal) 35%, transparent); }
+.ct-mini.t-ink i.m-n { background: color-mix(in srgb, var(--ct-ink) 35%, transparent); }
+.ct-mini i.m-x { background: var(--ink-3); }
+.ct-note { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 18px; color: var(--ink-2); margin: 12px 16px 0; }
+.ct-note svg { flex: none; margin-top: 1px; }
+
+/* ---------- phones: the stub under the ticket, the button at its end ---------- */
+@media (max-width: 767.98px) {
+  .ct .ct-title { margin-bottom: 20px; }
+  .ct-ticket { grid-template-columns: minmax(0, 1fr); }
+  .ct-main { padding: 20px; }
+  .ct-name { font-size: 26px; }
+  .ct-stack .avatar:nth-child(n+6) { display: none; }
+  .ct-who { display: none; }
+  .ct-who.solo { display: block; }
+  .ct-stub { border-left: 0; border-top: 2px dashed rgba(255,255,255,.3); padding: 16px 20px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; }
+  .ct-stub::before, .ct-stub::after { top: -12px; bottom: auto; }
+  .ct-stub::before { left: -11px; }
+  .ct-stub::after { left: auto; right: -11px; }
+  .ct-big { grid-column: 1; font-size: 22px; }
+  .ct-small { grid-column: 1; margin: 0; }
+  .cp .ct a.ct-join { grid-column: 2; grid-row: 1 / 3; margin: 0; min-height: 48px; }
+  .ct-cal { grid-column: 1 / -1; margin-top: 10px; }
+  .ct-sh { padding: 16px 16px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-tick::before, .ct-tick svg { transition: none; }
+}
+@media (forced-colors: active) {
+  .ct-ticket, .ct-card { border: 1px solid CanvasText; }
+  .ct-tick::before { border: 1px solid CanvasText; }
+}

@@ -398,6 +398,36 @@ function memberLine(m, groupsById) {
   return g ? groupLabel(g) : '';
 }
 
+/**
+ * The person a Needs you item is about: { uid, name } or null. A member item names the member; a class item the one who
+ * marked it, else the group's lead facilitator; a request its asker; an approval its contact when nothing else names one.
+ */
+export function whoOf(item, { data, people }) {
+  const d = data?.[item.cohortId] || {};
+  const sessionById = (id) => (d.sessions || []).find((x) => x.id === id);
+  const leadOf = (s) => (d.groups || []).find((g) => g.id === s?.groupId)?.facilitatorUids?.[0] || null;
+  const tail = String(item.id || '').slice(String(item.id || '').indexOf(':') + 1);
+  let uid = null;
+  if (item.approvalId) {
+    const a = (d.approvals || []).find((x) => x.id === item.approvalId);
+    const ref = String(a?.subjectRef || '');
+    const m = /^members\/[^_]+_(.+)$/.exec(ref);
+    const s = /^sessions\/(.+)$/.exec(ref);
+    if (m) uid = m[1];
+    else if (s) uid = sessionById(s[1])?.checkIn?.by || leadOf(sessionById(s[1]));
+    uid ||= a?.contactUid || null;
+  } else if (item.kind === 'removal') uid = tail;
+  else if (item.kind === 'noCheckin' || item.kind === 'notHeldNoDate') uid = sessionById(tail)?.checkIn?.by || leadOf(sessionById(tail));
+  else if (item.kind === 'noSubstitute') {
+    const r = (d.requests || []).find((x) => x.id === tail);
+    uid = leadOf(sessionById(r?.payload?.sessionId));
+  } else {
+    uid = (d.requests || []).find((x) => x.id === tail)?.requesterUid || null;
+  }
+  const name = uid && typeof people?.[uid]?.name === 'string' ? people[uid].name : '';
+  return name ? { uid, name } : null;
+}
+
 export function buildNeeds(ctx) {
   const { viewer, now, zone, org, cohorts, data, people, routes } = ctx;
   const items = [];
@@ -470,7 +500,7 @@ export function buildNeeds(ctx) {
       const chased = lead && asked ? ` We emailed ${shortName(lead)} ${asked === 1 ? 'once' : `${asked} times`}; no answer yet.` : ' No check-in yet.';
       flag('noCheckin', `sessions/${s.id}`, {
         id: `noCheckin:${s.id}`,
-        title: `${groupLabel(g)} has not checked in`,
+        title: `${groupLabel(g)}, session ${s.number} has not checked in`, // names the class, so it never reads as the one in progress
         text: `Session ${s.number} ended ${formatTime(end, zone)}.${chased}`,
         action: primaryLabel('noCheckin', lead),
         href: routes.session(s.id, cohort.id),
@@ -564,6 +594,8 @@ export function buildNeeds(ctx) {
     }
   }
 
+  // the person each item is about, for a face on the new Admin's phone Home (null when no one is named)
+  for (const i of items) i.who = whoOf(i, ctx);
   // name the cohort on an item only when the list mixes cohorts
   if (new Set(items.map((i) => i.cohortId).filter(Boolean)).size < 2) for (const i of items) i.tag = '';
   items.sort((a, b) => a.rank - b.rank || a.createdAt - b.createdAt || String(a.id).localeCompare(String(b.id)));
@@ -663,6 +695,7 @@ export function sessionRow(s, { now, zone, cohort, org, group, track, people, ev
     held: s.status === 'Held',
     time: formatTime(start, zone),
     endTime: formatTime(end, zone),
+    end, // the new Admin's ring counts down to it
     group: groupLabel(group),
     track: trackShort(track),
     meta: [`Session ${s.number}`, fac, note].filter(Boolean).join(' · '),
@@ -671,6 +704,11 @@ export function sessionRow(s, { now, zone, cohort, org, group, track, people, ev
     live,
     moved,
     href: routes.session(s.id, cohort.id),
+    // the new Admin's phone Home: the class number, the group's faces (ids only) and its size, and who leads it
+    number: s.number,
+    faces: (group?.memberUids || []).slice(0, 12),
+    seats,
+    lead: fac,
   };
 }
 
@@ -771,6 +809,18 @@ export function buildCohortCards({ cohorts, now, homeZone, org, routes, selected
 
 // ---------- the page ----------
 
+/**
+ * A reviewer's applications left to read, per cohort the viewer may see: [{ cohortId, cohortName, left, done, all }].
+ * From input.reads (the data layer counts them); anything malformed is dropped.
+ */
+export function readsOf(reads, cohorts) {
+  if (!Array.isArray(reads)) return [];
+  const names = new Map((cohorts || []).map((c) => [c.id, c.name]));
+  return reads
+    .filter((r) => r && names.has(r.cohortId) && Number.isInteger(r.left) && r.left > 0)
+    .map((r) => ({ cohortId: r.cohortId, cohortName: names.get(r.cohortId) || '', left: r.left, done: Number.isInteger(r.done) ? r.done : 0, all: Number.isInteger(r.all) ? r.all : r.left }));
+}
+
 export function buildToday(input) {
   const now = toMs(input.now);
   if (now == null) throw new TypeError('buildToday needs now (server time)');
@@ -851,5 +901,8 @@ export function buildToday(input) {
     role: isAdmin(viewer) ? 'admin' : 'operator',
     footnote,
     empty: cohorts.length === 0,
+    // the person looking (the phone Home's face) and what waits for them to read (a reviewer's queue, when given)
+    me: { uid: typeof viewer.uid === 'string' ? viewer.uid : '', name: typeof viewer.name === 'string' ? viewer.name : '' },
+    reads: readsOf(input.reads, cohorts),
   };
 }

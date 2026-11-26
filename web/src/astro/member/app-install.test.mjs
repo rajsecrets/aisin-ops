@@ -92,7 +92,7 @@ test('css: brand tokens, display face at 40px and up, 44px targets, focus rings,
 });
 
 test('client: review states are off on the live host and the page never writes to Firestore', () => {
-  assert.match(client, /LIVE_HOST = \/\^\(\(www\|app\)\\\.\)\?aisafetyindia\\\.\(org\|com\)/);
+  assert.match(client, /LIVE_HOST = \{ test: \(h\) => isLiveHost\(h\) \}/); // the one list of live hosts, shared/sites.js
   assert.match(client, /q\.get\('mock'\) === '1'/);
   for (const s of ['/app/install.js', '/app/push.js', '/app/register.js']) assert.ok(client.includes(s), s);
   assert.doesNotMatch(client, /firebase-firestore|setDoc|addDoc/);

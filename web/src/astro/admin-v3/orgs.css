@@ -21,7 +21,7 @@
 
 /* a waiting request: crimson icon (it needs you), Review as a plain button */
 .ax-og-req { display: flex; align-items: center; gap: var(--ax-row-gap); flex: 1; min-width: 0; }
-.ax-og-req > i { width: var(--ax-icon-box); height: var(--ax-icon-box); border-radius: 8px; background: var(--aisin); color: #fff; padding: calc((var(--ax-icon-box) - var(--ax-icon)) / 2); box-sizing: border-box; flex: none; }
+.ax-og-req > i { width: var(--ax-icon-box); height: var(--ax-icon-box); border-radius: 8px; background: rgba(118, 118, 128, .12); color: var(--ax-label-2); padding: calc((var(--ax-icon-box) - var(--ax-icon)) / 2); box-sizing: border-box; flex: none; }
 .ax-og-req > div { min-width: 0; }
 .ax-og-btn.p-button { display: inline-flex; align-items: center; padding: 0 12px; text-decoration: none; color: var(--ax-label); }
 .ax-group.ax-empty .ax-og-btn { margin-top: 12px; }
@@ -69,3 +69,28 @@
 }
 /* the line beside the title would be cut on a phone; the section heads say the same */
 @media (max-width: 600px) { #ax-sub { display: none; } }
+
+/* ---------- the phone (PHONE-PLAN.md phase 2): phone list rows, 17 px names, a 15 px quiet line, 44 px targets ----------
+   Swipe a row left for Hide (or Show) and Copy name; a long press opens the same menu as a sheet (orgs.client.js). */
+@media (max-width: 760px) {
+  .ax-og-tr { min-height: 56px; padding: 8px 16px; }
+  .ax-og-tr + .ax-og-tr::before { left: 16px; }
+  .ax-og-tr > .ax-og-name { font-size: 17px; line-height: 22px; }
+  .ax-og-tr > :nth-child(2), .ax-og-tr > :nth-child(3) { font-size: 15px; line-height: 20px; }
+  .ax-og-hid { font-size: 15px; }
+  .ax-og-tr:active { background: rgba(0, 0, 0, .04); }
+  .ax-og [data-ctx="org-req"] b { font-size: 17px; line-height: 22px; }
+  .ax-og [data-ctx="org-req"] p { font-size: 15px; line-height: 20px; }
+  .ax-body .ax-og-foot { font-size: 14px; line-height: 20px; }
+  .ax-og-foot a { display: flex; align-items: center; width: fit-content; min-height: 44px; }
+  .ax-og-back, .ax-og-tools .p-toolbar-btn, .ax-og-sw { min-height: 44px; }
+}
+
+/* the phone (declutter review 25 Nov 2026): a request is two lines, the name and one quiet line (the city and the day) */
+.ax-og-short { display: none; }
+@media (max-width: 760px) {
+  .ax-og-req p .ax-og-long:has(+ .ax-og-short) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ax-og-req p .ax-og-short { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ax-og-req b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ax-og-req > div { min-width: 0; }
+}

@@ -15,6 +15,7 @@
 //            History (the newest five, the rest behind one row)
 //   SHEETS   Write to people, Add a facilitator, Correct a mark: each a <dialog class="pv-sheet">
 
+import { searchHtml } from '../ui/search.js';
 import { formatDateTime, formatTime, zoneAbbr, zonedParts } from '../../../../shared/time.js';
 import { BODY, CELLS, CERTS, CORRECT_TO, eventLine, REASON_MIN, statusWords, SUBJECT } from '../admin-v2/people.logic.js';
 import { plain } from './plain.js';
@@ -22,6 +23,7 @@ import { nameList } from './people.waitlist.js';
 import { dayLabel, isLocked, LOCKED_TEXT, shortDate } from '../admin-v2/people.view.js';
 import { faceHtml } from './parts/face.js';
 import { selectHtml } from '../ui/select.js';
+import { fieldIcon } from '../ui/table.js';
 
 let esc = null;
 export function useEscape(fn) {
@@ -132,7 +134,7 @@ export function filterWord(vm) {
 /** The toolbar's frame, drawn once: a place for the tabs, the search field (kept while you type), and the buttons. */
 export function barShell(q = '') {
   need();
-  return `<span data-slot="seg"></span><span class="pv-acts"><form class="pv-search" role="search" data-search><label class="vh" for="pv-q">Search people by name or email</label>${ic('find')}<input id="pv-q" name="q" type="search" placeholder="Search" value="${esc(q)}" maxlength="80" autocomplete="off"></form><span class="pv-acts" data-slot="acts"></span></span>`;
+  return `<span data-slot="seg"></span><span class="pv-acts">${searchHtml({ tag: 'form', formAttrs: 'role="search" data-search', cls: 'pv-search', id: 'pv-q', name: 'q', value: q, placeholder: 'Search', label: 'Search people by name or email', maxlength: 80 })}<span class="pv-acts" data-slot="acts"></span></span>`;
 }
 
 /** The buttons after the search field: Filter, then "more"; while choosing, Done and the one main button. */
@@ -177,11 +179,12 @@ export function moreMenu(vm) {
 const pickBox = (attrs, label, on) => `<label class="pv-pick"><input type="checkbox" ${attrs}${on ? ' checked' : ''}><span class="vh">${esc(label)}</span></label>`;
 
 function row(p, fac, vm) {
+  // "Not placed" in the group column and as the standing: the phone shows it once (data-same steps aside there)
   const where = fac ? (p.groups?.length ? p.groups.join(', ') : p.pool ? 'Substitute pool' : 'No group yet') : p.groupName || 'Not placed';
   const pick = vm.selecting ? pickBox(`data-pick="${esc(p.uid)}"`, `Choose ${p.name}`, vm.picked?.has(p.uid)) : '';
   // a face, never initials; the name is plain text (copying an address is Email's, else the right-click menu)
   const mail = p.email && mailHref(p.email) !== '#' ? ` data-email="${esc(p.email)}"` : '';
-  return `<li class="pp-li">${pick}<a class="pv-tr" href="#person-${esc(encodeURIComponent(p.uid))}" data-person="${esc(p.uid)}" data-ctx="person"${mail}><b>${faceHtml({ uid: p.uid }, { size: 24 })}<span>${esc(p.name)}</span></b><span><span class="vh">Group: </span>${esc(where)}</span><span>${fac ? '' : dotsHtml(p.cells)}</span>${standingHtml(p)}</a></li>`;
+  return `<li class="pp-li">${pick}<a class="pv-tr" href="#person-${esc(encodeURIComponent(p.uid))}" data-person="${esc(p.uid)}" data-ctx="person"${mail}><b>${faceHtml({ uid: p.uid }, { size: 24 })}<span>${esc(p.name)}</span></b><span><span class="vh">Group: </span>${esc(where)}</span><span>${fac ? '' : dotsHtml(p.cells)}</span>${!fac && !p.groupName && p.cert === 'notPlaced' ? standingHtml(p).replace('<span', '<span data-same') : standingHtml(p)}</a></li>`;
 }
 
 export function renderList(vm) {
@@ -192,7 +195,8 @@ export function renderList(vm) {
     return `<p class="ax-group ax-empty">${esc(why)}</p>`;
   }
   const all = vm.selecting ? pickBox('data-pick-all', 'Choose everyone shown', vm.items.every((p) => vm.picked?.has(p.uid))) : '';
-  const head = `<li class="pv-hrow">${all}<span class="pv-tr pv-h" aria-hidden="true"><span>Name</span><span>${fac ? 'Groups' : 'Group'}</span><span>${fac ? '' : 'Classes'}</span><span>Status</span></span></li>`;
+  // each header with its field icon, as the kit table draws Applications and Decisions (U44)
+  const head = `<li class="pv-hrow">${all}<span class="pv-tr pv-h" aria-hidden="true"><span>${fieldIcon('person')}Name</span><span>${fieldIcon('text')}${fac ? 'Groups' : 'Group'}</span><span>${fac ? '' : `${fieldIcon('date')}Classes`}</span><span>${fieldIcon('status')}Status</span></span></li>`;
   // the count is in the tab; the line under the table shows only while there is more to load
   // everyone is shown (owner rule): while the next page loads, only a quiet status line, never a "Show more" button
   const more = vm.next ? `<p class="pv-foot"><span role="status">${esc(vm.total != null ? `Loading everyone, ${num(vm.items.length)} of ${num(vm.total)}` : 'Loading everyone')}</span></p>` : '';

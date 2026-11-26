@@ -11,10 +11,11 @@
 //   cancelled|facilitator|away|notExpected|signedOut|error|loading &fail=offline|closed (the next Send). Sample data
 //   from feedback.mock.json.
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { createQueue, flush, isOffline, measureOffset } from './feedback.queue.js';
 import { done, failed, loading, missingLink, page, signedOut } from './feedback.view.js';
 
-const LIVE_HOST = /^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 
 const newClientId = () => {
   try {

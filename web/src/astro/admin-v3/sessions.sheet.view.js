@@ -19,6 +19,7 @@ import { plain as plainSentence } from './plain.js';
 import { classTitle, classWords, dayWords, e, hm, ic, statusOf, whenWords } from './sessions.view.js';
 import { dateHtml, timeHtml } from '../ui/datepick.js';
 import { selectHtml } from '../ui/select.js';
+import { faceHtml } from './parts/face.js';
 
 export const LIST = 7; // lines of an opened list before "Show all"
 
@@ -99,6 +100,114 @@ function folded(lines, ui) {
   return shown.join('') + (rest > 0 ? li(`<button type="button" class="ax-sh-row quiet sub" data-act="all">${e(`Show all ${lines.length}`)}</button>`) : '');
 }
 
+const CLOUD_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 18.5h9.8a3.7 3.7 0 0 0 1.2-7.2A5.5 5.5 0 0 0 8.6 8.4"/><path d="M5.7 10.4A4 4 0 0 0 7.5 18.5"/><path d="M4 4l16 16"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+export const LATE_MIN = 15; // a tap this many minutes after the start shows its time under the face (the mockup's rule)
+
+/** Late: here, tapped 15 minutes or more after the start, and not set back to "came on time". No new field: the tap time. */
+export function lateOf(m, startsAt) {
+  return !!(m?.here && !m.onTime && Number.isFinite(m.at) && startsAt != null && m.at - startsAt >= LATE_MIN * 60000);
+}
+
+/** What a face says under its name: the late tap's time, or when they left early; '' otherwise. */
+export function faceLine(m, startsAt, zone) {
+  if (!m?.here) return '';
+  if (Number.isFinite(m.left)) return `Left ${hm(m.left, zone)}`;
+  return lateOf(m, startsAt) ? hm(m.at, zone) : '';
+}
+
+/**
+ * The quiet line of Class now and of the Classes page: the honest state of what is kept on this phone.
+ * s: { marks, checkin (the time Check in was pressed, or null), online, sending, error, sent, saved, page }
+ */
+export function queueWords({ marks = 0, checkin = null, online = true, sending = false, error = '', sent = false, saved = true, page = false } = {}) {
+  if (!saved && (marks || checkin)) return 'This browser will not keep the marks. Keep this page open until they are sent.';
+  if (error) return page ? 'A check-in is not sent yet, kept on this phone. Open the class to see why.' : `Not sent yet, kept on this phone. ${error}`;
+  if (sending) return 'Sending';
+  if ((marks || checkin) && !online) return 'Saved on this phone, sends when online';
+  if (checkin) return 'Sending';
+  if (marks) return page ? 'Marks saved on this phone. Check in sends them' : `${marks} ${marks === 1 ? 'mark' : 'marks'} saved on this phone. Check in sends them`;
+  if (sent) return 'Sent';
+  return '';
+}
+
+/** The long press menu of one face (the kit menu, a sheet on a phone). m: its mark, or none. undo: a change to take back. */
+export function faceMenuItems(m, startsAt, { undo = false } = {}) {
+  const items = [];
+  if (m?.here) items.push({ key: 'away', label: 'Not here' });
+  else items.push({ key: 'here', label: 'Here now' });
+  if (!m?.here || lateOf(m, startsAt)) items.push({ key: 'ontime', label: 'Came on time' });
+  if (m?.here && !Number.isFinite(m.left)) items.push({ key: 'left', label: 'Left early' });
+  if (undo) items.push('-', { key: 'undo', label: 'Undo' });
+  return items;
+}
+
+/**
+ * Class now, on a phone (sessions.css shows it under 760 px only): the group's faces, each a toggle for "here" (tap when
+ * they arrive), the count, the quiet line, and Check in, the one main button. Drawn while the class has started and
+ * nobody has checked in, for someone who may see the names. '' otherwise.
+ * ui: { marks: { uid: { here, at, onTime, left } }, line (queueWords), queued (the Check in time kept on this phone),
+ *       busy, sample (the sample's switch: { off }), hold (false: no long press menu here, as in the Now strip's sheet) }
+ */
+export function classNowHtml(d, zone, ui = {}) {
+  const r = d.session;
+  if (!d.senders?.length || d.checkIn || r.startsAt == null || r.startsAt > d.now) return '';
+  const marks = ui.marks || {};
+  const here = d.senders.filter((p) => marks[p.uid]?.here).length;
+  const faces = d.senders
+    .map((p) => {
+      const m = marks[p.uid];
+      const on = !!m?.here;
+      const line = faceLine(m, r.startsAt, zone);
+      const late = lateOf(m, r.startsAt);
+      return `<button type="button" class="ss-cn-p${on ? ' in' : ''}${late ? ' late' : ''}" data-act="cn-tap" data-uid="${e(p.uid)}" aria-pressed="${on}">${faceHtml({ uid: p.uid }, { size: 56 })}<i>${CHECK}</i><span>${e(p.name)}</span><small>${e(line)}</small></button>`;
+    })
+    .join('');
+  const opens = r.endsAt != null ? r.endsAt - 15 * 60000 : null;
+  const hint = d.can.checkIn || ui.queued ? '' : `<p class="ss-cn-q">${e(opens != null ? `Check in opens at ${hm(opens, zone)}.` : 'Check in opens near the end of the class.')}</p>`;
+  const busy = ui.busy === 'cn';
+  const kept = ui.queued != null;
+  const label = busy ? 'Checking in' : kept ? `Checked in at ${hm(ui.queued, zone)}` : 'Check in';
+  const sample = ui.sample ? `<button type="button" class="ss-cn-sig" data-act="cn-signal" aria-pressed="${!!ui.sample.off}">Sample: no signal</button>` : '';
+  const icon = ui.lineKind === 'off' ? CLOUD_OFF : ui.lineKind === 'ok' ? CHECK : '';
+  const st = ui.line ? `<span class="ss-cn-cap${ui.lineKind ? ` ${e(ui.lineKind)}` : ''}">${icon}<span>${e(ui.line)}</span></span>` : '';
+  return `<section class="ss-cn" aria-label="Who is here"><p class="ss-cn-st" role="status">${st}</p>${sample}<p class="ss-cn-n"><b>${e(here)}</b> of ${e(d.senders.length)} here</p><div class="ss-cn-g">${faces}</div><p class="ss-cn-h">${ui.hold === false ? 'Tap a face when they arrive.' : 'Tap a face when they arrive. Press and hold for more.'}</p>${hint}<div class="ss-cn-do"><button type="button" class="p-button p-button-primary ss-cn-in" data-act="cn-in"${d.can.checkIn && !busy && !kept ? '' : ' disabled'}${busy ? ' aria-busy="true"' : ''}>${e(label)}</button></div></section>`;
+}
+
+const NOTE_MAX = 500; // the check-in form's own limit
+
+/** The note Check in on a phone leaves (the facilitator reads it): who was here, who was not, who came late or left early. */
+export function classNowNote(d, marks = {}, zone = d?.session?.groupZone) {
+  const list = d.senders || [];
+  const start = d.session?.startsAt;
+  const here = list.filter((p) => marks[p.uid]?.here);
+  const not = list.filter((p) => !marks[p.uid]?.here).map((p) => p.name);
+  const late = here.filter((p) => lateOf(marks[p.uid], start)).map((p) => `${p.name} at ${hm(marks[p.uid].at, zone)}`);
+  const left = here.filter((p) => Number.isFinite(marks[p.uid]?.left)).map((p) => `${p.name} at ${hm(marks[p.uid].left, zone)}`);
+  const part = (label, names, room) => {
+    if (!names.length) return '';
+    let shown = names.length;
+    const say = (n) => ` ${label}: ${names.slice(0, n).join(', ')}${n < names.length ? `, and ${names.length - n} more` : ''}.`;
+    while (shown > 1 && say(shown).length > room) shown -= 1;
+    return say(shown).replace(/\.\.$/, '.');
+  };
+  let out = `Checked in on a phone. Here: ${here.length} of ${list.length}.`;
+  for (const [label, names] of [['Not here', not], ['Came late', late], ['Left early', left]]) out += part(label, names, Math.max(40, NOTE_MAX - out.length));
+  return out.slice(0, NOTE_MAX);
+}
+
+/**
+ * A check-in kept on this phone met another one already on the class (someone checked in first, with other words).
+ * Nothing is overwritten on its own: the person chooses. clash: { by, at } of the one already there.
+ */
+export function clashHtml(clash, zone) {
+  if (!clash) return '';
+  const who = clash.by ? `${clash.by} checked in first` : 'Someone checked in first';
+  const when = Number.isFinite(clash.at) ? ` at ${hm(clash.at, zone)}` : '';
+  return `<div class="ss-clash"><p class="ax-sh-bad" role="alert">${e(`${who}${when}. Your check-in from this phone is kept here, not sent.`)}</p><div class="ax-sh-b"><button type="button" class="p-button" data-act="clash-keep">Keep theirs</button><button type="button" class="p-button" data-act="clash-send">Send mine</button></div></div>`;
+}
+
 /** One class. d: admin v2 sessionDetail. */
 export function classSheet(d, zone, ui = {}) {
   const r = d.session;
@@ -119,9 +228,10 @@ export function classSheet(d, zone, ui = {}) {
     const open = r.line?.kind === 'open' ? `The form is open until ${hm(r.line.closesAt, zone)}` : '';
     if (d.senders) {
       const on = ui.open === 'who';
-      rows.push(act(`data-act="who" aria-expanded="${on}"`, 'Who came', open, e(count), false));
+      // the feedback form, not who is here: Class now's count is the one count of who came (U70)
+      rows.push(act(`data-act="who" aria-expanded="${on}"`, 'Feedback forms sent', open, e(count), false));
       if (on) rows.push(folded(d.senders.map((p) => plain(`${p.name}${p.visitor ? ', visiting' : ''}`, '', p.sentAt != null ? `Sent ${hm(p.sentAt, zone)}` : 'Not yet', ' sub')), ui));
-    } else rows.push(plain('Who came', 'Names need the Attendance power', count));
+    } else rows.push(plain('Feedback forms sent', 'Names need the Attendance power', count));
   }
   const left = Math.max(0, d.counts.expected - d.counts.sent);
   if (d.can.remind && left) rows.push(act(`data-act="remind"${ui.busy ? ' disabled' : ''}`, `Remind the ${left} who have not sent the form`, '', '', false));
@@ -135,7 +245,7 @@ export function classSheet(d, zone, ui = {}) {
     rows.push(act(`data-act="hist" aria-expanded="${on}"`, 'History', '', e(items.length), false));
     if (on) rows.push(folded(items.map((ev) => plain(classWords(eventTitle(ev.type)), `${dayWords(ev.at, zone)}, ${hm(ev.at, zone)}, ${ev.actorName || 'Automatic'}${ev.reason ? `: ${classWords(ev.reason)}` : ''}`, '', ' sub')), ui));
   }
-  return `${head}<p class="ax-sh-note" role="status">${e(ui.note || '')}</p>${rows.length ? `<ul class="ax-group">${rows.join('')}</ul>` : ''}<div class="ax-sh-b"><button type="button" class="p-button p-button-primary" data-close data-autofocus>Done</button></div>`;
+  return `${head}${classNowHtml(d, zone, ui)}${clashHtml(ui.clash, zone)}<p class="ax-sh-note" role="status">${e(ui.note || '')}</p>${rows.length ? `<ul class="ax-group">${rows.join('')}</ul>` : ''}<div class="ax-sh-b"><button type="button" class="p-button" data-close data-autofocus>Done</button></div>`; // a quiet Done: crimson stays for the one action (Check in), never for closing
 }
 
 export function loadingSheet(title = 'Class') {

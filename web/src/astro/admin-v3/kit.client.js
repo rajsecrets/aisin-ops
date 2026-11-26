@@ -15,6 +15,9 @@ import { selectHtml } from '../ui/select.js';
 import { stepperHtml } from '../ui/stepper.js';
 import { mountTable, nextSort, tableHtml } from '../ui/table.js';
 import { mountTabbar, tabbarHtml } from '../ui/tabbar.js';
+import { nowStripHtml, tabBarHtml as phoneTabsHtml } from '../ui/phone.js';
+import { openSheet } from '../ui/sheet.js';
+import { bindRowActions } from '../ui/swipe.js';
 import { showToast } from '../ui/toast.js';
 
 const TEAM = [
@@ -92,6 +95,10 @@ export async function boot({ root = document.getElementById('kit-v3'), loc = loc
     ${section('kt-toast', 'Toast with Undo (toast.js)', 'Every change can be undone for a few seconds.', '<button type="button" class="kt-btn" id="kt-toast">Remove a step</button>')}
     ${section('kt-tabs', 'Top tab bar (tabbar.js)', 'Spaces at the top, hidden until the pointer reaches the top edge, on keyboard focus, or the handle on touch. Pin keeps it shown. Shown here in a box; not in the frame yet.',
       `<div class="kt-tabbox">${tabbarHtml({ spaces: [{ key: 'home', label: 'Home', href: '#kt-tabs' }, { key: 'cohort', label: 'Cohort 2', href: '#kt-tabs', count: 3 }, { key: 'hack', label: 'Hackathons', href: '#kt-tabs' }, { key: 'suite', label: 'Suite', href: '#kt-tabs' }], current: 'cohort' })}<p class="kt-note">Shown here as it looks when open. In the frame it opens at the top edge.</p></div>`)}
+    ${section('kt-phone', 'Phone shell (phone.js, sheet.js, swipe.js)', 'Under 760 px the Admin is a phone app: four tabs at the bottom (a crimson number for waiting work), the Now strip on top of them while a class is live, bottom sheets for every menu (drag the handle down, Esc or Close), and rows that swipe left for their first two actions; a long press or right click opens the same list as a menu.',
+      `<div class="kt-phone"><div class="kt-ph-rows" id="kt-ph-rows" role="list" aria-label="Sample rows">${['Meera Shah', 'Karan Gill'].map((n, i) => `<div class="kt-ph-row" role="listitem" tabindex="0" data-ctx="row" data-i="${i}">${faceHtml({ uid: `a${i + 1}` }, { size: 32 })}<span>${esc(n)}</span></div>`).join('')}</div>
+        <button type="button" class="kt-btn" id="kt-ph-sheet">Open a sheet</button>
+        <div class="kt-ph-dock">${nowStripHtml({ title: 'Group D, in class', until: '10:00 pm', warn: 'not checked in', href: '#kt-phone', frac: 0.7 })}${phoneTabsHtml({ current: 'today', tabs: [{ key: 'today', label: 'Today', href: '#kt-phone', badge: { n: 4, urgent: true } }, { key: 'cohort', label: 'Cohort', href: '#kt-phone' }, { key: 'calendar', label: 'Calendar', href: '#kt-phone' }, { key: 'inbox', label: 'Inbox', href: '#kt-phone', badge: { n: 3, urgent: true } }] })}</div></div>`)}
   </div>`;
   upgradeFaces(root);
 
@@ -187,5 +194,10 @@ export async function boot({ root = document.getElementById('kit-v3'), loc = loc
 
   // tab bar (in its box)
   mountTabbar(root.querySelector('.kt-tabbox .pt-tabbar'), { storage: null });
+  // phone parts: a sheet, and rows with one list of actions (swipe on touch, long press, right click)
+  const shBtn = root.querySelector('#kt-ph-sheet');
+  shBtn.addEventListener('click', () => openSheet({ title: 'Move the class', back: shBtn, html: '<p class="kt-note">Group D, class 3. Drag the handle down to close.</p><button type="button" class="kt-btn kt-main" data-sheet-close>Move and tell them</button>' }));
+  bindRowActions(root.querySelector('#kt-ph-rows'), '.kt-ph-row', () => [{ key: 'later', label: 'Not now' }, { key: 'done', label: 'Done' }, '-', { key: 'rm', label: 'Remove', danger: true }], (k, row) => showToast(`${k === 'later' ? 'Moved to later' : k === 'done' ? 'Marked done' : 'Removed'}: ${row.textContent.trim()}`));
+
   doc.title = 'Kit · AI Safety India Admin';
 }

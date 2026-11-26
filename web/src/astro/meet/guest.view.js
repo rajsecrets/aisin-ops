@@ -43,12 +43,9 @@ function bestRow(b, i, people, g) {
 /** The grid in the guest's own zone: open bands white, nights shaded, painted runs ink. Returns html; geometry in g.L. */
 export function gridHtml(p, g, people) {
   const L = T.layout(P.pollSlots(p), p.stepMin, g.zone);
-  let lo = 1440;
-  let hi = 0;
-  L.bands.forEach((b) => b.forEach(([a, c]) => { lo = Math.min(lo, a); hi = Math.max(hi, c); }));
-  if (lo > hi) { lo = 0; hi = 1440; }
-  lo = Math.max(0, Math.floor(lo / 60) * 60 - 60);
-  hi = Math.min(1440, Math.ceil(hi / 60) * 60 + 60);
+  // the whole day, midnight to midnight (BASICS-LESSONS 3, U76); the grid opens scrolled to the first open time
+  const lo = 0;
+  const hi = 1440;
   const ppm = (g.narrow ? 28 : 24) / 30;
   Object.assign(g, { L, lo, ppm });
   const counts = g.view === 'results' ? P.freeCounts(people) : null;
@@ -72,7 +69,8 @@ export function gridHtml(p, g, people) {
   let labels = '';
   for (let m = Math.ceil(lo / 60) * 60; m < hi; m += 60) if (m > lo) labels += `<span style="top:${y(m)}px">${T.hourLabel(m)}</span>`;
   const tpl = `grid-template-columns:repeat(${L.cols.length}, minmax(0, 1fr))`;
-  const head = L.cols.map((d) => { const k = T.kp(d); return `<div class="mt-dh"><small>${T.WD[k.wd]}</small><b>${k.d}</b></div>`; }).join('');
+  // each day head says its month too ("Wed 2 Dec", U76)
+  const head = L.cols.map((d) => { const k = T.kp(d); return `<div class="mt-dh"><small>${T.WD[k.wd]}</small><b>${k.d}</b><small>${T.MON[k.m - 1]}</small></div>`; }).join('');
   return `<div class="mt-grid"><div class="mt-ghd"><span></span><div class="mt-gdh" style="${tpl}">${head}</div></div><div class="mt-gbd" style="height:${y(hi)}px"><div class="mt-ghr" aria-hidden="true">${labels}</div><div class="mt-cols${g.view === 'paint' ? ' mt-paint' : ''}" style="${tpl}" role="application" aria-label="Times you are free, ${esc(T.cityOf(g.zone))} time">${cols}</div></div></div>`;
 }
 
@@ -84,7 +82,7 @@ export function bookHtml(page, b, days, slots, voice) {
 <p class="mt-sign">${voice.name ? `${faceHtml({ uid: 'voice', name: voice.name }, { size: 24 })}<span>${esc(voice.name)} sent the invite to ${esc(b.done.email)} and will remind you a day before.</span>` : `<span>The invite went to ${esc(b.done.email)}. We will remind you a day before.</span>`}</p>
 <p class="mt-line mt-from">${esc(voice.sign)}</p><button type="button" class="mt-lnk" data-again="1">Book another time</button></div>`;
   }
-  const dayBtns = days.map((d) => { const k = T.kp(d); return `<button type="button" class="mt-day" data-bday="${d}" aria-pressed="${b.day === d}" aria-label="${esc(T.dayKeyWords(d))}"><small>${T.WD[k.wd]}</small><b>${k.d}</b></button>`; }).join('');
+  const dayBtns = days.map((d) => { const k = T.kp(d); return `<button type="button" class="mt-day" data-bday="${d}" aria-pressed="${b.day === d}" aria-label="${esc(T.dayKeyWords(d))}"><small>${T.WD[k.wd]}</small><b>${k.d}</b><small>${T.MON[k.m - 1]}</small></button>`; }).join('');
   const slotBtns = slots.length ? slots.map((t) => `<button type="button" class="mt-slot" data-bslot="${t}" aria-pressed="${b.slot === t}">${esc(T.timeWords(b.zone, t))}</button>`).join('') : '<p class="mt-line">No free time this day.</p>';
   const form = b.slot != null ? `<form class="mt-form" id="mt-bform" novalidate><p class="mt-line">${esc(T.dayWords(b.zone, b.slot))}, ${esc(T.spanOf(b.zone, b.slot, b.slot + page.lengthMin * T.MIN))}</p>
 <label class="mt-field"><span>Your name</span><input id="mt-bname" name="name" autocomplete="name" maxlength="${P.LIMITS.name}" value="${esc(b.name || '')}"></label>

@@ -71,7 +71,7 @@ test('store: save and load go through the same check; a broken store gives the d
 
 test('programs: plain problems, and a new one takes the first unused colour', () => {
   const list = St.PROGRAMS_DEFAULT.map((p) => ({ ...p }));
-  assert.equal(St.programProblem('', list), 'Write the program name.');
+  assert.equal(St.programProblem('', list), 'Write the track name.');
   assert.equal(St.programProblem('technical', list), 'technical is already on the list.');
   assert.equal(St.programProblem('x'.repeat(41), list), 'Keep the name under 40 letters.');
   assert.equal(St.programProblem('Evals', list), '');
@@ -103,7 +103,7 @@ test('first run: an admin on an organisation with no home zone, once; the sample
 
 test('welcome: one card, the serif title, two true ticks, Not now and Start; no progress yet', () => {
   const html = V.pageHtml(base());
-  assert.match(html, /<h1 class="su-h" id="su-h" tabindex="-1">Let.s set up your Operations<\/h1>/);
+  assert.match(html, /<h1 class="su-h" id="su-h" tabindex="-1">Let.s set up your organisation<\/h1>/);
   assert.match(html, /3 short steps/);
   assert.match(html, /Signed in as Owner, an owner/);
   assert.match(html, /data-act="later">Not now/);
@@ -165,7 +165,7 @@ test('programs: a row each with its Tonal pill, colour and remove, right click, 
   assert.match(open, /id="su-tzq" class="pt-finput su-tzq"/);
   assert.match(open, /role="listbox"/);
   assert.match(open, /, as saved<\/small>/);
-  assert.match(V.pageHtml(base({ step: 3, programs: [] })), /No programs yet/);
+  assert.match(V.pageHtml(base({ step: 3, programs: [] })), /No tracks yet/);
 });
 
 test('time zones: words from the browser, a search, the current one marked', () => {
@@ -189,8 +189,11 @@ test('ready: what is on, the save note when the zone failed, Settings for calend
   assert.match(html, /<span>Signs as<\/span><b>Maithili, A &amp; B<\/b>/);
   assert.match(html, /data-tone="#5A1A2A">Technical/);
   assert.match(html, /role="alert">The time zone did not save/);
-  assert.match(html, /href="\/admin-v3\/settings"/);
-  assert.match(html, /href="\/admin-v3\/today" data-act="open">Open Today/);
+  assert.match(html, /Connect mail, Calendar and Slack in <a href="\/admin-v3\/settings#s-services"/, 'the same words as the Today checklist');
+  // it ends on the first cohort (first-run test), with Today as the second way out
+  assert.match(html, /href="\/admin-v3\/settings#cohort-new" data-act="open">Create your first cohort/);
+  assert.match(html, /href="\/admin-v3\/today" data-act="today">Go to Today/);
+  assert.match(html, /<span>Tracks<\/span>/);
 });
 
 test('the page: in the frame, Back to Settings, a Settings row for admins, no dashes, no inline handlers, the grid', () => {
@@ -215,4 +218,12 @@ test('the page: in the frame, Back to Settings, a Settings row for admins, no da
   assert.match(c, /org: R\.mock \? \{ \.\.\.SAMPLE_ORG \}/);
   const css = here('setup.css');
   assert.match(css, /max-width: calc\(var\(--ax-w-list\) - 160px\)/);
+});
+
+test('first-run words: the organisation, tracks (one name), and the colour preview reads as a preview, not a live button', () => {
+  const all = [0, 1, 2, 3, 4].map((step) => V.pageHtml(base({ step }))).join('');
+  assert.doesNotMatch(all.replace(/<[^>]*>/g, ' '), /Operations|[Pp]rogram/, 'say organisation and tracks');
+  const colour = readFileSync(new URL('../ui/colour.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(colour, /Apply now|easy to read|Text on the pill/);
+  assert.match(colour, /pt-col-k">Preview</);
 });

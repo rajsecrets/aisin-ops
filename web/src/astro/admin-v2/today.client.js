@@ -14,6 +14,7 @@
 //   &state=calm|empty|system|loading|error|new-org   (new-org: the same as empty, no cohort, the Get started card)
 //   &w=phone                    framed at 375px (the shell may do this itself)
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { buildToday } from './today.model.js';
 import { firestoreStore, loadToday } from './today.data.js';
 import * as V2 from './today.view.js';
@@ -199,7 +200,7 @@ async function mockDeps(params) {
   };
 }
 
-async function liveDeps(root) {
+export async function liveDeps(root) {
   // 2.12: nothing is awaited here. The modules, the person and the Firestore store are set up the first time load()
   // runs, and a stale paint from the tab cache goes out before that setup finishes.
   let setupP = null;
@@ -255,7 +256,7 @@ export async function boot({ esc, root = document.getElementById('today'), views
   if (views !== V2) views.useEscape(esc);
   const { renderLoading, renderError } = views;
   // review states never run on the live host (v2.10 red team C1, as the shell's readReview)
-  const live = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname);
+  const live = isLiveHost(location.hostname);
   const params = live ? new URLSearchParams() : new URLSearchParams(location.search);
   const mock = params.get('mock') === '1';
   const state = params.get('state');

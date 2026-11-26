@@ -1,0 +1,19 @@
+/* The /join page (Copy invite link, 25 Nov 2026): one white card on the Admin's grey, the invite as a serif title,
+   one plain line, one crimson button. Light mode only, as every Admin page. */
+.jn { box-sizing: border-box; display: flex; justify-content: center; padding: var(--ax-s8) var(--ax-s4); }
+.ax-body .jn-card { width: 100%; max-width: var(--ax-w-list); padding: var(--ax-s8); border-radius: 20px; background: var(--ax-group); box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06); animation: jn-in .24s ease-out both; }
+.ax-body .jn-card h1 { font: 400 24px/32px var(--serif); letter-spacing: -.01em; color: var(--ax-label); }
+.ax-body .jn-card > p { font: 400 15px/22px var(--f); color: var(--ax-label-2); }
+.jn-mark { display: block; width: 32px; height: 4px; border-radius: 2px; background: var(--aisin); margin-bottom: var(--ax-s2); }
+.ax-body .jn-card .jn-btn { min-width: 160px; margin-top: var(--ax-s4); }
+.ax-body .jn-card .jn-small { margin-top: var(--ax-s2); font: 400 13px/20px var(--f); color: var(--ax-label-3); }
+.jn-quiet { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--aisin); font: 500 13px/20px var(--f); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.jn-quiet:focus-visible { outline: 2px solid var(--ax-label); outline-offset: 2px; border-radius: 4px; }
+@keyframes jn-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ax-body .jn-card { animation: none; } }
+@media (max-width: 760px) {
+  .jn { padding: var(--ax-s4); }
+  .ax-body .jn-card { padding: var(--ax-s6) var(--ax-s5); }
+  .ax-body .jn-card .jn-btn { width: 100%; min-height: 44px; }
+  .jn-quiet { display: inline-flex; align-items: center; min-height: 44px; }
+}

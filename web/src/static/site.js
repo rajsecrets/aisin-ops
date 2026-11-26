@@ -11,7 +11,7 @@
 
   /* ---------- the sample (?mock=1, never on the live host) stays on every link to another app page ---------- */
   // Without it "Your account", "Me" and the other in-app links would leave the sample and open the sign-in gate.
-  const SAMPLE = !/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname) && new URLSearchParams(location.search).get('mock') === '1';
+  const SAMPLE = !(/*IS_LIVE_HOST*/false) && new URLSearchParams(location.search).get('mock') === '1';
   const keepSample = a => {
     const raw = a && a.getAttribute('href');
     if (!raw || raw.startsWith('#') || a.hasAttribute('download')) return;

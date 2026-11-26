@@ -13,6 +13,7 @@
 //   &w=phone                      the page framed at 375 wide
 // Cohort: ?cohort=<id>, or the cohort switcher's choice on <html data-cohort> (the admin v2 shell, T05).
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { liveApi } from './groups.api.js';
 import { App, bindUi } from './groups.view.js';
 
@@ -22,7 +23,7 @@ const UNDO = '/cohort/undo.js';
 
 const root = document.getElementById('groups-app');
 const Q = new URLSearchParams(location.search);
-if (/^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state', 'tab', 'zone', 'as', 'dialog', 'w', 'seg', 'open'].forEach((k) => Q.delete(k));
+if (isLiveHost(location.hostname)) ['mock', 'state', 'tab', 'zone', 'as', 'dialog', 'w', 'seg', 'open'].forEach((k) => Q.delete(k));
 const MOCK = Q.get('mock') === '1';
 if (Q.get('w') === 'phone') document.documentElement.classList.add('ga-phone');
 

@@ -43,7 +43,7 @@ export async function startDoc(root) {
   if (scroller) attachBars(scroller);
   page.replaceChildren(V.h('article', { class: 'dd-doc center' }, V.skeleton()));
   await V.docFrameReady();
-  V.docBackTo(back);
+  V.docBackTo(back, 'Docs');
   const id = q.has('id') ? safeDocId(q.get('id')) : decodeURIComponent((location.pathname.match(/^\/docs\/([A-Za-z0-9_-]{1,120})\/?$/) || [])[1] || '');
   const api = await getApi();
   const stateOnly = (node) => {
@@ -238,7 +238,8 @@ export async function startDoc(root) {
     return openPart('row', r.uid, article.querySelector(`[data-slot="${CSS.escape(r.uid)}"]`), {
       canWrite: pw.rows(r.uid),
       label: mine ? 'Your notes' : `${r.name}'s notes`,
-      placeholder: mine ? 'Write your notes for the session' : 'Nothing yet',
+      // someone else's empty row shows only their face and name: one empty line under every name said the same thing again and again (U42)
+      placeholder: mine ? 'Write your notes for the class' : '',
     });
   });
   await Promise.all([mainP, privP, ...rowPs]);
@@ -272,7 +273,9 @@ export async function startDoc(root) {
       mark.hidden = false;
       mark.classList.toggle('live', ppl.some((x) => x.typing));
       mark.title = ppl.map((x) => `${x.name}${x.typing ? ' is writing' : ' is here'}`).join(', ');
-      mark.append(V.h('i', {}), ppl.map((x) => x.initials).join(' '));
+      // faces, never letters (U37): the dot says someone is writing, then one small face per person
+      mark.append(V.h('i', {}), ...ppl.map((x) => V.face(x.uid)));
+      upgradeAvatars(mark).catch(() => {});
     };
     place(mainWrap, live.filter((x) => x.part === 'main'));
     for (const r of rows) place(article.querySelector(`[data-row="${CSS.escape(r.uid)}"]`), live.filter((x) => x.part === 'row' && x.rowUid === r.uid));

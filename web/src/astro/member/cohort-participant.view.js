@@ -9,6 +9,8 @@
 import { esc } from '../../static/esc.js';
 import { avatarImg } from '../../static/cohort/avatar.js';
 import { icon } from '../../static/vendor/lucide.js';
+import { todayHtml } from './cohort-participant.today.js';
+import { tableHtml } from './cohort-participant.group.js';
 
 const TAB_ICON = { today: 'today', course: 'read', group: 'people', me: 'user' };
 const ext = (l) => (l?.external ? ' target="_blank" rel="noopener"' : '');
@@ -125,7 +127,7 @@ function weeksList(vm, idPrefix) {
   // a week is one row (title, one line, one status word); its readings and the session doc open under it (law 9)
   const rows = vm.weeks
     .map((w) => {
-      const when = [w.when, w.readingsText].filter(Boolean).map(esc).join(' · ');
+      const when = [w.when, w.readingsText].filter(Boolean).map(esc).join(', ');
       const head = `<span class="cp-wn" aria-hidden="true">${esc(w.n)}</span>
   <div class="cp-wt"><b><span class="sr">Week ${esc(w.n)}: </span>${esc(w.title)}</b>${chip(w.chip)}${idPrefix ? '' : `<span>${when}</span>`}</div>`;
       const more = idPrefix && (w.readings.length || w.doc)
@@ -161,14 +163,9 @@ function groupBody(g, compact) {
   return `${top}${grid}${links}${sw}`;
 }
 
-function changesList(vm) {
-  if (!vm.changes?.length) return '';
-  return `<div class="cp-group cp-list cp-chg">${vm.changes.map((c) => row({ text: c.label, sub: c.sub, href: c.href })).join('')}</div>`;
-}
-
 function todayPanel(vm, on) {
   return `<section class="cp-panel" id="today" data-tab="today" aria-labelledby="cp-h-today"${on ? '' : ' hidden'}>
-  ${momentCard(vm.moment, vm)}
+  ${vm.today ? todayHtml(vm.today) : momentCard(vm.moment, vm)}
 </section>`;
 }
 
@@ -183,10 +180,83 @@ function coursePanel(vm, on) {
 function groupPanel(vm, on) {
   const g = vm.group;
   const title = g && !g.none ? g.title : 'Group';
-  return `<section class="cp-panel" id="group" data-tab="group" aria-labelledby="cp-h-group"${on ? '' : ' hidden'}>
+  // Group A (M30, made cleaner): the round table is the page; the old list stays for a group the table cannot draw
+  const body = vm.table ? tableHtml(vm.table) : g ? groupBody(g, false) : '<div class="cp-card cp-empty"><p>Your group shows here once you join a cohort.</p></div>';
+  return `<section class="cp-panel${vm.table ? ' cp-gt' : ''}" id="group" data-tab="group" aria-labelledby="cp-h-group"${on ? '' : ' hidden'}>
   <header class="cp-head"><div>${g?.when ? `<p class="cp-label">${esc(g.when)}</p>` : ''}<h1 class="cp-title" id="cp-h-group" tabindex="-1">${esc(title)}</h1>${g?.theirs ? `<p class="cp-lead">${esc(g.theirs)}</p>` : ''}</div></header>
-  ${g ? groupBody(g, false) : '<div class="cp-card cp-empty"><p>Your group shows here once you join a cohort.</p></div>'}
+  ${body}
 </section>`;
+}
+
+// ---------- Me A: the path to the certificate (mockups/m30-member-portal/me.html, approved 25 Nov 2026) ----------
+// Progress first (one sentence, a calm line, six class stops and the reflection seal), then her card and her
+// facilitator, then the settings folded into one calm group with Make a change folded under it.
+
+export const SETTINGS = Object.freeze([
+  { key: 'notifications', icon: 'remind', label: 'Notifications', sub: 'Class reminders and the feedback form', href: '/account/settings' },
+  { key: 'app', icon: 'download', label: 'Get the app', sub: 'Reminders one tap away', href: '/app' },
+  { key: 'community', icon: 'people', label: 'Community', sub: 'Who can find you', href: '/account/people' },
+  { key: 'report', icon: 'info', label: 'Report a problem', sub: 'Tell the team', href: '/report?from=/account/course' },
+]);
+
+function stopHtml(s, k) {
+  const mark = s.state === 'done' ? icon('approve', { size: 16 }) : s.state === 'miss' ? icon('close', { size: 16 }) : esc(s.n);
+  const said = { done: 'done', miss: 'missed', makeup: 'can make up', skip: 'before you joined', wait: 'waiting for check-in', next: 'next', todo: 'to come' }[s.state];
+  return `<li class="cp-st st-${esc(s.state)}${s.lit ? ' lit' : ''}"><span class="cp-dot" aria-hidden="true">${mark}</span><span class="cp-d1"><span class="cp-dsk">${esc(s.label)}</span><span class="cp-mob" aria-hidden="true">${esc(s.day)}</span></span><span class="cp-d2 cp-dsk">${esc(s.sub)}</span><span class="sr">Class ${esc(s.n)}, ${esc(said)}${s.date ? `, ${esc(s.state === 'next' ? s.when : s.date)}` : ''}</span></li>`;
+}
+
+function pathCard(p) {
+  if (!p) return '';
+  const seal = p.seal
+    ? `<li class="cp-st seal st-${esc(p.seal.state)}"><span class="cp-dot" aria-hidden="true">${icon('certs', { size: 20 })}</span><span class="cp-d1 cp-dsk">${esc(p.seal.label)}</span><span class="cp-d2 cp-dsk">${esc(p.seal.sub)}</span><span class="sr">Course reflection, ${esc(p.seal.sub)}</span></li>`
+    : '';
+  return `<section class="cp-card cp-cert t-${esc(p.tone)}" aria-labelledby="cp-cert-h">
+  <h2 class="cp-cert-t" id="cp-cert-h">${esc(p.sentence)}</h2>
+  <p class="cp-cert-s">${esc(p.calm)}</p>
+  <ol class="cp-path${p.seal ? ' has-seal' : ''}" aria-label="Your classes and the reflection">${p.stops.map(stopHtml).join('')}${seal}</ol>
+  ${p.phone ? `<p class="cp-path-m">${esc(p.phone)}</p>` : ''}
+  ${p.cta ? `<div class="cp-acts">${btn(p.cta, 'btn cp-gray')}</div>` : ''}
+  ${p.foot ? `<p class="cp-cert-f">${esc(p.foot)}</p>` : ''}
+</section>`;
+}
+
+function weekHtml(week) {
+  if (!week) return '';
+  return `<div class="cp-wkg" aria-hidden="true">${week.map((d) => `<div class="cp-wkd${d.cls ? ' cls' : ''}"><div class="cp-wkt">${d.cells.map((c) => `<i${c ? ` class="${c}"` : ''}></i>`).join('')}</div><span>${esc(d.letter)}</span></div>`).join('')}</div>`;
+}
+
+function whoCard(c) {
+  if (!c) return '';
+  const change = (href, what) => (href ? `<a class="cp-chg-l" href="${esc(href)}">Change<span class="sr"> ${esc(what)}</span></a>` : '');
+  return `<section class="cp-card cp-who" aria-label="You">
+  <div class="cp-who-h">${avatarImg(c.uid, { name: c.name, size: 56 })}<div class="cp-rt"><b>${esc(c.name)}</b>${c.line ? `<span>${esc(c.line)}</span>` : ''}</div></div>
+  ${weekHtml(c.week)}
+  <div class="cp-who-r"><span class="cp-who-x"><b>${esc(c.hours)}</b>${c.fits ? ` <span>${esc(c.fits)}</span>` : ''}</span>${change(c.hoursHref, 'my free hours')}</div>
+  <div class="cp-who-r">${icon('hours', { size: 20 })}<span class="cp-who-x"><b>${esc(c.zoneText)}</b> <span>${esc(c.zoneSub)}</span></span>${change(c.zoneHref, 'my time zone')}</div>
+</section>`;
+}
+
+function facCard(f) {
+  if (!f) return '';
+  const shown = f.members.slice(0, 12);
+  return `<section class="cp-card cp-fac" aria-label="${esc(f.role)}">
+  ${f.uid ? `<div class="cp-fac-h">${avatarImg(f.uid, { name: f.name, size: 56 })}<div class="cp-rt"><b>${esc(f.name)}</b><span>${esc(f.role)}</span></div></div>` : ''}
+  ${f.message ? `<div class="cp-fac-a">${btn({ ...f.message, icon: 'feedback' }, 'btn cp-gray')}</div>` : ''}
+  <a class="cp-fac-g" href="#group"><span class="cp-stack" aria-hidden="true">${shown.map((m) => face(m, 28)).join('')}</span><span class="cp-fac-n">${esc(f.count)}<span class="sr"> in your group</span></span>${chev()}</a>
+</section>`;
+}
+
+function settingsGroup(vm) {
+  const me = vm.me;
+  const rows = SETTINGS.map((s) => `<a class="cp-row" href="${esc(s.href)}">${icon(s.icon, { size: 20 })}${cr(s.label, s.sub, chev())}</a>`).join('');
+  const reqs = me.requests.length
+    ? `<h2 class="cp-gh">Your requests</h2><div class="cp-group cp-list">${me.requests.map((r) => row({ text: r.label, sub: [r.status, r.when].filter(Boolean).join(', '), value: 'See or cancel', href: r.href }, { lab: 'cp-a' })).join('')}</div>`
+    : '';
+  const ch = [...(vm.changes || []).filter((c) => c.key !== 'hours'), ...(me.leave ? [{ label: me.leave.label, href: me.leave.href }] : [])];
+  const fold = ch.length
+    ? `<details class="cp-group cp-fold"><summary class="cp-row">${icon('swap', { size: 20 })}${cr('Make a change', 'Skip a week, change group, move or leave', chev())}</summary><div class="cp-list cp-fold-b">${ch.map((c) => `<a class="cp-row cp-sub" href="${esc(c.href)}">${cr(c.label, '', chev())}</a>`).join('')}</div></details>`
+    : '';
+  return `${reqs}<h2 class="cp-gh">Settings</h2><div class="cp-group cp-list cp-set">${rows}</div>${fold}`;
 }
 
 function mePanel(vm, on) {
@@ -194,22 +264,12 @@ function mePanel(vm, on) {
   if (!me) {
     return `<section class="cp-panel" id="me" data-tab="me" aria-labelledby="cp-h-me"${on ? '' : ' hidden'}><header class="cp-head"><div><h1 class="cp-title" id="cp-h-me" tabindex="-1">Me</h1></div></header><div class="cp-group cp-list">${row({ text: 'Account settings', href: '/account/settings' })}</div></section>`;
   }
-  // three groups at most (law 14): you and this device, the certificate and your requests, Make a change
-  const sec = (h, body) => (body ? `<h2 class="cp-gh">${esc(h)}</h2>${body}` : '');
-  const list = (...rows) => {
-    const r = rows.filter(Boolean).map((x) => row(x)).join('');
-    return r ? `<div class="cp-group cp-list">${r}</div>` : '';
-  };
-  const named = (title, r) => r && { text: title, sub: [r.text, r.sub].filter(Boolean).join(', '), href: r.href };
-  const certs = me.certs.length ? me.certs.map((c) => ({ text: c.label, sub: c.sub, href: c.href })) : [me.certificate && { text: 'Certificate', sub: [me.certificate.text, me.certificate.sub].filter(Boolean).join('. '), href: me.certificate.href }];
-  const reqs = me.requests.map((r) => row({ text: r.label, sub: [r.status, r.when].filter(Boolean).join(' · '), value: 'See or cancel', href: r.href }, { lab: 'cp-a' })).join('');
-  const certRows = certs.filter(Boolean).map((x) => row(x)).join('');
-  return `<section class="cp-panel" id="me" data-tab="me" aria-labelledby="cp-h-me"${on ? '' : ' hidden'}>
-  <header class="cp-head"><div><p class="cp-label">${esc(me.small)}</p><h1 class="cp-title" id="cp-h-me" tabindex="-1">Me</h1></div></header>
-  ${list(named('Free hours', me.freeHours), named('Time zone', me.zone), named('Notifications', me.notifications), { text: 'Get the app', sub: 'Reminders and the feedback form, one tap away', href: '/app' }, { text: 'Community', sub: 'Find a mentor or a collaborator, and choose who sees you', href: '/account/people' }, { text: 'Report a problem', href: '/report?from=/account/course' })}${vm.calendarNote ? `<p class="cp-foot">${esc(vm.calendarNote)}</p>` : ''}
-  ${sec(me.requests.length ? 'Certificate and requests' : 'Certificate', certRows || reqs ? `<div class="cp-group cp-list">${certRows}${reqs}</div>` : '')}
-  ${sec('Make a change', changesList(vm))}
-  ${me.leave ? `<p class="cp-quiet cp-leave"><a href="${esc(me.leave.href)}">${esc(me.leave.label)}</a></p>` : ''}
+  const eb = [vm.card?.name, vm.group && !vm.group.none ? vm.group.title : ''].filter(Boolean).join(', ');
+  return `<section class="cp-panel cp-me" id="me" data-tab="me" aria-labelledby="cp-h-me"${on ? '' : ' hidden'}>
+  <header class="cp-head"><div>${eb ? `<p class="cp-label">${esc(eb)}</p>` : ''}<h1 class="cp-title" id="cp-h-me" tabindex="-1">Me</h1></div></header>
+  ${pathCard(vm.path)}
+  <div class="cp-bento${vm.facilitator ? '' : ' one'}">${whoCard(vm.card)}${facCard(vm.facilitator)}</div>
+  ${settingsGroup(vm)}
 </section>`;
 }
 

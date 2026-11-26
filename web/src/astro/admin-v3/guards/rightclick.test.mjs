@@ -44,3 +44,35 @@ test('right click: the table part puts the hook on every row', () => {
   const src = readFileSync(new URL('../../ui/table.js', import.meta.url), 'utf8');
   assert.match(src, /data-row="\$\{esc\(k\)\}" data-ctx="row"/);
 });
+
+// U89: a menu opened by a pointer has no item lit; from the keyboard the first item wears the kit's focus grey, never the
+// filled black of a pick
+test('right click: no item is lit when a pointer opens the menu; a key lit item is the kit focus grey', () => {
+  const ctx = readFileSync(new URL('../../ui/ctx.js', import.meta.url), 'utf8');
+  assert.match(ctx, /if \(keyboard\) btns\(\)\[0\]\?\.focus\(\);\s*else el\.focus\(/);
+  assert.doesNotMatch(ctx, /^\s*btns\(\)\[0\]\?\.focus\(\);$/m);
+  const css = readFileSync(new URL('../../ui/parts.css', import.meta.url), 'utf8');
+  assert.match(css, /\.pt-mi:focus-visible \{ background: #F2F2F5; color: var\(--ax-label\);/);
+  assert.doesNotMatch(css, /\.pt-mi:hover, \.pt-mi:focus-visible \{ background: var\(--ax-label\)/);
+});
+
+// U88: one menu size everywhere: only the kit (ui/parts.css, and ui/phone.css for the phone sheet) styles the menu and its
+// items, so no page draws a smaller or tighter menu of its own
+test('right click: one kit menu size; no page stylesheet restyles .pt-menu or .pt-mi', async () => {
+  const { readdirSync: rd, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const top = fileURLToPath(new URL('../../', import.meta.url));
+  const found = [];
+  const walk = (dir) => {
+    for (const f of rd(dir)) {
+      const p = join(dir, f);
+      if (statSync(p).isDirectory()) { if (!/node_modules|paraglide/.test(f)) walk(p); continue; }
+      if (!/\.(css|astro)$/.test(f) || /[\\/]ui[\\/](parts|phone)\.css$/.test(p)) continue;
+      const src = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      if (/\.pt-(menu|mi)\b[^{]*\{/.test(src)) found.push(p.slice(top.length));
+    }
+  };
+  walk(top);
+  assert.deepEqual(found, [], `menu styles outside the kit:\n${found.join('\n')}`);
+});

@@ -20,6 +20,7 @@ import * as NS from './nextstep.js';
 import { makeSheet, makeToast } from './sessions.kit.js';
 import * as V from './certificates.view.js';
 import { bindMenu } from './parts/ctx.js';
+import { bindRowActions } from '../ui/swipe.js';
 import { upgradeFaces } from './parts/face.js';
 import { showToast } from './parts/toast.js';
 
@@ -114,7 +115,8 @@ export async function boot({ esc, root = document.getElementById('certificates')
 
   const model = () => ({ ...V.buildCertificates({ certs: D.certs, cohort: D.cohort, today, mock: !!R.mock, status: NS.statusNow(window.aisinShell?.cohort, reviewStatus), apps: D.apps, sigsOk, ...D.extra }), busy: D.busy });
   // what the viewer has chosen on the page: a group of faces (cf) and the search words (q)
-  const UI = { cf: '', q: '' };
+  // on a phone: who is held back (review mode), the issued list pushed over the page (view), and its search (pq)
+  const UI = { cf: '', q: '', held: new Set(), view: '', pq: '' };
   const draw = () => {
     if (!D.got) return;
     const vm = model();
@@ -130,20 +132,29 @@ export async function boot({ esc, root = document.getElementById('certificates')
     upgradeFaces(box);
   };
 
-  // Issue certificates (review mode only): the confirm, the sample issue, then 10 seconds of Undo
+  // Issue certificates (review mode only): the confirm, the sample issue, then 10 seconds of Undo. Anyone held back on
+  // the phone is left out of the issue and counted with those who do not get one.
+  const heldOut = (m) => m.who.gets.filter((g) => !UI.held.has(g.id));
+  const issueOf = (m) => {
+    const n = m.who.gets.length - heldOut(m).length;
+    return { ...m.issue, gets: m.issue.gets - n, not: m.issue.not + n };
+  };
   const issueOpen = () => {
     const m = model();
     if (!R.mock || !m.issue || D.busy) return;
-    sheet.set(V.issueSheetHtml(m.issue), '[data-autofocus]');
+    sheet.set(V.issueSheetHtml(issueOf(m)), '[data-autofocus]');
   };
-  const issueGo = async () => {
+  // ids: one person (a swiped row's Issue, no confirm: Undo stands in for it), else everyone ready and not held
+  const issueGo = async (ids = null) => {
     const m = model();
     if (!R.mock || !m.issue || !m.issue.ok || D.busy || !D.apps) return;
+    const gets = ids ? m.who.gets.filter((g) => ids.includes(g.id)) : heldOut(m);
+    if (!gets.length) return;
     sheet.close();
     D.busy = true;
     draw();
-    const w = NS.issueWords({ gets: m.issue.gets, not: m.issue.not });
-    const items = m.who.gets
+    const w = NS.issueWords({ gets: gets.length, not: m.issue.gets + m.issue.not - gets.length });
+    const items = gets
       .map((g) => D.apps.get(g.id))
       .filter(Boolean)
       .map((a) => ({ appId: a.id, holderName: a.name, programme: progOf(CFG, a), cohort: cohortName(D.cohorts, a.cohortId), completedOn: completionFor(D.cohorts, a.cohortId, today), prefix: programmeOf(CFG, progOf(CFG, a)).prefix }));
@@ -171,7 +182,7 @@ export async function boot({ esc, root = document.getElementById('certificates')
   };
   document.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
-    if (e.target.closest('#ax-ce-bar [data-issue]')) issueOpen();
+    if (e.target.closest('#ax-ce-bar [data-issue], [data-ce-ph] [data-issue]')) issueOpen();
     else if (e.target.closest('dialog.ax-sh [data-issue-go]')) issueGo();
   });
   // a group of faces filters the badges; a second click shows everyone again
@@ -187,10 +198,72 @@ export async function boot({ esc, root = document.getElementById('certificates')
     drawBadges();
   });
   root.addEventListener('input', (e) => {
-    if (!(e.target instanceof Element) || !e.target.matches('[data-ce-q]')) return;
+    if (!(e.target instanceof Element)) return;
+    if (e.target.matches('[data-ce-pq]')) {
+      UI.pq = e.target.value;
+      const box = root.querySelector('[data-ce-prows]');
+      if (box) {
+        box.innerHTML = V.phoneIssuedRowsHtml(model(), UI);
+        upgradeFaces(box);
+      }
+      return;
+    }
+    if (!e.target.matches('[data-ce-q]')) return;
     UI.q = e.target.value;
     drawBadges();
   });
+
+  // the phone: the issued row pushes the full list (Back, or the browser's Back, returns); a ready row swipes for Hold
+  // and Issue, and a long press or right click opens the same two as a menu
+  let pushedHere = false;
+  const content = () => document.getElementById('v2-content');
+  const pushIssued = (push = true) => {
+    UI.view = 'issued';
+    if (push) {
+      history.pushState({ ce: 'issued' }, '', `${location.pathname}${location.search}#issued`);
+      pushedHere = true;
+    }
+    draw();
+    content()?.scrollTo?.(0, 0);
+    root.querySelector('[data-ce-ph] .ce-plt')?.focus({ preventScroll: true });
+  };
+  const popIssued = () => {
+    UI.view = '';
+    UI.pq = '';
+    pushedHere = false;
+    draw();
+    root.querySelector('[data-ce-push]')?.focus({ preventScroll: true });
+  };
+  root.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element)) return;
+    if (e.target.closest('[data-ce-push]')) return pushIssued();
+    if (e.target.closest('[data-ce-back]')) {
+      if (pushedHere) return history.back();
+      history.replaceState(null, '', `${location.pathname}${location.search}`);
+      return popIssued();
+    }
+  });
+  addEventListener('popstate', () => {
+    if (UI.view && location.hash !== '#issued') popIssued();
+  });
+  if (location.hash === '#issued') UI.view = 'issued';
+  const readyAct = (key, id) => {
+    const p = (model().people || []).find((x) => x.id === id);
+    if (!p) return;
+    if (key === 'issue') return issueGo([id]);
+    if (key !== 'hold') return;
+    UI.held.add(id);
+    draw();
+    toast.show(`Held back ${p.name}`, {
+      seconds: NS.UNDO_SECONDS,
+      done: `${p.name} is held back. No certificate for now`,
+      undo: () => {
+        UI.held.delete(id);
+        draw();
+      },
+    });
+  };
+  bindRowActions(root, '[data-ce-ready]', () => V.readyMenu(model()), (key, el) => readyAct(key, el.getAttribute('data-ce-ready')));
   // right-click a badge: Open certificate, Copy certificate link, Copy email (only what the badge already shows)
   const copy = async (text, said) => {
     try {
@@ -202,6 +275,7 @@ export async function boot({ esc, root = document.getElementById('certificates')
   };
   bindMenu(root, '[data-ctx-ce]', (el) => V.badgeMenu(el), (key, el) => {
     const cert = el.getAttribute('data-cert');
+    if ((key === 'issue' || key === 'hold') && el.getAttribute('data-ce-id')) return readyAct(key, el.getAttribute('data-ce-id'));
     if (key === 'open' && cert) location.assign(cert);
     else if (key === 'link' && cert) copy(new URL(cert, location.origin).href, 'Copied the certificate link');
     else if (key === 'email' && el.getAttribute('data-email')) copy(el.getAttribute('data-email'), 'Copied the email');

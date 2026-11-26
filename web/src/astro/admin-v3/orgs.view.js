@@ -82,6 +82,8 @@ export function orgsVm(data, starter = [], opts = {}) {
       name: r.orgName || r.name,
       line: [[r.kind, r.city].filter(Boolean).join(', '), r.at ? `Sent from the website on ${dayShort(r.at)}` : 'Sent from the website'].filter(Boolean).join('. '),
       href: v2Href('req', r.id, mock),
+      // the phone's one quiet line: the city and the day (declutter review 25 Nov 2026)
+      short: [r.city, r.at ? dayShort(r.at) : ''].filter(Boolean).join(', '),
     })),
     earlier: reqs.size - open.length,
     rows: all.map((o) => ({ slug: o.slug, name: o.name, city: o.city, kind: TYPE[o.type] || '', on: o.status === 'published', busy: !!opts.busy?.has(o.slug), href: v2Href('org', o.slug, mock) })),
@@ -94,7 +96,8 @@ export function orgsVm(data, starter = [], opts = {}) {
 // ---------- the page ----------
 
 function requestRow(r) {
-  return `<li class="ax-row" data-ctx="org-req"><div class="ax-og-req"><i aria-hidden="true">${ic('tray')}</i><div><b>${esc(r.name)}</b><p>${esc(r.line)}</p></div></div></li>`;
+  // no right-click menu here (U91): Copy name was its only item, and a request is reviewed in the Inbox, not on this row
+  return `<li class="ax-row"><div class="ax-og-req"><i aria-hidden="true">${ic('tray')}</i><div><b>${esc(r.name)}</b><p><span class="ax-og-long">${esc(r.line)}</span>${r.short ? `<span class="ax-og-short" aria-hidden="true">${esc(r.short)}</span>` : ''}</p></div></div></li>`;
 }
 
 function requests(vm) {

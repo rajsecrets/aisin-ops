@@ -5,6 +5,9 @@
 //
 //   mockInput({ as: 'admin' | 'operator', zone: 'home' | 'london' (the ?tz= review state), state: 'full' | 'empty' | 'calm' | 'system' })
 
+import { registerSampleSeeds } from '../admin-v3/sample.cast.js';
+import { CHECKINS, GROUPS as COHORT_GROUPS, classStart } from '../admin-v3/sample.cohort.js';
+
 const C2 = 'cohort-2';
 const C3 = 'cohort-3';
 const C1 = 'cohort-1';
@@ -14,7 +17,7 @@ const people = {
   'mock-owner': { name: 'Kavya Rao' },
   'mock-operator': { name: 'Tara Menon' },
   priya: { name: 'Priya Sharma' },
-  rahul: { name: 'Rahul Desai' },
+  rahul: { name: 'Rahul Desai', phone: 'on file' },
   nisha: { name: 'Nisha Verma' },
   sana: { name: 'Sana Khan', phone: 'on file' },
   dhruv: { name: 'Dhruv Patel' },
@@ -24,15 +27,10 @@ const people = {
   karan: { name: 'Karan Gupta' },
 };
 
-const GROUPS = [
-  // id, letter, track, facilitators, members, weekday (0 Mon), local start
-  ['grp-a', 'A', 'technical', ['priya'], 8, 1, '19:00'],
-  ['grp-b', 'B', 'technical', ['rahul'], 8, 2, '20:00'],
-  ['grp-c', 'C', 'technical', ['priya', 'nisha'], 8, 3, '19:30'],
-  ['grp-d', 'D', 'governance', ['sana'], 6, 1, '20:00'],
-  ['grp-e', 'E', 'governance', ['dhruv'], 6, 5, '10:30'],
-  ['grp-f', 'F', 'governance', ['leela'], 6, 5, '16:00'],
-];
+// the six groups, their tracks, facilitators and weekly times: the one sample week (admin-v3/sample.cohort.js)
+registerSampleSeeds(Object.entries(people).map(([uid, p]) => [uid, p.name])); // faces that fit the names (sample.cast.js)
+
+const GROUPS = COHORT_GROUPS.map((g) => [`grp-${g.letter.toLowerCase()}`, g.letter, g.track, [...g.facilitators], g.size, g.weekday, g.start]);
 
 function build() {
   const groups = [];
@@ -75,20 +73,21 @@ function build() {
     version: 1,
     ...extra,
   });
+  const at = (letter, n) => new Date(classStart(letter, n)).toISOString();
   const sessions = [
-    s('d-2', 'grp-d', 2, '2026-11-24T14:30:00Z', 'Unconfirmed', { updatedAt: '2026-11-24T20:30:00Z' }),
-    s('f-2', 'grp-f', 2, '2026-11-28T10:30:00Z', 'NotHeld', { checkIn: { result: 'NotHeld', by: 'leela', at: '2026-11-28T13:00:00Z' } }),
-    s('a-3', 'grp-a', 3, '2026-12-01T13:30:00Z', 'Held', { checkIn: { result: 'Held', by: 'priya', at: '2026-12-01T15:35:00Z' } }),
-    s('d-3', 'grp-d', 3, '2026-12-01T14:30:00Z', 'Live'),
-    s('b-3', 'grp-b', 3, '2026-12-02T14:30:00Z', 'Scheduled'),
-    s('c-3', 'grp-c', 3, '2026-12-03T14:00:00Z', 'Scheduled'),
-    s('f-3', 'grp-f', 3, '2026-12-05T10:30:00Z', 'Scheduled'),
-    s('e-3', 'grp-e', 3, '2026-12-06T05:00:00Z', 'Scheduled', { movedFrom: '2026-12-05T05:00:00Z', version: 2 }),
+    s('b-2', 'grp-b', 2, at('B', 2), CHECKINS.B[2], { updatedAt: '2026-11-25T16:30:00Z' }),
+    s('f-2', 'grp-f', 2, at('F', 2), 'NotHeld', { checkIn: { result: 'NotHeld', by: 'leela', at: '2026-11-28T13:00:00Z' } }),
+    s('a-3', 'grp-a', 3, at('A', 3), 'Held', { checkIn: { result: 'Held', by: 'priya', at: '2026-12-01T15:35:00Z' } }),
+    s('d-3', 'grp-d', 3, at('D', 3), 'Live'),
+    s('b-3', 'grp-b', 3, at('B', 3), 'Scheduled'),
+    s('c-3', 'grp-c', 3, at('C', 3), 'Scheduled'),
+    s('f-3', 'grp-f', 3, at('F', 3), 'Scheduled'),
+    s('e-3', 'grp-e', 3, at('E', 3), 'Scheduled', { movedFrom: new Date(classStart('E', 3, { planned: true })).toISOString(), version: 2 }),
   ];
 
   const ev = (type, at, extra = {}) => ({ cohortId: C2, type, actorUid: 'system', actorRole: 'system', objectRef: 'cohorts/cohort-2', at, ...extra });
   const events = [
-    ev('checkin.reminder', '2026-11-24T18:30:00Z', { objectRef: 'sessions/d-2' }),
+    ev('checkin.reminder', '2026-11-25T18:30:00Z', { objectRef: 'sessions/b-2' }),
     ev('email.batch', '2026-12-01T04:00:00Z', { after: { count: 30, templateKey: 'sessionReminder' } }),
     ev('email.batch', '2026-12-01T03:30:00Z', { after: { count: 12, templateKey: 'missedEmail' } }),
     ev('email.batch', '2026-12-01T05:00:00Z', { after: { count: 4, templateKey: 'welcome' } }),
@@ -108,7 +107,7 @@ function build() {
       powerNeeded: 'people',
       version: 1,
       createdAt: '2026-11-30T19:00:00Z',
-      preview: { title: 'Remove Arjun M. from Group C', text: 'Missed sessions 1 and 2, so 5 of 6 is out of reach. A kind email with a Cohort 3 place is ready.' },
+      preview: { title: 'Remove Arjun M. from Group C', text: 'Missed classes 1 and 2, so 5 of 6 is out of reach. A kind email with a Cohort 3 place is ready.' },
     },
     {
       id: 'ap-claim-isha',
@@ -118,7 +117,7 @@ function build() {
       powerNeeded: 'attendance',
       version: 1,
       createdAt: '2026-12-01T06:00:00Z',
-      preview: { title: 'Correct a mark for Isha B.', text: 'Group F, session 2. The form failed on their phone; they emailed their answers. Needs a reason for the log.' },
+      preview: { title: 'Correct a mark for Isha B.', text: 'Group F, class 2. The form failed on their phone; they emailed their answers. Needs a reason for the log.' },
     },
     {
       id: 'ap-notheld-f2',
@@ -129,7 +128,7 @@ function build() {
       version: 1,
       createdAt: '2026-11-30T13:00:00Z',
       preview: {
-        title: 'Group F, session 2 was not held',
+        title: 'Group F, class 2 was not held',
         text: 'Leela R. marked it Not held on Sat 28 Nov. No new date within 2 days, so it is yours. Sun 6 Dec, 4:00 pm IST suits all 6.',
       },
     },

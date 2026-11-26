@@ -168,3 +168,59 @@ dialog.tm-sheet::backdrop { background: rgba(0, 0, 0, .3); }
   .tm-th, .tm-tr { grid-template-columns: minmax(0, 1fr) auto; }
   .tm-th span:last-child, .tm-cd { display: none; }
 }
+/* ---------- the phone (PHONE-PLAN.md phase 2): a list, the person pushed over it, the main button low ----------
+   Each person is a 56 px row: the face, the name, the role as the quiet line, a chevron. A tap opens the person as a
+   screen of their own (tm-push, team.client.js); Back, where the frame's Back sits, says Team and goes back. Invite someone, or Cancel and Save
+   changes, sit low on the right, above the tabs. Switches are 51 by 31 inside a 44 px target. */
+.tm-pback { display: none; }
+.tm-plt { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  /* the large title at rest: the shell gives it the 34 serif (ax-lt) and shows Team in the bar once it scrolls away */
+  .tm-plt { position: static; width: auto; height: auto; margin: 0 0 8px; overflow: visible; clip-path: none; white-space: normal; }
+  .tm-root .ax-inner.tm.tm-split { display: block; }
+  .tm-split:not(.tm-push) .tm-side { display: none; }
+  .tm-split.tm-push .tm-list { display: none; }
+  .tm-split.tm-push .tm-side > .tm-whois:first-of-type { margin-top: 4px; }
+  /* the person's Back sits where the frame's Back is, and names the list it goes back to */
+  .ax-body:has(.tm-push) .ax-bar .ax-pback { visibility: hidden; }
+  .tm-pback { position: fixed; z-index: 32; top: calc(env(safe-area-inset-top) + 4px); left: max(8px, env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 2px;
+    min-height: 44px; padding: 0 8px 0 0; border: 0; border-radius: 22px; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); cursor: pointer; }
+  .tm-pback .ax-ic { width: 24px; height: 24px; }
+  .tm-pback:active { background: rgba(0, 0, 0, .06); }
+  .tm-th { display: none; }
+  .tm-tr { position: relative; height: auto; min-height: 56px; padding: 8px 40px 8px 16px; grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "fc nm" "fc rl"; gap: 0 12px;
+    font-size: 17px; line-height: 22px; }
+  .tm-tr::after { content: ""; position: absolute; right: 18px; top: calc(50% - 5px); width: 8px; height: 8px; border: solid #C4C4C7; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .tm-nm { display: contents; }
+  .tm-nm i { grid-area: fc; align-self: center; width: 36px; height: 36px; }
+  .tm-nm b { grid-area: nm; }
+  .tm-rl { grid-area: rl; font-size: 15px; line-height: 20px; text-align: left; }
+  .tm-cd { display: none; }
+  .tm-tr.on { background: none; }
+  .tm-tr:active { background: rgba(0, 0, 0, .05); }
+
+  /* switches: 51 x 31 drawn inside a 44 px tall target */
+  .tm-sw { width: 51px; height: 44px; padding: 0; border: solid transparent; border-width: 6px 0 7px; background-clip: padding-box; }
+  .tm-sw, .tm-sw[aria-checked="true"] { background-clip: padding-box; }
+  .tm-sw::before { inset: 0; }
+  .tm-prow > div:first-child { flex: 1 1 0; }
+  .tm-prow .tm-sw { margin-left: auto; }
+  .tm-prow .tm-where { order: 3; margin: 4px 0 0; }
+  /* All powers: Back to the person sits where the frame's Back is */
+  .ax-body:has(.ax-bar .tm-back) .ax-bar .ax-pback { visibility: hidden; }
+  .ax-bar #ax-sub .tm-back { position: fixed; z-index: 32; top: calc(env(safe-area-inset-top) + 4px); left: max(8px, env(safe-area-inset-left)); margin: 0; padding: 0 8px 0 0; border-radius: 22px;
+    font: 400 17px/22px var(--f); }
+  .ax-bar #ax-sub .tm-back .ax-ic { width: 24px; height: 24px; }
+  .tm-sw span { top: 2px; width: 27px; height: 27px; }
+  .tm-sw[aria-checked="true"] span { left: 22px; }
+  .tm-seg button, .tm-back, .ax-body .tm-btn, .tm-cancel, .tm-prow .tm-where { min-height: 44px; }
+  .tm-seg button { min-width: 44px; }
+  .tm-sheet .tm-btn { min-height: 44px; }
+  .tm-sheet .tm-input, .tm-input { min-height: 44px; font-size: 17px; }
+
+  /* the main button low, in thumb reach, above the tabs; the page keeps room under its last row */
+  .ax-bar .tm-bar:not(:empty) { position: fixed; z-index: 25; right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--ax-dock, 0px) + 16px); margin: 0; gap: 8px; }
+  .ax-bar .tm-bar .tm-btn { min-height: 48px; padding: 0 20px; border-radius: 24px; font-size: 17px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
+  .ax-bar .tm-bar .tm-cancel { min-height: 48px; padding: 0 20px; border-radius: 24px; background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .14); }
+  .tm-root .ax-inner.tm { padding-bottom: 72px; }
+}

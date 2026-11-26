@@ -1,4 +1,4 @@
-  <script>(() => { const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1'; h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.fd = 'loading'; })();</script>
+  <script>(() => { const q = new URLSearchParams(location.search); if (/*IS_LIVE_HOST*/false) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1'; h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.fd = 'loading'; })();</script>
   <div class="fd cm wrap">
     <nav class="cm-tabs" aria-label="Facilitator">
       <a href="/account/facilitator#today" aria-current="page" data-tab-link="today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
@@ -65,7 +65,7 @@ const cell = (c) => `<span class="fd-cell ${esc(c.mark)}" aria-hidden="true">${S
 
 export function switchHtml(groups) {
   if (!groups || groups.length < 2) return '';
-  // phones read the short label ("A · Tue", "Both"); screen readers always hear the full one
+  // phones read the short label ("A, Tue", "Both"); screen readers always hear the full one
   const opts = [...groups.map((x) => [x.id, x.label, x.label.replace(/^Group\s+/i, '')]), ['all', groups.length === 2 ? 'Both my groups' : 'All my groups', groups.length === 2 ? 'Both' : 'All']];
   return `<div class="fd-sw" role="group" aria-label="Show a group">${opts.map(([id, label, short]) => `<button type="button" class="fd-seg" data-show="${esc(id)}" aria-pressed="${id === 'all' ? 'true' : 'false'}"><span class="fd-long">${esc(label)}</span><span class="fd-short" aria-hidden="true">${esc(short)}</span></button>`).join('')}</div>`;
 }
@@ -119,7 +119,7 @@ export function gridHtml(a) {
   const rows = a.rows.length
     ? a.rows.map((r) => `<tr${r.risk ? ' class="risk"' : ''}><th scope="row" class="n">${esc(r.name)}${r.zone ? ` <small>${esc(r.zone)}</small>` : ''}${r.risk ? ' <span class="cm-word warn">At risk</span>' : ''}</th>${r.cells.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')
     : `<tr><td colspan="${a.cols.length + 1}" class="cm-small">No members yet.</td></tr>`;
-  return `<div class="fd-grp" ${g(a.groupId)}><div class="fd-gh"><span class="cm-tt">${esc(a.name)}</span><span class="cm-ts">${esc([a.track, a.when].filter(Boolean).join(' · '))}</span></div>`
+  return `<div class="fd-grp" ${g(a.groupId)}><div class="fd-gh"><span class="cm-tt">${esc(a.name)}</span><span class="cm-ts">${esc([a.track, a.when].filter(Boolean).join(', '))}</span></div>`
     + `<div class="fd-scroll"><table class="fd-tb"><caption class="vh">Who came to ${esc(a.name)}, from feedback forms</caption><thead><tr><th scope="col"><span class="vh">Member</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     + a.notes.map((x) => `<p class="cm-small fd-note">${esc(x)}</p>`).join('') + `</div>`;
 }
@@ -127,7 +127,7 @@ export function gridHtml(a) {
 export const legendHtml = () => `<div class="fd-leg">${MARK_NAMES.map(([k, t]) => `<span><span class="fd-cell ${k}" aria-hidden="true">${SYM[k]}</span>${esc(t)}</span>`).join('')}</div>`;
 
 export function digestHtml(dg) {
-  const items = dg.items.map((d) => `<div class="cm-row fd-fb" ${g(d.groupId)}><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(d.title)}</span><span class="cm-ts">${esc(d.meta)}${d.facilitation ? ` · How well it was run: ${esc(d.facilitation)} of 10` : ''}</span>`
+  const items = dg.items.map((d) => `<div class="cm-row fd-fb" ${g(d.groupId)}><span class="cm-rb"><span class="cm-tx"><span class="cm-tt">${esc(d.title)}</span><span class="cm-ts">${esc(d.meta)}${d.facilitation ? `, How well it was run: ${esc(d.facilitation)} of 10` : ''}</span>`
     + (d.themes?.length ? `<span class="fd-th">${d.themes.map((t) => `<span class="cm-word ${t.tone === 'warn' ? 'warn' : 'ok'}">${esc(t.text)}</span>`).join('')}</span>` : '')
     + d.quotes.map((q) => `<span class="fd-q">${esc(q)}</span>`).join('') + `</span>${d.value ? `<span class="cm-val fd-sc">${esc(d.value)}<small> of 10</small></span>` : ''}</span></div>`).join('');
   const waiting = dg.waiting.map((w) => `<p class="cm-foot" ${g(w.groupId)}>${esc(w.text)}</p>`).join('');
@@ -159,8 +159,8 @@ export function viewHtml(v, tab = 'today') {
   const rows = `${moreDue.map((d) => rowA(`Check-in due, ${d.title}`, d.when, d.page || d.moved.replace(/&result=[^&]*/, ''))).join('')}${checked}${rest.map((n) => nextHtml(n)).join('')}`;
   const today = `<section class="fd-panel" data-panel="today" aria-label="Today"${tab === 'today' ? '' : ' hidden'}>${hi}${top}${rows ? `<div class="cm-sec"><div class="cm-group">${rows}</div></div>` : ''}</section>`;
   const groups = `<section class="fd-panel" data-panel="groups" aria-labelledby="fd-g-h"${tab === 'groups' ? '' : ' hidden'}><p class="cm-label">${esc(v.eyebrow)}</p><h2 class="cm-title" id="fd-g-h" tabindex="-1">Your groups</h2>${cohorts}${switchHtml(v.groups)}`
-    + `<div class="cm-sec"><p class="cm-head group-h">Who came · from feedback forms</p><div class="cm-group fd-att">${v.attendance.map(gridHtml).join('')}${legendHtml()}</div><p class="cm-foot">No attendance to tick: each person's feedback form counts them.</p></div></section>`;
-  const feedback = `<section class="fd-panel" data-panel="feedback" aria-labelledby="fd-f-h"${tab === 'feedback' ? '' : ' hidden'}><p class="cm-label">Feedback · nameless</p><h2 class="cm-title" id="fd-f-h" tabindex="-1">Feedback</h2><div class="cm-sec">${digestHtml(v.digest)}</div></section>`;
+    + `<div class="cm-sec"><p class="cm-head group-h">Who came, from feedback forms</p><div class="cm-group fd-att">${v.attendance.map(gridHtml).join('')}${legendHtml()}</div><p class="cm-foot">No attendance to tick: each person's feedback form counts them.</p></div></section>`;
+  const feedback = `<section class="fd-panel" data-panel="feedback" aria-labelledby="fd-f-h"${tab === 'feedback' ? '' : ' hidden'}><p class="cm-label">Feedback, nameless</p><h2 class="cm-title" id="fd-f-h" tabindex="-1">Feedback</h2><div class="cm-sec">${digestHtml(v.digest)}</div></section>`;
   return `${today}${groups}${feedback}${v.next.map(sheetHtml).join('')}`;
 }
 // --- view end ---
@@ -343,7 +343,7 @@ function mockCall(name) {
     const f = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(d).replace(',', '');
     return `${f}, ${hhmm} IST`;
   };
-  const base = { zone: 'Asia/Kolkata', zoneAbbr: 'IST', hello: 'Hi Priya', eyebrow: 'Facilitator · Sample cohort · Technical AI Safety', cohorts: [], seed: 'Kabir' }; // Priya's cast seed, the same face as the header (member/data.ts MOCK_FACE)
+  const base = { zone: 'Asia/Kolkata', zoneAbbr: 'IST', hello: 'Hi Priya', eyebrow: 'Facilitator, Sample cohort, Technical AI Safety', cohorts: [], seed: 'Kabir' }; // Priya's cast seed, the same face as the header (member/data.ts MOCK_FACE)
   if (st === 'empty') return { ...base, state: 'empty' };
   if (st === 'pool') return { ...base, state: 'pool' };
   if (st === 'ended') return { ...base, state: 'ended' };
@@ -352,23 +352,23 @@ function mockCall(name) {
   const C = { d: ['d', 'Sent the form'], o: ['o', 'In another group'], x: ['x', 'Missed'], h: ['h', 'Shown in the next feedback summary, without names'], f: ['f', 'Not yet'] };
   const row = (name, zone, s, risk) => ({ name, zone, risk: !!risk, cells: [...(s + 'ffffff').slice(0, 6)].map((k) => ({ mark: C[k][0], label: C[k][1] })) });
   const low = st === 'lowshare';
-  const due = st === 'calm' ? [] : [{ sessionId: 'mA3', groupId: 'gA', title: 'Group A · Class 3', when: 'ended 9:00 pm IST', formLine: low ? 'Feedback form open until 1:00 am IST. 1 of 8 sent so far.' : 'Feedback form open until 1:00 am IST. 5 of 8 sent so far.', late: '', lowShare: low ? 'Only 1 of 8 sent the form. Was it held?' : '', moved: '/account/checkin?session=mA3&result=Moved', notHeld: '/account/checkin?session=mA3&result=Not%20held', page: '/account/checkin?session=mA3' }];
+  const due = st === 'calm' ? [] : [{ sessionId: 'mA3', groupId: 'gA', title: 'Group A, Class 3', when: 'ended 9:00 pm IST', formLine: low ? 'Feedback form open until 1:00 am IST. 1 of 8 sent so far.' : 'Feedback form open until 1:00 am IST. 5 of 8 sent so far.', late: '', lowShare: low ? 'Only 1 of 8 sent the form. Was it held?' : '', moved: '/account/checkin?session=mA3&result=Moved', notHeld: '/account/checkin?session=mA3&result=Not%20held', page: '/account/checkin?session=mA3' }];
   return {
     ...base,
     state: 'dashboard',
     track: 'Technical AI Safety',
-    groups: [{ id: 'gA', label: 'Group A · Tue' }, { id: 'gC', label: 'Group C · Thu' }],
+    groups: [{ id: 'gA', label: 'Group A, Tue' }, { id: 'gC', label: 'Group C, Thu' }],
     due,
-    checked: st === 'calm' ? [{ groupId: 'gA', text: `Group A · Class 3: checked in as held. You can change it until ${day(1, '1:00 am')}.`, href: '/account/checkin?session=mA3', action: 'Change' }] : [],
-    next: [{ sessionId: 'mC3', groupId: 'gC', covering: false, rel: 'In 2 days', title: `Group C · ${day(2, '7:30 pm')}`, groupTime: '', meta: 'Class 3 · Technical AI Safety · 8 people · 2 hours · with Nisha V.', visitors: ['Sneha P., visitor from Group B'], actions: [{ label: 'Join as co-host', href: '#join', kind: 'primary' }, { label: 'Class doc', href: '#doc', kind: 'ghost' }, { label: 'Facilitator guide, week 3', href: '#guide', kind: 'ghost' }, { label: 'Need a substitute', href: '/account/requests?kind=substitute&session=mC3&cohort=mock-cohort', kind: 'line' }], move: '/account/requests?kind=move&session=mC3&cohort=mock-cohort' },
-      { sessionId: 'mA4', groupId: 'gA', covering: false, rel: 'In 7 days', title: `Group A · ${day(7, '7:00 pm')}`, groupTime: '', meta: 'Class 4 · Technical AI Safety · 8 people · 2 hours', visitors: [], actions: [{ label: 'Join as co-host', href: '#join', kind: 'primary' }, { label: 'Need a substitute', href: '/account/requests?kind=substitute&session=mA4&cohort=mock-cohort', kind: 'line' }], move: '/account/requests?kind=move&session=mA4&cohort=mock-cohort' }],
+    checked: st === 'calm' ? [{ groupId: 'gA', text: `Group A, Class 3: checked in as held. You can change it until ${day(1, '1:00 am')}.`, href: '/account/checkin?session=mA3', action: 'Change' }] : [],
+    next: [{ sessionId: 'mC3', groupId: 'gC', covering: false, rel: 'In 2 days', title: `Group C, ${day(2, '7:30 pm')}`, groupTime: '', meta: 'Class 3, Technical AI Safety, 8 people, 2 hours, with Nisha V.', visitors: ['Sneha P., visitor from Group B'], actions: [{ label: 'Join as co-host', href: '#join', kind: 'primary' }, { label: 'Class doc', href: '#doc', kind: 'ghost' }, { label: 'Facilitator guide, week 3', href: '#guide', kind: 'ghost' }, { label: 'Need a substitute', href: '/account/requests?kind=substitute&session=mC3&cohort=mock-cohort', kind: 'line' }], move: '/account/requests?kind=move&session=mC3&cohort=mock-cohort' },
+      { sessionId: 'mA4', groupId: 'gA', covering: false, rel: 'In 7 days', title: `Group A, ${day(7, '7:00 pm')}`, groupTime: '', meta: 'Class 4, Technical AI Safety, 8 people, 2 hours', visitors: [], actions: [{ label: 'Join as co-host', href: '#join', kind: 'primary' }, { label: 'Need a substitute', href: '/account/requests?kind=substitute&session=mA4&cohort=mock-cohort', kind: 'line' }], move: '/account/requests?kind=move&session=mA4&cohort=mock-cohort' }],
     attendance: [
       { groupId: 'gA', name: 'Group A', track: 'Technical', when: 'Tue 7:00 pm IST', cols: cols(2, low ? '1 of 8' : '5 of 8'), rows: [row('Ananya K.', 'IST', 'doh'), row('Dev N.', 'IST', 'ddh'), row('Harsh R.', 'IST', 'ddh'), row('Lina M.', 'GMT', 'odh'), row('Nikhil J.', 'IST', 'ddh'), row('Om S.', 'IST', 'ddh'), row('Tara B.', 'IST', 'dxh', 1), row('Yash K.', 'PKT', 'ddh')], notes: [`Class 3: ${low ? '1 of 8' : '5 of 8'} sent the form so far. Open until 1:00 am IST.`] },
-      { groupId: 'gC', name: 'Group C', track: 'Technical', when: 'Thu 7:30 pm IST · with Nisha V.', cols: cols(2), rows: [row('Aditya V.', 'IST', 'dd'), row('Arjun P.', 'IST', 'dx', 1), row('Divya R.', 'IST', 'dd'), row('Farhan Q.', 'IST', 'dd'), row('Kabir M.', 'IST', 'dd'), row('Pooja N.', 'IST', 'od'), row('Ritu S.', 'IST', 'xd', 1), row('Sneha P.', 'IST', 'dd')], notes: [] },
+      { groupId: 'gC', name: 'Group C', track: 'Technical', when: 'Thu 7:30 pm IST, with Nisha V.', cols: cols(2), rows: [row('Aditya V.', 'IST', 'dd'), row('Arjun P.', 'IST', 'dx', 1), row('Divya R.', 'IST', 'dd'), row('Farhan Q.', 'IST', 'dd'), row('Kabir M.', 'IST', 'dd'), row('Pooja N.', 'IST', 'od'), row('Ritu S.', 'IST', 'xd', 1), row('Sneha P.', 'IST', 'dd')], notes: [] },
     ],
     digest: { on: true, min: 4, nextText: `Next digest: ${day(5, '10:00 am')}.`, waiting: [], items: [
-      { groupId: 'gA', title: 'Group A · Class 2', value: '8.6', facilitation: '9.0', meta: `6 answers · sent ${day(-2, '10:00 am')}`, themes: [{ text: 'Clear explanations', tone: 'ok' }, { text: 'Reading came late', tone: 'warn' }], quotes: ['Could we get the reading a day earlier?', 'The breakout was the best part.'] },
-      { groupId: 'gC', title: 'Group C · Class 2', value: '8.2', facilitation: '8.7', meta: `7 answers · sent ${day(-2, '10:00 am')}`, themes: [{ text: 'Lively debate', tone: 'ok' }, { text: 'Ran over time', tone: 'warn' }], quotes: ['More time for the case study, please.'] },
+      { groupId: 'gA', title: 'Group A, Class 2', value: '8.6', facilitation: '9.0', meta: `6 answers, sent ${day(-2, '10:00 am')}`, themes: [{ text: 'Clear explanations', tone: 'ok' }, { text: 'Reading came late', tone: 'warn' }], quotes: ['Could we get the reading a day earlier?', 'The breakout was the best part.'] },
+      { groupId: 'gC', title: 'Group C, Class 2', value: '8.2', facilitation: '8.7', meta: `7 answers, sent ${day(-2, '10:00 am')}`, themes: [{ text: 'Lively debate', tone: 'ok' }, { text: 'Ran over time', tone: 'warn' }], quotes: ['More time for the case study, please.'] },
     ] },
   };
 }

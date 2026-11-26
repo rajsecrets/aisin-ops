@@ -5,7 +5,7 @@
 //              an operator: the six common powers as switches for the cohort in the switcher, then "All powers"
 //              a reviewer:  Can shortlist, and Role
 //              an admin:    Role
-//              an invite:   Role, and Cancel the invite
+//              an invite:   Copy invite link (the one action), Role, and Cancel the invite
 //              then one row "About <first name>" that folds the facts, and "Remove access" as the last quiet row.
 //   ALL POWERS a page of its own: every power of the old Admin, one group open at a time, each with
 //              "All cohorts | <Cohort> only"; then the preset and the future cohorts switch.
@@ -19,6 +19,7 @@
 import { ALL, FUTURE, POWER_GROUPS, POWER_INFO, PRESETS, canGrant, canRemove, presetChoices, viewOf } from '../admin-v2/team.logic.js';
 import { faceHtml as face } from './parts/face.js';
 import { selectHtml } from '../ui/select.js';
+import { maskEmail } from './team.invitelink.js';
 
 let esc = null;
 export function useEscape(fn) {
@@ -157,6 +158,7 @@ const P = {
   down: '<path d="M5 9l7 7 7-7" stroke-width="2.4"/>',
   back: '<path d="M15 5l-7 7 7 7" stroke-width="2.4"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" stroke-width="2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke-width="2"/>',
 };
 const ic = (k) => `<svg class="ax-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[k]}</svg>`;
 
@@ -260,9 +262,13 @@ function staffBody(vm) {
 function inviteBody(vm) {
   const f = vm.face;
   const can = vm.can;
-  const role = can.withdraw ? `<ul class="ax-group tm-top">${actRow({ act: 'ask-role', label: 'Role', end: ROLE_WORDS[f.role] || f.role })}</ul>` : '';
+  // the one action: a one-time link the admin sends themselves (the server makes it; Copy invite link, 25 Nov 2026)
+  const link = can.withdraw
+    ? `<ul class="ax-group tm-top">${actRow({ act: 'copy-link', label: vm.linkBusy ? 'Making the link' : 'Copy invite link', help: `Send it yourself. It works once, for ${maskEmail(f.email)}, for 7 days.`, icon: 'link', attrs: vm.linkBusy ? ' aria-busy="true"' : '' })}</ul>`
+    : '';
+  const role = can.withdraw ? `<ul class="ax-group ${link ? 'tm-gap' : 'tm-top'}">${actRow({ act: 'ask-role', label: 'Role', end: ROLE_WORDS[f.role] || f.role })}</ul>` : '';
   const last = can.withdraw ? actRow({ act: 'ask-remove', label: 'Cancel the invite', icon: '', quiet: true }) : '';
-  return `${role}<ul class="ax-group ${role ? 'tm-gap' : 'tm-top'}">${aboutRows(vm, [['Email', f.email], ['Invited by', vm.addedBy], ['Invited', vm.since], ['Can shortlist', f.role === 'reviewer' ? (f.canShortlist ? 'Yes' : 'No') : '']])}${last}</ul>`;
+  return `${link}${role}<ul class="ax-group ${role || link ? 'tm-gap' : 'tm-top'}">${aboutRows(vm, [['Email', f.email], ['Invited by', vm.addedBy], ['Invited', vm.since], ['Can shortlist', f.role === 'reviewer' ? (f.canShortlist ? 'Yes' : 'No') : '']])}${last}</ul>`;
 }
 
 // ---------- the person, under the faces ----------
@@ -271,7 +277,7 @@ function inviteBody(vm) {
 export function whoLine(vm) {
   const f = vm.face;
   const role = ROLE_WORDS[f.role] || 'On the team';
-  if (f.kind === 'invite') return `Invited as ${role.toLowerCase()}${vm.since ? ` on ${vm.since}` : ''}. Joins when they sign in with this email.`;
+  if (f.kind === 'invite') return `Invited as ${role.toLowerCase()}${vm.since ? ` on ${vm.since}` : ''}. Send them their invite link, or they join when they sign in with this email.`;
   if (f.you) return `${role}. This is you, so someone else changes your access.`;
   return `${role}${vm.since ? `, since ${vm.since}` : ''}`;
 }
@@ -344,16 +350,17 @@ function inviteSheet(vm) {
   const start = s.role === 'operator' && starts.length
     ? `<label class="tm-lab" for="tm-start">Start with</label>${selectHtml({ id: 'tm-start', cls: 'tm-input', data: { in: 'start' }, value: s.start || '', options: starts.map((p) => [p.id, `${p.label}: ${p.help.toLowerCase()}`]) })}`
     : '';
-  const line = s.role === 'operator'
-    ? `They need a verified account with this email first. You can change their powers in ${vm.cohort.name} after.`
-    : 'No email is sent. They join when they sign in with this email.';
+  // one wording for every role, and it says how the person gets in (first-run test 25 Nov 2026: "No email is sent"
+  // left the founder with nothing to tell them). After an admin or reviewer invite, the invite's own page offers Copy
+  // invite link (owner yes 25 Nov 2026); an invite email is still an open question in docs/build/FIRST-RUN-TEST.md
+  const line = 'Nothing is emailed from here. Tell them to sign in to this Admin with this email address; they are in as soon as they do. You can change their role or powers after.';
   return `<h2 id="tm-sheet-h" tabindex="-1">Invite someone</h2>
     <label class="tm-lab" for="tm-email">Email</label><input class="tm-input" id="tm-email" type="email" autocomplete="off" spellcheck="false" value="${esc(s.email || '')}" data-in="email" data-autofocus>
     ${staff ? `<label class="tm-lab" for="tm-name">Name</label><input class="tm-input" id="tm-name" type="text" maxlength="100" autocomplete="off" value="${esc(s.name || '')}" data-in="name">` : ''}
     ${rolePicks((vm.roles || ['operator']).map((id) => ({ id })), s.role)}
     ${s.role === 'reviewer' ? `<div class="tm-sheet-row"><span id="tm-new-shortlist">Can shortlist</span>${sw('data-act="sheet-shortlist"', s.canShortlist === true, 'tm-new-shortlist', false)}</div>` : ''}
     ${start}<p class="tm-sheet-note">${esc(line)}</p>${sheetErr(s)}
-    ${sheetButtons(s, 'invite-go', s.role === 'operator' ? 'Add operator' : 'Invite')}`;
+    ${sheetButtons(s, 'invite-go', 'Invite')}`;
 }
 
 function roleSheet(vm) {
@@ -408,9 +415,10 @@ export function renderPage(vm) {
   }
   if (vm.view === 'powers' && vm.face) return `<div class="ax-inner tm">${powersHtml(vm)}</div>`;
   // the person opens in a side panel beside the table (declutter review 25 Nov 2026), never under it pushing the page
-  const list = facesHtml(vm.faces, vm.face?.key || '', vm.allFaces === true, { cohort: vm.cohort, cohorts: vm.cohorts });
+  // the phone's large title at rest (PHONE-REVIEW-ROUND-2 item 7); on a computer the toolbar says Team and this is for screen readers
+  const list = `<h1 class="tm-plt">Team</h1>${facesHtml(vm.faces, vm.face?.key || '', vm.allFaces === true, { cohort: vm.cohort, cohorts: vm.cohorts })}`;
   if (!vm.face) return `<div class="ax-inner tm">${list}${status(vm)}</div>`;
-  return `<div class="ax-inner tm tm-split"><div class="tm-list">${list}</div><aside class="tm-side" aria-labelledby="tm-h">${personHtml(vm)}</aside></div>`;
+  return `<div class="ax-inner tm tm-split"><div class="tm-list">${list}</div><aside class="tm-side" aria-labelledby="tm-h"><button type="button" class="tm-pback" data-act="list">${ic('back')}<span>Team</span></button>${personHtml(vm)}</aside></div>`;
 }
 
 /** The toolbar: one main button. Invite someone; or, while a change waits, Cancel and Save changes. */
@@ -421,7 +429,8 @@ export function barHtml(vm) {
     return `<button type="button" class="p-toolbar-btn p-toolbar-text-btn tm-cancel" data-act="cancel">Cancel</button>
     <button type="button" class="p-button p-button-primary tm-btn tm-main" data-act="save"${vm.busy ? ' aria-disabled="true" aria-busy="true"' : ''}>${esc(vm.busy ? 'Saving' : 'Save changes')}</button>`;
   }
-  return vm.canInvite ? '<button type="button" class="p-button p-button-primary tm-btn tm-main" data-act="invite">Invite someone</button>' : '';
+  // on a phone Invite someone is the shared round plus low on the right (ui/phone.css pt-fab), as on Calendar and Projects
+  return vm.canInvite ? '<button type="button" class="p-button p-button-primary tm-btn tm-main pt-fab" data-act="invite">Invite someone</button>' : '';
 }
 
 /** Beside the title: Back to the person while All powers is open; nothing else (the faces are the team). */

@@ -1,0 +1,16 @@
+---
+// Copy invite link (owner yes 25 Nov 2026): /join#t=<token>. The token stays in the fragment, so it is never sent to a
+// server log. A guest page of the Admin frame: no sidebar, no team check, nothing of the Admin's files loaded.
+// The page is astro/admin-v3/join.client.js (taps and calls) and join.view.js (drawing); the server checks everything.
+import AdminApple from '../layouts/AdminApple.astro';
+import '../admin-v3/join.css';
+---
+<AdminApple title="Join the team · AI Safety India Admin" page="join.html" active="team" heading="Join the team" base="/" who="guest" robots="noindex, nofollow">
+  <meta slot="head" name="referrer" content="no-referrer">
+  <section class="jn" id="jn-root" aria-label="Join the team"><div class="suite-empty jn-card"><p role="status">Checking the link</p></div></section>
+  <script>
+    import { esc } from '../../static/esc.js';
+    import { startJoin } from '../admin-v3/join.client.js';
+    startJoin(document.getElementById('jn-root'), { esc });
+  </script>
+</AdminApple>

@@ -12,6 +12,7 @@
 // The list and the pane each scroll on their own (REVIEW-APPLE.md shared fix 7). The client moves the selection with
 // the arrow keys (moveSelection below gives the next id).
 
+import { searchHtml } from '../ui/search.js';
 let esc = null;
 export function useEscape(fn) {
   if (typeof fn !== 'function' || fn(`<"&'>`) !== '&lt;&quot;&amp;&#39;&gt;') throw new TypeError('useEscape needs esc() from src/static/esc.js');
@@ -36,10 +37,9 @@ export function listHtml(rows, { label = 'Items', empty = 'Nothing here.', more 
   return `<nav class="sx-list" aria-label="${esc(label)}">${body}${more && rows.length ? `<button type="button" class="sx-more" data-more>${esc(more)}</button>` : ''}</nav>`;
 }
 
-/** The one search field of a list column. The client listens for input on its id. */
+/** The one search field of a list column: the kit's (ui/search.js). The client listens for input on its id. */
 export function findHtml({ id, value = '', placeholder = 'Search', label = 'Search' }) {
-  need();
-  return `<label class="sx-find"><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="${esc(label)}" autocomplete="off" spellcheck="false"></label>`;
+  return searchHtml({ id, value, placeholder, label });
 }
 
 /** A list column: a head that stays (already escaped by its maker), then listHtml(...), which scrolls. */

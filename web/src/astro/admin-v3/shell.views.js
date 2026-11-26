@@ -6,8 +6,9 @@
 // The Apps group (docs/build/ADMIN-V3-APPS-PLAN.md): a quiet header and one row per suite app that works today. Its
 // rows carry data-app, never data-key: they are not sections of the Admin, so the shell patches no badge onto them.
 // Pure: no DOM, no clock. Every value goes through deps.esc.
-import { NAV, PAGES, navFor, hrefFor, roleLine, carryQuery, carryHref, V3_PREFIX, meSheetHtml as coreMeSheetHtml } from '../admin-v2/shell.js';
+import { NAV, PAGES, navFor, hrefFor, roleLine, carryQuery, V3_PREFIX, meSheetHtml as coreMeSheetHtml, cohortListHtml, cohortLine } from '../admin-v2/shell.js';
 import { iconSvg } from '../ui/icons.js';
+import { tabBarHtml, tabBadgeHtml } from '../ui/phone.js';
 
 // Sections that exist only in the new Admin. The shell's NAV (shared with the old Admin, which must not change) does not
 // list them, so the sidebar adds them here, with the same rule for who may see a row (powers and scope as in NAV).
@@ -76,12 +77,9 @@ export const isLive = (app) => !!app && app.stage === 'live' && ownPath(app.href
 export const appHref = (app, mock) => (isLive(app) ? `${app.href}${mock ? '?mock=1' : ''}` : '');
 // the Apps page of the Admin
 export const appsHomeHref = (review, cohortId) => `${V3_PREFIX}apps${carryQuery(review || {}, cohortId)}`;
-// The Suite cell of the sidebar opens the first live app (Docs), not the Apps page: that page listed Docs, Forms and
-// Email again right beside the sidebar rows that list them (M7, approved 24 Nov 2026: the sidebar is the list).
-export const suiteHref = (review, cohortId) => {
-  const first = APPS.find((a) => isLive(a) && !a.inside);
-  return first ? carryHref(first.href, review || {}, cohortId) : appsHomeHref(review, cohortId);
-};
+// The Suite cell of the sidebar opens the Suite home again: U3 "Live and recent" (approved 25 Nov 2026) shows what is
+// live and the files touched last, so it no longer repeats the sidebar rows (it opened Docs while it did, M7).
+export const suiteHref = (review, cohortId) => appsHomeHref(review, cohortId);
 
 // Is this page the app's own? The row whose address is a prefix of the page's path (/docs, /docs/doc, /docs/<id>; /forms/,
 // /forms/build ...). Trailing slashes and a trailing .html are ignored, and /docs never matches /docsx.
@@ -248,13 +246,133 @@ export function topbarHtml() {
   return `<button type="button" class="p-toolbar-circle" id="v2-pqb" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2-find" aria-label="Search">${svg('find')}</button>`;
 }
 
-// No phone layout yet (owner: phone comes later). A narrow window keeps the desktop page and the sidebar slides over
-// it from the toggle (AdminApple.astro), so the v2 phone cohort button and tab bar are never drawn in v3.
-export function appbarHtml() {
-  return '';
-}
-export function tabbarHtml() {
+// ================= the phone shell (owner chose shell C, 25 Nov 2026: docs/build/PHONE-PLAN.md section 8) =================
+// Under 760 px (ui/phone.js PHONE_MAX, the shell's own phone line) the sidebar gives way to four tabs at the bottom (Today,
+// Cohort, Calendar, Inbox), the person's face top right opens the Me menu as a sheet, and the Cohort tab opens a list of
+// the cohort's pages. All of it is drawn here, pure, and hidden above 760 px by admin-v3.css; shell.phone.js adds what
+// moves (the Cohort list on #cohort, the titles, the Now strip, the sheets' handles).
+
+// the cohort's pages on the phone, in three short groups (shells.html, C: Cohort)
+export const PHONE_GROUPS = Object.freeze([
+  { name: 'This week', keys: ['applications', 'decisions', 'groups', 'sessions', 'library', 'people'] },
+  { name: 'After classes', keys: ['feedback', 'certificates'] },
+  { name: 'Suite', apps: true },
+]);
+const PHONE_LABEL = Object.freeze({ groups: 'Groups', sessions: 'Classes' });
+// pages that sit under the Cohort tab: its pages, the pages reached from them, Hackathons, and the suite's apps
+const UNDER_COHORT = new Set(['applications', 'decisions', 'groups', 'sessions', 'library', 'people', 'alumni', 'feedback', 'certificates', 'projects', 'docs', 'forms', 'apps']); // apps: the Suite home, opened from the Cohort list's Suite group, so Back leads there (declutter review 25 Nov)
+// pages that sit beside the cohorts in the switch sheet, not in a cohort: no tab is lit, and Back goes where the person
+// came from (phone review 25 Nov 2026: Hackathons said "Cohort" with the Cohort tab lit)
+const BESIDE_COHORTS = new Set(['hackathons']);
+
+// the Suite's own pages (its home, Docs, Forms, Slides and every page below them): reached from the Cohort list's Suite
+// group, so Back leads there, but none of them is a cohort page, so no tab is lit for them (U67: Cohort was lit on
+// Forms automations and the Slides presenter). Calendar and Email are Suite apps with tabs of their own.
+const SUITE_KEYS = new Set(['docs', 'forms', 'apps']);
+export const isSuitePage = (active, path = '') => SUITE_KEYS.has(active) || APPS.some((a) => isLive(a) && !a.inside && appHere(a, path));
+
+/** The tab a page belongs to on the phone: 'today', 'cohort', 'calendar', 'inbox', or '' (Settings, the Suite and the rest). */
+export function phoneTabOf(active, path = '') {
+  if (['today', 'calendar', 'inbox'].includes(active)) return active;
+  if (isSuitePage(active, path)) return '';
+  if (UNDER_COHORT.has(active)) return 'cohort';
   return '';
 }
 
-export const VIEWS = Object.freeze({ sidebarHtml, topbarHtml, appbarHtml, tabbarHtml, badgeHtml, meSheetHtml });
+/** Back from a page beside the cohorts: the Admin page the person came from (m.from, a path of this site the shell
+ *  reads from the referrer), named as its row is; with none, Today. */
+function backFrom(m, own) {
+  const from = String(m.from || '');
+  const key = /^\/admin-v3\/([a-z]+)(?:[?#]|$)/.test(from) ? /^\/admin-v3\/([a-z]+)/.exec(from)[1] : '';
+  const label = key && key !== own ? PHONE_LABEL[key] || LABEL[key] || V3_NAV.find((p) => p.key === key)?.label || PAGES.find((p) => p.key === key)?.label || '' : '';
+  if (label) return { href: from, label };
+  return { href: hrefFor('today', m.review, m.cohort?.id), label: 'Today' };
+}
+
+/** Back on the phone: the parent's name and address, or null on a tab's own page. */
+export function phoneBack(m) {
+  // the page's own key: Decisions is drawn with its parent's row (active "applications") but is a page below it
+  const own = (/^\/admin-v3\/([a-z]+)/.exec(String(m.path || '')) || [])[1];
+  if (BESIDE_COHORTS.has(own || m.active)) return backFrom(m, own || m.active);
+  const parent = PARENT[own] || PARENT[m.active];
+  if (parent) return { href: hrefFor(parent, m.review, m.cohort?.id), label: LABEL[parent] || PAGES.find((p) => p.key === parent)?.label || '' };
+  if (phoneTabOf(m.active, m.path) === 'cohort' || isSuitePage(m.active, m.path)) return { href: '#cohort', label: m.cohort?.name || 'Cohort' };
+  return null;
+}
+
+// the rows' line drawings: the sidebar's own (PATHS), with two more for the pages it shows without one
+PATHS.decisions = '<path d="M12 4v16M7 20h10M5 8h14M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"/>';
+PATHS.library = '<path d="M5 4h4v16H5zM10 4h4v16h-4zM15 5l3.8-1 3.2 15.5-3.8 1z"/>';
+const rowIcon = (k) => `<span class="ax-co-i" aria-hidden="true">${svg(k)}</span>`;
+const CHEV_L = '<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
+const CHEV_R = '<svg class="ax-ic ax-co-ch" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>';
+const faceButton = (m, deps, attrs) =>
+  `<button type="button" class="ax-pme" ${attrs}><i aria-hidden="true">${whoFace(m.me, deps)}</i><span class="vh">${deps.esc(m.me?.name || '')}, ${deps.esc(roleLine(m.me))}, your account and settings</span></button>`;
+
+/** The phone's top bar: Back with the parent's name (pages below a tab), and the person's face (the Me menu). */
+export function appbarHtml(m, deps) {
+  const b = phoneBack(m);
+  const back = b ? `<a class="ax-pback" href="${deps.esc(b.href)}"${b.href === '#cohort' ? ' data-cohort-open' : ''}>${CHEV_L}<span>${deps.esc(b.label)}</span></a>` : '';
+  return `${back}${faceButton(m, deps, 'id="v2-tabme" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2-mesheet"')}`;
+}
+
+/** The phone tab bar: Today, Cohort, Calendar, Inbox (each only for people who may open it), and the Now strip's slot. */
+export function tabbarHtml(m, deps) {
+  const allowed = new Set(navFor(m.me, m.cohort?.id, deps.limits, V3_NAV).map((n) => n.key));
+  const cohortRows = PHONE_GROUPS.some((g) => (g.keys || []).some((k) => allowed.has(k)));
+  const tabs = [
+    { key: 'today', label: 'Today', href: hrefFor('today', m.review, m.cohort?.id) },
+    cohortRows ? { key: 'cohort', label: 'Cohort', href: '#cohort' } : null,
+    allowed.has('calendar') ? { key: 'calendar', label: 'Calendar', href: hrefFor('calendar', m.review, m.cohort?.id) } : null,
+    allowed.has('inbox') ? { key: 'inbox', label: 'Inbox', href: hrefFor('inbox', m.review, m.cohort?.id) } : null,
+  ]
+    .filter(Boolean)
+    .map((t) => ({ ...t, badge: m.badges?.[t.key] }));
+  return `<div class="ax-now" id="ax-now" hidden></div>${tabBarHtml({ tabs, current: phoneTabOf(m.active, m.path) })}`;
+}
+
+/** A tab's waiting number (the shell patches it in place when the counts arrive). */
+export const tabDotHtml = (b) => tabBadgeHtml(b);
+
+/**
+ * The Cohort list (the Cohort tab, address #cohort) and the switch sheet behind its title. The list is a page of the
+ * phone, drawn over the page you were on; the sheet is the shell's own (id v2-cosheet: Esc, focus kept, focus back).
+ */
+export function cohortSheetHtml(m, deps) {
+  const allowed = new Map(navFor(m.me, m.cohort?.id, deps.limits, V3_NAV).map((n) => [n.key, n]));
+  const pages = new Set(navFor(m.me, m.cohort?.id, deps.limits, PAGES).map((n) => n.key));
+  const row = (href, key, label) =>
+    `<li><a class="ax-co-row" href="${deps.esc(href)}">${rowIcon(key)}<span class="ax-co-l">${deps.esc(label)}</span><span class="ax-co-e" data-end="${deps.esc(key)}"></span>${CHEV_R}</a></li>`;
+  const labelOf = (k) => PHONE_LABEL[k] || LABEL[k] || allowed.get(k)?.label || PAGES.find((p) => p.key === k)?.label || k;
+  const groups = PHONE_GROUPS.map((g) => {
+    const rows = g.apps
+      ? APPS.filter((a) => isLive(a) && !a.inside && (!NAV.some((n) => n.key === (a.power || a.key)) || allowed.has(a.power || a.key))).map((a) => row(appHref(a, !!m.review?.mock), a.key, a.name))
+      : g.keys.filter((k) => allowed.has(k) || (k === 'decisions' && pages.has(k))).map((k) => row(hrefFor(k, m.review, m.cohort?.id), k, labelOf(k)));
+    return rows.length ? `<h2 class="ax-co-h">${deps.esc(g.name)}</h2><ul class="ax-co-ls">${rows.join('')}</ul>` : '';
+  }).join('');
+  const name = m.cohort?.name || 'Cohort';
+  const hack = pages.has('hackathons');
+  const canSwitch = (m.cohorts || []).length > 1 || hack;
+  const title = canSwitch
+    ? `<button type="button" class="ax-co-sw" id="v2-cob" aria-haspopup="dialog" aria-expanded="false" aria-controls="v2-cosheet">${deps.esc(name)}${iconSvg('down', { size: 20, cls: 'ax-co-dn' })}<span class="vh">, change cohort</span></button>`
+    : deps.esc(name);
+  let line = '';
+  try {
+    line = m.cohort && m.ctx ? cohortLine(m.cohort, m.ctx) : '';
+  } catch {
+    line = '';
+  }
+  const list = `<section class="ax-co" id="ax-co" aria-labelledby="ax-co-t" tabindex="-1" hidden>
+<div class="ax-co-bar"><span class="ax-co-ct" aria-hidden="true">${deps.esc(name)}</span>${faceButton(m, deps, 'data-me-open aria-haspopup="dialog" aria-controls="v2-mesheet"')}</div>
+<div class="ax-co-in"><h1 class="ax-co-lt" id="ax-co-t">${title}</h1>${line ? `<p class="ax-co-sub">${deps.esc(line)}</p>` : ''}${groups}</div>
+</section>`;
+  const events = hack
+    ? `<h3 class="v2-h">Events</h3><ul class="v2-menu"><li><a class="v2-mi" href="${deps.esc(`${V3_PREFIX}hackathons${carryQuery(m.review || {}, m.cohort?.id)}`)}">${deps.icon('presentation')}<span>Hackathons</span></a></li></ul>`
+    : '';
+  const sheet = `<div class="v2-pop v2-sheet" id="v2-cosheet" role="dialog" aria-modal="true" aria-labelledby="v2-cot" hidden>
+<div class="v2-pop-h"><h2 id="v2-cot">Change cohort</h2><button type="button" class="v2-ib v2-x" data-close>${deps.icon('x')}<span class="vh">Close</span></button></div>
+${cohortListHtml(m, deps)}${events}</div>`;
+  return list + sheet;
+}
+
+export const VIEWS = Object.freeze({ sidebarHtml, topbarHtml, appbarHtml, tabbarHtml, tabDotHtml, cohortSheetHtml, badgeHtml, meSheetHtml });

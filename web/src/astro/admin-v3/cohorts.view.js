@@ -31,7 +31,7 @@ export function clockWords(ms, zone) {
 const dayNear = (ms, zone, now) => dayWords(ms, zone, zonedParts(ms, zone).year !== zonedParts(now, zone).year);
 const at = (date, hhmm, zone) => (date && zone ? atLocalTime(date, hhmm, zone) : null);
 const dateIn = (ms, zone) => (ms != null && zone ? localDate(ms, zone) : '');
-const addDays = (date, n) => {
+export const addDays = (date, n) => {
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
@@ -92,6 +92,7 @@ export function reopenDefault(win, zone, now) {
 const MSG = Object.freeze({
   closeBeforeOpen: 'Applications must close after they open.',
   closePassed: 'The close date has already passed.',
+  noClose: 'Pick the date applications close.',
   startBeforeClose: 'The course must start after applications close.',
   noZone: 'Set the home zone in Settings first.',
   notReady: 'Give the cohort a name and turn on a track first.',
@@ -109,7 +110,8 @@ export function readyChecks({ cohort, draft, zone, now, others = [] }) {
   const named = !!String(cohort?.name ?? '').trim();
   const other = others[0] || null;
   const list = [
-    { key: 'close', ok: closeOk && notPast, label: 'Close date is after the open date', message: !notPast ? MSG.closePassed : MSG.closeBeforeOpen },
+    // the words match what the page shows: no close date yet is "pick one", never "has already passed" (first-run test)
+    { key: 'close', ok: closeOk && notPast, label: 'Close date is after the open date', message: w.closeAt == null ? MSG.noClose : !notPast ? MSG.closePassed : MSG.closeBeforeOpen },
     { key: 'start', ok: startOk, label: 'Course starts after applications close', message: MSG.startBeforeClose },
     { key: 'zone', ok: !!zone, label: zone ? `Home zone is set (${zoneAbbr(now, zone)})` : 'Home zone is set', message: MSG.noZone },
     {

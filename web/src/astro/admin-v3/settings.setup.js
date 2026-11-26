@@ -77,10 +77,10 @@ export function saveSetup(v, store = globalThis.localStorage) {
 /** The problem with a program name about to be added, in plain words, or ''. */
 export function programProblem(name, list = []) {
   const n = text(name, PROGRAM_NAME_MAX + 1);
-  if (!n) return 'Write the program name.';
+  if (!n) return 'Write the track name.';
   if (n.length > PROGRAM_NAME_MAX) return `Keep the name under ${PROGRAM_NAME_MAX} letters.`;
   if (list.some((p) => p.name.toLowerCase() === n.toLowerCase())) return `${n} is already on the list.`;
-  if (list.length >= PROGRAMS_MAX) return `${PROGRAMS_MAX} programs is the most. Remove one first.`;
+  if (list.length >= PROGRAMS_MAX) return `${PROGRAMS_MAX} tracks is the most. Remove one first.`;
   return '';
 }
 /** The colour a new program gets: the first suggested hue no program uses yet. */

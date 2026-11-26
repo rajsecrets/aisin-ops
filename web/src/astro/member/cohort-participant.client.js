@@ -1,18 +1,22 @@
 // Participant dashboard (task T27): the browser side. Vanilla module, bundled by Astro from cohort-participant.astro.
-// Reads only (cohort-participant.data.js); renders with cohort-participant.view.js; never writes.
+// Reads (cohort-participant.data.js); renders with cohort-participant.view.js; the one write is Today's ticks on her own
+// member record (cohort-participant.ticks.js, readingsDone).
 //
 // Which cohort: data-cohort on #cp-root, else ?cohort=<id>, else the person's open participant record.
-// Which tab: the hash (#today, #course, #group, #me), else ?tab=, else Today. Tabs switch at once (no motion).
+// Which tab: the hash (#today, #course, #group, #me), else ?tab=, else Course (the page is the Course page). Tabs switch at once (no motion).
 // LIVE: signs in through /firebase/firebase-auth.js (same SDK and app as the account pages), reads Firestore with the
 //   rules' participant reads and calls participantDashboard (asia-south1) for marks, names and the rest.
 // Review states (off on aisafetyindia.org): ?mock=1&state=<cohort-participant.mock.js STATES>&zone=<IANA zone>.
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { buildParticipant } from './cohort-participant.model.js';
 import { callableExtras, firestoreStore, loadParticipant } from './cohort-participant.data.js';
 import { sampleInput } from './cohort-participant.mock.js';
 import { render, renderMessage } from './cohort-participant.view.js';
+import { leftText } from './cohort-participant.today.js';
+import { firestoreTicks, localStore, memoryStore, tickQueue } from './cohort-participant.ticks.js';
 
-const LIVE_HOST = /^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 const TAB_IDS = ['today', 'course', 'group', 'me'];
 
 function browserZone() {
@@ -29,7 +33,8 @@ function tabFromUrl(q) {
   // a week link (#course-3) opens the Course tab
   if (/^course-\d+$/.test(h)) return 'course';
   const t = q.get('tab');
-  return TAB_IDS.includes(t) ? t : 'today';
+  // the page is the Course page: with no tab named, the Course tab is the lit one (U85); Today has its own #today link
+  return TAB_IDS.includes(t) ? t : 'course';
 }
 
 function showTab(root, tab, focus) {
@@ -63,6 +68,7 @@ async function upgrade(root) {
 }
 
 let liveCall = null; // the callable helper, once signed in (the claim button uses it)
+let liveDb = null; // { db, fs }, once signed in (the Today ticks save with it)
 
 const CLAIM_SAY = {
   ok: 'Thank you. We asked your facilitator to confirm.',
@@ -88,6 +94,7 @@ async function liveInput(cohortId, zone, show) {
     if (A.EMULATOR) connectFunctionsEmulator(fns, location.hostname, 5001);
     const call = async (name, data) => (await httpsCallable(fns, name, { timeout: 30000 })(data)).data;
     liveCall = call;
+    liveDb = { db: A.db, fs };
     const store = { ...firestoreStore({ db: A.db, fs, uid: user.uid, name: user.displayName || '' }), ...callableExtras(call) };
     return loadParticipant(store, { cohortId, browserZone: zone });
   };
@@ -109,7 +116,31 @@ export async function start(root) {
   const zone = browserZone();
   root.innerHTML = renderMessage('loading');
 
-  const draw = (input) => {
+  // Today's ticks: one save queue per member record; a tick shows at once, is kept in this browser until saved and
+  // tries again on a failure (cohort-participant.ticks.js). The sample saves nowhere.
+  const queues = new Map();
+  let ticks = null;
+  const queueFor = (memberId) => {
+    const key = mock ? 'sample' : memberId;
+    if (!queues.has(key)) {
+      const send = mock
+        ? () => new Promise((res) => setTimeout(res, 300))
+        : (changes) => {
+            if (!liveDb) throw new Error('not-ready');
+            return firestoreTicks({ ...liveDb, memberId })(changes);
+          };
+      queues.set(key, tickQueue({ send, store: mock || !memberId ? memoryStore() : localStore(`cp-ticks:${memberId}`) }));
+    }
+    return queues.get(key);
+  };
+  window.addEventListener('online', () => ticks?.retry());
+
+  const draw = (raw) => {
+    let input = raw;
+    if (raw?.member) {
+      ticks = queueFor(raw.member.id || '');
+      input = { ...raw, member: { ...raw.member, readingsDone: ticks.overlay(raw.member.readingsDone) } };
+    }
     const vm = buildParticipant(input);
     root.innerHTML = render(vm, tabFromUrl(q));
     const bar = root.querySelector('.cp-bar i');
@@ -148,6 +179,17 @@ export async function start(root) {
   if (stale === null || JSON.stringify(input) !== stale) draw(input);
 
   root.addEventListener('click', async (e) => {
+    // a tick on Today: drawn at once, the minutes left drop, the save runs in the background
+    const tb = e.target.closest?.('.ct-tick');
+    if (tb && root.contains(tb)) {
+      const li = tb.closest('[data-tick]');
+      const on = !li.classList.contains('done');
+      li.classList.toggle('done', on);
+      tb.setAttribute('aria-pressed', on ? 'true' : 'false');
+      countdown(li.closest('.ct-sheet'));
+      ticks?.set(li.dataset.tick, on);
+      return;
+    }
     const cl = e.target.closest?.('[data-claim]');
     if (cl && root.contains(cl)) {
       const say = root.querySelector('.cp-claim-say');
@@ -188,6 +230,16 @@ export async function start(root) {
     showTab(root, tab, true);
   });
   window.addEventListener('popstate', () => showTab(root, tabFromUrl(new URLSearchParams(location.search)), true));
+}
+
+/** The minutes left on the sheet, from the ticks drawn now. */
+function countdown(sheet) {
+  const out = sheet?.querySelector('[data-left]');
+  if (!out) return;
+  const open = [...sheet.querySelectorAll('[data-tick]:not(.done)')];
+  const left = { count: open.length, minutes: open.reduce((a, li) => a + (Number(li.dataset.min) || 0), 0) };
+  const all = { count: Number(out.dataset.all) || 0, minutes: Number(out.dataset.allMin) || 0 };
+  out.textContent = leftText(left, all, out.dataset.doneText || '');
 }
 
 start(document.getElementById('cp-root'));

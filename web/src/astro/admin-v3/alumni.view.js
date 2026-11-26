@@ -216,12 +216,22 @@ export function renderDots(vm) {
   return `<div class="al-dots" id="al-dots" role="img" aria-label="${esc(label)}"${dotsShown(vm) ? '' : ' hidden'}>${vm.rows.map((_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</div>`;
 }
 
-/** One row per person: a face, the name, one quiet line. The row is a link to the person's own page. */
-export function renderRows(rows) {
+/** One row per person: a face, the name, one quiet line. The row is a link to the person's own page. remind (the
+ * phone's Remind row, remindRowHtml) sits after the last person with no answer yet. */
+export function renderRows(rows, remind = '') {
   need();
+  const last = remind ? rows.map((r) => r.done).lastIndexOf(false) : -1;
   return rows
-    .map((r) => `<li class="ax-row"><a class="ax-rowlink" href="${esc(personHref(r.id))}" data-id="${esc(r.id)}" data-ctx="row">${faceHtml({ id: r.id }, { size: 28, cls: `al-face${r.done ? '' : ' no'}` })}<div><b>${esc(r.name)}</b><p>${esc(r.line)}</p></div><span class="ax-end">${NEXT}</span></a></li>`)
+    .map((r, i) => `<li class="ax-row"><a class="ax-rowlink" href="${esc(personHref(r.id))}" data-id="${esc(r.id)}" data-ctx="row">${faceHtml({ id: r.id }, { size: 28, cls: `al-face${r.done ? '' : ' no'}` })}<div><b>${esc(r.name)}</b><p>${esc(r.line)}</p></div><span class="ax-end">${NEXT}</span></a></li>${i === last ? remind : ''}`)
     .join('');
+}
+
+/** The phone's Remind: a row at the end of the people with no answer yet, in place of the toolbar's button (declutter
+ * review 25 Nov 2026). Drawn only when the toolbar's button would be; the computer never shows it. */
+export function remindRowHtml(vm) {
+  need();
+  if (!barHtml(vm)) return '';
+  return `<li class="ax-row al-remrow"><button type="button" class="al-remind" data-remind>${esc(`Remind ${plural(vm.pending.length, 'person', 'people')}`)}</button></li>`;
 }
 
 export const allLabel = (vm) => (vm.open ? 'Show fewer' : `Show all ${vm.rows.length}`);
@@ -232,7 +242,7 @@ export function renderPeople(vm) {
   const head = vm.foldable ? vm.rows.slice(0, FOLD) : vm.rows;
   const rest = vm.foldable ? vm.rows.slice(FOLD) : [];
   const empty = vm.rows.length ? '' : '<p class="ax-empty">Nobody in this cohort yet</p>';
-  return `<ul class="al-list" id="al-first">${renderRows(head)}</ul>${empty}<div class="al-more${vm.open ? ' open' : ''}" id="al-more"${vm.foldable ? '' : ' hidden'}><ul class="al-list" id="al-rest">${renderRows(rest)}</ul></div>` +
+  return `<ul class="al-list" id="al-first">${renderRows(head, remindRowHtml(vm))}</ul>${empty}<div class="al-more${vm.open ? ' open' : ''}" id="al-more"${vm.foldable ? '' : ' hidden'}><ul class="al-list" id="al-rest">${renderRows(rest)}</ul></div>` +
     `<button type="button" class="al-all" id="al-all" aria-expanded="${vm.open}" aria-controls="al-more"${vm.foldable ? '' : ' hidden'}><span>${esc(allLabel(vm))}</span>${DOWN}</button>`;
 }
 
@@ -262,7 +272,7 @@ export function renderPerson(vm, id) {
       return `<li class="ax-row plain al-ans"><div><b${have ? '' : ' class="q"'}>${esc(main)}</b><p>${esc(`${c.m} months, ${when}`)}</p></div></li>`;
     })
     .join('');
-  return `<div class="ax-inner ax-al"><h1 class="vh" id="al-h" tabindex="-1">${esc(p.name)}</h1>${back(selfHref(vm.mock), 'Follow alumni', 'data-list')}` +
+  return `<div class="ax-inner ax-al"><h1 class="vh al-pname" id="al-h" tabindex="-1">${esc(p.name)}</h1>${back(selfHref(vm.mock), 'Follow alumni', 'data-list')}` +
     `<h2 class="ax-gh">Where they are now</h2><ul class="ax-group">${items}</ul></div>`;
 }
 

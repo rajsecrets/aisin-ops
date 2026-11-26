@@ -18,3 +18,14 @@
 .fx .fx-asettings { margin: 16px 12px 0; }
 .fx .fx-asettings a { color: var(--fx-ink); text-decoration: underline; text-underline-offset: 3px; }
 .fx .fx-later { padding: 12px; }
+/* the comma after a word sits against it (U66): the word's 4 px padding is taken back */
+.fx .fx-comma { margin-left: -4px; }
+/* the phone (U65): Back names Forms and the view switch is not drawn in the toolbar (the forms list reaches Answers);
+   New automation is the plus, 44 px, its words kept for a screen reader */
+@media (max-width: 760px) {
+  #v2-topr .fx-seg { display: none; }
+  .fx .fx-ahd { margin: 0 0 16px; align-items: center; }
+  .fx .fx-ahd .fx-btn { width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; justify-content: center; }
+  .fx .fx-ahd .fx-addw { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .fx .fx-ahd .fx-btn .fx-ic { width: 20px; height: 20px; }
+}

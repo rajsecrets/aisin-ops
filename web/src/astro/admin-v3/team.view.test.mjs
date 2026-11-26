@@ -177,7 +177,9 @@ test('the sheets: Invite someone, Role, and the question before access ends', as
   assert.equal((inv.match(/type="radio" name="tm-role"/g) || []).length, 3, 'an admin may give all three roles');
   assert.match(inv, /id="tm-start" value="[^"]*" [^>]*data-in="start"/);
   assert.doesNotMatch(inv, /id="tm-name"/, 'an operator needs no name');
-  assert.match(inv, /data-act="invite-go">Add operator</);
+  assert.match(inv, /data-act="invite-go">Invite</, 'one button word for every role (first-run test)');
+  assert.match(inv, /Tell them to sign in to this Admin with this email address/);
+  assert.doesNotMatch(inv, /No email is sent|verified account/);
   const rev = V.sheetHtml({ ...base, sheet: { kind: 'invite', role: 'reviewer', email: '', name: 'Zed', canShortlist: true, error: '' } });
   assert.match(rev, /id="tm-name"/);
   assert.match(rev, /data-act="sheet-shortlist" aria-checked="true"/);
@@ -220,7 +222,12 @@ test('the toolbar: one main button, Cancel and Save changes only while a change 
   const data = await sample();
   const calm = V.barHtml(vmFor(data, 'op:mock-neha'));
   assert.equal((calm.match(/<button/g) || []).length, 1);
-  assert.match(calm, /p-button-primary tm-btn tm-main" data-act="invite">Invite someone</);
+  // on a phone it is the shared round plus (ui/phone.css pt-fab), not a floating pill of its own; Save stays a word
+  assert.match(calm, /p-button-primary tm-btn tm-main pt-fab" data-act="invite">Invite someone</);
+  assert.doesNotMatch(V.barHtml(vmFor(data, 'op:mock-neha', { dirty: true })), /pt-fab/);
+  // the phone's large title at rest: Team, at the top of the list (a screen reader heading on a computer)
+  assert.match(V.renderPage(vmFor(data, 'op:mock-neha')), /<h1 class="tm-plt">Team<\/h1><div class="tm-tbl"/);
+  assert.match(readFileSync(new URL('./team.css', import.meta.url), 'utf8'), /\.tm-plt \{ position: absolute; width: 1px; height: 1px;[^}]*clip-path: inset\(50%\)/);
   const dirty = V.barHtml(vmFor(data, 'op:mock-neha', { dirty: true }));
   assert.match(dirty, /data-act="cancel">Cancel<\/button>/);
   assert.match(dirty, /data-act="save">Save changes</);

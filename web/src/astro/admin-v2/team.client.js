@@ -14,6 +14,7 @@
 // The cohort: root data-cohort, else ?cohort=, else the first open one; the shell's switcher sends
 // document event 'v2:cohort' {detail: {cohort: {id}}} (task T05; the old window 'aisin:cohort' {detail: {id}} too).
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { formatDateTime } from '../../../../shared/time.js';
 import { esc } from '../../static/esc.js';
 import mockData from './team.mock.js';
@@ -38,7 +39,7 @@ import {
 // a server or code message is shown only when it is a plain sentence; codes and internals get the page's own words
 const plainMsg = (m, fb) => (typeof m === 'string' && /\s/.test(m) && /[.!?]$/.test(m.trim()) && !/\b(function|undefined|TypeError|firebase|functions\/)/i.test(m) ? m : fb);
 
-export const LIVE_HOST = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+export const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 
 // Lucide icons (ISC licence, https://lucide.dev): clock, user-plus, chevron-right, lock
 const icon = (paths) =>

@@ -39,7 +39,7 @@ test('Applications: the compact table with every row, and the application in the
   assert.match(html, /<table class="pt-table pt-d-compact pt-frozen" aria-label="Applications">/);
   assert.deepEqual([...html.matchAll(/data-sort="([a-z]+)"/g)].map((x) => x[1]), ['name', 'track', 'role', 'city', 'applied', 'reviews', 'score']);
   assert.match(page({ tab: 'all' }), /data-sort="status"/, 'Status only on All, where the tab does not say it');
-  assert.match(html, /<p class="apx-line">\d+ applications<\/p>/);
+  assert.match(html, /<p class="apx-line"><\/p>/, 'To review: the tab says the count, the line does not repeat it (U09)');
   // the open application's row is marked
   const last = V.rowsOf(apps(), 'needs', S, admin).at(-1);
   assert.match(page({ active: last.id }), new RegExp(`class="pt-row pt-on" data-row="${last.id}"`));
@@ -222,6 +222,37 @@ test('Switch: the checks say early what the server would refuse', () => {
   assert.equal(noZone.problem, 'Set the home zone in Settings first.');
 });
 
+test('Switch: the words match the page; the course start is a field beside the dates (first-run test)', () => {
+  const empty = { openDate: '', closeDate: '', startDate: '', moveDate: '', reopenDate: '' };
+  const none = model({ ...base, status: 'Planning' }, { draft: empty });
+  assert.equal(none.problem, 'Pick the date applications close.', 'Closes says Not set, so the line asks for one');
+  const html = W.switchHtml(none);
+  assert.match(html, /<b id="axs-start">Course starts<\/b>/);
+  assert.match(html, /data-f="startDate"/);
+  // the course start before the close: the field to fix it is on the page
+  const early = model({ ...base, status: 'Planning' }, { draft: { ...empty, closeDate: '2026-12-07', startDate: '2026-12-01' } });
+  assert.equal(early.problem, 'The course must start after applications close.');
+  assert.match(W.switchHtml(early), /data-f="startDate"[^>]*value="2026-12-01"|value="2026-12-01"[^>]*data-f="startDate"/);
+  const fine = model({ ...base, status: 'Planning' }, { draft: { ...empty, closeDate: '2026-12-07', startDate: '2026-12-14' } });
+  assert.equal(fine.canPress, true);
+  // open with no close date: a whole sentence, never "close its close date"
+  const open = model({ ...base, status: 'Applications open', openAt: NOW - 864e5, closeAt: null });
+  assert.doesNotMatch(W.stateWords(open), /its close date/);
+});
+
+test('Applications, nothing yet: one true sentence and the next step, never an empty table (first-run test)', () => {
+  const c = W.emptyIntroHtml({ cohortName: 'Cohort 4', formsHref: '/forms/?mock=1', canAct: true });
+  assert.match(c, /No applications yet for Cohort 4/);
+  assert.match(c, /turn on Take applications/);
+  assert.match(c, /href="\/forms\/\?mock=1">Forms</);
+  const n = W.emptyIntroHtml({ cohortName: '', newCohortHref: '/admin-v3/settings#cohort-new' });
+  assert.match(n, /No cohort yet/);
+  assert.match(n, /href="\/admin-v3\/settings#cohort-new">Create your first cohort/);
+  assert.match(W.emptyIntroHtml({ cohortName: '<i>x</i>' }), /&lt;i&gt;/);
+  const client = readFileSync(new URL('./applications.client.js', import.meta.url), 'utf8');
+  assert.match(client, /noneYet \? `\$\{intro\}/, 'the empty page replaces the table');
+});
+
 test('Switch: open, closing soon, scheduled and closed; Close and Cancel always work', () => {
   const open = model({ ...base, status: 'Applications open', openAt: NOW - 864e5, closeAt: at('2026-12-07', '23:59') });
   assert.equal(open.state, 'open');
@@ -247,7 +278,7 @@ test('Switch: only the owner and admins can press it', () => {
   const html = W.switchHtml(m);
   assert.match(html, /role="switch"[^>]* disabled/);
   assert.match(html, /Only the owner and admins can open or close applications\./);
-  assert.equal((html.match(/class="axs-day"/g) || []).length, 2); // dates in words, no empty field
+  assert.equal((html.match(/class="axs-day"/g) || []).length, 3); // Opens, Closes, Course starts in words, no empty field
   assert.doesNotMatch(html, /type="date"/);
 });
 
@@ -427,4 +458,214 @@ test('The toast: two boxes that touch are told apart, with room around the field
   assert.equal(rectsTouch(toast, { left: 500, top: 700, right: 900, bottom: 795 }), true); // 8 px of room
   assert.equal(rectsTouch(toast, { left: 500, top: 600, right: 900, bottom: 700 }), false);
   assert.equal(rectsTouch(toast, { left: 900, top: 800, right: 1200, bottom: 840 }), false);
+});
+
+test('Applications on a phone: rows not a table, the number left to read and Start reading; the verdict marks', () => {
+  const html = page({ phone: true, me: reviewer });
+  assert.doesNotMatch(html, /<table/, 'no table on a phone');
+  const q = V.queueOf(apps(), S, reviewer);
+  assert.match(html, new RegExp(`<b class="apx-big">${q.todo.length}</b><p><b>left for you to read</b><span>You have read ${q.done} of ${q.all}</span>`));
+  const shown = (html.match(/class="apx-r" data-read=/g) || []).length;
+  if (V.rowsOf(apps(), 'needs', S, reviewer, V.NO_FILTER).length > 7) {
+    assert.equal(shown, 7, 'seven rows, then Show all');
+    assert.match(html, /data-show-all>Show all \d+</);
+    assert.ok((page({ phone: true, me: reviewer, allRows: true }).match(/class="apx-r" data-read=/g) || []).length > 7, 'Show all shows every row');
+  }
+  assert.ok(html.indexOf('data-read-start') > html.indexOf('class="apx-ls"'), 'Start reading sits low, after the rows');
+  assert.match(html, /<button type="button" class="apx-r" data-read="[^"]+" data-ctx="row">/);
+  assert.match(page(), /<table/, 'the desktop keeps its table');
+  // a verdict is saved as the existing marks and recommendation: every mark the same, yes or no
+  assert.deepEqual(Object.values(V.verdictScores(3)), [5, 5, 5, 5]);
+  assert.equal(avg4(V.verdictScores(0)), 1);
+  assert.deepEqual(V.VERDICTS.map((v) => v.rec), ['no', 'no', 'yes', 'yes']);
+  assert.doesNotMatch(html, new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`));
+});
+
+test('Switch: cohort=c3 in a sample address is the sample Cohort 3, so the title and the URL agree (first-run test)', async () => {
+  const { readReview } = await import('../admin-v2/shell.js');
+  assert.equal(readReview('?mock=1&cohort=c3', 'localhost').cohort, 'mock-cohort-3');
+  assert.equal(readReview('?cohort=c3', 'localhost').cohort, 'c3', 'a real id is left alone');
+});
+
+// ---------- reading on a phone: "Your ladder" (PHONE-PLAN.md section 13, applications.ladder.*) ----------
+
+const LD = await import('./applications.ladder.js');
+const { makeLadderCore, ladderStore } = await import('./applications.ladder.core.js');
+const { makeQueue } = await import('../ui/queue.js');
+LD.useEscape(esc);
+const memStore = () => {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), m };
+};
+/** A ladder over the sample's Cohort 2 people, nobody read yet, with a save that records every call. */
+const ladderRig = ({ net = true } = {}) => {
+  const list = apps().filter((a) => a.cohort === 'cohort-2').slice(0, 12);
+  for (const a of list) a.R = {};
+  const saves = [];
+  const reads = [];
+  const st = memStore();
+  let t = 1_000_000;
+  const timers = [];
+  const rig = { list, saves, reads, st, online: net, tick: (ms) => { t += ms; }, timers };
+  const api = {
+    mock: false,
+    async save(a, patch) {
+      if (!rig.online) throw new Error('offline');
+      saves.push({ id: a.id, patch: JSON.parse(JSON.stringify(patch)) });
+    },
+    async reads(a) {
+      reads.push(a.id);
+    },
+  };
+  rig.core = makeLadderCore({ api, me: reviewer, apps: () => list, queue: makeQueue('reads:t', { storage: st, win: null, now: () => t }), store: ladderStore('t:c2', st), online: () => rig.online, now: () => t, later: (fn, ms) => { timers.push({ fn, ms }); return () => {}; }, cohort: () => 'cohort-2' });
+  return rig;
+};
+
+test('Ladder: a step is the verdict given (or the four equal marks the phone saved), never guessed from an average', () => {
+  assert.equal(LD.stepOf({ verdict: 'strong_yes' }), 0);
+  assert.equal(LD.stepOf({ verdict: 'strong_no' }), 3);
+  assert.equal(LD.stepOf({ scores: V.verdictScores(2) }), 1, 'four 4s, the phone Yes');
+  assert.equal(LD.stepOf({ scores: { motivation: 4, background: 5, fit: 4, clarity: 4 } }), -1, 'mixed marks are not placed');
+  assert.equal(LD.stepOf({ scores: { motivation: 3, background: 3, fit: 3, clarity: 3 } }), -1);
+  assert.equal(LD.stepOf({ verdict: 'yes', conflict: true }), -1);
+  assert.deepEqual(LD.patchFor(1), { verdict: 'yes', scores: V.verdictScores(2), recommendation: 'yes' });
+  assert.deepEqual(LD.patchFor(3), { verdict: 'strong_no', scores: V.verdictScores(0), recommendation: 'no' });
+  assert.deepEqual(LD.STEPS.map((s) => s.label), ['Strong yes', 'Yes', 'No', 'Strong no']);
+});
+
+test('Ladder: a kept line is a quote on the first line of the notes; the rest of the notes stays', () => {
+  const q = (s) => `“${s}”`;
+  assert.equal(LD.withKept('', 'It did, on average.'), q('It did, on average.'));
+  assert.equal(LD.keptOf(q('It did, on average.')), 'It did, on average.');
+  assert.equal(LD.withKept('Ask about the hospital.', 'One line.'), `${q('One line.')}\nAsk about the hospital.`);
+  assert.equal(LD.withKept(`${q('Old.')}\nAsk about the hospital.`, 'New.'), `${q('New.')}\nAsk about the hospital.`, 'a new line replaces the old one');
+  assert.equal(LD.withKept(`${q('Old.')}\nAsk about the hospital.`, ''), 'Ask about the hospital.', 'let go: only the line goes');
+  assert.equal(LD.keptOf('Plain notes'), '');
+  assert.ok(LD.withKept('x'.repeat(5000), 'A line.').length <= 4000, 'within what the save keeps');
+  assert.deepEqual(LD.sentencesOf('I was asked. It did, on average! Why?\n- **Bold** [a link](https://x.y) here.'), [['I was asked.', 'It did, on average!', 'Why?'], ['Bold a link here.']]);
+});
+
+test('Ladder: keeping a line writes the note through the existing save', async () => {
+  const r = ladderRig();
+  const a = r.list[0];
+  r.core.keep(a, 'A kept sentence.');
+  await r.core.flush();
+  assert.deepEqual(r.saves, [{ id: a.id, patch: { notes: '“A kept sentence.”' } }]);
+  assert.equal(r.core.pending(a), false, 'confirmed, so it left the phone queue');
+});
+
+test('Ladder: placing writes the verdict through the existing save, after the Undo time; Undo before it sends nothing', async () => {
+  const r = ladderRig();
+  const [a, b] = r.list;
+  const p = r.core.place(a, 1);
+  assert.equal(a.R[reviewer.uid].verdict, 'yes');
+  await r.core.flush();
+  assert.equal(r.saves.length, 0, 'held for Undo: the rules lock a verdict once it is given');
+  assert.ok(r.timers.length, 'wakes when the hold ends');
+  r.tick(LD.HOLD_MS + 1);
+  await r.core.flush();
+  assert.deepEqual(r.saves, [{ id: a.id, patch: LD.patchFor(1) }]);
+  assert.deepEqual(r.reads, [a.id], 'the other reads are asked for only once yours is sent (the blind rule)');
+  assert.equal(r.core.sent(a), true);
+  assert.equal(p.undo(), false, 'sent: Undo cannot change a locked verdict');
+  assert.equal(r.core.place(a, 0), null, 'a sent verdict stays');
+  const q = r.core.place(b, 2);
+  assert.equal(q.undo(), true);
+  r.tick(LD.HOLD_MS + 1);
+  await r.core.flush();
+  assert.equal(r.saves.length, 1, 'undone in time: nothing sent');
+  assert.equal(b.R[reviewer.uid], undefined);
+});
+
+test('Ladder: Higher, About the same, Lower only reorder inside your step on this phone; the save is not called for them', async () => {
+  const r = ladderRig();
+  const [a, b, c, d] = r.list;
+  r.core.place(a, 1);
+  const pb = r.core.place(b, 1);
+  assert.equal(pb.anchor.id, a.id, 'side by side with your last Yes');
+  r.core.order(b, a, 'higher');
+  assert.deepEqual(r.core.stepIds(1), [b.id, a.id]);
+  const pc = r.core.place(c, 1);
+  assert.equal(pc.anchor.id, b.id, 'your last placed on that step');
+  r.core.order(c, b, 'same');
+  r.core.place(d, 1);
+  r.core.order(d, a, 'lower');
+  assert.deepEqual(r.core.stepIds(1), [b.id, c.id, a.id, d.id]);
+  assert.deepEqual(LD.placeWithin([['x']], 'y', 'x', 'lower'), [['x'], ['y']]);
+  r.tick(LD.HOLD_MS + 1);
+  await r.core.flush();
+  assert.equal(r.saves.length, 4, 'one save per placing, none for the order');
+  for (const s of r.saves) assert.deepEqual(Object.keys(s.patch).sort(), ['recommendation', 'scores', 'verdict'], 'no new server field');
+  assert.ok(r.st.m.get('aisin:ladder:v1:t_c2').includes(b.id), 'the order is kept in this phone storage');
+});
+
+test('Ladder: with no signal a read stays on the phone, says so, survives a reload and sends when the signal returns', async () => {
+  const r = ladderRig({ net: false });
+  const a = r.list[0];
+  r.core.place(a, 0);
+  r.core.keep(a, 'Kept offline.');
+  r.tick(LD.HOLD_MS + 1);
+  await r.core.flush();
+  assert.equal(r.saves.length, 0);
+  assert.equal(r.core.stateWords(), 'No signal. Kept on this phone until it returns.');
+  assert.equal(r.core.sent(a), false);
+  // a reload: the page starts again from what the phone kept
+  delete a.R[reviewer.uid];
+  const again = makeLadderCore({ api: { save: async (x, patch) => r.saves.push({ id: x.id, patch }) }, me: reviewer, apps: () => r.list, queue: makeQueue('reads:t', { storage: r.st, win: null, now: () => 2e6 }), store: ladderStore('t:c2', r.st), online: () => true, now: () => 2e6, cohort: () => 'cohort-2' });
+  assert.equal(a.R[reviewer.uid].verdict, 'strong_yes', 'put back on the screen from the phone');
+  await again.flush();
+  assert.deepEqual(r.saves, [{ id: a.id, patch: { ...LD.patchFor(0), notes: '“Kept offline.”' } }], 'one send, the verdict and the note together');
+  assert.equal(again.stateWords(), '');
+});
+
+test('Ladder: the batch is ten; Later moves a person to the end; a tapped person joins the ten', () => {
+  const r = ladderRig();
+  const ids = r.list.map((a) => a.id);
+  const b = r.core.ensureBatch({ todo: ids, done: 20, all: 70 });
+  assert.equal(b.ids.length, 10);
+  assert.deepEqual([b.no, b.of], [3, 7]);
+  assert.equal(r.core.current().id, ids[0]);
+  r.core.putLater(r.list[0]);
+  assert.equal(r.core.current().id, ids[1]);
+  const w = r.core.ensureBatch({ todo: ids, done: 20, all: 70, want: ids[11] });
+  assert.equal(w.ids.length, 10);
+  assert.equal(w.ids[0], ids[11]);
+});
+
+test('Ladder screens: sentences to keep, four steps, three choices, the ladder with the blind rule; no dashes', () => {
+  const r = ladderRig();
+  const [a, b, c] = r.list;
+  const kept = LD.sentencesOf(a.answers.wn)[0][0];
+  const read = LD.readScreenHtml(a, { n: 5, of: 10, kept, placed: [], counts: [2, 2, 0, 0] });
+  assert.match(read, /<p class="apr-ct" aria-live="polite">5 of 10<\/p><button type="button" class="apr-skip ldr-later" data-ldr-later>Later<\/button>/);
+  assert.match(read, /class="ldr-s on" role="button" tabindex="0" aria-pressed="true"/);
+  assert.equal((read.match(/ldr-s on/g) || []).length, 1, 'one kept line');
+  assert.match(read, /Placed so far: 2 Strong yes, 2 Yes/);
+  assert.match(read, new RegExp(`data-ldr-place>Place ${a.f} on your ladder<`));
+  assert.match(read, /<h1 id="apr-nm" class="ldr-nm"/, 'the name is the large title');
+  assert.match(LD.readScreenHtml(a, { n: 1, of: 1, closed: true }), /This cohort is closed/);
+  r.core.place(b, 1);
+  const place = LD.placeScreenHtml(a, { steps: r.core.stepsNow('cohort-2'), kept: { [b.id]: 'Her line.' }, on: -1, line: kept });
+  assert.deepEqual([...place.matchAll(/data-ldr-step="(\d)"/g)].map((m) => m[1]), ['0', '1', '2', '3']);
+  assert.match(place, new RegExp(`${b.f}: Her line\\.`));
+  assert.match(place, /data-ldr-card/);
+  const cmp = LD.compareScreenHtml(a, b, { step: 1 });
+  assert.deepEqual([...cmp.matchAll(/data-ldr-cmp="(\w+)"><b>([^<]+)/g)].map((m) => m[2]), ['Higher', 'About the same', 'Lower']);
+  assert.match(cmp, /This order stays on this phone/);
+  // the blind rule: another reviewer's read is there, and stays hidden until yours is sent
+  for (const [p, s] of [[b, 1], [c, 2]]) {
+    p.R[reviewer.uid] = { scores: LD.patchFor(s).scores, rec: '', notes: '', verdict: LD.STEPS[s].key };
+    p.R.iv = { scores: LD.patchFor(0).scores, rec: 'yes', notes: '', name: 'Ishaan Varma', verdict: 'strong_yes' };
+  }
+  const steps = [[], [b], [c], []];
+  const hidden = LD.ladderScreenHtml({ steps, sent: {}, me: reviewer, more: true });
+  assert.doesNotMatch(hidden, /Ishaan|ldr-fc dif/, 'nothing of the other read before yours is sent');
+  assert.equal((hidden.match(/Not sent/g) || []).length, 2, 'each face says Not sent');
+  assert.equal(LD.otherOf(b, reviewer, false), null);
+  const open = LD.ladderScreenHtml({ steps, sent: { [b.id]: true }, me: reviewer, more: true });
+  assert.match(open, /Your ladder, with Ishaan/);
+  assert.equal((open.match(/class="ldr-fc dif"/g) || []).length, 1, 'only the sent read opens');
+  assert.match(open, /Ishaan Strong yes/);
+  assert.match(open, /data-ldr-nextten>Next ten</);
+  assert.doesNotMatch(read + place + cmp + open, new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`));
 });

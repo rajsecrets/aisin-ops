@@ -91,14 +91,19 @@
   box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14), 0 12px 32px rgba(0, 0, 0, .16); animation: pt-pop .12s ease; }
 @keyframes pt-pop { from { opacity: 0; transform: scale(.97); } }
 .pt-menu { min-width: 200px; }
+.pt-menu:focus { outline: 0; } /* a menu opened by a pointer holds focus itself, with no item lit (U89) */
 .pt-mi { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 8px;
   background: none; color: var(--ax-label); font: 400 14px var(--f); text-align: left; cursor: pointer; }
-.pt-mi:hover, .pt-mi:focus-visible { background: var(--ax-label); color: #fff; outline: 0; }
+.pt-mi:hover { background: var(--ax-label); color: #fff; outline: 0; }
+/* a key lit item wears the kit's focus look (the row focus grey), never the filled black of a pick (U89) */
+.pt-mi:focus-visible { background: #F2F2F5; color: var(--ax-label); outline: 0; }
+.pt-mi:focus-visible:hover { background: var(--ax-label); color: #fff; }
 .pt-mi.pt-danger { color: var(--aisin); }
-.pt-mi.pt-danger:hover, .pt-mi.pt-danger:focus-visible { background: var(--aisin); color: #fff; }
+.pt-mi.pt-danger:hover, .pt-mi.pt-danger:focus-visible:hover { background: var(--aisin); color: #fff; }
+.pt-mi.pt-danger:focus-visible { background: #F2F2F5; color: var(--aisin); }
 .pt-mi:disabled { color: var(--ax-label-3); background: none; cursor: default; }
 .pt-mi kbd { font: 500 12px var(--f); color: var(--ax-label-2); }
-.pt-mi:hover kbd, .pt-mi:focus-visible kbd { color: rgba(255, 255, 255, .7); }
+.pt-mi:hover kbd { color: rgba(255, 255, 255, .7); }
 .pt-sep { display: block; height: 1px; margin: 4px 6px; background: var(--ax-sep); }
 
 /* the person pill and the people picker */
@@ -162,6 +167,23 @@
 .pt-cf { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--ax-sep); }
 .pt-done { height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ax-label); color: #fff; font: 500 14px var(--f); cursor: pointer; }
 .pt-done:hover { opacity: .88; }
+
+/* ---------- a strip that scrolls sideways: its right edge fades while more waits past it ----------
+   (round 3, 25 Nov 2026: the Settings tiles at 800 px scrolled with no hint). The fade follows the strip's own scroll
+   (a scroll timeline): it shows only when the strip is wider than its box, and melts away at the end, so the last
+   item is never covered. With no room to scroll, nothing changes. The sweep's side-scroll check asks for this. */
+@keyframes pt-fade-x {
+  /* a mask image does not blend, so it holds the fade until the very end of the strip, then lets go */
+  from, 96% { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  to { -webkit-mask-image: linear-gradient(#000, #000); mask-image: linear-gradient(#000, #000); }
+}
+/* the mask lives only in the animation, so a strip with nothing to scroll keeps its shadows and focus rings unclipped */
+.pt-fade-x { scrollbar-width: none; animation-name: pt-fade-x; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(self inline); }
+.pt-fade-x::-webkit-scrollbar { display: none; }
+/* the fade moves only with the person's own scroll, so it stays for reduced motion too (the frame turns other animations off) */
+@media (prefers-reduced-motion: reduce) {
+  .pt-fade-x.pt-fade-x { animation-name: pt-fade-x !important; animation-duration: auto !important; animation-iteration-count: 1 !important; animation-fill-mode: both !important; animation-timeline: scroll(self inline) !important; }
+}
 
 /* ---------- quiet scroll bars ---------- */
 .pt-scroll { scrollbar-width: none; }
@@ -433,3 +455,29 @@
 .pt-stp.pt-stp-off .pt-stp-f:hover { background: none; }
 @media (max-width: 599px) { .pt-stp-b { width: 32px; height: 32px; } .pt-stp-in { font-size: 1rem; } }
 @media (forced-colors: active) { .pt-stp-f:has(.pt-stp-in:focus-visible) { outline-color: Highlight; } }
+
+/* ---------- the one search field (ui/search.js, U13) ----------
+   A filled capsule: magnifier, 12 px inside, 32 px on a computer (its phone size, 44 px with 17 px words, is in ui/phone.css). The ring is on the
+   capsule while the keyboard is in it; the words never get their own. Pages place it (width, margin) and nothing more. */
+.pt-search { display: flex; align-items: center; gap: 8px; box-sizing: border-box; height: 32px; min-width: 0; padding: 0 12px; margin: 0;
+  border-radius: 999px; background: rgba(118, 118, 128, .12); color: var(--ax-label-2); cursor: text; }
+.pt-search .pt-search-ic { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pt-search input { flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  font: 400 14px var(--f); color: var(--ax-label); outline: none; -webkit-appearance: none; appearance: none; }
+.pt-search input::placeholder { color: var(--ax-label-2); opacity: 1; }
+.pt-search input::-webkit-search-decoration { -webkit-appearance: none; }
+.pt-search:focus-within { background: #fff; outline: 2px solid var(--ax-label); outline-offset: 2px; }
+.pt-search input:focus-visible, .ax-body .pt-search input:focus-visible { outline: none !important; }
+
+/* ---------- the segmented control (U54): 2 to 5 short labels that switch views of the same thing ----------
+   A quiet track with a white thumb on the one chosen (aria-pressed, aria-selected or aria-current), equal widths, the
+   words at the same weight so nothing jumps. 32 px on a computer, 44 px on a phone. Buttons or links, direct children. */
+.pt-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; box-sizing: border-box; margin: 0; padding: 2px; list-style: none;
+  border-radius: 12px; background: rgba(118, 118, 128, .12); }
+.pt-seg > a, .pt-seg > button { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 28px; margin: 0; padding: 0 8px; border: 0;
+  border-radius: 8px; background: none; font: 500 14px var(--f); color: var(--ax-label); text-align: center; text-decoration: none; white-space: nowrap;
+  cursor: pointer; transition: background-color .2s ease-out, box-shadow .2s ease-out; }
+.pt-seg > [aria-pressed="true"], .pt-seg > [aria-selected="true"], .pt-seg > [aria-current="page"] { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); }
+.pt-seg > :focus-visible { outline: 2px solid var(--ax-label); outline-offset: -2px; }
+@media (max-width: 760px) { .pt-seg > a, .pt-seg > button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .pt-seg > a, .pt-seg > button { transition: none; } }

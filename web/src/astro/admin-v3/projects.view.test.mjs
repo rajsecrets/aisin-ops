@@ -233,3 +233,57 @@ test('S8: live reads come from projects/{id}/reads/{uid}, never a map on the pro
   assert.match(client, /F\.doc\(db, 'projects', id, 'reads', uid\)/);
   assert.doesNotMatch(client, /reads: x\.reads/, 'the project document never carries the reads');
 });
+
+test('Projects on a phone (m27 projects.html): large title, one quiet line, three segments and one Filter, the plus low, search pulled down, no amber dot', () => {
+  const c = { mine: 12, all: 2000 };
+  const html = V.phoneHeadHtml({ view: 'all', q: '', mine: true }, c, { canEdit: true, space: 'cohort' });
+  assert.match(html, /<h1 class="pj-plt">Projects<\/h1>/);
+  assert.match(html, /data-act="space"[^>]*>Cohort and hackathon<svg[^]*<\/button>, 12 left for you<\/p>/);
+  assert.deepEqual([...html.matchAll(/data-pseg="(\w+)"/g)].map((m) => m[1]), ['mine', 'all', 'accepted'], 'three segments');
+  assert.match(html, /data-pseg="mine" aria-pressed="true">For you<span>12<\/span>/);
+  assert.equal((html.match(/data-pfilter/g) || []).length, 1, 'one Filter button');
+  assert.match(html, /class="pj-fab" data-act="add" aria-label="Add a project"/);
+  assert.doesNotMatch(V.phoneHeadHtml({ view: 'all' }, c, { canEdit: false }), /pj-fab/, 'no plus without the power');
+  assert.doesNotMatch(V.phoneHeadHtml({ view: 'all' }, { mine: 0 }, {}), /data-pseg="mine"/, 'no For you when nothing is left to read');
+  // which segment is on, and the Filter count
+  assert.equal(V.phoneSegOf({ view: 'all', mine: true }), 'mine');
+  assert.equal(V.phoneSegOf({ view: 'accepted' }), 'accepted');
+  assert.equal(V.phoneSegOf({ view: 'review' }), '', 'To review lives in the Filter sheet');
+  assert.match(V.phoneHeadHtml({ view: 'review', track: 'technical' }, c, {}), /Filter<span>2<\/span>/);
+  // the Filter sheet keeps every desktop choice: group, the two views, quiet, split, track, kind, stage, needs
+  const rows = V.phoneFilterRows({ view: 'promoted', track: 'governance' }, false).flatMap(([, r]) => r);
+  for (const k of ['group:on', 'group:off', 'view:review', 'view:promoted', 'quiet', 'split', 'track:technical', 'track:governance', 'kind:cohort', 'kind:hackathon', ...V.COHORT_STAGES.map(([s]) => `stage:${s}`), ...V.NEEDS.map(([n]) => `needs:${n}`)])
+    assert.ok(rows.some(([key]) => key === k), k);
+  assert.deepEqual(rows.filter(([, , on]) => on).map(([k]) => k), ['group:off', 'view:promoted', 'track:governance']);
+  assert.match(V.phoneFilterHtml({ view: 'all' }, true), /data-pf="group:on" aria-pressed="true"><span>Cohort or hackathon<\/span><svg class="pj-fck"/);
+  // the css: hidden above 760, search under the title until pulled, the amber dot gone, the desktop toolbar folded
+  const css = here('projects.css');
+  const ph = css.slice(css.indexOf("the phone's head"));
+  assert.match(css, /\.pj-ph \{ display: none; \}/);
+  assert.match(ph, /@media \(max-width: 760px\)/);
+  assert.match(ph, /\.pj-cz \.pj-search \{ order: 3; display: none;/);
+  assert.match(ph, /\.pj-cz\.pj-sopen \.pj-search \{ display: flex; \}/);
+  assert.match(ph, /\.pj-qd \{ display: none !important; \}/);
+  assert.match(ph, /\.pj-fab \{ position: fixed;[^}]*bottom: calc\(var\(--ax-dock/);
+  assert.match(ph, /\.pj-cz \.pj-bar \.pt-views, \.pj-cz \.pj-tools \.pj-mb \{ display: none; \}|\.pj-cz \.pj-bar \.pt-views, \.pj-cz \.pj-tools \.pj-mb/);
+  assert.doesNotMatch(ph, /#C77700|blue|violet/i);
+  // the client: For you is not a group too on a phone; the phone opens on For you; pull to search
+  const client = here('projects.client.js');
+  assert.match(client, /showQueue: plain\(\) && !phone\(\)/);
+  assert.match(client, /if \(phone\(\) && V\.readingQueue\(cohortList\(\), me\)\.length\) S\.f\.mine = true;/);
+  assert.match(client, /openSheet\(\{ title: 'Filter'/);
+  assert.match(client, /revealSearch/);
+  assert.doesNotMatch(html + ph, DASH);
+});
+
+test('UI issues U47 and U50: the desktop toolbar has Filter and one main Add (Group by is in Filter); the phone title takes the whole row, the list ends above the plus, Projects sits under the Cohort tab', () => {
+  const bar = V.cohortBarHtml({ view: 'all', q: '' }, { all: 1, review: 0, accepted: 0, promoted: 0 }, { canEdit: true });
+  assert.doesNotMatch(bar, /data-menu="group"/);
+  assert.equal((bar.match(/p-button-primary/g) || []).length, 1);
+  assert.match(bar, /p-button-primary pj-mb" data-act="add">Add a project</);
+  const client = here('projects.client.js');
+  assert.match(client, /\{ key: 'group:on', label: 'Group by cohort or hackathon'/);
+  assert.match(client, /Math\.min\(tabTop, fab\.top\)/);
+  assert.match(here('projects.css'), /grid-template-areas: "t t t" "s r e"/);
+  assert.match(here('shell.views.js'), /UNDER_COHORT = new Set\(\[[^\]]*'projects'/);
+});

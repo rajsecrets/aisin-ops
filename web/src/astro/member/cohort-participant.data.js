@@ -15,10 +15,13 @@
 //
 // The store interface (each may return a value or a promise):
 //   viewer() members() cohort(id) group(id) sessions(groupId) requests(cohortId) extras({cohortId, zone})
+//   classRows(docId)   optional: this week's rows in the class doc, [{ uid, text, at }] (Group A, one bounded read)
 
 import { MEMBER } from '../../../../shared/schemas/cohort-limits.js';
 import { isZone } from '../../../../shared/time.js';
 import { ms } from './cohort-participant.model.js';
+import { docIdOf, thisWeekClass } from './cohort-participant.group.js';
+import { readRows } from '../docs/part-log.js';
 
 async function safe(problems, what, fn, fallback) {
   try {
@@ -57,6 +60,10 @@ export async function loadParticipant(store, { cohortId, browserZone } = {}) {
   const sessions = group ? await safe(problems, 'sessions', () => store.sessions(group.id), []) : [];
   const x = extras || {};
   const now = ms(x.serverNow) ?? Date.now(); // display only: no check here trusts it (LOGIC 0.1 Now)
+  // Group A: the rows of this week's class doc only, in one bounded read, and only for a link to one of our docs
+  const week = group ? thisWeekClass(sessions, group.id, now) : null;
+  const docId = week && store.classRows ? docIdOf(x.docs?.[week.number]) : '';
+  const classRows = docId ? { number: week.number, rows: await safe(problems, 'rows', () => store.classRows(docId), null) } : null;
   return {
     now,
     zone,
@@ -78,6 +85,7 @@ export async function loadParticipant(store, { cohortId, browserZone } = {}) {
     links: x.links || {},
     publishAt: x.publishAt ?? null,
     pickBy: x.pickBy ?? null,
+    classRows,
     problems,
   };
 }
@@ -95,6 +103,8 @@ export function firestoreStore({ db, fs, uid, name = '' }) {
     group: async (id) => withId(await getDoc(doc(db, 'groups', id))),
     sessions: (groupId) => all(query(collection(db, 'sessions'), where('groupId', '==', groupId))),
     requests: (cohortId) => all(query(collection(db, 'requests'), where('requesterUid', '==', uid), where('cohortId', '==', cohortId))),
+    // the rows of one class doc, the read Docs' preview makes (the Docs rules: a member reads it once it is open)
+    classRows: (docId) => readRows(fs, db, docId),
   };
 }
 

@@ -1,16 +1,16 @@
 // People gallery: the sample for ?mock=1 (never on the live host). Fictional people, the mockup's cast
 // (mockups/m18-people). Faces are drawn by the kit, never initials. Sample data only.
 // One sample person has one face on every page: the seed comes from the cast (mockups/avatars-cast/CAST.json, the same
-// seed the account pages use for Priya Sharma, member/data.ts MOCK_FACE), never from the page's own sample id.
-const CAST = { Ananya: 'Ananya', Meera: 'Harsh', Isha: 'Isha', Priya: 'Kabir', Tara: 'Nikhil', Sneha: 'Sneha', Nisha: 'Aditya', Lina: 'Priya', Zoya: 'Zoya', Dev: 'Dev', Karan: 'Karan', Kabir: 'Lina', Om: 'Om', Mohit: 'Mohit', Nikhil: 'Nisha', Harsh: 'Meera', Rahul: 'Rahul', Yash: 'Yash', Arjun: 'Arjun', Waqar: 'Waqar', Aditya: 'Tara' };
+// seed the account pages use for Pooja Bhat, member/data.ts MOCK_FACE), never from the page's own sample id.
+const CAST = { Pooja: 'Kabir', Ananya: 'Ananya', Meera: 'Harsh', Isha: 'Isha', Priya: 'Kabir', Tara: 'Nikhil', Sneha: 'Sneha', Nisha: 'Aditya', Lina: 'Priya', Zoya: 'Zoya', Dev: 'Dev', Karan: 'Karan', Kabir: 'Lina', Om: 'Om', Mohit: 'Mohit', Nikhil: 'Nisha', Harsh: 'Meera', Rahul: 'Rahul', Yash: 'Yash', Arjun: 'Arjun', Waqar: 'Waqar', Aditya: 'Tara' };
 const seedOf = (name, uid) => CAST[String(name).split(' ')[0]] || uid;
 
-export const SAMPLE_ME = Object.freeze({ uid: 'm-priya', seed: seedOf('Priya Sharma'), name: 'Priya Sharma', number: 'P 2041', groupId: 'g-d', groupName: 'Group D', cohortId: 'cohort-2', cohortName: 'Cohort 2' });
+export const SAMPLE_ME = Object.freeze({ uid: 'm-pooja', seed: seedOf('Pooja Bhat'), name: 'Pooja Bhat', number: 'P 2041', groupId: 'g-b', groupName: 'Group B', cohortId: 'cohort-2', cohortName: 'Cohort 2' });
 
 const P = (uid, name, visibility, groupId, groupName, d) => ({ uid, seed: seedOf(name, uid), name, visibility, groupId, groupName, fields: {}, ...d });
 
 export const SAMPLE_PEOPLE = [
-  P('m-priya', 'Priya Sharma', 'everyone', 'g-d', 'Group D', { role: 'Policy researcher, Cohort 2 participant', city: 'Bengaluru', tracks: ['AI Governance'], open: ['Collaborating'], cohort: 'Cohort 2, AI Governance', hub: 'Bengaluru hub', link: 'linkedin.com/in/priya-sharma-sample', bio: 'I read AI policy for a living and want to work on evaluation standards for India.', type: 'Policy and Government', aff: 'A policy institute, Bengaluru', exp: ['AI governance', 'Standards'], foc: ['Evaluations', 'Regulation in India'], views: 7 }),
+  P('m-pooja', 'Pooja Bhat', 'everyone', 'g-b', 'Group B', { role: 'Data analyst, Cohort 2 participant', city: 'Bengaluru', tracks: ['Technical AI Safety'], open: ['Collaborating'], cohort: 'Cohort 2, Technical AI Safety', hub: 'Bengaluru hub', link: 'linkedin.com/in/pooja-bhat-sample', bio: 'I analyse health data and want to work on evaluation standards for India.', type: 'Technology Practitioners and Developers', aff: 'A health analytics firm, Bengaluru', exp: ['Data analysis', 'Standards'], foc: ['Evaluations', 'Regulation in India'], views: 7 }),
   P('m-ananya', 'Ananya Krishnan', 'everyone', 'g-a', 'Group A', { role: 'ML engineer at a health startup', city: 'Bengaluru', tracks: ['Technical AI Safety'], open: ['Mentoring', 'Collaborating'], cohort: 'Cohort 1, Technical AI Safety', hub: 'Bengaluru hub', link: 'linkedin.com/in/ananya-k-sample', bio: 'I build evaluation tests and mentor people moving from ML into safety work.', type: 'Technology Practitioners and Developers', aff: 'A health startup, Bengaluru', exp: ['Technical safety and validation', 'ML engineering'], foc: ['Evaluations', 'Robustness', 'Medical AI'], views: 9, projects: [['Health model eval suite', 'Hackathon, AI x Epistemics'], ['Robustness checks for triage models', 'Cohort 1 project, done']] }),
   P('m-meera', 'Meera Shah', 'everyone', 'g-c', 'Group C', { role: 'Lawyer, technology policy', city: 'Mumbai', tracks: ['AI Governance'], open: ['Mentoring'], cohort: 'Cohort 1, AI Governance', hub: 'Mumbai hub', link: 'linkedin.com/in/meera-shah-sample', bio: 'Ten years in technology law. Happy to help people starting in AI governance.', type: 'Policy and Government', aff: 'Independent counsel', exp: ['Technology law'], foc: ['Liability', 'Data protection', 'AI governance'], views: 14 }),
   P('m-dev', 'Dev Nair', 'everyone', 'g-a', 'Group A', { role: 'Research engineer, interpretability', city: 'Kochi', tracks: ['Technical AI Safety'], open: ['Collaborating', 'Hiring'], cohort: 'Cohort 1, Technical AI Safety', hub: 'Remote', link: 'github.com/devnair-sample', bio: 'I run small interpretability experiments and look for people to write them up with.', type: 'Academia and Research Institutions', aff: 'A research lab, Chennai', exp: ['Interpretability'], foc: ['Mechanistic interpretability', 'Probing'], views: 6, projects: [['Probing a small model for refusals', 'Cohort 1 project, showcased']] }),
@@ -33,7 +33,7 @@ export const SAMPLE_LINK_OPENS = [['m-ananya', 'Ananya Krishnan', 'Sat 22 Nov', 
 
 /** The Admin's consent view sample: one row per member, what they chose and when (moment: start, end, settings). */
 export const SAMPLE_CONSENT = [
-  { uid: 'm-priya', name: 'Priya Sharma', cohort: 'Cohort 2', choice: 'everyone', moment: 'start', at: '2026-11-10T09:12:00+05:30' },
+  { uid: 'm-pooja', name: 'Pooja Bhat', cohort: 'Cohort 2', choice: 'everyone', moment: 'start', at: '2026-11-10T09:12:00+05:30' },
   { uid: 'm-ananya', name: 'Ananya Krishnan', cohort: 'Cohort 1', choice: 'everyone', moment: 'end', at: '2026-09-28T18:40:00+05:30' },
   { uid: 'm-meera', name: 'Meera Shah', cohort: 'Cohort 1', choice: 'everyone', moment: 'end', at: '2026-09-29T11:05:00+05:30' },
   { uid: 'm-kabir', name: 'Kabir Shah', cohort: 'Cohort 2', choice: 'group', moment: 'start', at: '2026-11-11T20:02:00+05:30' },

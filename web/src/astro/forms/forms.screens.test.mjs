@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { renderOpen, renderState, renderThanks, renderLoading } from './answer.view.js';
 import { builderTools, closeLine, draftFrom, inspectorInner, moreHtml, renderBuilder, renderConfirm, renderSettings, setType } from './builder.view.js';
-import { listTools, renderError, renderList, renderSkeleton } from './list.view.js';
+import { closesShort, listTools, phoneList, renderError, renderList, renderSkeleton } from './list.view.js';
 import { renderResults, resultsTools, stateLine } from './results.view.js';
 
 const here = (p) => new URL(p, import.meta.url);
@@ -179,7 +179,19 @@ test('F2: the toolbar tools: the Questions and Answers switch is always there; P
 
 test('F2: the switch is never hidden by width (the old build hid it at 760 and under)', () => {
   for (const f of readdirSync(here('.')).filter((n) => n.endsWith('.css'))) {
-    const c = readFileSync(here(f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    let c = readFileSync(here(f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // the results page on a phone (approved m27, 25 Nov 2026): the switch's places move into the one More, which is shown there
+    // the builder on a phone (U27): the switch's Answers and Automations are the first items of More there
+    if (f === 'forms.build.css') {
+      assert.match(c, /#v2-topr \.fx-mi-ph, \.fx \.fx-mi-ph \{ display: flex; min-height: 44px; \}/, 'More holds the switch on a phone');
+      c = c.replace('#v2-topr .fx-seg { display: none; }', '');
+    }
+    // Automations on a phone (U65): Back names Forms, the forms list reaches Answers; the plus stays
+    if (f === 'forms.auto.css') c = c.replace('#v2-topr .fx-seg { display: none; }', '');
+    if (f === 'forms.results.css') {
+      assert.match(c, /#v2-topr \.fx-pmore \{ display: inline-flex;/, 'the phone More replaces the switch');
+      c = c.replace('#v2-topr .fx-seg, ', '');
+    }
     assert.doesNotMatch(c, /\.fx-seg[^{}]*\{[^}]*display\s*:\s*none/, f);
     assert.doesNotMatch(c, /hide-sm/, f);
   }
@@ -231,11 +243,11 @@ test('F3: each kind of question has its own preview: round, square, chevron, one
   }
 });
 
-test('F2: the settings of a question: Type, Required, limits, help; moving, copying and deleting live in right-click and drag; the answer id is one quiet line', () => {
+test('F2: the settings of a question: Type, Required, limits, help; moving, copying and deleting live in right-click and drag; no answer id shown', () => {
   const d = draftFrom(FORM, VERSION);
   const h = inspectorInner(d.questions[0], { published: true, n: 1 });
   assert.match(h, /Question 1/);
-  assert.match(h, /Answer id q1\. Kept so answers already given stay linked\./);
+  assert.doesNotMatch(h, /Answer id|fx-idnote/, 'no developer text (U41, 25 Nov 2026)');
   assert.doesNotMatch(h, /<h2/, 'the question is not repeated as a heading');
   for (const a of ['up', 'down', 'dup', 'del']) assert.doesNotMatch(h, new RegExp(`data-act="${a}"`), 'no Arrange buttons in the side panel (declutter 25 Nov)');
   assert.match(h, /A deleted question leaves the form when you publish\./);
@@ -252,7 +264,11 @@ test('F4: the More menu is drawn again each time it opens: Discard is there when
   assert.ok(count(dirty, /class="fx-mi"/g) <= 3);
   assert.match(dirty, /Settings/);
   assert.match(dirty, /target="_blank" rel="noopener"><span>Open the live form/);
-  assert.doesNotMatch(dirty, /Answers,|Copy the answer link|danger/, 'the rows that repeated the toolbar are gone; Discard is not red');
+  // the phone's rows (U27): Answers and Automations, shown only under 760 px where the toolbar has no switch
+  assert.equal(count(dirty, /class="fx-mi fx-mi-ph"/g), 2);
+  assert.match(dirty, /href="results\?f=f"><span>Answers, 18<\/span>/);
+  const desk = dirty.replace(/<a class="fx-mi fx-mi-ph"[^]*?<\/a>/g, '');
+  assert.doesNotMatch(desk, /Answers,|Copy the answer link|danger/, 'the rows that repeated the toolbar are gone; Discard is not red');
   assert.equal(count(moreHtml({ formId: 'f', form: { liveVersion: null }, dirty: true }), /class="fx-mi"/g), 1, 'a draft has only Settings');
   const client = readFileSync(here('builder.client.js'), 'utf8');
   assert.match(client, /case 'more': \{[\s\S]*?moreHtml\(/, 'the click on More draws the menu');
@@ -373,4 +389,57 @@ test('the page wrappers still import forms.css and each client boots once (the l
     assert.match(c, /whenReady\(\)/, `${client} waits for the frame`);
     assert.match(c, /mountBar\(/, `${client} draws or fills the toolbar`);
   }
+});
+
+// ---------- the phone (mockups/m27-phone-declutter/forms.html, approved 25 Nov 2026) ----------
+test('Forms list on a phone: the large title, Open and Not live yet as rows, answers as the quiet line, when it closes at the end; New form stays on a computer', () => {
+  const forms = [
+    { id: 'a', title: 'Week 3 feedback', liveVersion: 1, closesAt: NOW + 2 * 864e5, answerCount: 18, updatedAt: 3 },
+    { id: 'b', title: 'Course reflection', liveVersion: null, answerCount: 0, updatedAt: 2 },
+    { id: 'e', title: 'Delhi meetup sign up', liveVersion: 1, closesAt: NOW + 11 * 864e5, answerCount: 42, updatedAt: 1 },
+  ];
+  const h = phoneList(forms, { now: NOW, canCreate: true, home: { today: 5 } });
+  assert.match(h, /<h1 class="fx-plt">Forms<\/h1>/);
+  assert.deepEqual([...h.matchAll(/<p class="fx-psh">([^<]+)</g)].map((m) => m[1]), ['Open', 'Not live yet'], 'two short groups, no Closed when none');
+  const names = [...h.matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]);
+  assert.deepEqual(names, ['Delhi meetup sign up', 'Week 3 feedback', 'Course reflection'], 'the most answers first');
+  assert.match(h, /<b>Delhi meetup sign up<\/b><span>42 answers, 5 today<\/span><\/span><span class="fx-pe">11 days</);
+  assert.match(h, /<b>Week 3 feedback<\/b><span>18 answers<\/span>/);
+  assert.match(h, /<b>Course reflection<\/b><span>Draft<\/span><\/span><svg/, 'a draft has no close time at the end');
+  assert.match(h, /href="results\?f=a"/, 'a live form opens its answers');
+  assert.match(h, /href="build\?f=b"/, 'a draft opens its questions');
+  assert.match(h, /New forms are made on a computer\./);
+  assert.doesNotMatch(h, /data-act="new"|<table|is-main/, 'no New form and no table on the phone');
+  assert.doesNotMatch(phoneList(forms, { now: NOW, canCreate: false }), /made on a computer/);
+  assert.match(phoneList([...forms, { id: 'c', title: 'Old', liveVersion: 1, closesAt: NOW - 1, answerCount: 7 }], { now: NOW }), /<p class="fx-psh">Closed</);
+  assert.equal(closesShort(NOW + 2 * 864e5, NOW), new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(new Date(NOW + 2 * 864e5)));
+  assert.equal(closesShort(NOW + 60000, NOW), 'Today');
+  assert.equal(closesShort(null, NOW), '');
+  // the page draws both: the phone block and the desktop card and table; forms.list.css shows one by the width
+  const all = renderList(forms, { now: NOW, canCreate: true });
+  assert.match(all, /<div class="fx-ph">/);
+  assert.match(all, /class="fx-hero"/);
+  assert.doesNotMatch(h, new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`));
+  const css = readFileSync(here('forms.list.css'), 'utf8');
+  assert.match(readFileSync(here('forms.css'), 'utf8'), /\.fx-ph \{ display: none; \}\n@media \(max-width: 760px\)/, 'hidden above the phone width');
+  assert.match(css, /#v2-topr \[data-act="new"\] \{ display: none; \}/);
+  const xss = phoneList([{ id: XSS, title: XSS, liveVersion: 1, answerCount: 1 }], { now: NOW, mockQ: XSS });
+  assert.doesNotMatch(xss, /<img/);
+});
+
+test('Forms issues of 25 Nov: answer cards fit the phone (U63), the answer page shows the form name (U64), Automations fits a phone (U65), no space before a comma and the name in the toolbar (U66)', () => {
+  const ans = readFileSync(here('forms.answer.css'), 'utf8');
+  assert.doesNotMatch(ans, /margin: 0 -8px 0 -32px/, 'no negative margin pulls the cards off the screen');
+  assert.match(ans, /\.fx\.fx-in-frame \.fx-main\.fx-answer \{ margin: 0; padding: 0; \}/);
+  assert.match(renderOpen(open()), /<h1 class="fx-atitle">Week 3 feedback<\/h1>/);
+  assert.match(renderOpen(open({ phone: true, step: 0 })), /<h1 class="fx-atitle">Week 3 feedback<\/h1>/);
+  const auto = readFileSync(here('forms.auto.css'), 'utf8');
+  assert.match(auto, /\.fx \.fx-comma \{ margin-left: -4px; \}/);
+  assert.match(auto, /\.fx \.fx-ahd \.fx-btn \{ width: 44px; min-width: 44px; height: 44px;/);
+  const view = readFileSync(here('automations.view.js'), 'utf8');
+  assert.match(view, /<\/button>`|\)\}<span class="fx-comma">,<\/span> email /);
+  assert.match(view, /<span class="fx-addw">New automation<\/span>/);
+  const client = readFileSync(here('automations.client.js'), 'utf8');
+  assert.match(readFileSync(here('fx.frame.js'), 'utf8'), /t\?\.classList\.toggle\('fx-titled', !!titled\)/, 'titled shows the form name in the toolbar');
+  assert.match(client, /mountBar\(root, \{ title, titled: true, back: [\s\S]*?backLabel: phone \? 'Forms' : ''/);
 });

@@ -95,3 +95,16 @@ button.al-stop:active { opacity: .7; transition-duration: 0s; }
   body:has(.al-root) .ax-bar .ax-sub { display: none; }
   body:has(.al-root) .ax-bar .ax-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* the phone (declutter review 25 Nov 2026): Remind is a row at the end of the people with no answer yet, not a crimson
+   button at the top; the dots are not drawn (the number already says 21 of 24); a person's page has one Back (the
+   bar's, naming Follow alumni) and their name as the large title */
+.al-remrow { display: none; }
+@media (max-width: 760px) {
+  .ax-body .ax-bar .al-bar, .al-dots { display: none; }
+  .al-list .al-remrow { display: block; }
+  .al-remind { display: flex; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 0 var(--ax-pad, 16px); border: 0; background: none; color: var(--aisin); font: 500 17px/22px var(--f); text-align: left; cursor: pointer; }
+  .al-remind:active { background: rgba(0, 0, 0, .05); }
+  .ax-al .al-back { display: none; }
+  .ax-al h1.al-pname { position: static !important; width: auto; height: auto; margin: 0 0 8px; overflow: visible; clip: auto; clip-path: none; white-space: normal; }
+}

@@ -322,3 +322,195 @@
 .hk .ph.out { overflow: visible; }
 .hk .ph.out .lbl { position: absolute; left: calc(100% + 8px); overflow: visible; color: var(--hk-ink); }
 .hk .ph.mute .lbl { visibility: hidden; }
+
+/* ---------- the phone (PHONE-PLAN.md phase 2, APPLE-MOBILE-GUIDE.md): the pipeline as a list ----------
+   Under 760 px the date strip gives way to one inset group: a row per event (hackathons.view.js pipelineListHtml), the
+   name and the event's date, then quiet lines for the city and stage, the next step (crimson when late) and the next
+   check. A tap opens the event, as the lane does; the long press gives the lane's menu. Above 760 px it is not drawn. */
+.hk-plist { display: none; }
+@media (max-width: 760px) {
+  .hk .hk-strip.pl { display: none; }
+  .hk-plist { display: block; list-style: none; margin: 0; padding: 0; border-radius: 12px; background: var(--ax-group, #fff); overflow: hidden; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06); }
+  .hk-plist li { position: relative; }
+  .hk-plist li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 16px; right: 0; height: .5px; background: var(--ax-sep); }
+  .hk-pr { display: grid; gap: 2px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: none; font: inherit; color: var(--ax-label); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hk-pr:active { background: rgba(0, 0, 0, .04); }
+  .hk-pr-t { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .hk-pr-t b { flex: 1; min-width: 0; font: 500 17px/22px var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hk-pr-e { flex: none; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk-pr-q { font: 400 15px/20px var(--f); color: var(--ax-label-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hk-pr-q.late { color: var(--aisin); }
+}
+/* the Event view on a phone: the strip (a drag editor) gives way to Week before and Week after and the plan as a folded
+   list; the event's name wraps as the large title; the team button and the week's rows are 44 px */
+.hk-pplan { display: none; }
+@media (max-width: 760px) {
+  #hk-v-event .hk-strip, #hk-v-event .hk-hint { display: none; }
+  .hk-pplan { display: block; margin: 0 0 16px; }
+  .hk-pwk { display: flex; gap: 8px; }
+  .hk-pwk .p-button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 44px; min-height: 44px; margin: 0; border-radius: 12px; font: 500 15px var(--f); }
+  .hk-pwk svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hk-pdet { margin-top: 12px; border-radius: 12px; background: var(--ax-group, #fff); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06); overflow: hidden; }
+  .hk-pdet summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; font: 500 17px/22px var(--f); cursor: pointer; list-style: none; }
+  .hk-pdet summary::-webkit-details-marker { display: none; }
+  .hk-pdet summary span { margin-left: auto; font: 400 15px var(--f); color: var(--ax-label-2); }
+  .hk-pdet summary::after { content: ""; width: 7px; height: 7px; margin: 0 2px 0 4px; translate: 0 -3px; border: solid #C4C4C7; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+  .hk-pdet[open] summary::after { transform: rotate(-135deg); translate: 0 3px; }
+  .hk-pdet ul { list-style: none; margin: 0; padding: 0; }
+  .hk-pdet li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; box-shadow: inset 0 .5px 0 var(--ax-sep); }
+  .hk-pdet li > span { flex: 1; min-width: 0; display: grid; }
+  .hk-pdet li b { font: 400 17px/22px var(--f); }
+  .hk-pdet li small { font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk-pdet li em { flex: none; font: 400 15px var(--f); font-style: normal; color: var(--ax-label-2); }
+  .hk-pdet li em.now { color: var(--ax-label); font-weight: 500; }
+  .hk-pdet li em.late { color: var(--aisin); }
+  .hk-pfoot { margin: 0; padding: 12px 16px; font: 400 13px/18px var(--f); color: var(--ax-label-2); box-shadow: inset 0 .5px 0 var(--ax-sep); }
+  .hk .hk-team { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  /* the event's head: its name wraps as the large title; the team under it */
+  .hk-head { flex-wrap: wrap; align-items: flex-start; margin-left: 0; }
+  .hk-head > :first-child { flex: 1 1 100%; }
+  .hk .hk-h1sel { height: auto; max-width: 100%; text-align: left; }
+  .hk .hk-h1sel .pt-pick-v { white-space: normal; overflow: visible; text-overflow: clip; }
+  /* a step: the tick, the title on its own line (17), then who, the day and Remove under it, each 44 px */
+  .hk .row.side .rh { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
+  .hk .row.side .rt { flex: 1 1 100%; }
+  .hk .row .rt .ti { font-size: 17px; line-height: 22px; font-weight: 400; white-space: normal; }
+  .hk .hk-side { flex: 1 1 100%; grid-template-columns: auto minmax(0, 1fr) 44px; gap: 8px; }
+  .hk .hk-side .pt-pill { justify-self: start; min-height: 44px; min-width: 44px; }
+  .hk .hk-when { justify-self: start; max-width: none; height: 44px; padding: 0 8px; font-size: 15px; }
+  .hk .hk-ib { width: 44px; height: 44px; }
+  .hk .hk-tick { width: 44px; height: 44px; }
+}
+@media (max-width: 760px) {
+  /* Weekly sync: Week before and Week after in place of the strip's marker; New event: the sentence's fields and chips
+     are 44 px, and its preview strip (where the event lands among the others, said again in the verdict) gives way */
+  #hk-v-sync .hk-strip, #hk-v-new .hk-strip { display: none; }
+  #hk-v-sync .hk-pplan { margin-top: 0; }
+  .hk .fld { min-height: 44px; min-width: 44px; box-sizing: border-box; }
+  .hk .hk-sent2 .fld { min-height: 44px; }
+  .hk .chip { min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; }
+  .hk .acts .p-button, .hk .hk-setup .p-button, #hk-v-new .p-button { min-height: 44px; }
+}
+
+/* the phone (declutter review 25 Nov 2026): New event is the plus (ui/phone.css pt-fab), not a tab; the three views
+   left are 44 px tall. Above 760 px the plus is not drawn. */
+.hk-fab { display: none; }
+
+/* the team on a phone (phone review 25 Nov 2026): the real faces only, never a dashed circle per open role; beside them
+   the quiet "4 roles open", or "No team yet" when nobody is named. A tap opens the team as before. */
+.hk-tlp { display: none; }
+@media (max-width: 760px) {
+  .hk .hk-team .hk-av.none { display: none; }
+  .hk .hk-team { display: inline-flex; align-items: center; gap: 8px; }
+  .hk .hk-team .hk-tl { display: inline; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk .hk-team:has(.hk-tlp) .hk-tl { display: none; }
+  .hk .hk-team .hk-tlp { display: inline; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+}
+
+/* a step on a phone (phone review 25 Nov 2026): one check circle per step. Nobody named draws no second empty circle
+   (Assign people is in the swipe and the long press), and Remove is not a bin on every row: it is the long press menu's
+   last line, the only red one, with Undo after */
+@media (max-width: 760px) {
+  .hk .hk-side { grid-template-columns: auto minmax(0, 1fr); }
+  .hk .hk-side .pt-pill:has(.pt-stack-none) { display: none; }
+  .hk .hk-side .hk-ia { display: none; }
+  .hk .hk-side .hk-when { padding-left: 0; } /* the day starts on the title's edge */
+  /* the note with Undo sits above the floating dock and the plus, never under them */
+  .hk-flash { left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--ax-dock, 96px) + 84px); transform: none; justify-content: space-between; max-width: none; }
+}
+@media (max-width: 760px) {
+  .hk-seg [data-v="new"] { display: none; }
+  .ax-bar .hk-seg { min-height: 44px; flex: 1 1 auto; } /* one segmented control across the width, each part 44 px */
+  .ax-bar .hk-seg .p-toolbar-btn { flex: 1; height: 44px; min-height: 44px; font-size: 15px; }
+  /* the list ends above the plus: the dock's room, the plus (56) and 16 above and below it, so the plus never covers
+     the last row; the plus itself sits 16 above the dock (ui/phone.css pt-fab) */
+  .ax-body:has(.hk-fab:not([hidden])) .ax-content { padding-bottom: calc(var(--ax-dock, 0px) + 88px); }
+}
+
+/* crimson once on a phone (phone review 25 Nov 2026): the plus is the one crimson thing. Late is said in words: the
+   week's one marked count ("4 late") in ink, the steps' "Late, Sat 7 Nov" and the pipeline's late step as quiet text,
+   a check not met in ink */
+@media (max-width: 760px) {
+  .hk .hk-lab .need { color: var(--ax-label); font-weight: 500; }
+  .hk .hk-when.late { color: var(--ax-label-2); font-weight: 400; }
+  .hk-pr-q.late { color: var(--ax-label); }
+  .hk-pdet li em.late { color: var(--ax-label); font-weight: 500; }
+}
+
+/* the Event on a phone, variation A made calmer (owner 25 Nov 2026: "good, but still cluttered"; docs/build/PHONE-PLAN.md
+   section 11). hackathons.view.js phoneEventHtml draws it on every width; it shows under 760 px only, in place of the
+   desktop head, the Now line, the folded plan and the week sheet. One crimson thing on the screen: Done. */
+.hk-pe { display: none; }
+@media (max-width: 760px) {
+  #hk-v-event > .hk-head, #hk-v-event > .hk-nowbar, #hk-v-event > .hk-pplan, #hk-v-event > .hk-focus { display: none; }
+  .hk-pe { display: block; padding-bottom: 24px; }
+  .hk-pe-t { margin: 4px 0 0; font-family: var(--serif); font-weight: 400; }
+  .hk-pe-t button { display: block; max-width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--ax-label); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hk-pe-t button:active { opacity: .6; }
+  .hk-pe-q { margin: 2px 0 0; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk-pe-ph { display: grid; gap: 8px; width: 100%; min-height: 44px; margin: 20px 0 0; padding: 4px 0; border: 0; background: none; font: 400 15px/20px var(--f); color: var(--ax-label-2); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hk-pe-ph:active { opacity: .6; }
+  .hk-pe-bar { display: block; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, .08); overflow: hidden; }
+  .hk-pe-bar i { display: block; height: 100%; border-radius: 2px; background: var(--ax-label); }
+  .hk-pe-wk { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: 20px -12px 0; touch-action: pan-y; user-select: none; }
+  .hk-pe-lab { margin: 0; font: 400 13px/18px var(--f); color: var(--ax-label-2); text-align: center; }
+  .hk-pe-arr { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: #8A8A8F; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hk-pe-arr:active { background: rgba(0, 0, 0, .05); }
+  .hk-pe-arr svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* the one big card: Next, the step, who, Done */
+  .hk-pe-card { position: relative; margin: 8px 0 0; padding: 16px 20px 20px; border-radius: 22px; background: var(--ax-group, #fff); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .05), 0 8px 24px rgba(0, 0, 0, .06); transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .22s ease; }
+  .hk-pe-card.pt-swr-drag, .hk-pe-row.pt-swr-drag { transition: none; }
+  .hk-pe-card.out, .hk-pe-row.out { transform: translateX(110%); opacity: 0; }
+  .hk-pe-k { display: flex; justify-content: space-between; gap: 12px; margin: 0; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk-pe-ct { margin: 8px 0 0; font: 700 22px/28px var(--f); letter-spacing: -.2px; text-wrap: balance; }
+  .hk-pe-open { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--ax-label); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hk-pe-open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* the whole card opens the step */
+  .hk-pe-who { margin: 4px 0 0; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk .hk-pe-done.p-button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; min-height: 50px; margin: 16px 0 0; border-radius: 25px; font: 700 17px var(--f); }
+  .hk .hk-pe-done.p-button:active { transform: scale(.97); }
+  .hk-pe-none { margin: 8px 0 0; padding: 12px 0; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  /* the rest: one line rows in one inset group */
+  .hk-pe-list { margin: 20px 0 0; padding: 0; list-style: none; border-radius: 12px; background: var(--ax-group, #fff); overflow: hidden; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06); }
+  .hk-pe-list li { position: relative; background: var(--ax-group, #fff); transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .22s ease; }
+  .hk-pe-list li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 16px; right: 0; height: .5px; background: var(--ax-sep); }
+  .hk-pe-rb { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hk-pe-rb:active { background: rgba(0, 0, 0, .04); }
+  .hk-pe-rb .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hk-pe-rb .d { flex: none; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk-pe-row.late .d { color: var(--ax-label); font-weight: 500; }
+  .hk-pe-add .hk-pe-rb { color: var(--ax-label-2); }
+  /* the swipe right: "Done" fades in behind the row as it moves (ui/swipe.js bindSwipeRight sets --pt-swr) */
+  .hk-pe-card::before, .hk-pe-row::after { content: "Done"; position: absolute; top: 50%; left: -72px; transform: translateY(-50%); font: 500 15px var(--f); color: var(--ax-label-2); opacity: var(--pt-swr, 0); pointer-events: none; }
+  /* the sheets (ui/sheet.js): the events, the team, the plan, a step */
+  .hk-ps-h { margin: 16px 0 4px; font: 400 13px/20px var(--f); color: var(--ax-label-2); }
+  .hk-ps-q { margin: 0 0 2px; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk-ps-p { margin: 0; font: 400 17px/22px var(--f); color: var(--ax-label); }
+  .hk-ps-f { margin: 12px 0 16px; font: 400 13px/18px var(--f); color: var(--ax-label-2); }
+  .hk-ps-g { margin: 12px 0 16px; padding: 0; list-style: none; border-radius: 12px; background: #F2F2F7; overflow: hidden; }
+  .hk-ps-g > li + li { box-shadow: inset 0 .5px 0 var(--ax-sep); }
+  .hk-ps-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 16px; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hk-ps-r:active { background: rgba(0, 0, 0, .05); }
+  .hk-ps-r > span { flex: 1; min-width: 0; display: grid; }
+  .hk-ps-r b { font: 400 17px/22px var(--f); }
+  .hk-ps-r small { font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk-ps-r.danger { color: var(--aisin); } /* Remove, the kit's one destructive line (ui/parts.css pt-danger) */
+  .hk-ps-on { display: grid; color: var(--ax-label); }
+  .hk-ps-on svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hk-ps-i { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; font: 400 17px/22px var(--f); color: var(--ax-label); }
+  .hk-ps-i em { font: 400 15px/20px var(--f); font-style: normal; color: var(--ax-label); }
+  .hk-ps-i em.no { color: var(--ax-label-2); }
+  .hk-pdet-l li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; }
+  .hk-pdet-l li > span { flex: 1; min-width: 0; display: grid; }
+  .hk-pdet-l li b { font: 400 17px/22px var(--f); }
+  .hk-pdet-l li small { font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .hk-pdet-l li em { flex: none; font: 400 15px var(--f); font-style: normal; color: var(--ax-label-2); }
+  .hk-pdet-l li em.now, .hk-pdet-l li em.late { color: var(--ax-label); font-weight: 500; }
+  .hk-ps-new { display: flex; gap: 8px; margin: 8px 0 16px; }
+  .hk-ps-in { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F2F2F7; font: 400 17px var(--f); color: var(--ax-label); }
+  .hk-ps-add { height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ax-label); color: #fff; font: 500 17px var(--f); cursor: pointer; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hk-pe-card, .hk-pe-list li { transition: none; }
+}

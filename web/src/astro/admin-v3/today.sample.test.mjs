@@ -54,3 +54,10 @@ test('every link on Today opens its item in the Classes and People samples', asy
   const hrefs = links.filter((h) => h.includes('#person-'));
   assert.equal(hrefs.filter((h) => h.includes('correct=1')).length, 1);
 });
+
+test('&state=next (sample only): the class in progress is held, so Home shows the next class', async () => {
+  const { withoutLive } = await import('./today.sample.js');
+  const vm = buildToday(withoutLive(mockInput({ as: 'admin', zone: 'home', state: 'full' })));
+  assert.equal(vm.sessions.rows.some((r) => r.live), false);
+  assert.ok(vm.sessions.rows.some((r) => r.start > vm.now), 'a class is still to come');
+});

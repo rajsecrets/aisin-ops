@@ -41,6 +41,7 @@ test('the one sample day is Tue 1 Dec 2026, 9:40 pm IST, and every dated sample 
   assert.equal(+new Date(TODAY_NOW), SAMPLE_NOW, 'Today');
   assert.equal(FEEDBACK_NOW, SAMPLE_NOW, 'Feedback');
   assert.equal(istDay(mockNow(SAMPLE_NOW)), SAMPLE_DAY, 'Classes and People: the Tuesday of the sample week is the sample day');
+  assert.equal(mockNow(SAMPLE_NOW), SAMPLE_NOW, 'Classes and People: the same moment as Today, 9:40 pm');
   const hs = hackathonsSource();
   assert.equal(hs.today(), SAMPLE_DAY, 'Hackathons');
   assert.equal(istDay(formsSample().form.closesAt) > SAMPLE_DAY, true, 'Forms: closes after the sample day');
@@ -243,4 +244,198 @@ test('Today: "Not now" is reachable by keyboard and on every screen that cannot 
   assert.match(css, /@media \(hover: none\), \(pointer: coarse\), \(any-pointer: coarse\) \{[^}]*\.ax-today \.ax-notnow \{[^}]*position: static[^}]*opacity: 1[^}]*pointer-events: auto/, 'a touch screen always shows it, under the words and not over them');
   const shared = readFileSync(new URL('../../styles/admin-v3.css', import.meta.url), 'utf8');
   assert.match(shared, /\.ax-row:hover \.ax-notnow, \.ax-row:focus-within \.ax-notnow \{ opacity: 1; pointer-events: auto; \}/, 'the row shows it for a pointer and for focus on the row');
+});
+
+// ---------- one week of classes (audit 25 Nov: U01, U02, U33, U46, U55) ----------
+
+test('the pages agree on the week: the same group has the same day, time, track and facilitator on Today, Calendar and Groups', async () => {
+  const { GROUPS, FACILITATORS, TRACKS, classStart, timeText, weekOfDay } = await import('./sample.cohort.js');
+  const { sampleEvents } = await import('./calendar.mock.js');
+  const T = await import('../meet/time.js');
+  const facName = (k) => FACILITATORS[k].name;
+  const istClock = (ms) => timeText(new Date(ms + 5.5 * 3600000).toISOString().slice(11, 16));
+  // Today
+  const today = mockInput({ as: 'admin', zone: 'home', state: 'full' });
+  const c2 = Object.values(today.data)[0];
+  const todayPeople = today.people;
+  // Calendar, in the week of the sample day
+  const cal = sampleEvents(SAMPLE_DAY).filter((e) => e.kind === 'class');
+  // Groups
+  const board = runningGroups(mockData({ now: SAMPLE_NOW }));
+  const boardName = (uid) => board.people.find((p) => p.uid === uid)?.name;
+  for (const g of GROUPS) {
+    const t = c2.groups.find((x) => x.name === g.name);
+    assert.ok(t, `Today has ${g.name}`);
+    assert.deepEqual([t.trackId, t.schedule.weekday, t.schedule.startLocal], [g.track, g.weekday, g.start], `Today: ${g.name}`);
+    assert.deepEqual(t.facilitatorUids.map((u) => todayPeople[u]?.name), g.facilitators.map(facName), `Today: who leads ${g.name}`);
+    const b = board.groups.find((x) => x.name === g.name);
+    assert.ok(b, `Groups has ${g.name}`);
+    assert.deepEqual([b.schedule.weekday, b.schedule.startLocal, b.schedule.durationMin], [g.weekday, g.start, 120], `Groups: ${g.name}`);
+    assert.equal(b.trackId, g.track === 'technical' ? 'tech' : 'gov', `Groups: the track of ${g.name}`);
+    assert.deepEqual(b.facilitatorUids.map(boardName), g.facilitators.map(facName), `Groups: who leads ${g.name}`);
+    const c = cal.filter((e) => e.group === g.name);
+    assert.equal(c.length, 6, `Calendar: six classes of ${g.name}`);
+    for (const e of c) {
+      assert.equal(e.start, classStart(g.letter, e.session), `Calendar: ${g.name} class ${e.session}`);
+      assert.equal(e.track, TRACKS[g.track].name);
+      assert.equal(e.fac.name, facName(g.facilitators[0]), `Calendar: who leads ${g.name}`);
+    }
+    // every Today class of this group is at the same moment as Calendar's
+    for (const s of c2.sessions.filter((x) => x.groupId === t.id)) assert.equal(Date.parse(s.startsAt), classStart(g.letter, s.number), `Today: ${g.name} class ${s.number}`);
+  }
+  // U02: at the sample moment Group D is in class until 10:00 pm, on Calendar as on the Now strip (Today's Live class)
+  const d3 = cal.find((e) => e.group === 'Group D' && e.session === 3);
+  assert.ok(d3.start <= SAMPLE_NOW && SAMPLE_NOW < d3.end, 'Group D is in class at 9:40 pm');
+  assert.equal(istClock(d3.end), '10:00 pm');
+  assert.equal(c2.sessions.find((s) => s.groupId === 'grp-d' && s.number === 3).status, 'Live');
+  assert.equal(weekOfDay(SAMPLE_DAY), COHORT2.week, 'the sample day is in week 3');
+  assert.ok(T.mondayOf(SAMPLE_DAY));
+});
+
+test('one name per class number: Library, Docs, the member course and the one class list agree', async () => {
+  const { CLASSES, classTitle, groupOf } = await import('./sample.cohort.js');
+  const units = JSON.parse(here('./library.units.json'));
+  assert.deepEqual(units.tracks[0].units.map((u) => u.title), [...CLASSES.technical], 'Library: the Technical units');
+  const { SAMPLE: LIB } = await import('./library.mock.js');
+  assert.equal(LIB.now, COHORT2.week, 'Library shows the class of this week');
+  assert.match(LIB.when, /^Wednesday 2 December, 8:00 pm$/, 'Group B, class 3');
+  assert.equal(LIB.facilitator.name, 'Rahul Desai');
+  const docs = await docsApi(new URLSearchParams('mock=1&as=owner')).listDocs();
+  for (const d of docs.filter((x) => x.kind === 'session')) {
+    const letter = d.groupName.replace(/^Group /, '');
+    assert.ok(groupOf(letter), `Docs: ${d.groupName} is a letter`);
+    assert.equal(d.title, classTitle(groupOf(letter).track, d.week), `Docs: ${d.id}`);
+    assert.equal(d.trackId, groupOf(letter).track);
+  }
+  const { sampleInput } = await import('../member/cohort-participant.mock.js');
+  const member = sampleInput('before', { now: SAMPLE_NOW });
+  assert.deepEqual(member.curriculum.map((c) => c.title), [...CLASSES.technical], 'the member course');
+  assert.equal(member.group.name, 'Group B');
+  assert.equal(member.people[member.group.facilitatorUids[0]].name, 'Rahul Desai');
+  assert.equal(Date.parse(new Date(member.sessions[2].startsAt).toISOString()), Date.parse('2026-12-02T14:30:00Z'), 'class 3 is Wednesday 8:00 pm');
+});
+
+// ---------- faces that fit the names (audit 25 Nov: U68, U78) ----------
+
+test('every sample person is drawn with a cast face of their kind: a woman\'s name a woman\'s face, a man\'s a man\'s', async () => {
+  const C = await import('./sample.cast.js');
+  // the cast's own list: every key is in CAST with its seed, every seed is of one kind only
+  assert.equal(new Set([...C.SEEDS_W, ...C.SEEDS_M]).size, C.SEEDS_W.length + C.SEEDS_M.length);
+  for (const [name, seed] of Object.entries(C.CAST)) assert.ok(C.SEEDS_W.includes(seed) || C.SEEDS_M.includes(seed), `${name}: ${seed} is a cast face`);
+  // the sample people of People, Classes and Groups (the People seed), Calendar, Meet, Today, Library and the member course
+  mockBackend({ as: 'owner', now: SAMPLE_NOW });
+  const { TEAM } = await import('./calendar.mock.js');
+  await import('../meet/guest.sample.js');
+  await import('./library.mock.js');
+  await import('../member/cohort-participant.mock.js');
+  mockInput({});
+  runningGroups(mockData({ now: SAMPLE_NOW }));
+  const seeds = globalThis.__aisinSampleSeeds;
+  const { buildCohortSeed } = await import('../admin-v2/people.seed.js');
+  const seed = buildCohortSeed({ cohortId: 'mock-cohort-2', homeZone: 'Asia/Kolkata', now: SAMPLE_NOW, participants: 42, facilitators: 7 });
+  const named = [
+    ...seed.docs.filter((d) => d.path.startsWith('users/')).map((d) => [d.path.slice(6), d.data.name]),
+    ...TEAM.map((p) => [p.uid, p.name]),
+    ['t-meera', 'Meera Shah'],
+    ['voice', 'Maithili'],
+  ];
+  for (const [uid, name] of named) {
+    const kind = C.kindOf(name);
+    assert.ok(kind, `${name}: add the first name to WOMEN or MEN in sample.cast.js`);
+    const s = seeds.get(uid);
+    assert.ok(s, `${name} (${uid}) has a cast seed`);
+    assert.ok((kind === 'w' ? C.SEEDS_W : C.SEEDS_M).includes(s), `${name} is drawn with a ${kind === 'w' ? 'woman' : 'man'}'s face (${s})`);
+  }
+  for (const n of ['Nandini Bose', 'Fatima Sheikh', 'Meera Shah']) assert.ok(C.SEEDS_W.includes(C.castSeed(n)), `${n}: a woman's face`);
+  assert.ok(C.SEEDS_M.includes(C.castSeed('Farhan Menon')), 'Farhan: a man\'s face');
+});
+
+test('Forms: the reminder goes on a day after the sample day, never one that has passed (U36)', async () => {
+  const { SAMPLE_HOME } = await import('../forms/forms.mock.js');
+  for (const h of Object.values(SAMPLE_HOME)) assert.equal(h.reminder, 'A reminder goes Fri 4 Dec', 'the Friday after Tue 1 Dec');
+});
+
+test('Certificates: issued only for the earlier cohort, before Cohort 2 began; the sample day is the one day (U45)', async () => {
+  const M = JSON.parse(here('../admin/admin-certificates.mock.json'));
+  const { FIRST_WEEK } = await import('./sample.cohort.js');
+  assert.equal(Date.parse(M.now), SAMPLE_NOW);
+  assert.ok(M.certs.length > 0);
+  for (const c of M.certs) {
+    assert.notEqual(c.cohort, 'Cohort 2', 'Cohort 2 is in week 3: nobody has finished');
+    assert.ok(c.issuedAt.slice(0, 10) < FIRST_WEEK, `${c.id} issued before Cohort 2 began`);
+  }
+  assert.ok(M.cohorts.every((c) => c.name !== 'Cohort 2' && c.endDate < FIRST_WEEK));
+});
+
+test('Slides: no sample deck has a map slide, so no placeholder map shows (U29)', async () => {
+  const S = await import('../slides/slides.mock.js');
+  for (const d of S.sampleDecks()) {
+    assert.ok(!d.kinds.includes('map'), `${d.title}: no map slide`);
+    assert.ok(!S.sampleDeck(d.id).slides.some((s) => s.type === 'map'));
+  }
+});
+
+test('Classes has the six weeks of the course, as Today, Library and Feedback (U60)', async () => {
+  const r = await mockBackend({ as: 'owner', now: SAMPLE_NOW }).sessionsWeek({ cohortId: 'mock-cohort-2' });
+  assert.deepEqual([r.week.n, r.week.of], [COHORT2.week, COHORT2.weeks]);
+});
+
+test('Applications: each sample cohort has its own applicants by the sidebar ids; Cohort 3 its own 64, none decided (U59)', async () => {
+  const { sampleCohortApps } = await import('./sample.applications.js');
+  const { hydrateMock } = await import('../admin-v2/applications.view.js');
+  const D = JSON.parse(here('../admin/admin.mock.json'));
+  const { apps, cohorts } = sampleCohortApps(hydrateMock(D), D.cohorts);
+  const of = (id) => apps.filter((a) => a.cohort === id);
+  assert.equal(of(COHORT2.id).length, COHORT2.applied);
+  assert.equal(of('mock-cohort-3').length, 64);
+  assert.ok(of('mock-cohort-3').every((a) => a.status === 'received' && !Object.keys(a.R).length));
+  const names2 = new Set(of(COHORT2.id).map((a) => a.name));
+  assert.ok(of('mock-cohort-3').every((a) => !names2.has(a.name)), 'new people, not Cohort 2 again');
+  assert.equal(new Set(apps.map((a) => a.id)).size, apps.length);
+  assert.ok(of('mock-cohort-3').every((a) => +a.at <= SAMPLE_NOW && +a.at >= Date.UTC(2026, 10, 20)));
+  assert.deepEqual([cohorts[COHORT2.id].status, cohorts['mock-cohort-3'].status], ['closed', 'open']);
+});
+
+test('Cohort 1 in one number: Impact finished, the certificates issued and the accepted people agree (24 of 30)', async () => {
+  const M = JSON.parse(here('../admin/admin-certificates.mock.json'));
+  const c1 = IMPACT.cohorts.find((c) => c.name === 'Cohort 1');
+  assert.equal(M.certs.filter((c) => c.cohort === 'Cohort 1').length, c1.finished, 'Impact Finished is the certificates issued');
+  assert.equal(M.apps.filter((a) => a.cohortId === 'cohort-1' && a.status === 'accepted').length, c1.accepted, 'Impact Accepted is the people Certificates lists');
+});
+
+test('Certificates lists only the cohort chosen in the frame: Cohort 2 never shows Cohort 1\'s people', async () => {
+  const CV = await import('./certificates.view.js');
+  const { fromApp, fromCert } = await import('../admin-v2/certificates.view.js');
+  const M = JSON.parse(here('../admin/admin-certificates.mock.json'));
+  const apps = new Map(M.apps.map((a) => [a.id, fromApp(a.id, a)]));
+  const certs = new Map(M.certs.map((c) => [c.id, fromCert(c.id, c)]));
+  const rec = { id: 'cohort-1', ...M.cohorts[0] };
+  const at = (shell, record) => CV.buildCertificates({ apps, certs, mock: true, cohort: CV.cohortNow(shell, record) }).people;
+  assert.equal(at({ id: 'mock-cohort-2', name: 'Cohort 2', status: 'Running' }, null).length, 0, 'Cohort 2: nobody from Cohort 1');
+  assert.equal(at({ id: 'mock-cohort-1', name: 'Cohort 1', status: 'Closed' }, rec).length, M.apps.length, 'Cohort 1 (found by name): its people');
+});
+
+test('Calendar puts the hackathons on the days Hackathons gives them: AI x Epistemics is past, the week works on the next one', async () => {
+  const { sampleEvents } = await import('./calendar.mock.js');
+  const cal = sampleEvents(SAMPLE_DAY);
+  for (const e of eventsFor(SAMPLE_DAY)) {
+    const on = cal.find((x) => x.kind === 'luma' && x.title === e.name);
+    assert.ok(on, `${e.name} is on the calendar`);
+    assert.equal(on.from, e.d, `${e.name}: the day Hackathons gives it`);
+  }
+  const held = eventsFor(SAMPLE_DAY).find((e) => e.name === 'AI x Epistemics');
+  assert.ok(held.d < SAMPLE_DAY, 'AI x Epistemics was held, as Hackathons and Impact say');
+  assert.ok(!cal.some((x) => x.kind !== 'luma' && /AI x Epistemics/.test(`${x.title} ${x.sub || ''}`)), 'no gate, phase or run of show for a hackathon that was held');
+});
+
+test('Forms automations: the preview close date is the sample form close, after the sample day, and each date has its own weekday', async () => {
+  const { SAMPLE_PERSON } = await import('../forms/automations.view.js');
+  const day = (ms) => new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+  const closes = formsSample().form.closesAt;
+  assert.equal(SAMPLE_PERSON['close date'], day(closes), 'the close date the form has');
+  assert.ok(istDay(closes) > SAMPLE_DAY, 'after the sample day');
+  for (const k of ['close date', 'decision date']) {
+    const [wd, d, mon] = SAMPLE_PERSON[k].split(' ');
+    assert.equal(day(Date.UTC(2026, mon === 'Nov' ? 10 : 11, +d, 6)), `${wd} ${d} ${mon}`, `${k}: the weekday fits the date`);
+  }
 });

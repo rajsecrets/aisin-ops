@@ -59,7 +59,7 @@ export function renderOpen(s) {
   const { form, version, answers, errors = {}, phone, sending, now } = s;
   const qs = version.questions;
   const ban = banner(s.banner);
-  const title = `<h1 class="vh">${esc(form.title)}</h1>`;
+  const title = `<h1 class="fx-atitle">${esc(form.title)}</h1>`; // visible (U64)
   if (phone) {
     const i = Math.min(s.step || 0, qs.length - 1);
     const q = qs[i];

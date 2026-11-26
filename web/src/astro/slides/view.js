@@ -2,7 +2,7 @@
 // typed goes through esc. Numbers that place things (a bar's length, a word's spot, a theme's colours) are written as
 // data-* and set through the CSSOM by paint() in the client, because the page's policy refuses style attributes.
 //
-//   listHtml(decks)                 the deck list (a data table: the toolbar look)
+//   (the Slides home, the deck wall, is wall.js)
 //   stageHtml(slide, sum, o)        one slide as the room sees it; mode 'stage' | 'thumb' | 'canvas'
 //   editorHtml(deck, sel)           slides strip, the slide, the inspector
 //   goLiveHtml(deck, o)             the go live sheet
@@ -10,10 +10,8 @@
 //   phoneHtml(st)                   the phone join page
 
 import { esc } from '../../static/esc.js';
-import { faceHtml } from '../ui/face.js';
 import { toHtml } from '../ui/richtext.js';
 import { pillHtml } from '../ui/pill.js';
-import { tableHtml } from '../ui/table.js';
 import { dateHtml, timeHtml } from '../ui/datepick.js';
 import { stepperHtml } from '../ui/stepper.js';
 import { icon } from '../forms/ui.js';
@@ -33,33 +31,13 @@ const SV = {
   heart: '<path d="M12 19.5S4 14.8 4 9.3A4 4 0 0 1 12 7.5a4 4 0 0 1 8 1.8c0 5.5-8 10.2-8 10.2z"/>',
   idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.2 2.2h4.8c.1-.9.5-1.6 1.2-2.2A6 6 0 0 0 12 3Z"/>',
   play: '<path d="M8 5.5v13l10-6.5z"/>',
+  prev: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
   grip: '<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
 };
 export const svg = (name, cls = 'fx-ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${SV[name] || ''}</svg>`;
 export const REACTIONS = Object.freeze([['clap', 'Applause'], ['heart', 'Love it'], ['idea', 'Good point']]);
 
-// ---------- the deck list ----------
-export function listHtml(decks, { canCreate = true, sort = null } = {}) {
-  const live = decks.filter((d) => d.live);
-  const line = decks.length
-    ? `${decks.length === 1 ? 'One deck' : `${fmt(decks.length)} decks`}.${live.length ? ` ${live.length === 1 ? 'One is' : `${live.length} are`} live now.` : ''}`
-    : '';
-  if (!decks.length) {
-    return `<main class="fx-main"><div class="fx-empty sl-empty"><h1 tabindex="-1" data-focus>No decks yet</h1><p>A deck is a few questions for a room: a poll, a word cloud, questions for the speakers. People answer on their phones with a code, no account needed.</p>${canCreate ? '<button type="button" class="fx-btn is-main" data-act="new">New deck</button>' : ''}</div></main>`;
-  }
-  const columns = [
-    { key: 'title', label: 'Deck', cell: (d) => `<span class="sl-dn">${d.live ? '<i class="sl-dot" aria-hidden="true"></i>' : ''}<a class="sl-dl" href="deck?d=${encodeURIComponent(d.id)}" data-deck="${esc(d.id)}">${esc(d.title)}</a></span>` },
-    // the course has its own column, so its pill never runs into the slide count; slide types are grey (colour is for courses only)
-    { key: 'track', label: 'Course', value: (d) => TRACKS[d.track]?.short || '', cell: (d) => trackPill(d.track) },
-    { key: 'count', label: 'Slides', cell: (d) => `<span class="sl-kinds"><span class="sl-n">${esc(d.count)}</span>${[...new Set(d.kinds)].slice(0, 2).map((k) => pill(KINDS[k]?.name || k, 'grey')).join('')}</span>` },
-    { key: 'by', label: 'By', cell: (d) => (d.by ? `<span class="sl-by">${faceHtml({ uid: d.by.uid, name: d.by.name }, { size: 22 })}<span>${esc(d.by.name)}</span></span>` : '') },
-    { key: 'used', label: 'Last used', cell: (d) => (d.live ? '<span class="sl-livew">Live now</span>' : esc(d.used || '')) },
-  ];
-  return `<main class="fx-main"><div class="fx-col sl-col">
-<h1 class="sl-h1" tabindex="-1" data-focus>Slides</h1><p class="sl-sub">${esc(line)}</p>
-<div class="fx-tablebox sl-table" data-table>${tableHtml({ columns, rows: decks, rowKey: (d) => d.id, label: 'Decks', frozen: true, sort })}</div>
-</div></main>`;
-}
+// ---------- the plain states (the deck wall itself is wall.js) ----------
 export const offHtml = (text) => `<main class="fx-main"><div class="fx-empty sl-empty"><h1 tabindex="-1" data-focus>Slides</h1><p>${esc(text)}</p></div></main>`;
 export const signInHtml = (next) => `<main class="fx-main"><div class="fx-empty sl-empty"><h1 tabindex="-1" data-focus>Sign in to open Slides</h1><a class="fx-btn is-main" href="${esc(next)}">Sign in</a></div></main>`;
 
@@ -234,7 +212,43 @@ export function presenterHtml(deck, i, sum, o) {
 <div class="sl-pnotes"><p class="sl-cap">Notes</p>${toHtml(s.notes || '') || '<p class="sl-wt">No notes for this slide.</p>'}</div>
 </aside></main>`;
 }
-export const presentTools = (o) => `<button type="button" class="fx-btn" data-act="screen">${svg('screen')}Open projector</button><button type="button" class="fx-btn" data-act="edit">Done</button>`;
+// ---------- the presenter on a phone: the slides remote (mockups/m26-phone/screens-3.html, approved) ----------
+// Under 760 px the presenter is a remote: the slide the room sees with "3 of 11", what is next, the room's answers as a
+// ring and a count (with the top three choices for a poll or a quiz), your notes, then Back and one big Next low in
+// thumb reach. Every number comes from the room's summary (sum: the aggregate the desktop presenter and the Slides
+// list read, live.js followLive on the live path), never from single answers, so it holds for 500 people.
+const RING_C = 2 * Math.PI * 52;
+/** the live part of the remote, redrawn as answers arrive: ring, count, and the top three choices when there are any */
+export function remoteLiveHtml(s, sum, here = 0) {
+  const n = sum?.n || 0;
+  const of = Math.max(Number(here) || 0, n);
+  const arc = of ? (RING_C * Math.min(1, n / of)).toFixed(1) : '0';
+  const votes = (s.type === 'poll' || s.type === 'quiz') && Array.isArray(sum?.votes) ? sum.votes : null;
+  const t = votes ? total(votes) : 0;
+  const top = votes ? votes.map((v, k) => [s.options[k], v]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3) : [];
+  const bars = top.length
+    ? top.map(([l, v]) => `<div class="sl-rbr"><span>${esc(l)}</span><b>${pct(v, t)}%</b><i><em data-p="${pct(v, t)}"></em></i></div>`).join('')
+    : `<p class="sl-rnone">${n ? 'The answers are on the big screen' : 'No answers yet'}</p>`;
+  return `<div class="sl-ring" role="img" aria-label="${esc(of ? `${fmt(n)} of ${fmt(of)} answered` : `${fmt(n)} answered`)}"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="52" class="sl-ring-t"/><circle cx="60" cy="60" r="52" class="sl-ring-a${n ? '' : ' sl-ring-0'}" stroke-dasharray="${arc} ${RING_C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b data-n>${fmt(n)}</b><span>${of ? `of ${fmt(of)}` : 'answered'}</span></div></div>
+<div class="sl-rbars">${top.length ? '<p class="sl-rof">Top answers</p>' : ''}${bars}${sum?.closed ? '<p class="sl-rof">Voting closed</p>' : ''}</div>`;
+}
+export function remoteHtml(deck, i, sum, o = {}) {
+  const s = deck.slides[i];
+  const nx = deck.slides[i + 1];
+  const last = !nx;
+  const notes = toHtml(s.notes || '');
+  return `<main class="sl-remote" data-presenter data-remote>
+<section class="sl-rstage" aria-label="The slide the room sees"><span class="sl-rlv"><i aria-hidden="true"></i>Live</span><p class="sl-rq">${esc(s.title || KINDS[s.type]?.name || '')}</p><span class="sl-rsn">${i + 1} of ${deck.slides.length}</span></section>
+<p class="sl-rnx">${nx ? `Next: ${esc(nx.title || KINDS[nx.type]?.name || '')}` : 'This is the last slide'}</p>
+<section class="sl-rlive" aria-label="The room's answers"><div class="sl-rlivein" data-rlive>${remoteLiveHtml(s, sum, o.here)}</div></section>
+<section class="sl-rnotes"><h2>Your notes</h2>${notes || '<p class="sl-wt">No notes on this slide.</p>'}</section>
+<div class="sl-rdock"><button type="button" class="sl-rprev" data-act="prev" aria-label="Previous slide"${i === 0 ? ' disabled' : ''}>${svg('prev', 'sl-ric')}</button><button type="button" class="sl-rnext" data-act="next"${last ? ' disabled' : ''}>${last ? 'Last slide' : 'Next slide'}</button></div>
+</main>`;
+}
+/** the phone's bar tools on the remote: the time presenting and one More (results, voting, projector, clear); Back in the
+ * frame names Slides and ends presenting (UI issue U97) */
+export const remoteTools = (o) => `<span class="sl-rtmr" data-clock aria-label="Time presenting">${mmss(o.timer || 0)}</span><button type="button" class="sl-rmore" data-act="rmore" aria-label="More: results, voting, projector" aria-haspopup="menu">${icon('more')}</button>`;
+export const presentTools = (o) =>`<button type="button" class="fx-btn" data-act="screen">${svg('screen')}Open projector</button><button type="button" class="fx-btn" data-act="edit">Done</button>`;
 
 /** the facilitator panel: the count, the controls, then moderation for the slide's type; refreshed often, so small */
 export function panelHtml(deck, s, sum, o) {

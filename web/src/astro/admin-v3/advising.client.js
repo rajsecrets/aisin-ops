@@ -14,6 +14,7 @@ import * as V from './advising.view.js';
 import { mountTable, nextSort } from '../ui/table.js';
 import { mountPeek } from '../ui/peek.js';
 import { bindMenu, openMenu } from '../ui/ctx.js';
+import { bindSwipe } from '../ui/swipe.js';
 import { showToast } from '../ui/toast.js';
 import { openCalendar } from '../ui/calendar.js';
 import { upgradeFaces } from '../ui/face.js';
@@ -133,12 +134,19 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
     openMenu(x, y, items, (k) => act(`${k} added`, () => source.addMilestone(id, k)), { back: anchor, doc });
   }
 
+  // Move to: the stages this person can move to, as a second menu where the first one was (as Add a milestone does)
+  function pickStage(id, x, y, anchor) {
+    const c = find(id);
+    const items = V.STAGES.filter((s) => s.key !== c?.stage && s.key !== 'requested').map((s) => ({ key: s.key, label: s.label }));
+    openMenu(x, y, items, (k) => act(`Moved to ${V.stageLabel(k)}`, () => source.setStage(id, k)), { back: anchor, doc });
+  }
+
   const menuFor = (id) => {
     const c = find(id);
     if (!c) return [];
     const items = [{ key: 'open', label: 'Open' }, { key: 'followup', label: 'Schedule a follow-up' }, { key: 'milestone', label: 'Add a milestone' }, '-'];
     if (c.stage === 'requested') items.push({ key: 'accept', label: 'Accept' }, { key: 'decline', label: 'Decline kindly' });
-    else for (const s of V.STAGES) if (s.key !== c.stage && s.key !== 'requested') items.push({ key: `stage:${s.key}`, label: `Move to ${s.label}` });
+    else if (V.STAGES.some((s) => s.key !== c.stage && s.key !== 'requested')) items.push({ key: 'move', label: 'Move to' }); // one item; the stages open next (U93)
     items.push('-', { key: 'copy', label: 'Copy name' });
     return items;
   };
@@ -149,6 +157,7 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
     if (k === 'open') peek.open(id, el);
     else if (k === 'followup') scheduleFollowUp(id, el);
     else if (k === 'milestone') pickMilestone(id, r.left + 24, r.bottom, el);
+    else if (k === 'move') pickStage(id, r.left + 24, r.bottom, el);
     else if (k === 'accept') act(`${c.person.name} accepted`, () => source.accept(id, source.advisors?.[0]));
     else if (k === 'decline') act(`${c.person.name} declined kindly`, () => source.decline(id));
     else if (k.startsWith('stage:')) act(`Moved to ${V.stageLabel(k.slice(6))}`, () => source.setStage(id, k.slice(6)));
@@ -170,6 +179,9 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
     menu: (id) => menuFor(id),
     onMenu,
   });
+  // on a phone a swipe left on a person shows the menu's first actions after Open (a tap opens them); the long press
+  // opens the whole menu as a sheet (ui/swipe.js, ui/ctx.js)
+  bindSwipe(root, '[data-row]', (el) => menuFor(el.getAttribute('data-row')).filter((it) => it.key !== 'open'), (k, el) => onMenu(k, el.getAttribute('data-row'), el), { doc });
   // the desk rows and triage cards are not table rows: their own right-click and open
   bindMenu(root, 'li[data-row]', (el) => menuFor(el.getAttribute('data-row')), (k, el) => onMenu(k, el.getAttribute('data-row'), el), { doc });
   root.addEventListener('click', (e) => {

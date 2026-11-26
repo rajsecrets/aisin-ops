@@ -169,7 +169,8 @@ test('Certificates: everyone is drawn as faces in state groups, each badge with 
 test('Certificates: everyone is shown, never a "Show all" fold (owner rule)', () => {
   const apps = APPS(Array.from({ length: 12 }, (_, i) => ({ name: `Person ${String(i).padStart(2, '0')}`, done: true })));
   const html = C.renderCertificates(build({ apps }));
-  assert.equal((html.match(/<b>Person \d\d<\/b>/g) || []).length, 12);
+  // every person in each drawing (the computer list and the phone list, which certificates.css shows by width)
+  assert.equal(new Set(html.match(/<b>Person \d\d<\/b>/g) || []).size, 12);
   assert.doesNotMatch(html, /Show all|data-extra|data-who-more|\d+ more/);
   assert.match(html, /Ready to issue <i>12<\/i>/);
 });
@@ -244,7 +245,8 @@ function fakeDoc() {
     return el;
   };
   const body = mk('body');
-  return { body, createElement: mk };
+  // no #v2 frame here: the toast reads the dock height from it only when it is there (sessions.kit.js)
+  return { body, createElement: mk, getElementById: () => null };
 }
 
 test('the toast: counts down with Undo, then says what was done and goes', () => {

@@ -381,12 +381,15 @@ a.st-node:hover { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 6px 16px rgba(0, 0
 
 /* ================= narrower windows: one column, the preview under the controls; tiles become a strip ========== */
 @container st (max-width: 860px) {
-  .st-gal { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; margin: 0; padding: 4px 4px 4px var(--ax-pad); scroll-padding-left: var(--ax-pad); }
-  .st-tile { flex: 0 0 104px; scroll-snap-align: start; }
+  /* a mid window (800 px): the eight tiles wrap into two rows of four, so none hides off the edge (round 3, 25 Nov) */
+  .st-gal { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .st-work { grid-template-columns: minmax(0, 1fr); }
   .st-stage { position: static; }
 }
 @container st (max-width: 560px) {
+  /* a phone: one strip that scrolls; its right edge fades while more tiles wait past it (ui/parts.css .pt-fade-x) */
+  .st-gal { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin: 0; padding: 4px 4px 4px var(--ax-pad); scroll-padding-left: var(--ax-pad); }
+  .st-tile { flex: 0 0 104px; scroll-snap-align: start; }
   .st-stage { padding: 16px 12px; }
   .st-mail { padding: 16px; }
   .st-places { grid-template-columns: minmax(0, 1fr); }
@@ -425,3 +428,115 @@ a.st-node:hover { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 6px 16px rgba(0, 0
 .st-more[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
 .st-more > summary:hover { background: rgba(0, 0, 0, .05); color: var(--ax-label); }
 .st-more > .st-grp { margin-top: 8px; }
+
+/* a phone: a row whose control is wide (the No email hours, a segmented choice) puts the control under its label,
+   so it never runs past the card (round 3, 25 Nov 2026: "7:00 am" stuck out at 390 px) */
+@container st (max-width: 560px) {
+  .ax-st .st-grp .ax-row:has(> .ax-end > :is(.ax-st-hours, .st-seg)) { flex-wrap: wrap; row-gap: 8px; }
+  .ax-st .st-grp .ax-row:has(> .ax-end > :is(.ax-st-hours, .st-seg)) > .ax-end { flex: 1 0 100%; justify-content: flex-start; max-width: none; margin-left: 0; }
+}
+
+/* ---------- the phone (PHONE-PLAN.md phase 2; the m26 phone mockups, screens 2, "Settings"; APPLE-MOBILE-GUIDE.md) ----------
+   Under 760 px (.st-ph, set by the view when the window is a phone): a settings list. Your card on top, then inset
+   grouped rows (an icon in a small tile, the name at 17, the state at the end in grey, a chevron); a row pushes its
+   tile's screen (.st-pushed): Back to Settings, the tile's name as the title, the controls, then the live preview below
+   them. What changed is the last row, so the bar keeps no clock of its own. Every tap target 44 px. */
+.st-plist, .st-phead { display: none; }
+@media (max-width: 760px) {
+  .st-tiles.st-ph { padding: 0; max-width: none; }
+  .st-ph .st-gal, .ax-bar .st-bar { display: none !important; }
+  .st-ph:not(.st-pushed) .st-work { display: none; }
+  .st-plt { margin: 0; }
+  /* the quiet line sits under the large title, not above it in the toolbar */
+  body:has(.st-ph) .ax-bar #ax-sub { display: none; }
+  /* at rest only the large title shows: the bar's title waits until the large one has scrolled away (the shell's rule, admin-v3.css) */
+  .st-pq { margin: 4px 0 0; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .st-plist { display: block; padding-bottom: 24px; }
+  .st-pcard { display: flex; align-items: center; gap: 12px; min-height: 76px; margin-top: 16px; padding: 8px 12px 8px 16px; border-radius: 12px; background: #fff; color: var(--ax-label); text-decoration: none; }
+  .st-pcard:active, .st-prow:active { background: #F2F2F4; }
+  .st-pcard .pt-face, .st-pcard img { flex: none; width: 56px; height: 56px; border-radius: 50%; }
+  .st-pt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .st-pt b { font: 500 20px/26px var(--f); }
+  .st-pt small { font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .st-psh { margin: 24px 16px 8px; font: 400 13px/18px var(--f); color: var(--ax-label-2); }
+  .st-pls { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: #fff; overflow: hidden; }
+  .st-pls li { position: relative; }
+  .st-pls li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 58px; right: 0; height: .5px; background: rgba(60, 60, 67, .18); }
+  .st-prow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px 0 16px; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .st-pic { flex: none; width: 30px; height: 30px; border-radius: 8px; background: #F0F0F3; color: var(--ax-label); display: grid; place-items: center; }
+  .st-pic .ax-ic { width: 20px; height: 20px; }
+  .st-pl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-pe { flex: none; max-width: calc(50% - 8px); display: inline-flex; align-items: center; gap: 4px; font: 400 17px/22px var(--f); color: var(--ax-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-pe:empty { display: none; }
+  .st-prow > .ax-ic:last-child, .st-pcard > .ax-ic:last-child { flex: none; width: 16px; height: 16px; color: #8A8A8F; stroke-width: 2.2; }
+  /* the pushed screen: Back to Settings, the tile's name, the controls, then what people get */
+  .st-phead { display: block; }
+  .st-pback { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -8px; padding: 0 8px 0 0; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); cursor: pointer; }
+  .st-pback .ax-ic { width: 24px; height: 24px; stroke-width: 2; }
+  .st-ptitle { margin: 0; }
+  .st-ptitle:focus { outline: none; }
+  .st-pushed .st-work { display: block; margin-top: 16px; }
+  .st-pushed .st-ctl { margin-bottom: 24px; }
+  .st-pushed .st-stage { position: static; }
+  /* the controls at a thumb's size */
+  .st-pushed .st-ctl :is(button:not([role="switch"]), [role="tab"], input:not([type="checkbox"]):not([type="radio"]), .pt-pick, select, a[href]) { min-height: 44px; }
+  .st-pushed .st-ctl :is(button:not([role="switch"]), [role="tab"], input[type="number"], input[inputmode="numeric"]) { min-width: 44px; }
+  /* a switch at the phone's size: a 51 by 31 track inside a 44 px tall target */
+  .st-pushed .ax-st-sw { width: 51px; height: 44px; background: none; }
+  .st-pushed .ax-st-sw::before { inset: 0; height: 31px; margin: auto 0; border-radius: 16px; background: #D1D1D6; transition: background-color .2s ease; }
+  .st-pushed .ax-st-sw[aria-checked="true"]::before { background: var(--ax-label); }
+  .st-pushed .ax-st-sw span { z-index: 1; top: 8.5px; width: 27px; height: 27px; }
+  .st-pushed .ax-st-sw[aria-checked="true"] span { left: 22px; }
+  .st-tiles.st-pushed .pt-stp .pt-stp-in.pt-stp-in { min-width: 44px; max-width: none; text-align: center; }
+  /* the Applications switch in Cohorts (applications.css draws it): the same 51 by 31 track in a 44 px target */
+  .st-pushed .axs-sw { width: 51px; height: 44px; background: none; }
+  .st-pushed .axs-sw::before { content: ""; position: absolute; inset: 0; height: 31px; margin: auto 0; border-radius: 16px; background: #D1D1D6; }
+  .st-pushed .axs-sw.on::before { background: var(--aisin); }
+  .st-pushed .axs-sw::after { z-index: 1; top: 8.5px; width: 27px; height: 27px; }
+  .st-pushed .axs-sw.on::after { left: 22px; }
+  .st-pushed .st-ctl :is(input[type="checkbox"], input[type="radio"]) { min-width: 22px; min-height: 22px; }
+  .st-pushed .st-stage :is(button, a[href], [role="button"]) { min-height: 44px; min-width: 44px; }
+}
+
+/* ---------- UI-ISSUES 25 Nov, U20, U22, U23 (the Emails tile on a computer) ----------
+   U20: the No email hours (two pickers) take the room they need, so "7:00 am" never runs past the card's edge.
+   U22: "In this browser only" is one quiet note under the group, not a line on each row.
+   U23: the email preview is one white card on the page, not a card inside a grey box. */
+.ax-st .ax-end:has(> .ax-st-hours) { max-width: none; flex: none; }
+.st-local { margin: -8px 12px 0; }
+.st-stage:has(> .st-mail) { padding: 0; background: none; }
+
+/* ---------- Emails on a phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/emails.html) ----------
+   The email first, then four rows that open sheets (no chevron on a row that opens a sheet; Saved replies pushes its
+   editor, so it has one), a quiet line that the timing is in Reminders, and More. 17 px rows, 44 px targets. */
+@media (max-width: 760px) {
+  .st-pushed .st-work > .st-what { margin: 4px 0 0; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .st-pushed .st-stage.st-ephone { margin-top: 16px; padding: 0; background: none; }
+  .st-ephone .st-for { display: none; } /* the mockup shows the one email; the sample person is the first */
+  .st-ephone .st-mail { border-radius: 16px; padding: 20px; }
+  .st-pushed .st-ectl { margin: 20px 0 24px; gap: 0; }
+  .st-erow .st-pe { max-width: calc(60% - 8px); }
+  .st-ech { flex: none; width: 16px; height: 16px; color: #8A8A8F; stroke-width: 2.2; }
+  .st-emore { margin: 8px 16px 0; font: 400 13px/18px var(--f); color: var(--ax-label-2); }
+  .st-ectl .st-more { margin-top: 16px; }
+  .st-ectl .st-more > summary { min-height: 44px; }
+  /* the sheets: Signs as (three choices with a check), or one field */
+  .st-esh { padding-bottom: 16px; }
+  .st-esh .st-pls { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: #F2F2F7; overflow: hidden; }
+  .st-esh .st-pls li { position: relative; }
+  .st-esh .st-pls li + li::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: rgba(60, 60, 67, .18); }
+  .st-esh .st-prow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; }
+  .st-esh .st-prow:active { background: rgba(0, 0, 0, .05); }
+  .st-esh .st-pl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .st-esh .st-pl b { font: 400 17px/22px var(--f); }
+  .st-esh .st-pl small { font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .st-eck { flex: none; width: 20px; height: 20px; color: var(--aisin, #9B1C2E); stroke-width: 2.2; }
+  .st-esh .st-grp { list-style: none; margin: 16px 0 0; padding: 0; }
+  .st-esh .st-fr { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 0; }
+  .st-esh .st-fr label { padding: 0 4px; text-align: left; font: 400 13px/18px var(--f); color: var(--ax-label-2); }
+  .st-esh .st-in { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F2F2F7; font: 400 17px var(--f); color: var(--ax-label); }
+  .st-esh .ax-st-err { margin: 4px 0 0; font-size: 15px; color: var(--aisin, #9B1C2E); }
+  .st-esh .st-local { margin: 8px 0 0; font-size: 13px; line-height: 18px; }
+  /* Reminders on a phone: the form emails' timing, with the other timing */
+  .st-pushed .st-ctl > .st-psh { margin: 8px 16px -8px; }
+}

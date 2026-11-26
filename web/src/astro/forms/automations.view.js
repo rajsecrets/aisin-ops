@@ -33,8 +33,8 @@ export function withChips(text) {
   return esc(text).replace(/\{([a-z ]{2,20})\}/g, (m, k) => (FIELDS.includes(k) ? `<span class="fx-chip">${k}</span>` : m)).replace(/\n/g, '<br>');
 }
 
-/** the sample person the preview fills in */
-export const SAMPLE_PERSON = { 'first name': 'Meera', track: 'Technical', 'close date': 'Sun 30 Nov', 'decision date': 'Sat 6 Dec', 'continue link': 'aisafetyindia.org/apply?continue', count: '12', signature: voiceSign(loadVoice()) };
+/** the sample person the preview fills in: the sample form closes Fri 4 Dec (forms/api.js sample), after the sample day, Tue 1 Dec */
+export const SAMPLE_PERSON = { 'first name': 'Meera', track: 'Technical', 'close date': 'Fri 4 Dec', 'decision date': 'Sat 12 Dec', 'continue link': 'aisafetyindia.org/apply?continue', count: '12', signature: voiceSign(loadVoice()) };
 /** who the email comes from: Settings, Who signs messages (Maithili by default) */
 export const senderLine = () => voiceFrom(loadVoice());
 // own keys only (never {constructor} and friends); fill gives plain text, fillHtml escapes every piece and every value
@@ -55,7 +55,7 @@ const word = (kind, id, text) => `<button type="button" class="fx-word" data-wor
 
 function card(a, { open }) {
   const isOpen = open === a.id;
-  const sentence = `When ${word('when', a.id, WHEN[a.when] || a.when)}, email ${word('to', a.id, a.to)} <button type="button" class="fx-word fx-mail" data-open="${esc(a.id)}" aria-expanded="${isOpen}">${esc(a.email)}</button>`;
+  const sentence = `When ${word('when', a.id, WHEN[a.when] || a.when)}<span class="fx-comma">,</span> email ${word('to', a.id, a.to)} <button type="button" class="fx-word fx-mail" data-open="${esc(a.id)}" aria-expanded="${isOpen}">${esc(a.email)}</button>`;
   const editor = isOpen
     ? `<div class="fx-aedit">
 <label class="fx-afield"><span class="fx-lbl">Subject</span><input class="fx-in" data-edit="subject" data-a="${esc(a.id)}" value="${esc(a.subject)}" maxlength="140"></label>
@@ -79,7 +79,7 @@ export function renderAutomations(list, { open = null, settingsHref = '../admin-
   if (list == null) return `<main class="fx-main"><div class="fx-col"><h1 class="fx-autoh">Automations</h1><p class="fx-later fx-q">${esc(LATER.automations)}</p></div></main>`;
   const on = list.filter((a) => a.on).length;
   return `<main class="fx-main"><div class="fx-col">
-<header class="fx-ahd"><div><h1 class="fx-autoh">Automations</h1><p class="fx-q">${on} of ${list.length} on. Nothing is sent yet.</p></div><button type="button" class="fx-btn" data-act="newauto" aria-haspopup="menu">${icon('plus')}New automation</button></header>
+<header class="fx-ahd"><div><h1 class="fx-autoh">Automations</h1><p class="fx-q">${on} of ${list.length} on. Nothing is sent yet.</p></div><button type="button" class="fx-btn" data-act="newauto" aria-haspopup="menu">${icon('plus')}<span class="fx-addw">New automation</span></button></header>
 <div class="fx-alist">${list.map((a) => card(a, { open })).join('')}</div>
 
 </div></main>`;

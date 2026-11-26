@@ -6,7 +6,7 @@ import { auth } from '../../lib/css';
 import { share } from '../../lib/page';
 import { APP, shareBlock } from '../../lib/share';
 import Participant from '../../member/cohort-participant.astro';
-import { accountCss, MOCK_NAME } from '../../member/data';
+import { accountCss, MOCK_NAME, sdkPreload } from '../../member/data';
 
 const title = 'Your course · AI Safety India';
 const description = 'Your AI Safety India course: the next session, your certificate, every week, your group and the changes you can make.';
@@ -15,9 +15,8 @@ const description = 'Your AI Safety India course: the next session, your certifi
 // firebase/firebase-auth.js SDK (test/load-speed.test.mjs keeps them equal).
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
 const preload = ['/firebase/firebase-auth.js', '/firebase/firebase-config.js', '/cohort/cache.js', '/cohort/avatar.js']
-  .concat(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`))
   .map((h) => `\n<link rel="modulepreload" href="${h}">`)
-  .join('');
+  .join('') + sdkPreload(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`)); // live pages only (U96)
 const card = `${shareBlock({ ...share('account', title), url: `${APP}/account/course` }, { title, description })}\n<meta name="robots" content="noindex, nofollow">${preload}`;
 ---
 <InfoLayout page="account/course.html" base="../" account={MOCK_NAME} site title={title} description={description} share={card} style={auth + accountCss}><Participant /></InfoLayout>

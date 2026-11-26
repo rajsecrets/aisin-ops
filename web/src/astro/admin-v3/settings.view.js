@@ -30,7 +30,7 @@ import { CLOSING_DAYS, MAIL_FN, MAIL_RO, NOTIF_ROWS, PORTS, REMINDER_DAILY_CAP, 
 import { allowed } from '../admin-v2/inbox.kit.js';
 import { selectHtml } from '../ui/select.js';
 import { stepperHtml } from '../ui/stepper.js';
-import { TILE_IDS, stageHtml, tileHtml, tilesFor, trackPill } from './settings.stage.js';
+import { TILE_IDS, phoneHeadHtml, phoneListHtml, stageHtml, tileHtml, tilesFor, trackPill } from './settings.stage.js';
 
 let esc = null;
 export function useEscape(fn) {
@@ -118,8 +118,9 @@ const grp = (rows, label = '') => {
   const r = rows.filter(Boolean);
   return r.length ? `<ul class="ax-group st-grp"${label ? ` aria-label="${esc(label)}"` : ''}>${r.join('')}</ul>` : '';
 };
-/** The quiet line on a setting that is kept in this browser only, not yet on the server (R3-5). */
-export const LOCAL_ONLY = 'In this browser only';
+/** One quiet note under the settings kept in this browser only, not yet on the server (R3-5; UI-ISSUES U22: said once,
+ * in plain words, never repeated on each row). */
+export const LOCAL_ONLY = 'No email hours and the daily limit are saved on this computer only, for now.';
 const ctlRow = (id, label, ctl, line = '', dim = false, key = '') =>
   `<li class="ax-row plain${dim ? ' ax-st-dim' : ''}"${key ? ` data-ctx="setting" data-setting="${esc(key)}"` : ''}>${title(label, line, id)}<span class="ax-end">${ctl}</span></li>`;
 // a text field on its own row: the quiet label above it (a field people type into keeps the preview in step)
@@ -137,6 +138,17 @@ const hours = () => Array.from({ length: 24 }, (_, h) => [String(h), h12(h)]);
 const pfRow = (key, label, line) =>
   `<li class="ax-row plain"><button type="button" class="ax-rowlink pf-open" data-pf="${esc(key)}" data-ctx="setting" data-setting="${esc(`pf:${key}`)}" aria-haspopup="dialog">${title(label, line)}<span class="ax-end">${chev}</span></button></li>`;
 
+// R3-5: no email hours and the daily limit live in this browser until the sending function reads them from the server;
+// one quiet note under their group says so (U22). On a phone they sit in Reminders, with the other timing.
+function sendingRows(s) {
+  const quietHours = `<span class="ax-st-hours">${selectHtml({ id: 'st-s-qf', label: 'No email from', value: String(s.quietFrom ?? 22), data: { stSel: 'sending.quietFrom' }, options: hours() })}<span>to</span>${selectHtml({ id: 'st-s-qt', label: 'No email until', value: String(s.quietTo ?? 7), data: { stSel: 'sending.quietTo' }, options: hours() })}</span>`;
+  return [
+    ctlRow('st-s-q', 'No email', quietHours, '', false, 'sending.quiet'),
+    ctlRow('st-s-lim', 'Form emails a day, at most', stepHtml('sending.dailyLimit', s.dailyLimit ?? 200, 'st-s-lim', { min: 50, max: 2000, by: 50 }), '', false, 'sending.dailyLimit'),
+  ];
+}
+const localNote = () => `<p class="st-q st-local">${esc(LOCAL_ONLY)}</p>`;
+
 function emailsCtl(vm, D) {
   const v = D.voice || {};
   const s = D.sending || {};
@@ -150,15 +162,12 @@ function emailsCtl(vm, D) {
       : v.mode === 'own'
         ? fieldRow('st-v-own', 'My name', 'voice.ownName', draft('voice.ownName', v.ownName), ' maxlength="60"', errs['voice.ownName'])
         : '';
-  const quietHours = `<span class="ax-st-hours">${selectHtml({ id: 'st-s-qf', label: 'No email from', value: String(s.quietFrom ?? 22), data: { stSel: 'sending.quietFrom' }, options: hours() })}<span>to</span>${selectHtml({ id: 'st-s-qt', label: 'No email until', value: String(s.quietTo ?? 7), data: { stSel: 'sending.quietTo' }, options: hours() })}</span>`;
   const rows = [
     signs,
     nameRow,
     fieldRow('st-v-book', 'Booking link in emails', 'voice.booking', draft('voice.booking', v.booking), ' inputmode="url" spellcheck="false" autocapitalize="off" maxlength="500"', errs['voice.booking']),
     fieldRow('st-s-reply', 'Replies go to', 'sending.replyTo', draft('sending.replyTo', s.replyTo), ' type="email" inputmode="email" spellcheck="false" maxlength="254" placeholder="The sending address"', errs['sending.replyTo']),
-    // R3-5: these two live in this browser until the sending function reads them from the server; say so
-    ctlRow('st-s-q', 'No email', quietHours, LOCAL_ONLY, false, 'sending.quiet'),
-    ctlRow('st-s-lim', 'Form emails a day, at most', stepHtml('sending.dailyLimit', s.dailyLimit ?? 200, 'st-s-lim', { min: 50, max: 2000, by: 50 }), LOCAL_ONLY, false, 'sending.dailyLimit'),
+    ...sendingRows(s),
   ];
   // the rarely used rows fold behind a quiet More (declutter review 25 Nov 2026); the mail sender lives in Services
   const notif = (r) => switchRow(`ax-st-n-${r.key}`, r.key === 'teamNotices' ? 'Form notices to the team' : 'Confirmation email', `n:${r.key}`, em.notif[r.key], !vm.can.org, r.key === 'teamNotices' ? 'A short line when a form arrives' : '', r.key);
@@ -169,7 +178,7 @@ function emailsCtl(vm, D) {
     .map((r) => `<button type="button" class="st-chip" data-st-msg="${esc(r.id)}" data-ctx="setting" data-setting="reply:${esc(r.id)}" aria-pressed="${D.msg === r.id ? 'true' : 'false'}">${esc(r.title)}</button>`)
     .join('');
   return `${what('The email every applicant gets the moment a form comes in.')}
-${grp(rows, 'Emails')}
+${grp(rows, 'Emails')}${localNote()}
 <div class="st-fld"><span class="st-lbl" id="st-rep-l">Saved replies, click one to see it</span><span class="st-chips" role="group" aria-labelledby="st-rep-l">${replies || '<span class="st-q">None saved yet.</span>'}</span><button type="button" class="st-link pf-open" data-pf="replies" aria-haspopup="dialog">Edit saved replies</button></div>
 ${more}`;
 }
@@ -185,7 +194,7 @@ const stepper = (key, v, labelId, dis) =>
   stepperHtml({ id: `${labelId}-n`, value: v, min: STEP.min, max: STEP.max, unit: 'day', labelledBy: labelId, disabled: dis, data: { remStep: key } });
 
 // the reminders, on the page (they save as you change them; admin v2's client does it)
-function remindersCtl(vm) {
+function remindersCtl(vm, D = {}) {
   const em = vm.email;
   const ro = !vm.can.org;
   const r = em.rem;
@@ -218,7 +227,83 @@ function remindersCtl(vm) {
 ${grp(g1, 'Before applications close')}${p.days ? errP('st-r-de', p.days) : ''}
 ${grp(g2, 'After someone signs up')}
 ${grp(g3, 'Every reminder')}${p.window ? errP('st-r-we', p.window) : ''}
-${note(`At most ${REMINDER_DAILY_CAP} a day, never to people who unsubscribed or applied.${ro ? '' : ' Changes save as you make them.'}`)}`;
+${note(`At most ${REMINDER_DAILY_CAP} a day, never to people who unsubscribed or applied.${ro ? '' : ' Changes save as you make them.'}`)}${D.phone ? phoneSending(D) : ''}`;
+}
+
+// On a phone the form emails' timing (no email hours, the daily limit) sits here with the other timing, not in Emails
+// (owner approved 25 Nov 2026, mockups/m27-phone-declutter/emails.html)
+const phoneSending = (D) => `<h3 class="st-psh">Form emails</h3>${grp(sendingRows(D.sending || {}), 'Form emails')}${localNote()}`;
+
+// ---------- Emails on a phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/emails.html) ----------
+// The email itself first, as the preview, then four rows that each open a sheet: Signs as, Booking link, Replies go to,
+// Saved replies (the full editor). No email hours and the daily limit move to Reminders, which one line says. The rarely
+// used switches stay one tap away under More. Above 760 px none of this is drawn.
+const PI = {
+  chev: '<path d="m9.5 6 6 6-6 6"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+};
+const pic = (k, cls = '') => `<svg class="ax-ic${cls ? ` ${cls}` : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${PI[k]}</svg>`;
+const bareLink = (u) => String(u || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+/** Who signs, as the row says it: the persona's name, your own name or the organisation. */
+export function signsAs(v = {}) {
+  if (v.mode === 'own') return v.ownName || 'My name';
+  if (v.mode === 'org') return v.org || 'Organisation';
+  return v.name || 'A persona';
+}
+export const ESHEETS = Object.freeze({ sign: 'Signs as', book: 'Booking link', reply: 'Replies go to' });
+/** The phone's Emails screen, under its large title: the email, the four rows, the line about Reminders, More. */
+export function emailsPhoneHtml(vm, D) {
+  need();
+  const v = D.voice || {};
+  const s = D.sending || {};
+  const em = vm.email;
+  const replyTo = s.replyTo || em?.mail?.replyTo || em?.mail?.user || '';
+  const row = (k, end) =>
+    `<li><button type="button" class="st-prow st-erow" data-st-esheet="${esc(k)}" aria-haspopup="dialog"><span class="st-pl">${esc(ESHEETS[k])}</span><span class="st-pe">${esc(end)}</span></button></li>`;
+  const n = (D.replies || []).length;
+  const rows = [
+    row('sign', signsAs(v)),
+    row('book', v.booking ? bareLink(v.booking) : 'None'),
+    row('reply', replyTo || 'The sending address'),
+    `<li><button type="button" class="st-prow st-erow pf-open" data-pf="replies" aria-haspopup="dialog"><span class="st-pl">Saved replies</span><span class="st-pe">${esc(n)}</span>${pic('chev', 'st-ech')}</button></li>`,
+  ];
+  const notif = (r) => switchRow(`ax-st-n-${r.key}`, r.key === 'teamNotices' ? 'Form notices to the team' : 'Confirmation email', `n:${r.key}`, em.notif[r.key], !vm.can.org, r.key === 'teamNotices' ? 'A short line when a form arrives' : '', r.key);
+  const rare = grp([...(em ? NOTIF_ROWS.map(notif) : []), pfRow('voice', 'Who signs, in full', 'Gender, organisation and your own name'), pfRow('sending', 'Form emails, in full', 'The sender name for automations')]);
+  return `${what('What an applicant gets the moment a form comes in.')}
+<section class="st-stage st-ephone" id="st-stage" aria-label="What people get">${stageHtml('emails', D)}</section>
+<section class="st-ctl st-ectl" id="st-ctl" aria-label="Change"><ul class="st-pls">${rows.join('')}</ul>
+<p class="st-emore">No email hours and the daily limit are in Reminders.</p>
+${rare ? `<details class="st-more"><summary>More</summary>${rare}</details>` : ''}</section>`;
+}
+/** A sheet of the phone's Emails screen: Signs as (three choices, then the name to sign with), or one field. */
+export function emailSheetHtml(kind, D) {
+  need();
+  const v = D.voice || {};
+  const s = D.sending || {};
+  const errs = D.errs || {};
+  const draft = (k, x) => D.drafts?.[k] ?? x;
+  if (kind === 'sign') {
+    const opts = [
+      ['persona', v.name || 'A persona', 'A named voice for the whole team'],
+      ['own', 'My name', v.ownName || 'Your own name'],
+      ['org', v.org || 'Organisation', 'The organisation'],
+    ];
+    const cur = v.mode || 'persona';
+    const choice = ([m, t, sub]) =>
+      `<li><button type="button" class="st-prow st-eopt" role="radio" data-st-seg="voice.mode" data-v="${esc(m)}" aria-checked="${m === cur ? 'true' : 'false'}"><span class="st-pl"><b>${esc(t)}</b><small>${esc(sub)}</small></span>${m === cur ? pic('check', 'st-eck') : ''}</button></li>`;
+    const nameRow =
+      cur === 'persona'
+        ? fieldRow('st-e-name', 'Persona name', 'voice.name', draft('voice.name', v.name), ' maxlength="40"', errs['voice.name'])
+        : cur === 'own'
+          ? fieldRow('st-e-own', 'My name', 'voice.ownName', draft('voice.ownName', v.ownName), ' maxlength="60"', errs['voice.ownName'])
+          : '';
+    return `<ul class="st-pls" role="radiogroup" aria-label="Signs as">${opts.map(choice).join('')}</ul>${nameRow ? grp([nameRow]) : ''}`;
+  }
+  if (kind === 'book')
+    return `${grp([fieldRow('st-e-book', 'Booking link in emails', 'voice.booking', draft('voice.booking', v.booking), ' inputmode="url" spellcheck="false" autocapitalize="off" maxlength="500"', errs['voice.booking'])])}<p class="st-q st-local">Shown as Book a call in the email. Leave it empty for no button.</p>`;
+  if (kind === 'reply')
+    return grp([fieldRow('st-e-reply', 'Replies go to', 'sending.replyTo', draft('sending.replyTo', s.replyTo), ' type="email" inputmode="email" spellcheck="false" maxlength="254" placeholder="The sending address"', errs['sending.replyTo'])]);
+  return '';
 }
 
 function coloursCtl(vm, D) {
@@ -271,7 +356,7 @@ function cohortsCtl(vm, D) {
   const seats = D.seats || {};
   const ro = !vm.can.org;
   const rows = Object.keys(seats).map((t) => ctlRow(`st-seat-${t}`, t, stepHtml(`seats.${t}`, seats[t], `st-seat-${t}`, { min: 1, max: 500, unit: 'seat' }, ro), '', false, `seats.${t}`));
-  const more = vm.can.cohortSettings ? grp([sheetRow('cohorts', title('Every cohort', 'Tracks, rules, windows and automations')), sheetRow('cohort-new', title('New cohort'))]) : '';
+  const more = vm.can.cohortSettings ? grp([sheetRow('cohorts', title('Every cohort', 'Tracks, rules, dates and automatic steps')), sheetRow('cohort-new', title('New cohort'))]) : '';
   return `${what(D.cohortName ? `Seats per track, for ${D.cohortName}. Decisions counts against these.` : 'Seats per track, for the cohort chosen in the sidebar.')}
 ${grp(rows, 'Seats per track')}
 ${applications()}
@@ -489,13 +574,15 @@ export function renderSettings(vm, ui = {}, extra = '') {
   const tiles = tilesFor(D)
     .map((t) => tileHtml(t, D, t.id === tile))
     .join('');
-  return `<div class="ax-inner ax-st st-tiles">
+  // on a phone (D.phone): the list, or one tile pushed (D.pushed); the computer never draws these (settings.css)
+  const ph = D.phone ? (D.pushed ? phoneHeadHtml(D, tile) : phoneListHtml(D)) : '';
+  return `<div class="ax-inner ax-st st-tiles${D.phone ? (D.pushed ? ' st-ph st-pushed' : ' st-ph') : ''}">
 <div class="st-main"${open ? ' inert' : ''}>
-<h1 class="vh" id="ax-st-h" tabindex="-1">Settings</h1>
-<div class="st-gal" role="tablist" aria-label="What a setting changes">${tiles}</div>
+<h1 class="${D.phone && !D.pushed ? 'st-plt' : 'vh'}" id="ax-st-h" tabindex="-1">Settings</h1>${D.phone && !D.pushed ? '<p class="st-pq">Changes save as you make them. A sheet saves with its button.</p>' : ''}
+${ph}<div class="st-gal pt-fade-x" role="tablist" aria-label="What a setting changes">${tiles}</div>
 <div class="st-work" id="st-work" role="tabpanel" aria-labelledby="st-tile-${esc(tile)}" data-tile="${esc(tile)}">
-<section class="st-ctl" id="st-ctl" aria-label="Change">${CONTROLS[tile](vm, tile === 'time' ? ui : D)}</section>
-<section class="st-stage" id="st-stage" aria-label="What people get">${stageHtml(tile, D)}</section>
+${D.phone && D.pushed && tile === 'emails' && vm.email ? emailsPhoneHtml(vm, D) : `<section class="st-ctl" id="st-ctl" aria-label="Change">${CONTROLS[tile](vm, tile === 'time' ? ui : D)}</section>
+<section class="st-stage" id="st-stage" aria-label="What people get">${stageHtml(tile, D)}</section>`}
 </div>
 </div>
 ${vm.email ? mailSheet(vm, ui) : ''}

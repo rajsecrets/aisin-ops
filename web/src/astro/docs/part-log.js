@@ -35,6 +35,16 @@ export function partRef(F, db, docId, part, rowUid) {
   return F.doc(db, 'docs', docId, 'parts', 'main');
 }
 
+/** Every row's plain text in one doc, in one bounded read (the server writes `text` and `upTo` with each snapshot):
+ *  [{ uid, text, at }], at most `max` rows. Docs' preview and the member Group page both read rows this way. */
+export const ROWS_MAX = 40;
+export async function readRows(F, db, docId, max = ROWS_MAX) {
+  const n = Math.max(1, Math.min(Number(max) || ROWS_MAX, ROWS_MAX));
+  const ms = (t) => (t?.toMillis ? t.toMillis() : typeof t === 'number' ? t : null);
+  const snap = await F.getDocs(F.query(F.collection(db, 'docs', docId, 'rows'), F.limit(n)));
+  return snap.docs.map((r) => ({ uid: r.id, text: String(r.data().text || ''), at: ms(r.data().upTo) }));
+}
+
 export function makePartLog({ F, db, uid, docId, part, rowUid, gate = makeGate(), now = () => Date.now() }) {
   const ref = partRef(F, db, docId, part, rowUid);
   const updates = F.collection(ref, 'updates');

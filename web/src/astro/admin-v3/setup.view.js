@@ -9,6 +9,7 @@ import { esc } from '../../static/esc.js';
 import { fieldHtml } from '../ui/fields.js';
 import { faceHtml } from '../ui/face.js';
 import { cleanVoice, voiceFrom, voiceName, voiceReply, voiceSign } from './settings.voice.js';
+import { CONNECT_LABEL } from '../admin-v2/guide.js'; // the same words as Today's Get started
 
 export const STEPS = Object.freeze(['welcome', 'org', 'voice', 'programs', 'ready']);
 const COUNTED = STEPS.length - 2; // the steps between Welcome and Ready
@@ -17,6 +18,8 @@ export const GENDERS = Object.freeze([['female', 'Female'], ['male', 'Male'], ['
 export const AVATARS = Object.freeze(['maithili', 'meera', 'ananya', 'isha', 'zoya', 'dev', 'arjun', 'karan']);
 export const SETTINGS_HREF = '/admin-v3/settings';
 export const TODAY_HREF = '/admin-v3/today';
+// the last step leads on to the first cohort (first-run test 25 Nov 2026: the assistant ended on Open Today)
+export const NEW_COHORT_HREF = '/admin-v3/settings#cohort-new';
 
 const TICK = '<svg class="su-tick" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 10.5 3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MARK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
@@ -57,7 +60,7 @@ const problemP = (p) => (p ? `<p class="su-problem" role="alert">${esc(p)}</p>` 
 
 function welcome(S) {
   const who = S.me?.name ? `Signed in as ${S.me.name}, an owner` : 'Signed in as an owner';
-  return card(`<span class="su-mark" data-c="${esc(S.brand)}">${MARK}</span>${head('Let’s set up your Operations', `${COUNTED} short steps. Everything here can be changed later in Settings.`)}
+  return card(`<span class="su-mark" data-c="${esc(S.brand)}">${MARK}</span>${head('Let’s set up your organisation', `${COUNTED} short steps. Everything here can be changed later in Settings.`)}
 <ul class="su-check"><li>${TICK}<span>${esc(who)}</span></li><li>${TICK}<span>Your data is connected</span></li></ul>
 <div class="su-nav"><button type="button" class="su-later" data-act="later">Not now</button><button type="button" class="p-button p-button-primary su-btn" data-go="next">Start</button></div>`, 'su-hello');
 }
@@ -113,10 +116,10 @@ function programs(S) {
   const z = zoneBits(S.zone);
   const detected = !S.zoneSet;
   const list = !S.tzOpen ? '' : `<div class="su-tz"><input id="su-tzq" class="pt-finput su-tzq" placeholder="Search a city or offset, like Berlin or UTC+1" aria-label="Search time zones" aria-controls="su-tzl" autocomplete="off" spellcheck="false"><div class="su-tzl" role="listbox" aria-label="Time zones" id="su-tzl"></div></div>`;
-  return card(`${progress(3)}${head('Your programs', 'Tracks people apply to. Give each a colour; seats and dates come later, per cohort.')}
-<ul class="su-trows" aria-label="Programs">${S.programs.map((p, i) => programRow(p, i, S.tOpen === i)).join('')}</ul>
-${S.programs.length ? '' : '<p class="su-note">No programs yet. Add the first one.</p>'}
-<form id="su-trackf" class="su-add" novalidate><input id="su-tin" class="pt-finput" placeholder="Add a program" aria-label="Add a program" maxlength="40" autocomplete="off"><button type="submit" class="p-button su-btn">Add</button></form>
+  return card(`${progress(3)}${head('Your tracks', 'What people apply to, like Technical or Governance. Give each a colour. Each new cohort starts with these tracks.')}
+<ul class="su-trows" aria-label="Tracks">${S.programs.map((p, i) => programRow(p, i, S.tOpen === i)).join('')}</ul>
+${S.programs.length ? '' : '<p class="su-note">No tracks yet. Add the first one.</p>'}
+<form id="su-trackf" class="su-add" novalidate><input id="su-tin" class="pt-finput" placeholder="Add a track" aria-label="Add a track" maxlength="40" autocomplete="off"><button type="submit" class="p-button su-btn">Add</button></form>
 ${problemP(S.problem)}
 <p class="su-label">Time zone</p><div class="su-zone"><div><b>${esc(z.z)}</b><small>${esc(z.long || z.city)}, ${esc(z.off)}${detected ? (S.zoneFrom === 'org' ? ', as saved' : ', detected') : ''}</small></div><button type="button" class="p-button su-btn" data-act="tz" aria-expanded="${S.tzOpen}" aria-controls="su-tzl">${S.tzOpen ? 'Close' : 'Change'}</button></div>${list}
 <form id="su-progf" novalidate>${nav('Continue')}</form>`);
@@ -134,14 +137,15 @@ function ready(S) {
     ['Organisation', esc(S.org.name || 'Not set')],
     ['Colour', `<span class="su-sw" data-c="${esc(S.brand)}"></span>${esc(S.brand)}`],
     ['Signs as', esc(voiceSign(v))],
-    ['Programs', S.programs.length ? S.programs.map((p) => `<span class="pt-tag pt-tone" data-tone="${esc(p.colour)}">${esc(p.name)}</span>`).join('') : 'None yet'],
+    ['Tracks', S.programs.length ? S.programs.map((p) => `<span class="pt-tag pt-tone" data-tone="${esc(p.colour)}">${esc(p.name)}</span>`).join('') : 'None yet'],
     ['Time zone', esc(S.zone)],
   ];
   return card(`<span class="su-mark" data-c="${esc(S.brand)}">${MARK}</span>${head('You are ready', `${S.org.name || 'Your organisation'} is set up. Here is what is on.`)}
 <ul class="su-check su-sum">${rows.map(([k, h]) => `<li>${TICK}<span>${esc(k)}</span><b>${h}</b></li>`).join('')}</ul>
 ${S.saveNote ? `<p class="su-problem" role="alert">${esc(S.saveNote)}</p>` : ''}
-<p class="su-note">Connect your calendar and mail sender in <a href="${SETTINGS_HREF}" class="su-a">Settings</a>, under Email and services.</p>
-<div class="su-nav"><button type="button" class="p-button su-btn" data-go="back">Back</button><a class="p-button p-button-primary su-btn" href="${TODAY_HREF}" data-act="open">Open Today</a></div>`, 'su-hello');
+<p class="su-note">${esc(CONNECT_LABEL)} in <a href="${SETTINGS_HREF}#s-services" class="su-a">Settings</a>, under Services.</p>
+<p class="su-note">Next, create your first cohort: its name, tracks, seats and dates.</p>
+<div class="su-nav"><button type="button" class="p-button su-btn" data-go="back">Back</button><a class="p-button su-btn" href="${TODAY_HREF}" data-act="today">Go to Today</a><a class="p-button p-button-primary su-btn" href="${NEW_COHORT_HREF}" data-act="open">Create your first cohort</a></div>`, 'su-hello');
 }
 
 /** The whole card for the step. S: { step, me, org, brand, voice, programs, tOpen, zone, zoneSet, zoneFrom, tzOpen, problem, saveNote }. */

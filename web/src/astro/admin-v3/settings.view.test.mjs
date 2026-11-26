@@ -4,6 +4,7 @@
 // or en dashes.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { buildSettings } from '../admin-v2/settings.logic.js';
 import { mockSettings } from '../admin-v2/settings.mock.js';
 import { esc } from '../../static/esc.js';
@@ -37,6 +38,7 @@ const page = (tile, o = {}, m = vm(), ui = { zoneList: ['Asia/Kolkata', 'Europe/
   V.useExtras(() => X({ tile, ...o }));
   return V.renderSettings(m, ui);
 };
+const pagePhone = (tile) => page(tile, { phone: true, pushed: true });
 const ctl = (html) => html.slice(html.indexOf('<section class="st-ctl"'), html.indexOf('<section class="st-stage"'));
 const stage = (html) => html.slice(html.indexOf('<section class="st-stage"'), html.indexOf('</section>', html.indexOf('<section class="st-stage"')));
 
@@ -66,9 +68,11 @@ test('Settings: Emails is the controls on the left and the email people get on t
   assert.match(c, /data-st-step="sending\.dailyLimit"/);
   assert.match(c, /class="pt-stp-in"[^>]*data-st-step="sending.dailyLimit"/, "the number is the kit stepper: typed, or minus and plus");
   assert.match(c, /data-st-sel="sending\.quietFrom"/);
-  // R3-5: the daily cap and quiet hours are kept in this browser only until they move to the server
-  assert.match(c, /data-setting="sending\.quiet">[\s\S]*?In this browser only[\s\S]*?<\/li>/);
-  assert.match(c, /data-setting="sending\.dailyLimit">[\s\S]*?In this browser only[\s\S]*?<\/li>/);
+  // R3-5: the daily cap and quiet hours are kept in this browser only until they move to the server; U22: said once,
+  // in plain words, under the group, never on each row
+  assert.doesNotMatch(c, /In this browser only/);
+  assert.equal((c.match(/class="st-q st-local"/g) || []).length, 1);
+  assert.match(c, /<\/ul><p class="st-q st-local">No email hours and the daily limit are saved on this computer only, for now\.<\/p>/);
   // admin v2's switch keeps its hooks (saved in place by its client, then Undo)
   assert.match(c, /<li class="ax-row plain" data-tog="confirmations" data-ctx="setting" data-setting="n:confirmations">/);
   assert.match(c, /role="switch" class="ax-st-sw" data-sw="n:confirmations" data-key="sw-n:confirmations" aria-checked="(true|false)"/);
@@ -315,7 +319,19 @@ test('Tiles: a link names a tile, a setting or the history; old links still land
   assert.deepEqual(tileFromHash('#zone'), { tile: 'time', setting: '' });
   assert.deepEqual(tileFromHash('#connectors'), { tile: 'services', setting: '' });
   assert.equal(tileFromHash('#s-nope'), null);
-  assert.equal(tileFromHash('#mail'), null, 'a sheet is admin v2\'s');
+  assert.deepEqual(tileFromHash('#mail'), { tile: 'services', setting: '' }, 'the mail sender sits on the Services map');
+});
+
+test('Tiles: every hash a page links to opens the tile that holds its row (first-run test: #demo opened Emails)', async () => {
+  const { ACTIONS } = await import('../admin-v2/shell.js');
+  const { GUIDE_STEPS } = await import('../admin-v2/guide.js');
+  const want = { '#demo': 'data', '#emails': 'data', '#zone': 'time', '#my-calendar': 'time', '#connectors': 'services', '#more': 'services', '#mail': 'services', '#c-slack': 'services', '#c-calendar': 'services', '#c-app': 'services', '#reminders': 'reminders', '#cohorts': 'cohorts', '#cohort': 'cohorts', '#cohort-new': 'cohorts' };
+  for (const [h, tile] of Object.entries(want)) assert.equal(tileFromHash(h)?.tile, tile, h);
+  const linked = [...ACTIONS.filter((a) => a.page === 'settings').map((a) => a.hash), ...GUIDE_STEPS.filter((s) => s.page === 'settings').map((s) => s.hash)].filter(Boolean);
+  for (const h of linked) assert.ok(tileFromHash(h)?.tile || tileFromHash(h)?.history, `${h} opens a tile`);
+  // every sheet the page draws is a hash that lands on a tile
+  for (const v of V.EXTRA_VIEWS) assert.ok(tileFromHash(`#${v}`)?.tile, v);
+  assert.equal(tileFromHash('#constructor'), null, 'no inherited name is a tile');
 });
 
 test('Search finds the settings: each opens its tile', async () => {
@@ -335,4 +351,69 @@ test('R3-3: a seat change the server refuses leaves What changed empty; a taken 
   assert.deepEqual(history, ['seats.technical']);
   assert.equal(await recordAfter(null, rec), true, 'no server save (the sample, a browser setting): recorded at once');
   assert.equal(history.length, 2);
+});
+
+test('the phone: a settings list (your card, three groups, What changed); a row pushes the tile with Back to Settings; the computer draws neither', () => {
+  const desk = page('emails');
+  assert.doesNotMatch(desk, /st-plist|st-phead|data-st-push/, 'the computer keeps the tiles');
+  const list = page('emails', { phone: true, pushed: false, me: { uid: 'u1', name: 'Kavya Rao', role: 'admin' }, changesToday: 2 });
+  assert.match(list, /class="ax-inner ax-st st-tiles st-ph"/);
+  assert.match(list, /<h1 class="st-plt" id="ax-st-h"/, 'Settings is the large title');
+  assert.match(list, /Settings<\/h1><p class="st-pq">Changes save as you make them\. A sheet saves with its button\.<\/p>/, 'the quiet line sits under the large title');
+  assert.match(list, /class="st-pcard" href="\/account">.*<b>Kavya Rao<\/b><small>Owner, AI Safety India<\/small>/, 'the owner is named Owner, as everywhere else (U21)');
+  assert.deepEqual([...list.matchAll(/class="st-psh">([^<]+)</g)].map((m) => m[1]), ['How it works', 'People and connections', 'Records']);
+  for (const id of ['emails', 'time', 'colours', 'cohorts', 'team', 'services', 'data']) assert.match(list, new RegExp(`data-st-push="${id}"`), id);
+  assert.match(list, /data-st-hist="1"[^>]*>.*What changed<\/span><span class="st-pe">2 today/);
+  const pushed = page('time', { phone: true, pushed: true, me: { uid: 'u1', name: 'Kavya Rao', role: 'admin' } });
+  assert.match(pushed, /st-ph st-pushed/);
+  assert.match(pushed, /data-st-back="1".*<span>Settings<\/span>.*<h1 class="st-ptitle" tabindex="-1">Time<\/h1>/s);
+  assert.doesNotMatch(pushed, /data-st-push=/);
+  assert.match(page('emails', { phone: true, me: { name: '<b>' } }), /<b>&lt;b&gt;<\/b>/, 'the name is escaped');
+});
+
+
+// ---------- Emails on a phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/emails.html) ----------
+test('Settings on a phone, Emails: the email first, then four rows that open sheets; the timing is in Reminders', () => {
+  const html = pagePhone('emails');
+  const work = html.slice(html.indexOf('id="st-work"'));
+  const mail = work.indexOf('class="st-mail');
+  const rows = work.indexOf('data-st-esheet="sign"');
+  assert.ok(mail > 0 && rows > mail, 'the email comes before the rows');
+  const labels = [...work.matchAll(/class="st-prow st-erow[^"]*"[^>]*><span class="st-pl">([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ['Signs as', 'Booking link', 'Replies go to', 'Saved replies']);
+  assert.equal((work.match(/data-st-esheet=/g) || []).length, 3, 'three rows open a sheet');
+  assert.match(work, /class="st-prow st-erow pf-open" data-pf="replies"/, 'Saved replies opens the full editor');
+  assert.doesNotMatch(work, /data-st-sel="sending\.quiet|data-st-step="sending\.dailyLimit"|data-st-in=/, 'no hours, stepper or fields on the screen');
+  assert.match(work, /No email hours and the daily limit are in Reminders\./);
+  assert.doesNotMatch(work, /click one to see it/, 'no desktop words');
+  // Reminders on a phone carries them, with the one note
+  const rem = pagePhone('reminders');
+  assert.match(rem, /<h3 class="st-psh">Form emails<\/h3>/);
+  assert.match(rem, /data-st-sel="sending\.quietFrom"/);
+  assert.match(rem, /data-st-step="sending\.dailyLimit"/);
+  assert.equal((rem.match(/class="st-q st-local"/g) || []).length, 1);
+  // a computer never draws the phone screen, nor the timing in Reminders
+  assert.doesNotMatch(page('emails'), /data-st-esheet/);
+  assert.doesNotMatch(page('reminders'), /sending\.quietFrom/);
+});
+
+test('Settings on a phone, Emails: the sheets (Signs as with three choices and the name, or one field), escaped', () => {
+  const D = { voice: { mode: 'persona', name: 'Maithili', ownName: '<b>x</b>', org: 'AI Safety India', booking: 'https://example.org/meet' }, sending: { replyTo: 'hello@example.org' } };
+  const sign = V.emailSheetHtml('sign', D);
+  assert.equal((sign.match(/role="radio" data-st-seg="voice\.mode"/g) || []).length, 3);
+  assert.match(sign, /data-v="persona" aria-checked="true"><span class="st-pl"><b>Maithili<\/b>/);
+  assert.match(sign, /data-st-in="voice\.name"/, 'the persona name shows only when the persona is chosen');
+  assert.match(sign, /&lt;b&gt;x&lt;\/b&gt;/);
+  assert.match(V.emailSheetHtml('sign', { voice: { ...D.voice, mode: 'own' } }), /data-st-in="voice\.ownName"/);
+  assert.doesNotMatch(V.emailSheetHtml('sign', { voice: { ...D.voice, mode: 'org' } }), /data-st-in=/);
+  assert.match(V.emailSheetHtml('book', D), /data-st-in="voice\.booking" value="https:\/\/example\.org\/meet"/);
+  assert.match(V.emailSheetHtml('reply', D), /data-st-in="sending\.replyTo" value="hello@example\.org"/);
+  assert.equal(V.signsAs({ mode: 'org', org: 'AISI' }), 'AISI');
+  assert.doesNotMatch(sign + V.emailSheetHtml('book', D), /[–—]/);
+});
+
+test('Settings, U20 and U23: the hours take their room; the email preview is not a card in a grey box', () => {
+  const css = readFileSync(new URL('./settings.css', import.meta.url), 'utf8');
+  assert.match(css, /\.ax-st \.ax-end:has\(> \.ax-st-hours\) \{ max-width: none; flex: none; \}/);
+  assert.match(css, /\.st-stage:has\(> \.st-mail\) \{ padding: 0; background: none; \}/);
 });

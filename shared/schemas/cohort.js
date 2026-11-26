@@ -183,6 +183,9 @@ export const cohortSystem = (cohort) => (cohort && COHORT_V2.systems.includes(co
 export const memberId = (cohortId, u) => `${cohortId}_${u}`;
 const slot = pattern(P.SLOT, 9);
 export const availabilityDoc = uniqueList(slot, MEMBER.maxSlots);
+export const readingsDoneDoc = z
+  .record(z.string().regex(re(P.READING_TICK), C.PATTERN), z.literal(true, { error: typeError }), { error: typeError })
+  .refine((m) => Object.keys(m).length <= MEMBER.readingsDone.max, C.TOO_MANY);
 
 export const memberDoc = strict({
   cohortId: id(),
@@ -204,6 +207,8 @@ export const memberDoc = strict({
     .optional(),
   tz: tz().optional(),
   availability: availabilityDoc.optional(),
+  // Today's ticks (member Today A): tick id -> true, written by the member only
+  readingsDone: readingsDoneDoc.optional(),
   createdAt: stamp(),
   updatedAt: stamp(),
 }).superRefine((d, ctx) => {
@@ -212,7 +217,7 @@ export const memberDoc = strict({
 });
 
 // what the member writes on their own record (rules: changed().hasOnly(MEMBER.selfWritable))
-export const memberSelfUpdate = strict({ availability: availabilityDoc.optional(), tz: tz().optional(), updatedAt: stamp() });
+export const memberSelfUpdate = strict({ availability: availabilityDoc.optional(), tz: tz().optional(), readingsDone: readingsDoneDoc.optional(), updatedAt: stamp() });
 
 // ---------- groups/{id} ----------
 

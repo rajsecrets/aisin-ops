@@ -28,3 +28,9 @@
 .kt-grid { display: grid; grid-template-columns: max-content minmax(0, 240px); align-items: center; gap: 8px 16px; }
 .kt-grid .pt-pick { width: 100%; }
 .kt-grid .pt-flabel { margin: 0; }
+/* the phone parts (ui/phone.css), shown at phone size inside a box */
+.kt-phone { display: grid; gap: 16px; max-width: 390px; }
+.kt-ph-rows { border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--ax-sep); }
+.kt-ph-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; background: #fff; font: 500 17px/22px var(--f); }
+.kt-ph-row + .kt-ph-row { box-shadow: inset 0 .5px 0 var(--ax-sep); }
+.kt-ph-dock { border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--ax-sep); }

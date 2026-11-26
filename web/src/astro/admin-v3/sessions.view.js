@@ -30,6 +30,7 @@ export const e = (v) => {
 
 const P = {
   chev: '<path d="M9 5l7 7-7 7" stroke-width="2.4"/>',
+  back: '<path d="M15 5l-7 7 7 7" stroke-width="2.4"/>',
   more: '<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
 };
 export const ic = (k) => `<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[k]}</svg>`;
@@ -198,42 +199,73 @@ function strip(vm, list) {
       return `<button type="button" class="ss-day${d.today ? ' today' : ''}" data-day="${esc(d.key)}" aria-label="${esc(label)}"><span class="ss-dn"><b>${esc(d.day)}</b><span>${esc(d.today ? 'Today' : d.wd)}</span></span><span class="ss-marks">${marks}</span></button>`;
     })
     .join('');
-  return `<div class="ss-strip" role="group" aria-label="This week">${cells}</div>`;
+  return `<div class="ss-strip pt-fade-x" role="group" aria-label="This week">${cells}</div>`;
 }
 
-function ticket(r, vm, feat) {
+function ticket(r, vm, feat, same = {}) {
   const p = r.startsAt != null ? zonedParts(r.startsAt, vm.zone) : null;
   const k = kindOf(r);
   const s = statusOf(r, vm.zone);
   const say = s.text || plainStatus(r, vm);
+  const dateOnly = !s.text && !['Today', 'Tomorrow'].includes(say); // the stub already shows the day: a phone does not print it again
   const fac = r.facilitators?.[0];
-  const meta = [`Class ${r.number}`, r.trackName, lengthWords(r)].filter(Boolean).join(', ');
+  // what every class of the week shares (its number, its length) is said once over the list on a phone (ss-same)
+  const part = (t, common) => (t ? `<span${common ? ' class="ss-same"' : ''}>${esc(t)}</span>` : '');
+  const meta = [part(`Class ${r.number}`, same.number === r.number), part(r.trackName), part(lengthWords(r), same.length === lengthWords(r))].filter(Boolean).join('');
   const people = r.expected > 0 ? `<span class="ss-n">${esc(r.expected)} ${r.expected === 1 ? 'person' : 'people'}</span>` : '';
   const ask = feat ? ASK[r.chip] || '' : '';
   const stub = p ? `<span>${esc(DAYS[p.weekday])}</span><b>${esc(p.day)}</b><small>${esc(MONTHS[p.month - 1])}</small><em>${esc(hm(r.startsAt, vm.zone))}</em>` : '<span>No time</span>';
   const facPill = fac ? `<span class="ss-fac">${facFace(fac)}${esc(facWords(r))}</span>` : `<span class="ss-fac none">${esc(facWords(r))}</span>`;
   const doIt = feat ? `${ask ? `<p class="ss-ask">${esc(ask)}</p>` : ''}<div class="ss-do"><button type="button" class="ss-go" data-class="${esc(r.id)}" aria-haspopup="dialog">Open the class</button></div>` : '';
-  return `<article class="ss-tk${feat ? ' feat' : ''}" data-ctx-class="${esc(r.id)}" data-day="${esc(r.startsAt != null ? dayKey(r.startsAt, vm.zone) : '')}"><div class="ss-stub">${stub}</div><div class="ss-body"><div><h3><button type="button" class="ss-open" data-class="${esc(r.id)}" aria-haspopup="dialog">${esc(r.groupName)}</button></h3><p class="ss-meta">${esc(meta)}</p></div><div class="ss-ppl">${facPill}${people}</div>${doIt}<p class="ss-st ${k}"><i></i>${esc(say)}</p></div></article>`;
+  return `<article class="ss-tk${feat ? ' feat' : ''}" data-ctx-class="${esc(r.id)}" data-day="${esc(r.startsAt != null ? dayKey(r.startsAt, vm.zone) : '')}"><div class="ss-stub">${stub}</div><div class="ss-body"><div><h3><button type="button" class="ss-open" data-class="${esc(r.id)}" aria-haspopup="dialog">${esc(r.groupName)}</button></h3><p class="ss-meta">${meta}</p></div><div class="ss-ppl">${facPill}${people}</div>${doIt}<p class="ss-st ${k}${dateOnly ? ' ss-date' : ''}"><i></i>${esc(say)}</p></div></article>`;
+}
+
+/**
+ * The phone's one week line (under 760 px; sessions.css hides it above): Back and Next between the weeks, the week in
+ * words, and More (Add a class, Skip a week, as the kit menu). The toolbar's week buttons and More are not drawn there.
+ */
+export function phoneWeekHtml(vm) {
+  const w = vm.week;
+  if (!w) return '';
+  const nowN = w.current ? w.n : vm.nowWeek;
+  const go = (n, word, k) =>
+    n >= 1 && n <= w.of ? `<button type="button" class="ss-pw-b" data-week="${esc(n)}" data-ctx="week" aria-label="${esc(`${word}, week ${n}`)}">${ic(k)}</button>` : '<span class="ss-pw-b" aria-hidden="true"></span>';
+  const more = vm.can?.move ? `<button type="button" class="ss-pw-b" data-ss-more aria-haspopup="menu" aria-label="More">${ic('more')}</button>` : '';
+  return `<div class="ss-pw">${go(w.n - 1, 'Back', 'back')}<p class="ss-pw-t">${esc(`Week ${w.n} of ${w.of}`)}${w.n === nowN ? '<span class="ax-ss-now">now</span>' : ''}</p>${go(w.n + 1, 'Next', 'chev')}${more}</div>`;
 }
 
 /** The classes of the week by time, for the tickets. */
 const byTime = (items) => [...(items || [])].sort((a, b) => (a.startsAt ?? Infinity) - (b.startsAt ?? Infinity));
 
 /** The whole page (inside the frame's main area). Everyone is shown, no fold. */
+/**
+ * The quiet line over the week: what is kept on this phone (vm.queueLine, the words sessions.sheet.view.js queueWords
+ * makes), and in the sample only the switch that plays "no signal" (vm.sample: { off }). Always drawn, so the client can
+ * say a new state in it without drawing the page again.
+ */
+export function queueLineHtml(vm) {
+  need();
+  const sw = vm.sample ? `<button type="button" class="ss-cn-sig" data-ss-signal aria-pressed="${!!vm.sample.off}">Sample: no signal</button>` : '';
+  return `<div class="ss-qw"><p class="ss-q" id="ss-q" role="status">${esc(vm.queueLine || '')}</p>${sw}</div>`;
+}
+
 export function renderPage(vm) {
   need();
   if (!vm.week) return `<div class="ax-inner ax-ss">${H1}<p class="ax-group ax-empty">This cohort has no first week yet. Classes appear once groups are published.</p></div>`;
-  if (!vm.items?.length) return `<div class="ax-inner ax-ss">${H1}${strip(vm, [])}<p class="ax-group ax-empty ss-gap">No classes in week ${esc(vm.week.n)}.</p></div>`;
+  if (!vm.items?.length) return `<div class="ax-inner ax-ss">${H1}${phoneWeekHtml(vm)}${queueLineHtml(vm)}${strip(vm, [])}<p class="ax-group ax-empty ss-gap">No classes in week ${esc(vm.week.n)}.</p></div>`;
   const list = byTime(vm.items);
   const feat = ordered(list).find((r) => r.needsTeam) || null;
   const rest = list.filter((r) => r !== feat);
   const held = list.filter((r) => r.chip === 'held' || r.chip === 'presumed').length;
   const gone = goneRows(vm, list);
   const count = `${list.length} ${list.length === 1 ? 'class' : 'classes'}${held ? `, ${held} held` : ''}`;
+  const one = (f) => (list.length > 1 && list.every((r) => f(r) === f(list[0])) ? f(list[0]) : null);
+  const same = { number: one((r) => r.number), length: one((r) => lengthWords(r)) || null };
+  const sameWords = [same.number != null ? `Class ${same.number}` : '', same.length ? `${same.length} each` : ''].filter(Boolean).join(', ');
   return `<div class="ax-inner ax-ss">${H1}
-${strip(vm, list)}
-${feat ? `<p class="ss-lab"><span>Needs you</span></p><div class="ss-tix">${ticket(feat, vm, true)}</div>` : ''}
-${rest.length ? `<p class="ss-lab"><span>This week, by day</span><span>${esc(count)}</span></p><div class="ss-tix">${rest.map((r) => ticket(r, vm, false)).join('')}</div>` : ''}
+${phoneWeekHtml(vm)}${queueLineHtml(vm)}${strip(vm, list)}
+${feat ? `<p class="ss-lab"><span>Needs you</span></p><div class="ss-tix">${ticket(feat, vm, true, same)}</div>` : ''}
+${rest.length ? `<p class="ss-lab"><span>This week, by day${sameWords ? `<span class="ss-samew">, ${esc(sameWords.replace(/^C/, 'c'))}</span>` : ''}</span><span>${esc(count)}</span></p><div class="ss-tix">${rest.map((r) => ticket(r, vm, false, same)).join('')}</div>` : ''}
 ${gone ? `<ul class="ax-group ss-gone">${gone}</ul>` : ''}
 <p class="ax-ss-foot">${esc(footWords(vm))}</p></div>`;
 }

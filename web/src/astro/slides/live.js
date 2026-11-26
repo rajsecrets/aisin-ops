@@ -137,3 +137,24 @@ export function makeRoom(fb, db, session) {
     },
   };
 }
+
+/**
+ * The Slides home's live hero (S1): which slide a live deck is on and that slide's summary, from the aggregate only:
+ * now, then the same small paths a projector reads for that slide (t, count, hide, and w or q). Never the answers
+ * themselves, so it costs the same for 5 people or 500. cb({ i, slide, sum }) or cb(null) when the room is on no slide
+ * of this deck. Returns a stop function that closes every listener.
+ */
+export function followLive(room, deck, cb, hubs = []) {
+  let stopSum = null;
+  const stopNow = room.onNow((now) => {
+    stopSum?.();
+    stopSum = null;
+    const key = String(now?.slideId ?? '');
+    const i = deck.slides.findIndex((s) => slideKey(s, 'before') === key || slideKey(s, 'after') === key);
+    if (i < 0) { cb(null); return; }
+    const slide = deck.slides[i];
+    const phase = slide.type === 'shift' && key === slideKey(slide, 'after') ? 'after' : 'before';
+    stopSum = room.onSummary(slide, phase, (sum) => cb({ i, slide, sum }), hubs);
+  });
+  return () => { stopSum?.(); stopSum = null; stopNow?.(); };
+}

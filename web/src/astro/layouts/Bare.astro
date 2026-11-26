@@ -6,6 +6,7 @@
 // base (the path back to the site root), ld (an indexable page's one JSON-LD script, from lib/graph.ts).
 import type { Base as BasePath } from '../lib/links';
 import { APP, SITE, shareBlock } from '../lib/share';
+import { sdkPreload } from '../member/data';
 
 interface Props {
   title: string;
@@ -31,12 +32,13 @@ const preload = (page === 'app.html' ? ['/app/register.js', '/app/ui.js', '/app/
       ? [
           '/firebase/firebase-auth.js',
           '/firebase/firebase-config.js',
-          ...['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`),
         ]
       : [],
   )
   .map((h) => `<link rel="modulepreload" href="${h}">`)
-  .join('\n');
+  .join('\n') +
+  // the SDK on live pages only: never fetched from gstatic in sample mode (U96, member/data.ts)
+  (page.startsWith('account/') ? sdkPreload(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`)) : '');
 const serifs =
   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">';
 ---

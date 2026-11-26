@@ -2,10 +2,13 @@
 // testing"). It catches the kinds of issue in docs/build/AUDIT-25-NOV.md and leaves to the guards what they already
 // check (balance, fold, copy, the walk's links that keep the sample, one ring per text field).
 //
-// Serves web/dist on a free port, opens every page in the sample (?mock=1&as=owner) in Chromium at 1440, 1024 and 390:
-//   1 scroll, overflow, cut-word   no sideways scroll; no text past its box; no ellipsis without a title; no word
+// Serves web/dist on a free port, opens every page in the sample (?mock=1&as=owner) in Chromium at 1440, 1024, 800, 640 and 390
+// (800 and 640 since round 3: the widths of the owner's gate, MINIMALISM-GUIDE section 6):
+//   1 scroll, overflow, cut-word   no sideways scroll (and no inner strip that scrolls with no cue); no text past its box; no ellipsis without a title; no word
 //                                  broken across lines
 //   2 overlap, covered             no text or control on top of another; every control's middle can be clicked
+//     reach                        on a phone the page scrolls under the floating tab bar by design (those overlaps
+//                                  are allowed), so instead: scrolled to its end, the last row is fully above the bar
 //   3 type-size, type-weight       sizes 12, 14, 17 (toolbar title), 24 and the title sizes; 13 only in table cells;
 //                                  weights 400, 500, 700
 //   4 align, gap                   page title, toolbar title and first block on one left edge; gaps on the 4 px base
@@ -27,14 +30,14 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { serve, launch, context, openPage, snapshot } from './serve.mjs';
 import { PAGES, sampleUrl } from './pages.mjs';
-import { MEASURE, COVERED, LIST, ARM, READ, RING } from './measure.mjs';
+import { MEASURE, COVERED, REACH, LIST, ARM, READ, RING } from './measure.mjs';
 import { loadDiff } from './snap.mjs';
 import { ALLOW, allowed } from './allow.mjs';
 
 const HERE = fileURLToPath(new URL('./', import.meta.url));
 const arg = (k, d) => { const a = process.argv.find((x) => x === `--${k}` || x.startsWith(`--${k}=`)); return a === undefined ? d : a.includes('=') ? a.split('=').slice(1).join('=') : true; };
 const ONLY = arg('only', '') ? new RegExp(arg('only')) : null;
-const WIDTHS = String(arg('widths', '1440,1024,390')).split(',').map(Number);
+const WIDTHS = String(arg('widths', '1440,1024,800,640,390')).split(',').map(Number);
 const WORKERS = Number(arg('workers', 6));
 const CLICKS = !arg('no-clicks', false);
 const MENUS = !arg('no-menus', false);
@@ -43,6 +46,9 @@ const CLICK_W = 1440;
 const CFG = {
   // titles: 17 is the toolbar title (recorded in styles/admin-v3-grid.css); 24, 28, 32, 40 are the title sizes in use
   sizes: [12, 14, 17, 24, 28, 32, 40],
+  // under 760 px the phone screens follow Apple's type scale (docs/build/APPLE-MOBILE-GUIDE.md section 4): 34 large
+  // title, 22 and 20 headings, 15 subtitles and quiet lines, 13 section headers and footers, 11 the smallest
+  phoneSizes: [11, 13, 15, 20, 22, 34],
   // the projected slide and its thumbnails scale with their width (container units), so the type scale does not apply
   scaled: '.sl-frame, .sl-mini',
   perKind: Number(arg('per-kind', 2)),
@@ -54,7 +60,7 @@ const TAB_STOPS = 30;
 const MENU_ITEMS = 6;
 const VISUAL_LIMIT = 0.01; // more than 1% of pixels changed
 
-const SEV = { load: 3, scroll: 3, covered: 3, click: 3, 'click-error': 3, 'dead-link': 3, pageerror: 3, '404': 3, console: 2, rightclick: 2, overflow: 2, 'cut-word': 2, overlap: 2, initials: 2, native: 2, 'a11y-name': 2, 'a11y-alt': 2, contrast: 2, 'type-size': 1, 'type-weight': 1, align: 1, gap: 1, focus: 1, visual: 1 };
+const SEV = { load: 3, scroll: 3, 'side-scroll': 2, covered: 3, reach: 2, click: 3, 'click-error': 3, 'dead-link': 3, pageerror: 3, '404': 3, console: 2, rightclick: 2, overflow: 2, 'cut-word': 2, overlap: 2, initials: 2, native: 2, 'a11y-name': 2, 'a11y-alt': 2, contrast: 2, 'type-size': 1, 'type-weight': 1, align: 1, gap: 1, focus: 1, visual: 1 };
 const findings = [];
 const notes = [];
 const stats = { loads: 0, clicks: 0, skipped: 0, menus: 0, rights: 0, tabs: 0 };
@@ -88,6 +94,21 @@ async function settle(p) {
   }
 }
 
+/** In the page: the middle of the part of an element that is on screen and not under something else, or null. */
+const ONSCREEN = (e) => {
+  const r = e.getBoundingClientRect();
+  const x0 = Math.max(r.left, 0), x1 = Math.min(r.right, innerWidth), y0 = Math.max(r.top, 0), y1 = Math.min(r.bottom, innerHeight);
+  if (x1 - x0 < 8 || y1 - y0 < 8) return null;
+  // the visible part fully on screen already: Playwright's own click does not scroll either, so use its usual path
+  if (r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth) return null;
+  for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.25], [0.5, 0.75], [0.25, 0.5]]) {
+    const x = x0 + (x1 - x0) * fx, y = y0 + (y1 - y0) * fy;
+    const hit = document.elementFromPoint(x, y);
+    if (hit && e.contains(hit)) return { x, y };
+  }
+  return null;
+};
+
 const logBag = () => ({ console: [], errors: [], bad: [] });
 function putLog(page, width, log, prefix = '') {
   for (const t of new Set(log.console)) put(page, width, { check: 'console', sel: prefix || '(page)', detail: t });
@@ -120,6 +141,8 @@ async function measure(browser, base, diff, { page, width }) {
     }
     // 2. covered controls (scrolls, so after the screenshot)
     for (const f of await p.evaluate(COVERED)) put(page, width, f);
+    // 2b. on a phone: rows pass under the floating tab bar by design, but the last one must scroll clear of it
+    if (width <= 760) for (const f of await p.evaluate(REACH)) put(page, width, f);
     if (width === CLICK_W) {
       // 7. focus by keyboard
       await p.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
@@ -145,10 +168,17 @@ async function measure(browser, base, diff, { page, width }) {
         if (!(await loc.count())) continue;
         stats.rights++;
         try {
-          await loc.scrollIntoViewIfNeeded({ timeout: 2000 });
-          // menus close on scroll (ui/pop.js), so the right-click waits until every scroller has stopped moving
-          await settle(p);
-          await loc.click({ button: 'right', timeout: 2000, force: true });
+          // a thing already on screen (a doc's paper taller than the window, say) is right-clicked where it shows, with no
+          // scroll: a scroll lands after the menu opens and closes it (ui/pop.js). KIT-REQUESTS row 7
+          let at = await loc.evaluate(ONSCREEN).catch(() => null);
+          if (!at) {
+            await loc.scrollIntoViewIfNeeded({ timeout: 2000 });
+            // menus close on scroll (ui/pop.js), so the right-click waits until every scroller has stopped moving
+            await settle(p);
+            at = await loc.evaluate(ONSCREEN).catch(() => null);
+          }
+          if (at) await p.mouse.click(at.x, at.y, { button: 'right' });
+          else await loc.click({ button: 'right', timeout: 2000, force: true });
           await p.waitForTimeout(250);
           const open = await p.evaluate(() => [...document.querySelectorAll('.pt-menu, [role=menu]')].some((e) => e.checkVisibility()));
           if (!open) put(page, width, { check: 'rightclick', sel: t.sel, detail: `${t.marked ? 'has data-ctx but ' : ''}no right-click menu ("${t.label}")` });
@@ -185,10 +215,15 @@ async function clickOne(browser, base, { page, c, item }) {
     let target = p.locator(`[data-sweep-c="${c.i}"]`);
     let what = c;
     if (item !== undefined) {
+      // the opener is brought into view first and the page let settle: a scroll that lands after the menu opens closes it
+      await target.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
+      await settle(p);
       await target.click({ timeout: 3000 });
       await p.waitForTimeout(300);
       const items = p.locator('.pt-menu [role=menuitem]:not([disabled]):not([aria-disabled=true]):visible, .pt-pop button:not([disabled]):not([aria-disabled=true]):visible, [role=menu] [role=menuitem]:not([disabled]):not([aria-disabled=true]):visible, [role=listbox] [role=option]:not([disabled]):not([aria-disabled=true]):visible'); // a greyed item cannot be clicked, by design
-      if ((await items.count()) <= item.j) { notes.push(`${page}: menu of "${c.label}" did not show item ${item.j + 1} again`); stats.skipped++; return; }
+      // the menu opened on the first click, so not opening on a still, fresh page is a broken click (round 3: the Settings
+      // hours menu shut the moment it opened)
+      if ((await items.count()) <= item.j) { put(page, CLICK_W, { check: 'click', sel: `${c.sel} menu`, detail: `the menu of "${c.label}" did not open again on a fresh page (item ${item.j + 1} missing)` }); stats.skipped++; return; }
       target = items.nth(item.j);
       what = { ...c, label: `${c.label} > ${item.label}`, sel: `${c.sel} menu item` };
       if (new RegExp(CFG.danger, 'i').test(item.label)) { stats.skipped++; return; }

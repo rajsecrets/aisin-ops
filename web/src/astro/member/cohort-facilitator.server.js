@@ -218,7 +218,7 @@ export function buildView(input) {
     zoneAbbr: zoneAbbr(now, zone),
     seed: str(uid, 128), // the facilitator's own Notionists face (T01: seed = user id)
     hello: `Hi ${firstName(input.me?.name)}`,
-    eyebrow: ['Facilitator', str(cohort?.name, 100), str(track?.name, 100)].filter(Boolean).join(' · '),
+    eyebrow: ['Facilitator', str(cohort?.name, 100), str(track?.name, 100)].filter(Boolean).join(', '),
     cohorts: (input.cohorts || []).map((c) => ({ id: c.id, name: str(c.name, 100) || 'Cohort', href: links.cohort(c.id), current: c.id === cohort?.id })),
   };
   if (!record) return { ...base, state: 'notFacilitator' };
@@ -276,7 +276,7 @@ export function buildView(input) {
     const s = nextOf(gid) || anyOf(gid).at(-1);
     return s ? `${weekdayIn(ms(s.startsAt), zone)} ${formatTime(ms(s.startsAt), zone)}` : '';
   };
-  const switchList = groups.map((g) => ({ id: g.id, label: [str(g.name, 60), slotText(g.id).split(' ')[0]].filter(Boolean).join(' · ') }));
+  const switchList = groups.map((g) => ({ id: g.id, label: [str(g.name, 60), slotText(g.id).split(' ')[0]].filter(Boolean).join(', ') }));
 
   // ----- check-in due, and check-ins that can still change -----
   const due = [];
@@ -284,7 +284,7 @@ export function buildView(input) {
   for (const s of mySessions) {
     const g = groupOf(s.groupId);
     const t = timesOf(s);
-    const title = `${str(g?.name, 60) || 'Your group'} · Class ${s.number}`;
+    const title = `${str(g?.name, 60) || 'Your group'}, Class ${s.number}`;
     if (!s.checkIn && FD.due.includes(s.status) && now >= t.end - CHECKIN_EARLY_MINUTES * MINUTE && now < t.deadline) {
       const n = sent[s.id] || 0;
       const exp = expectedOf(s, g);
@@ -363,9 +363,9 @@ export function buildView(input) {
       groupId: s.groupId,
       covering: !regular,
       rel,
-      title: `${str(g?.name, 60) || 'A group'} · ${formatDateTime(t.start, zone)}`,
+      title: `${str(g?.name, 60) || 'A group'}, ${formatDateTime(t.start, zone)}`,
       groupTime,
-      meta: meta.join(' · '),
+      meta: meta.join(', '),
       visitors,
       actions,
       move: canMove ? links.move(s.id, s.cohortId) : '',
@@ -417,7 +417,7 @@ export function buildView(input) {
       groupId: g.id,
       name: str(g.name, 60),
       track: str(track?.name, 100),
-      when: [slotText(g.id), others.length ? `with ${listNames(others)}` : ''].filter(Boolean).join(' · '),
+      when: [slotText(g.id), others.length ? `with ${listNames(others)}` : ''].filter(Boolean).join(', '),
       cols,
       rows,
       notes,
@@ -438,17 +438,17 @@ export function buildView(input) {
         const score = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(1) : '');
         items.push({
           groupId: g.id,
-          title: `${str(g.name, 60)} · ${sessionsLabel(d.sessionNumbers || [])}`,
+          title: `${str(g.name, 60)}, ${sessionsLabel(d.sessionNumbers || [])}`,
           value: score(d.scores?.value),
           facilitation: score(d.scores?.facilitation),
-          meta: `${d.answerCount} answers${sentAt != null ? ` · sent ${formatDateTime(sentAt, zone)}` : ''}`,
+          meta: `${d.answerCount} answers${sentAt != null ? `, sent ${formatDateTime(sentAt, zone)}` : ''}`,
           themes: (d.themes || []).slice(0, 4).map((x) => ({ text: str(x?.text ?? x, 60), tone: x?.tone === 'warn' ? 'warn' : 'ok' })).filter((x) => x.text),
           quotes: (d.quotes || []).slice(0, FD.maxQuotes).map((q) => str(q, FD.maxQuote + 1)).filter(Boolean),
           sortAt: sentAt || 0,
         });
       });
     for (const d of ds.filter((x) => FD.digestWaiting.includes(x.state))) {
-      waiting.push({ groupId: g.id, text: `${str(g.name, 60)} · ${sessionsLabel(d.sessionNumbers || [])}: not enough answers yet. They go into the next summary.` });
+      waiting.push({ groupId: g.id, text: `${str(g.name, 60)}, ${sessionsLabel(d.sessionNumbers || [])}: not enough answers yet. They go into the next summary.` });
     }
   }
   items.sort((a, b) => b.sortAt - a.sortAt);

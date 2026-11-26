@@ -10,6 +10,7 @@ import { normaliseSettings, inWindow, dateKey, dayNumber, pickOpenCohort, decide
 import { unsubscribeLink, signUid } from './token.js';
 import { OWNER_FROM_STAFF, SITE, UNSUBSCRIBE_DEFAULT, isOwnerEmail } from './config.js';
 import { strongSignIn } from './signin.js';
+import { adminOf } from './admin-of.js';
 
 // ---------- configuration (values in functions/.env.<project>, the secret in Secret Manager) ----------
 // The defaults come from shared/sites.js (src/config.js SITE): this project's site and its own unsubscribe function.
@@ -37,16 +38,17 @@ const toDate = (v) => (v && typeof v.toDate === 'function' ? v.toDate() : v inst
 // Same rule as firestore.rules isAdmin(): the admin custom claim, the owner, or staff/{uid}.role == 'admin'.
 // The owner: an email in OWNERS while OWNER_FROM_STAFF is false (owners() in firestore.rules); with it true, a staff document with
 // role 'owner' whose email is the caller's verified email (isOwner() in firebase/next-owner-rules/firestore.rules).
+// The rule itself is src/admin-of.js adminOf, shared with the invite link's still an admin check (R5-7).
 export async function isAdminCaller(auth, { fromStaff = OWNER_FROM_STAFF } = {}) {
   if (!auth?.uid) return false;
   if (auth.token?.email_verified !== true) return false;   // same as firestore.rules: staff need a verified email
   if (!strongSignIn(auth)) return false;                    // and a strong sign-in (firestore.rules isAdmin; review F3)
-  if (auth.token?.admin === true) return true;
-  if (!fromStaff && isOwnerEmail(String(auth.token?.email || '').toLowerCase())) return true;   // owners() in firestore.rules
-  const s = await db().doc(`staff/${auth.uid}`).get();
-  if (!s.exists) return false;
-  if (s.get('role') === 'admin') return true;
-  return fromStaff && s.get('role') === 'owner' && String(s.get('email') || '').toLowerCase() === String(auth.token?.email || '').toLowerCase();
+  return adminOf({
+    verified: auth.token?.email_verified,
+    email: auth.token?.email,
+    admin: auth.token?.admin,
+    staff: async () => { const s = await db().doc(`staff/${auth.uid}`).get(); return s.exists ? s.data() || {} : null; },
+  }, { fromStaff, isOwnerEmail });
 }
 
 // ---------- the audit log (H4 leftovers) ----------

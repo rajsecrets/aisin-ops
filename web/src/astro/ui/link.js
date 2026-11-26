@@ -46,3 +46,24 @@ export function normaliseLink(text) {
 
 /** true when the text is a link we accept */
 export const isLink = (text) => normaliseLink(text).ok;
+
+/**
+ * A link on this site only (a code drawn for a room, a link the app hands out as its own): the full address when it is
+ * http or https, has no user part, no spaces, quotes or angle brackets, and the same origin as `origin`; otherwise ''.
+ *   sameSiteLink('/forms/answer?f=a', 'https://apps.aisafetyindia.org')   -> 'https://apps.aisafetyindia.org/forms/answer?f=a'
+ *   sameSiteLink('https://evil.example/f', 'https://apps.aisafetyindia.org') -> ''
+ */
+export function sameSiteLink(href, origin) {
+  const raw = String(href ?? '').trim();
+  if (!raw || raw.length > 2000 || BAD_CHARS.test(raw)) return '';
+  let u;
+  let o;
+  try {
+    o = new URL(String(origin));
+    u = new URL(raw, o);
+  } catch {
+    return '';
+  }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.origin !== o.origin) return '';
+  return u.href;
+}

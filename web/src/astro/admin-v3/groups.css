@@ -67,3 +67,56 @@ a.ax-m:hover, a.ax-m[aria-expanded="true"] { background: rgba(0, 0, 0, .04); }
 .ax-gpk .ax-m { padding: 4px 0; border-radius: 8px; }
 .ax-gpk .ax-gc-m > li::before { left: 0; }
 .ax-gpk-go { justify-self: start; margin-top: 24px; min-height: 32px; text-decoration: none; }
+
+/* the phone (under 760 px, mockups/m27-phone-declutter/groups.html, approved 25 Nov 2026): Groups as faces. The large
+   title and its line, the people waiting first (crimson, Place at the end), then a wall of faces per group: four to a row,
+   56 px faces, each a 44 px or larger target with the first name under it. The group's line says the time, the track and
+   who facilitates once. A tap on a face opens Move to as a sheet (ui/sheet.js). The cards are the desktop's. */
+.ax-gp-ph, .ax-gp-phone { display: none; }
+@media (max-width: 760px) {
+  .ax-gp > h1.vh, .ax-cards, .ax-gp-foot { display: none; }
+  .ax-gp-ph { display: block; padding-bottom: 8px; }
+  body:has(.ax-gp-ph) .ax-bar #ax-sub { display: none; }
+  .ax-gp-plt { margin: 0; }
+  .ax-gp-sub { margin: 4px 0 0; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .ax-gp-psh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 16px 4px; font: 400 13px/18px var(--f); color: var(--ax-label-2); }
+  .ax-gp-psh > span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ax-label); }
+  .ax-gp-pwait > span:first-child { color: var(--aisin); }
+  .ax-gp-pwait b { margin-left: 4px; font-weight: 500; }
+  .ax-gp-td { width: 8px; height: 8px; border-radius: 50%; background: var(--ax-label-2); }
+  .ax-gp-td.w { background: #5A1A2A; }
+  .ax-gp-td.t { background: #123B3D; }
+  .ax-gp-pq { margin: 0 16px 4px; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+  .ax-gp-pq.warn { color: var(--aisin); }
+  .ax-gp-pls { list-style: none; margin: 0; padding: 0; overflow: hidden; border-radius: 12px; background: var(--ax-group); }
+  .ax-gp-pls li + li { box-shadow: inset 68px .5px 0 var(--ax-group), inset 0 .5px 0 rgba(60, 60, 67, .18); }
+  .ax-gp-pr { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 16px; border: 0; background: none; font: inherit; color: var(--ax-label); text-align: left; cursor: pointer; }
+  .ax-gp-pr:active { background: #F2F2F4; }
+  .ax-gp-pr .pt-face { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+  .ax-gp-ptx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ax-gp-ptx b { font: 400 17px/22px var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ax-gp-ptx span { font-size: 15px; line-height: 20px; color: var(--ax-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ax-gp-pe { flex: none; font: 500 15px/20px var(--f); color: var(--aisin); }
+  .ax-gp-fw { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 0; padding: 8px 0 0; }
+  .ax-gp-pf { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; min-height: 44px; padding: 8px 2px 4px; border: 0; border-radius: 16px; background: none; font: 400 14px/18px var(--f); color: var(--ax-label); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ax-gp-pf:active { background: rgba(0, 0, 0, .05); }
+  .ax-gp-pf .pt-face { width: 56px; height: 56px; border-radius: 50%; }
+  .ax-gp-pf > span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ax-gp-pf.flag > span { color: var(--aisin); font-weight: 500; }
+  .ax-gp-pf.flag .pt-face { box-shadow: 0 0 0 2px var(--ax-bg, #F5F5F7), 0 0 0 4px var(--aisin); }
+  .ax-gp-btn { min-height: 44px; }
+}
+/* the Move to sheet (ui/sheet.js, appended to the page, so not inside .ax-gp) */
+.ax-gp-who { display: flex; align-items: center; gap: 12px; padding: 4px 8px 16px; }
+.ax-gp-who .pt-face { flex: none; width: 48px; height: 48px; border-radius: 50%; }
+.ax-gp-who b { display: block; font: 400 22px/28px var(--serif, "Libre Baskerville", Georgia, serif); }
+.ax-gp-who span { font: 400 15px/20px var(--f); color: var(--ax-label-2, #515154); }
+.ax-gp-ssh { margin: 8px 8px 4px; font: 400 13px/20px var(--f); color: var(--ax-label-2, #515154); }
+.ax-gp-sls { list-style: none; margin: 0 0 16px; padding: 0; overflow: hidden; border-radius: 12px; background: #F5F5F7; }
+.ax-gp-sls li + li { box-shadow: inset 0 .5px 0 rgba(60, 60, 67, .18); }
+.ax-gp-sr { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 52px; padding: 8px 16px; border: 0; background: none; font: inherit; color: var(--ax-label, #1D1D1F); text-align: left; text-decoration: none; cursor: pointer; }
+.ax-gp-sr:active { background: rgba(0, 0, 0, .05); }
+.ax-gp-sr b { font: 400 17px/22px var(--f); }
+.ax-gp-sr span { font: 400 15px/20px var(--f); color: var(--ax-label-2, #515154); }
+.ax-gp-sgo b { color: var(--aisin, #9B1C2E); }
+.ax-gp-snote { margin: 0 8px 16px; font: 400 15px/20px var(--f); color: var(--ax-label-2, #515154); }

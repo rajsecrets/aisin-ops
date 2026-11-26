@@ -22,7 +22,10 @@ import staffMock from './team.mock.js';
 import * as V from './team.view.js';
 import { upgradeFaces } from './parts/face.js';
 import { bindMenu, copyWithToast } from '../ui/ctx.js';
+import { bindSwipe } from '../ui/swipe.js';
+import { PHONE_MEDIA } from '../ui/phone.js';
 import { showToast } from '../ui/toast.js';
+import { deliverLink, liveInviteLink, mockInviteLink } from './team.invitelink.js';
 
 // a server message is shown only when it is a plain sentence: the one filter of every Admin v3 page (plain.js)
 const plainMsg = (m, fb) => plain(m, fb);
@@ -53,6 +56,7 @@ function liveStaff() {
     setRole: async (uid, role) => (await mod()).setRole(uid, role),
     setCanShortlist: async (uid, v) => (await mod()).setCanShortlist(uid, v),
     removeMember: async (uid) => (await mod()).removeMember(uid),
+    inviteLink: liveInviteLink(), // the server makes the one-time link (functions/src/invite-link.js inviteLinkCreate)
   };
 }
 
@@ -74,6 +78,7 @@ function mockStaff() {
   return {
     who: async () => d.who,
     ownerFromStaff: async () => false,
+    inviteLink: mockInviteLink((email) => invites.some((i) => i.email === email)), // a fake link on example.org
     list: async () => (await wait(), { members: structuredClone(members), invites: structuredClone(invites) }),
     async invite(email, { role, canShortlist, name }) {
       await wait();
@@ -120,6 +125,7 @@ export function mountTeam(root, opts = {}) {
     data: null, staff: null, who: null, ownerFromStaff: false,
     cohortId: root.dataset.cohort || q.get('cohort') || globalThis.aisinShell?.cohort?.id || '',
     sel: '', view: 'loading', draft: null, busy: false, error: '', log: null, sheet: null, about: false, group: undefined, allFaces: false,
+    linkBusy: false,
   };
 
   const when = (ms) => (ms ? formatDateTime(ms, homeZone) : 'Not yet');
@@ -178,6 +184,7 @@ export function mountTeam(root, opts = {}) {
       error: S.error,
       log: S.log ? { line: S.log.line, when: when(S.log.at), revoked: S.log.revoked } : null,
       busy: S.busy,
+      linkBusy: S.linkBusy,
       // only someone the server lets invite sees the Invite face (security check note): an admin, or an operator
       // holding Invite operators for the future cohorts (v2's canGrant)
       canInvite: me().admin === true || canGrant(me(), 'inviteOperators', FUTURE),
@@ -204,8 +211,26 @@ export function mountTeam(root, opts = {}) {
     if (slot) slot.innerHTML = S.data ? V.barHtml(v) : '';
   }
 
+  // on a phone the person is a screen of its own, pushed over the list (PHONE-PLAN.md phase 2); Back or the phone's own
+  // back gesture returns to the list. Above the phone width the list and the person sit side by side, as before.
+  const phone = () => !!globalThis.matchMedia?.(PHONE_MEDIA).matches;
+  let pushed = false;
+  const push = (on) => {
+    pushed = on;
+    root.querySelector('.tm-split')?.classList.toggle('tm-push', pushed);
+    doc.scrollingElement?.scrollTo?.(0, 0);
+    root.closest('.ax-content, main')?.scrollTo?.(0, 0);
+  };
+  globalThis.addEventListener?.('popstate', () => {
+    if (!pushed) return;
+    const k = S.sel;
+    push(false);
+    if (k) root.querySelector(`[data-face="${CSS.escape(k)}"]`)?.focus();
+  });
+
   function render(focus) {
     root.innerHTML = V.renderPage(vm());
+    root.querySelector('.tm-split')?.classList.toggle('tm-push', pushed && S.view === 'person');
     upgradeFaces(root);
     bar();
     drawSheet();
@@ -385,7 +410,7 @@ export function mountTeam(root, opts = {}) {
     if (!me().admin || !['admin', 'reviewer'].includes(s.role)) return sheetErr('Only an admin invites admins and reviewers.', '.tm-err');
     return sheetRun(async () => {
       await staffApi.invite(email, { role: s.role, canShortlist: s.role === 'reviewer' && s.canShortlist === true, name: String(s.name || '').trim() });
-      await settle(`You invited ${email} as ${V.ROLE_WORDS[s.role].toLowerCase()}`, Date.now(), false, `inv:${email}`);
+      await settle(`You invited ${email} as ${V.ROLE_WORDS[s.role].toLowerCase()}. Copy their invite link to send it`, Date.now(), false, `inv:${email}`);
     }, staffMsg);
   }
 
@@ -438,6 +463,21 @@ export function mountTeam(root, opts = {}) {
     }, staffMsg);
   }
 
+  // Copy invite link: the server makes a one-time link for this invite; it is copied (or shared from a phone) and
+  // never kept on the page. Only an admin reaches this (the invites are read for admins only; the server checks again).
+  async function copyLink() {
+    const f = face();
+    if (!f || f.kind !== 'invite' || S.linkBusy || !me().admin || typeof staffApi.inviteLink !== 'function') return;
+    S.linkBusy = true;
+    render('[data-act="copy-link"]');
+    try {
+      await deliverLink(() => staffApi.inviteLink(f.email), { share: phone(), toast: showToast, zone: homeZone });
+    } finally {
+      S.linkBusy = false;
+      render('[data-act="copy-link"]');
+    }
+  }
+
   // ---------- taps ----------
 
   const focusOf = (b) => {
@@ -451,10 +491,22 @@ export function mountTeam(root, opts = {}) {
     if (!b || b.disabled || S.busy || (!S.data && b.dataset.act !== 'retry')) return;
     if (b.dataset.face) {
       open(b.dataset.face);
+      if (phone()) {
+        if (!pushed) history.pushState({ tmPerson: 1 }, '');
+        pushed = true;
+        render('#tm-h');
+        push(true);
+        return;
+      }
       render(`[data-face="${CSS.escape(b.dataset.face)}"]`);
       return;
     }
     const act = b.dataset.act;
+    if (act === 'list') {
+      if (history.state?.tmPerson) history.back();
+      else push(false);
+      return;
+    }
     if (act !== 'retry' && (!S.data || !S.draft || !face())) return;
     if (act === 'retry') load();
     else if (act === 'powers') { S.view = 'powers'; S.error = ''; render('#tm-h'); }
@@ -479,6 +531,7 @@ export function mountTeam(root, opts = {}) {
     }
     else if (act === 'invite') openInvite();
     else if (act === 'ask-role') openRole();
+    else if (act === 'copy-link') copyLink();
     else if (act === 'ask-remove') openRemove();
     else if (act === 'about') { S.about = !S.about; render('[data-act="about"]'); }
     else if (act === 'group') { const g = b.dataset.group; S.group = V.openGroup(vm()) === g ? '' : g; render(`[data-group="${CSS.escape(g)}"]`); }
@@ -542,27 +595,30 @@ export function mountTeam(root, opts = {}) {
     if (b) b.click();
     else showToast(words);
   };
-  bindMenu(
-    root,
-    '[data-ctx="person"]',
-    (el) => {
-      const kind = el.getAttribute('data-kind');
-      const you = el.hasAttribute('data-you');
-      const items = [{ key: 'open', label: 'Open' }];
-      if (kind === 'operator' && !you) items.push({ key: 'powers', label: 'All powers' });
-      if ((kind === 'staff' || kind === 'invite') && !you) items.push({ key: 'role', label: 'Change role' });
-      if (el.getAttribute('data-email')) items.push({ key: 'email', label: 'Copy email' });
-      if (!you) items.push('-', { key: 'remove', label: kind === 'invite' ? 'Cancel the invite' : 'Remove access', danger: true });
-      return items;
-    },
-    (key, el) => {
-      if (key === 'open') return el.classList.contains('on') ? root.querySelector('#tm-h')?.focus() : el.click();
-      if (key === 'email') return copyWithToast(el.getAttribute('data-email'), 'Copied the email');
-      if (key === 'powers') return act(el, 'powers', 'Their powers are not yours to change here.');
-      if (key === 'role') return act(el, 'ask-role', 'You can not change this role. Only an admin changes admins and reviewers.');
-      if (key === 'remove') return act(el, 'ask-remove', 'You can not remove this person. Ask an admin.');
-    },
-  );
+  const personItems = (el) => {
+    const kind = el.getAttribute('data-kind');
+    const you = el.hasAttribute('data-you');
+    const items = [{ key: 'open', label: 'Open' }];
+    if (kind === 'operator' && !you) items.push({ key: 'powers', label: 'All powers' });
+    if (kind === 'invite' && me().admin) items.push({ key: 'link', label: 'Copy invite link' });
+    if ((kind === 'staff' || kind === 'invite') && !you) items.push({ key: 'role', label: 'Change role' });
+    if (el.getAttribute('data-email')) items.push({ key: 'email', label: 'Copy email' });
+    if (!you) items.push('-', { key: 'remove', label: kind === 'invite' ? 'Cancel the invite' : 'Remove access', danger: true });
+    return items;
+  };
+  const personPick = (key, el) => {
+    if (key === 'open') return el.classList.contains('on') ? root.querySelector('#tm-h')?.focus() : el.click();
+    if (key === 'email') return copyWithToast(el.getAttribute('data-email'), 'Copied the email');
+    if (key === 'link') return act(el, 'copy-link', 'Only an admin can copy an invite link.');
+    if (key === 'powers') return act(el, 'powers', 'Their powers are not yours to change here.');
+    if (key === 'role') return act(el, 'ask-role', 'You can not change this role. Only an admin changes admins and reviewers.');
+    if (key === 'remove') return act(el, 'ask-remove', 'You can not remove this person. Ask an admin.');
+  };
+  bindMenu(root, '[data-ctx="person"]', personItems, personPick);
+  // swipe a person left on a phone: the menu's first actions after Open (a tap already opens them)
+  // (on the list item, so the swiped buttons never sit inside the row's own button)
+  const rowOf = (li) => li.querySelector('[data-ctx="person"]');
+  bindSwipe(root, '.tm-faces > li', (li) => (rowOf(li) ? personItems(rowOf(li)).filter((it) => it.key !== 'open') : []), (key, li) => rowOf(li) && personPick(key, rowOf(li)));
   // right click an action row (All powers, About, a power group): open it, as a click does
   bindMenu(
     root,

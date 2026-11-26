@@ -70,6 +70,14 @@ test('lesson 3: the calendar grid covers 24 hours (whose day starts at 7 am?)', 
   assert.doesNotMatch(cal, /for \(let h = 7; h <= 22;/, 'the Find a time hours menu covers the whole day');
 });
 
+// one separator in a line of facts: commas, as the Admin writes them ("Sat 28 Nov, 4:00 pm, Indiranagar"), never middle dots (U56)
+test('lesson 2: member pages separate a line with commas, never middle dots; only a page title keeps its dot', () => {
+  // the facilitator page's lines are built by cohort-facilitator.server.js, which is bundled into the functions (tools/bundle-shared.mjs): left for a functions change
+  const OPEN = new Set(['member/cohort-facilitator.server.js', 'member/cohort-facilitator.main.html']);
+  const bad = APP.filter(({ rel }) => rel.startsWith('member/') && !OPEN.has(rel)).flatMap(({ f, rel }) => readFileSync(f, 'utf8').split('\n').filter((l) => l.includes(' · ') && !/· AI Safety India/.test(l)).map((l) => `${rel}: ${l.trim().slice(0, 80)}`));
+  assert.deepEqual(bad, []);
+});
+
 // ---------- 4. the sidebar never offers a page that only says Ask an admin (lesson 6) ----------
 test('lesson 6: a page with its own power gate has the same powers in the sidebar list (PAGES)', () => {
   const gate = (key) => PAGES.find((p) => p.key === key)?.powers;
@@ -83,14 +91,17 @@ test('lesson 6: a page with its own power gate has the same powers in the sideba
 });
 
 // ---------- 5. one sample person, one face (lesson 7) ----------
-test('lesson 7: Priya Sharma has the cast face in the header, the facilitator page and Community', async () => {
+test('lesson 7: the sample member has her cast face in the header and Community; Priya Sharma has hers on the facilitator page', async () => {
   const data = readFileSync(join(ASTRO, 'member/data.ts'), 'utf8');
   const seed = data.match(/MOCK_FACE = '([^']+)'/)[1];
+  const name = data.match(/MOCK_NAME = '([^']+)'/)[1];
+  const { castSeed } = await import('../sample.cast.js');
+  assert.equal(castSeed(name), seed, 'the header face is the cast face of the sample member');
   const fac = readFileSync(join(ASTRO, 'member/cohort-facilitator.main.html'), 'utf8');
-  assert.match(fac, new RegExp(`hello: 'Hi Priya'[^\\n]*seed: '${seed}'`));
+  assert.match(fac, new RegExp(`hello: 'Hi Priya'[^\\n]*seed: '${castSeed('Priya Sharma')}'`));
   const { SAMPLE_ME, SAMPLE_PEOPLE } = await import('../../member/people-gallery.mock.js');
   assert.equal(SAMPLE_ME.seed, seed);
-  assert.equal(SAMPLE_PEOPLE.find((p) => p.name === 'Priya Sharma').seed, seed);
+  assert.equal(SAMPLE_PEOPLE.find((p) => p.name === name).seed, seed);
 });
 
 // ---------- in a real browser ----------
@@ -135,7 +146,9 @@ const SUITE = ['/slides/', '/slides/deck?id=open-evening', '/forms/', '/forms/bu
 // runs in the page: times written two ways, and sentences said twice
 const READ = () => {
   const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-  const out = { t24: [], bare: [], twice: [] };
+  const out = { t24: [], bare: [], twice: [], font: [] };
+  // every Puppertino button in our font: its own rule names -apple-system (U34)
+  for (const e of document.querySelectorAll('.p-button')) if (vis(e) && !/^"?(Satoshi|Libre Baskerville)/.test(getComputedStyle(e).fontFamily)) out.font.push(`"${e.textContent.trim().slice(0, 30)}" in ${getComputedStyle(e).fontFamily.split(',')[0]}`);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;
@@ -159,7 +172,7 @@ const READ = () => {
   return out;
 };
 
-test('lessons 2 and 5 in the browser: no 22:00, no bare 7 pm outside a grid label, no sentence said twice on a page', async (t) => {
+test('lessons 2 and 5 in the browser: no 22:00, no bare 7 pm outside a grid label, no sentence said twice on a page, every p-button in Satoshi', async (t) => {
   const b = await browser(t);
   if (!b) return;
   const server = await serve();
@@ -173,6 +186,7 @@ test('lessons 2 and 5 in the browser: no 22:00, no bare 7 pm outside a grid labe
       for (const x of r.t24) bad.push(`${path}: 24 hour ${x}`);
       for (const x of r.bare) bad.push(`${path}: bare hour ${x}`);
       for (const x of r.twice) bad.push(`${path}: said twice "${x}"`);
+      for (const x of r.font) bad.push(`${path}: button ${x}`);
       await p.context().close();
     }
   } finally {
@@ -189,10 +203,14 @@ test('lesson 4 in the browser: a menu opens next to the button that opened it, n
   const base = `http://127.0.0.1:${server.address().port}`;
   const bad = [];
   try {
-    for (const path of ['/admin-v3/today', '/admin-v3/settings', '/admin-v3/people', '/admin-v3/calendar', '/admin-v3/hackathons', '/admin-v3/inbox', '/admin-v3/kit', '/forms/build', '/slides/deck?id=open-evening']) {
-      const p = await pageAt(b, base, path);
+    // and on a phone (round 3: the Analytics More menu ran past the left edge at 390 px)
+    // Decisions: the "Cohort 2" title menu (U51: it opened at the far top left over the sidebar)
+    const runs = [...['/admin-v3/today', '/admin-v3/settings', '/admin-v3/people', '/admin-v3/calendar', '/admin-v3/hackathons', '/admin-v3/inbox', '/admin-v3/decisions', '/admin-v3/kit', '/forms/build', '/slides/deck?id=open-evening'].map((x) => [x, 1440]), ...['/admin-v3/analytics', '/admin-v3/settings', '/admin-v3/people', '/admin-v3/hackathons', '/admin-v3/decisions'].map((x) => [x, 390])];
+    for (const [path, width] of runs) {
+      const p = await pageAt(b, base, path, 'owner', width);
       // the person's menu (the face at the top of the sidebar) and the kit menus on the page
-      const triggers = p.locator('#v2-meb:visible, button.pt-pick:visible, [aria-haspopup="menu"]:visible');
+      // on a phone the person's menu is the phone shell's bottom sheet (shell C, approved 25 Nov), so only page menus there
+      const triggers = p.locator(`${width < 600 ? '' : '#v2-meb:visible, '}button.pt-pick:visible, [aria-haspopup="menu"]:not(#v2-meb):visible`);
       const n = Math.min(await triggers.count(), 6);
       for (let i = 0; i < n; i++) {
         const tr = triggers.nth(i);
@@ -212,10 +230,14 @@ test('lesson 4 in the browser: a menu opens next to the button that opened it, n
           const r = e.getBoundingClientRect();
           return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, name: e.getAttribute('aria-label') || e.className.toString().slice(0, 30) };
         });
-        if (pop && box) {
+        if (pop && box && width <= 760) {
+          // under the phone width (shell C, 25 Nov 2026) a menu is a bottom sheet: the full width less its insets, low on the screen
+          if (pop.left < 0 || pop.left > 16 || pop.right > width || pop.right < width - 16 || pop.bottom < 900 * 0.75) bad.push(`${path} at ${width}: "${pop.name}" is not a bottom sheet (${Math.round(pop.left)} to ${Math.round(pop.right)}, bottom ${Math.round(pop.bottom)})`);
+        } else if (pop && box) {
           const dx = Math.max(0, pop.left - (box.x + box.width), box.x - pop.right);
           const dy = Math.max(0, pop.top - (box.y + box.height), box.y - pop.bottom);
           if (dx > 24 || dy > 24) bad.push(`${path}: "${pop.name}" opens ${Math.round(dx)} px across and ${Math.round(dy)} px down from its button`);
+          if (pop.left < 0 || pop.right > width) bad.push(`${path} at ${width}: "${pop.name}" runs past the edge of the screen (${Math.round(pop.left)} to ${Math.round(pop.right)})`);
         }
         await p.keyboard.press('Escape');
         await p.waitForTimeout(120);

@@ -23,9 +23,10 @@ function refocus(root, key) {
 // Review states (off on aisafetyindia.org, like every admin page): ?mock=1 &state=problems|ready|done|changed|busy|
 //   empty|loading  &filter=all|places|waitlist|problems|out  &confirm=1  &open=write,problems,people  &w=phone. Sample data from import.mock.json.
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { moveInOrder, render } from './import.view.js';
 
-const LIVE_HOST = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 
 export function start(root) {
   const q = new URLSearchParams(location.search);

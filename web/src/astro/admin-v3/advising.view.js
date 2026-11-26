@@ -145,7 +145,7 @@ export function renderPage(m) {
     { key: 'outcomes', label: 'Outcomes' },
   ], m.view);
   const body = m.view === 'desk' ? deskHtml(m) : m.view === 'outcomes' ? outcomesHtml(m) : caseloadHtml(m);
-  return `<div class="ax-inner adv"><header class="adv-head"><h1 class="adv-title">Advising</h1><p class="adv-line">${line}</p></header><div class="adv-bar">${views}</div><div class="adv-body" data-body>${body}</div></div>`;
+  return `<div class="ax-inner adv"><header class="adv-head"><h1 class="adv-title">Advising</h1><p class="adv-line">${line}</p></header><div class="adv-bar pt-fade-x">${views}</div><div class="adv-body" data-body>${body}</div></div>`;
 }
 
 export function caseloadHtml(m) {
@@ -155,7 +155,7 @@ export function caseloadHtml(m) {
     { key: 'stage', label: 'Stage', value: (c) => STAGES.findIndex((s) => s.key === c.stage), cell: (c) => pillHtml(stageLabel(c.stage), { color: 'grey' }) },
     { key: 'advisor', label: 'Advisor', value: (c) => c.advisor?.name || '', cell: (c) => who(c.advisor, 20) },
     { key: 'last', label: 'Last contact', value: (c) => c.last || '', cell: (c) => esc(c.last ? dayName(c.last) : 'Not yet') },
-    { key: 'next', label: 'Next follow-up', value: (c) => c.next || '9999', cell: (c) => (c.next ? `<span class="${isOverdue(c, m.today) ? 'adv-late' : ''}">${esc(dayName(c.next))}${isOverdue(c, m.today) ? '<span class="vh">, overdue</span>' : ''}</span>` : '<span class="adv-quiet">None</span>') },
+    { key: 'next', label: 'Next follow-up', value: (c) => c.next || '9999', cell: (c) => (c.next ? `<span class="${isOverdue(c, m.today) ? 'adv-late' : ''}">${esc(dayName(c.next))}${isOverdue(c, m.today) ? '<span class="vh">, overdue</span>' : ''}</span>` : '<span class="adv-quiet adv-none">None</span>') },
   ];
   const rows = m.cases.filter((c) => m.showClosed || c.stage !== 'closed');
   return tableHtml({ columns, rows, sort: m.sort, label: 'People being advised', empty: 'No one here yet.', active: m.open, frozen: true });

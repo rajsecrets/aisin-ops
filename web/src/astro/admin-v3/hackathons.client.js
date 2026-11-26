@@ -14,6 +14,8 @@ import * as K from '../admin-v2/inbox.kit.js';
 import * as T from './hackathons.timeline.js';
 import * as V from './hackathons.view.js';
 import { bindMenu } from './parts/ctx.js';
+import { bindSwipe, bindSwipeRight } from '../ui/swipe.js';
+import { closeSheet, openSheet } from '../ui/sheet.js';
 import { openDatePicker } from './parts/datepick.js';
 import { openCalendar } from '../ui/calendar.js';
 import { setSelect } from '../ui/select.js';
@@ -545,6 +547,7 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
         t.done = on;
         dot(t.id, on);
         send(source.setDone(ev.id, t.id, on));
+        paintPhone();
       },
       refresh: (it) => {
         rebuild();
@@ -617,6 +620,16 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     if (mon === S.week) return;
     S.week = mon;
     eventStack();
+    paintPhone();
+  }
+  /** the phone Event (hackathons.view.js phoneEventHtml), drawn again from the latest steps */
+  function paintPhone() {
+    const pe = byId('hk-pe');
+    if (!pe || S.view !== 'event') return;
+    rebuild();
+    const t = doc.createElement('template');
+    t.innerHTML = V.phoneEventHtml(S.model, evOf(), { week: S.week, all: S.peAll === S.week }, edit());
+    pe.replaceWith(t.content.firstElementChild);
   }
   function renderEvent(quiet) {
     const e = evOf();
@@ -626,7 +639,7 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     S.week = H.addDays(evRange.start, w * 7);
     const box = $('#hk-v-event');
     if (S.stage && !e.phases.some((p) => p.id === S.stage)) S.stage = null;
-    box.innerHTML = V.renderEvent(S.model, e, { week: S.week, openKey: S.openKey, kept: S.kept, stage: S.stage }, edit());
+    box.innerHTML = V.renderEvent(S.model, e, { week: S.week, openKey: S.openKey, kept: S.kept, stage: S.stage, all: S.peAll === S.week }, edit());
     upgradeFaces(box);
     $('#hk-evsel').addEventListener('change', (x) => {
       S.eventId = x.target.value;
@@ -1197,51 +1210,207 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     };
     let lastX = 0;
     box.addEventListener('contextmenu', (x) => (lastX = x.clientX), true);
+    const planItems = (el) => {
+      if (!edit()) return [];
+      if (el.matches('[data-ctx="step"]')) {
+        const t = stepNow(el.dataset.k);
+        if (!t) return [];
+        return [{ key: 'done', label: t.done ? 'Mark not done' : 'Mark done' }, '-', { key: 'assign', label: 'Assign people...' }, { key: 'when', label: 'Change date...' }, '-', { key: 'rm', label: 'Remove', danger: true }];
+      }
+      if (el.matches('.ph')) return [{ key: 'show', label: 'Show its steps' }, { key: 'rename', label: 'Rename' }, { key: 'dates', label: 'Change dates...' }, '-', { key: 'rmph', label: 'Remove', danger: true }];
+      if (el.matches('.hk-gate')) return [{ key: 'gdate', label: 'Change date...' }, '-', { key: 'rmg', label: 'Remove', danger: true }];
+      const day = dayAt(lastX);
+      return [{ key: 'addph', label: `Add a phase on ${H.fmt(day)}`, disabled: !!T.phaseOn(evOf().phases, day) }, { key: 'addg', label: `Add a check on ${H.fmt(day)}` }];
+    };
+    const planPick = (k, el) => {
+      if (k === 'done' || k === 'assign' || k === 'when' || k === 'rm') {
+        const row = $(`#hk-evsheet .row[data-k="${CSS.escape(el.dataset.k)}"]`);
+        if (!row) return;
+        if (k === 'done') return $('.hk-tick', row)?.click();
+        if (k === 'assign') return assign(el.dataset.k, $('.pt-pill', row));
+        if (k === 'when') return changeWhen(el.dataset.k, $('.hk-when', row));
+        return $('[data-act="remove"]', row)?.click();
+      }
+      if (k === 'show') {
+        S.stage = el.dataset.phase;
+        return redrawEvent();
+      }
+      if (k === 'rename') return renamePhase(el.dataset.phase);
+      if (k === 'dates') return setPhaseDates(el.dataset.phase, $(`#hk-v-event [data-phdates="${CSS.escape(el.dataset.phase)}"]`) || el);
+      if (k === 'rmph') return removePhase(el.dataset.phase);
+      if (k === 'gdate') return setGateDate(el.dataset.gate, el);
+      if (k === 'rmg') return removeGate(el.dataset.gate);
+      const day = dayAt(lastX);
+      if (k === 'addph') return addPhaseAt(day);
+      if (k === 'addg') return addGateAt(day);
+    };
+    bindMenu(box, '[data-ctx="step"], .ph, .gates .hk-gate, .hk-strip.own .grid', planItems, planPick, { doc });
+    // on a phone a swipe left on a step shows its first actions (Mark done, Assign people); the long press, the whole menu
+    bindSwipe(box, '[data-ctx="step"]', planItems, planPick, { doc });
+  }
+
+  // ---------- the Event on a phone (PHONE-PLAN.md section 12): sheets, Done, the swipe right, the week ----------
+  const peRow = (sid) => byId('hk-pe')?.querySelector(`[data-pk="${CSS.escape(sid)}"]`) || null;
+  function switchEvent(id) {
+    if (!S.model.items.some((x) => x.ev.id === id)) return;
+    S.eventId = id;
+    S.stage = null;
+    S.week = thisWeek();
+    S.openKey = null;
+    S.kept = new Set();
+    renderEvent();
+    fitLabels($('#hk-v-event'));
+  }
+  function phoneDone(sid) {
+    const ev = evNow();
+    const t = stepNow(sid);
+    const el = peRow(sid);
+    if (!t || t.done || el?.classList.contains('out')) return;
+    const finish = () => {
+      t.done = true;
+      if (t.date < today()) S.kept.add(t.id);
+      send(source.setDone(ev.id, t.id, true));
+      redrawEvent();
+      flash('Done. ' + t.title, () => {
+        t.done = false;
+        send(source.setDone(ev.id, t.id, false));
+        if (S.view === 'event' && S.eventId === ev.id) redrawEvent();
+      });
+    };
+    const still = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (el && !still) {
+      el.classList.add('out');
+      setTimeout(finish, 220);
+    } else finish();
+  }
+  function phoneRemove(sid) {
+    const ev = evNow();
+    const t = stepNow(sid);
+    if (!t) return;
+    const at = S.steps[ev.id].indexOf(t);
+    S.steps[ev.id].splice(at, 1);
+    redrawEvent();
+    send(source.removeStep(ev.id, t.id));
+    flash('Removed. ' + t.title, () => {
+      const list = S.steps[ev.id];
+      list.splice(Math.min(at, list.length), 0, t);
+      send(source.restoreStep(ev.id, t, at));
+      if (S.view === 'event' && S.eventId === ev.id) redrawEvent();
+    });
+  }
+  async function phoneAdd(title) {
+    const ev = evNow();
+    const date = S.week === thisWeek() ? today() : S.week;
+    let s;
+    try {
+      s = await source.addStep(ev.id, { title, date, role: 'Event owner' });
+    } catch (err) {
+      console.warn('Hackathons: a step was not added', err?.message || err);
+      flash(SAVE_FAILED);
+      return load(true);
+    }
+    S.steps[ev.id].push(s);
+    redrawEvent();
+    flash('Added. ' + s.title);
+  }
+  /** one action on a step, from its sheet or its long press menu */
+  function phoneAct(k, sid) {
+    closeSheet();
+    const t = stepNow(sid);
+    if (!t || !edit()) return;
+    const at = peRow(sid) || byId('hk-pe');
+    if (k === 'done') {
+      if (t.done) {
+        t.done = false;
+        send(source.setDone(evNow().id, t.id, false));
+        return redrawEvent();
+      }
+      return phoneDone(sid);
+    }
+    if (k === 'assign') return assign(sid, at);
+    if (k === 'when') return changeWhen(sid, at);
+    if (k === 'rm') return phoneRemove(sid);
+  }
+  function openStep(sid, back) {
+    rebuild();
+    const e = evOf();
+    const t = e.tasks.find((x) => x.id === sid);
+    if (!t) return;
+    const sh = openSheet({ title: t.title, html: V.phoneStepSheetHtml(e, t, edit()), back, doc, win });
+    sh.el.addEventListener('click', (x) => {
+      const b = x.target.closest('[data-pact]');
+      if (b) phoneAct(b.dataset.pact, sid);
+    });
+  }
+  function wirePhone(box) {
+    box.addEventListener('click', (x) => {
+      const t = x.target instanceof Element ? x.target : null;
+      if (!t || !t.closest('#hk-pe')) return;
+      const b = t.closest('button');
+      if (!b) return;
+      const e = evOf();
+      if (b.dataset.pe === 'event') {
+        const sh = openSheet({ title: 'Events', html: V.phoneEventSheetHtml(S.model, e), back: b, doc, win });
+        sh.el.addEventListener('click', (y) => {
+          const r = y.target.closest('[data-pev]');
+          if (!r) return;
+          closeSheet();
+          if (r.dataset.pev !== S.eventId) switchEvent(r.dataset.pev);
+        });
+        return;
+      }
+      if (b.dataset.pe === 'plan') return openSheet({ title: 'The plan', html: V.phonePlanSheetHtml(e, today(), edit()), back: b, doc, win });
+      if (b.dataset.pewk) return setWeek(Math.round(H.daysBetween(evRange.start, S.week) / 7) + Number(b.dataset.pewk));
+      if (b.dataset.pdone) return phoneDone(b.dataset.pdone);
+      if (b.dataset.pmore) {
+        S.peAll = S.week;
+        return paintPhone();
+      }
+      if (b.dataset.pstep) return openStep(b.dataset.pstep, b);
+      if (b.dataset.pnew && edit()) {
+        const sh = openSheet({ title: 'New step', html: V.phoneNewStepHtml(), back: b, detent: 'large', doc, win });
+        const f = sh.el.querySelector('[data-pnewf]');
+        f.addEventListener('submit', (y) => {
+          y.preventDefault();
+          const v = V.cut(f.querySelector('input').value, V.LIMITS.step).trim();
+          if (!v) return;
+          closeSheet();
+          phoneAdd(v);
+        });
+      }
+    });
+    // long press (and right click): the step's whole menu, Remove last in red
     bindMenu(
       box,
-      '[data-ctx="step"], .ph, .gates .hk-gate, .hk-strip.own .grid',
+      '#hk-pe [data-pk]',
       (el) => {
-        if (!edit()) return [];
-        if (el.matches('[data-ctx="step"]')) {
-          const t = stepNow(el.dataset.k);
-          if (!t) return [];
-          return [{ key: 'done', label: t.done ? 'Mark not done' : 'Mark done' }, '-', { key: 'assign', label: 'Assign people...' }, { key: 'when', label: 'Change date...' }, '-', { key: 'rm', label: 'Remove', danger: true }];
-        }
-        if (el.matches('.ph')) return [{ key: 'show', label: 'Show its steps' }, { key: 'rename', label: 'Rename' }, { key: 'dates', label: 'Change dates...' }, '-', { key: 'rmph', label: 'Remove', danger: true }];
-        if (el.matches('.hk-gate')) return [{ key: 'gdate', label: 'Change date...' }, '-', { key: 'rmg', label: 'Remove', danger: true }];
-        const day = dayAt(lastX);
-        return [{ key: 'addph', label: `Add a phase on ${H.fmt(day)}`, disabled: !!T.phaseOn(evOf().phases, day) }, { key: 'addg', label: `Add a check on ${H.fmt(day)}` }];
+        const t = edit() && stepNow(el.dataset.pk);
+        return t ? [{ key: 'done', label: 'Mark done' }, '-', { key: 'assign', label: 'Assign people...' }, { key: 'when', label: 'Change date...' }, '-', { key: 'rm', label: 'Remove', danger: true }] : [];
       },
-      (k, el) => {
-        if (k === 'done' || k === 'assign' || k === 'when' || k === 'rm') {
-          const row = $(`#hk-evsheet .row[data-k="${CSS.escape(el.dataset.k)}"]`);
-          if (!row) return;
-          if (k === 'done') return $('.hk-tick', row)?.click();
-          if (k === 'assign') return assign(el.dataset.k, $('.pt-pill', row));
-          if (k === 'when') return changeWhen(el.dataset.k, $('.hk-when', row));
-          return $('[data-act="remove"]', row)?.click();
-        }
-        if (k === 'show') {
-          S.stage = el.dataset.phase;
-          return redrawEvent();
-        }
-        if (k === 'rename') return renamePhase(el.dataset.phase);
-        if (k === 'dates') return setPhaseDates(el.dataset.phase, $(`#hk-v-event [data-phdates="${CSS.escape(el.dataset.phase)}"]`) || el);
-        if (k === 'rmph') return removePhase(el.dataset.phase);
-        if (k === 'gdate') return setGateDate(el.dataset.gate, el);
-        if (k === 'rmg') return removeGate(el.dataset.gate);
-        const day = dayAt(lastX);
-        if (k === 'addph') return addPhaseAt(day);
-        if (k === 'addg') return addGateAt(day);
-      },
+      (k, el) => phoneAct(k, el.dataset.pk),
       { doc },
     );
+    // swipe right: done, with Undo (the same as the Done button and the menu's first line)
+    bindSwipeRight(box, '#hk-pe [data-pk]', (row) => edit() && phoneDone(row.dataset.pk));
+    // a sideways swipe on the week label: the week before or after
+    let wx = null;
+    box.addEventListener('pointerdown', (x) => {
+      wx = x.target.closest?.('[data-pe-wk]') ? x.clientX : null;
+    });
+    box.addEventListener('pointerup', (x) => {
+      if (wx === null) return;
+      const dx = x.clientX - wx;
+      wx = null;
+      if (Math.abs(dx) >= 40 && evRange) setWeek(Math.round(H.daysBetween(evRange.start, S.week) / 7) + (dx < 0 ? 1 : -1));
+    });
   }
 
   // ---------- switching view ----------
   function show(v) {
     S.view = v;
     $$('.hk-seg [data-v]', doc).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+    // the Event view has Done as its one crimson thing, so no plus there (PHONE-PLAN section 12)
+    $$('.hk-fab', doc).forEach((b) => { b.hidden = v === 'new' || v === 'event'; });
     $$('.hk-view').forEach((s) => {
       s.hidden = s.id !== 'hk-v-' + v;
     });
@@ -1259,6 +1428,7 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     if (!t) return;
     const seg = t.closest('.hk-seg [data-v]');
     if (seg) return show(seg.dataset.v);
+    if (t.closest('.hk-fab')) return show('new');
     if (!root.isConnected) return;
     // a gate diamond on a lane shows what it needs; the rest of the lane opens the event
     const open = t.closest('.lane [data-gate]') ? null : t.closest('[data-open]');
@@ -1282,6 +1452,13 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     if (!t.closest('.hk-pop') && !t.closest('#hk-teambtn')) closePop();
   };
   doc.addEventListener('click', onGlobalClick);
+  // the phone's Week before and Week after (hackathons.view.js weekStepsHtml): the same move as the strips' week marker
+  root.addEventListener('click', (x) => {
+    const b = x.target.closest?.('[data-wkstep]');
+    if (b && evRange) setWeek(Math.round(H.daysBetween(evRange.start, S.week) / 7) + Number(b.dataset.wkstep));
+    const c = x.target.closest?.('[data-syncstep]');
+    if (c && syncRange) setSyncWeek(Math.round(H.daysBetween(syncRange.start, S.syncWeek) / 7) + Number(c.dataset.syncstep));
+  });
   // right click on the pipeline (owner rule 9): open the event, or see what a check needs. The event view has its own menu.
   bindMenu(
     root,
@@ -1317,6 +1494,7 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     wired = true;
     const ev = $('#hk-v-event');
     wireTimeline(ev);
+    wirePhone(ev);
     bindStrip(ev, { onWeek: setWeek });
     lensKeys(ev, () => H.daysBetween(evRange.start, S.week) / 7, setWeek);
     ev.addEventListener('click', (x) => {

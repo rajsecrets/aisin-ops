@@ -83,5 +83,4 @@
 }
 @keyframes dl-up { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dl-prev-here i, .dl-skel-card, .dl-new[open] { animation: none; } }
-/* one title per screen (declutter 25 Nov): the big Docs title on the page is the one; the toolbar keeps New only */
-.ax-body:has(.dl) .ax-title { display: none; }
+/* one title per screen: the toolbar title says Docs, as on every Suite and Admin page (U39); the serif h1 is the phone's large title */

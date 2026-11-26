@@ -11,7 +11,7 @@ import { privateLd, shown } from '../lib/graph';
 import { share } from '../lib/page';
 import { APP, shareBlock } from '../lib/share';
 import { siteHrefs } from '../../static/site-links.js';
-import { accountCss, applyCss, cohortCss, type Member, MOCK_NAME, member } from '../member/data';
+import { accountCss, applyCss, cohortCss, FACILITATOR_PAGES, type Member, MOCK_FACILITATOR, MOCK_NAME, member, sdkPreload } from '../member/data';
 
 interface Props {
   page: Member;
@@ -26,8 +26,11 @@ const isAccount = page === 'account' || page.startsWith('account/');
 const own = page === 'apply' ? applyCss : isAccount ? accountCss + (cohortCss[page] ?? '') : ''; // 2.11: a cohort page adds its own CSS
 // the account pages live at clean addresses (/account, /account/settings) and share the account card; their noindex
 // line comes after the share block (account.py put it after </title>, before og-tags.py added the block)
+// render waits for the account pages bar only on the pages that have it (#acc-pages); on the cohort pages (confirm, choose
+// group, requests) it was a console warning on every load (U95)
+const expect = spec.main.includes('id="acc-pages"') ? '\n<link rel="expect" href="#acc-pages" blocking="render">' : '';
 const card = isAccount
-  ? `${shareBlock({ ...share('account', title), url: `${APP}/${page}` }, { title, description })}\n<meta name="robots" content="noindex, nofollow">\n<link rel="expect" href="#acc-pages" blocking="render">`
+  ? `${shareBlock({ ...share('account', title), url: `${APP}/${page}` }, { title, description })}\n<meta name="robots" content="noindex, nofollow">${expect}`
   : `${shareBlock(share(page, title), { title, description })}\n<meta name="robots" content="noindex">`; // sign in, sign up, apply: not for search (D7)
 // 2.12 (load speed): on the cohort pages (the ones with their own CSS, Astro only), the Firebase glue and SDK they
 // import are asked for from the head, so they load at once instead of one after another (firebase-auth, then the
@@ -36,9 +39,8 @@ const card = isAccount
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
 const preload = cohortCss[page]
   ? ['/firebase/firebase-auth.js', '/firebase/firebase-config.js', '/cohort/cache.js']
-      .concat(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`))
       .map((h) => `\n<link rel="modulepreload" href="${h}">`)
-      .join('')
+      .join('') + sdkPreload(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`)) // the SDK on live pages only (U96)
   : '';
 // a page change the browser cannot animate (the next page, /report or the website, turned the crossfade off) ends
 // quietly, never as a page error (the same guard as layouts/AdminApple.astro)
@@ -52,7 +54,7 @@ const head = card + preload + quietTransition;
 const base = page.includes('/') ? '../' : '';
 const ld = privateLd(shown(main));
 ---
-<InfoLayout page={`${page}.html`} current={current} base={base} account={isAccount ? MOCK_NAME : undefined} site title={title} description={description} share={head} style={auth + own}><Fragment slot="ld" set:html={ld} /><Fragment set:html={main} /></InfoLayout>
+<InfoLayout page={`${page}.html`} current={current} base={base} account={isAccount ? (FACILITATOR_PAGES.includes(page) ? MOCK_FACILITATOR : MOCK_NAME) : undefined} site title={title} description={description} share={head} style={auth + own}><Fragment slot="ld" set:html={ld} /><Fragment set:html={main} /></InfoLayout>
 <script>
   // right-click on a member card: its own links and buttons (member/cards.menu.js)
   import '../ui/parts.css';

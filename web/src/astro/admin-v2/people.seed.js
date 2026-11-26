@@ -14,6 +14,7 @@
 // Shapes: shared/schemas/cohort.js (memberDoc, groupDoc, sessionDoc, eventDoc) and the T23 records answers/{sessionId}_{uid}
 // and T24 marks/{cohortId}_{uid}_{k} (firebase/functions/src/cohort/attendance.js, one path for every module). Answers hold no free text.
 
+import { CHECKINS, GROUPS as COHORT_GROUPS } from '../admin-v3/sample.cohort.js';
 import { addDaysToDate, atLocalTime, localDate, WEEKDAYS, zonedParts } from '../../../../shared/time.js';
 
 const MIN = 60 * 1000;
@@ -58,15 +59,9 @@ const NAMED_FACILITATORS = [
   { name: 'Leela Rao', track: 'governance', leads: ['F'], city: 'Chennai' },
 ];
 
-// DATA.md group times (weekday 0 = Monday, local start), then a cycle for any further group
-const TIMES = {
-  A: [1, '19:00'],
-  B: [2, '20:00'],
-  C: [3, '19:30'],
-  D: [1, '20:00'],
-  E: [5, '10:30'],
-  F: [5, '16:00'],
-};
+// DATA.md group times (weekday 0 = Monday, local start): the one sample week (admin-v3/sample.cohort.js), then a cycle
+// for any further group
+const TIMES = Object.fromEntries(COHORT_GROUPS.map((g) => [g.letter, [g.weekday, g.start]]));
 const CYCLE = [
   [0, '19:00'],
   [1, '18:30'],
@@ -136,7 +131,9 @@ export function buildCohortSeed({
     put(`events/${cohortId}-ev${pad(ev, 7)}`, doc);
   };
   const uidOf = (kind, i) => `seed-${cohortId}-${kind}${pad(i)}`;
-  const nameAt = (i) => `${FIRST[i % FIRST.length]} ${LAST[Math.floor(i / FIRST.length) % LAST.length]}`;
+  // the surname steps by 7 through the list (7 and 20 share no factor), so neighbours never share one; the first name, and
+  // so the face (drawn from the uid, never the name), stays the person's own (audit 25 Nov U43: 16 of 25 were Shah)
+  const nameAt = (i) => `${FIRST[i % FIRST.length]} ${LAST[(i * 7 + Math.floor(i / FIRST.length)) % LAST.length]}`;
 
   put(`cohorts/${cohortId}`, {
     name: cohortName,
@@ -288,6 +285,9 @@ export function buildCohortSeed({
       if (now >= close) status = now < close + DAY && r() < 0.2 ? 'Unconfirmed' : 'Held';
       else if (now >= end) status = thisWeek && g.letter === 'A' ? 'Held' : thisWeek && g.letter === 'D' ? 'Ended' : r() < 0.5 ? 'Held' : 'Ended';
       else if (now >= start) status = 'Live';
+      // the sample's past classes with no check-in yet (sample.cohort.js CHECKINS): Classes says what Today says
+      const told = named ? CHECKINS[g.letter]?.[k] : null;
+      if (told && now >= close) status = told;
       if (status === 'Held') checkIn = { result: 'Held', by: leaders[0]?.uid || 'system', at: at(end + 20 * MIN) };
       const id = `${g.id}-s${k}`;
       const doc = {
@@ -332,8 +332,7 @@ export function buildCohortSeed({
       if (g) {
         g.sessions.forEach((s, idx) => {
           if (now < s.start) return;
-          started = true;
-          const f = p.force ? p.force[idx] : null;
+          started = true;          const f = p.force ? p.force[idx] : null;
           const elsewhere = f === 'E';
           const attends = f ? f !== 'M' : r() < rel;
           const markPath = `marks/${cohortId}_${uid}_${s.k}`;

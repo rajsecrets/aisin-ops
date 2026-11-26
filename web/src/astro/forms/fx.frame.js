@@ -6,7 +6,7 @@
 //
 //   framed(doc)                 is the Admin toolbar here?
 //   whenReady(doc)              resolves true when the frame approved the person (ready or empty), false on gate, offline, error or no answer in 8 s; true at once when not framed
-//   mountBar(root, spec)        draws the toolbar: { title, back, tools, titled } -> { tools: Element, setTitle(text) }; the frame's
+//   mountBar(root, spec)        draws the toolbar: { title, back, backLabel, tools, titled } (backLabel names the parent: "Forms") -> { tools: Element, setTitle(text) }; the frame's
 //                               title shows only with titled (the page has no title of its own: answers, the deck)
 //   observePanel(el, onChange)  data-panel "column" or "sheet" from the width of the main area (1040 or more: a column)
 //   applyWidths(el)             a bar's width as a custom property (--w) from its data-w: a view writes no style attribute
@@ -36,7 +36,7 @@ export function whenReady(doc = document) {
 
 const BACK = '<svg class="fx-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
 
-export function mountBar(root, { title = '', back = '', tools = '', titled = false } = {}) {
+export function mountBar(root, { title = '', back = '', backLabel = '', tools = '', titled = false } = {}) {
   const doc = root.ownerDocument;
   if (framed(doc)) {
     doc.documentElement.classList.add('fx-framed');
@@ -44,9 +44,16 @@ export function mountBar(root, { title = '', back = '', tools = '', titled = fal
     const t = doc.querySelector('.ax-title');
     const slot = doc.getElementById('v2-topr');
     slot.innerHTML = tools;
-    if (t && title) t.textContent = title;
+    if (t && title) { t.textContent = title; t.title = title; } // the whole name on hover when a phone cuts it
+    t?.classList.toggle('fx-titled', !!titled); // forms.css shows the frame's title only then (U66: the form's name)
     // the frame draws the back control with a fixed path; a page that knows the real place (the form's id) gives it
     if (back) for (const id of ['suite-teamback', 'suite-back']) doc.getElementById(id)?.setAttribute('href', back);
+    if (backLabel) {
+      const tb = doc.getElementById('suite-teamback');
+      const word = tb?.querySelector('span');
+      if (word) word.textContent = backLabel;
+      for (const id of ['suite-teamback', 'suite-back']) doc.getElementById(id)?.setAttribute('aria-label', `Back to ${backLabel}`);
+    }
     return { tools: slot, setTitle: (text) => { if (t) { t.textContent = text; t.title = text; } } };
   }
   let bar = root.querySelector(':scope > .fx-bar');

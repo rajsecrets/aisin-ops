@@ -17,6 +17,8 @@ import { MEMBER } from '../../../../shared/schemas/cohort-limits.js';
 import { getSetting } from '../../../../shared/settings.js';
 import { siteUrl } from '../../static/site-links.js';
 import { addDaysToDate, feedbackReminderAt, feedbackWindow, formatDateTime, formatTime, isZone, localDate, sessionEnd, toInstant, zoneAbbr, zonedParts } from '../../../../shared/time.js';
+import { todayVm } from './cohort-participant.today.js';
+import { tableVm } from './cohort-participant.group.js';
 
 export const TABS = Object.freeze([
   ['today', 'Today'],
@@ -248,7 +250,7 @@ export function buildParticipant(input) {
   const facNames = (group?.facilitatorUids || []).map((u) => shortName(people[u]?.name)).filter(Boolean);
   const ctx = { now, zone, groupZone, group, cohort, trackId, inst, marks, counts, maxMissed, windowHours, curriculum, docs, links, facNames, set, status, input };
 
-  const eyebrow = [cohort.name, track?.name, group?.name].filter(Boolean).join(' · ');
+  const eyebrow = [cohort.name, track?.name, group?.name].filter(Boolean).join(', ');
   const vm = {
     ...base,
     state: closed ? 'closed' : 'active',
@@ -265,8 +267,16 @@ export function buildParticipant(input) {
     me: meVm(ctx, member, me, closed),
     changes: closed ? [] : changes(ctx),
   };
-  vm.courseTitle = [track?.name, cohort.name].filter(Boolean).join(' · ');
+  // Me A (M30, approved 25 Nov 2026): the path to the certificate, her card and her facilitator
+  vm.path = vm.progress ? pathVm(ctx, reflectionRequired) : null;
+  vm.card = cardVm(ctx, member, me, track, closed);
+  vm.facilitator = facilitatorVm(ctx, people, me);
+  vm.courseTitle = [track?.name, cohort.name].filter(Boolean).join(', ');
   vm.barShare = count ? Math.min(1, counts.attended / count) : 0;
+  // Today A (M30, approved 25 Nov 2026): the next or live class as a ticket and the sheet before it
+  vm.today = todayVm(ctx, vm.moment, nextInstance(ctx));
+  // Group A (M30, approved 25 Nov 2026, made cleaner): the round table, who wrote this week's row, the newest rows
+  vm.table = tableVm(ctx, vm.facilitator, people, me);
   return vm;
 }
 
@@ -382,7 +392,7 @@ function moment(ctx) {
 
 function eyebrowFor(ctx, i, tail) {
   const who = i.visit ? i.groupName : ctx.group?.name;
-  return [who, `Class ${i.number}`, tail].filter(Boolean).join(' · ');
+  return [who, `Class ${i.number}`, tail].filter(Boolean).join(', ');
 }
 
 function liveMoment(ctx, i) {
@@ -398,7 +408,7 @@ function liveMoment(ctx, i) {
     name: b.title || `Class ${i.number}`,
     lead: `Class ${i.number}${ctx.facNames.length ? ` with ${ctx.facNames.join(' and ')}` : ''}`,
     title: 'Your class is on now',
-    text: [b.title, `until ${formatTime(end, zone)}${ctx.facNames.length ? ` with ${ctx.facNames.join(' and ')}` : ''}`].filter(Boolean).join(' · '),
+    text: [b.title, `until ${formatTime(end, zone)}${ctx.facNames.length ? ` with ${ctx.facNames.join(' and ')}` : ''}`].filter(Boolean).join(', '),
     primary: b.meet ? { label: 'Join the call', href: b.meet, icon: 'join', external: true } : null,
     acts: b.acts,
     box: mark?.value === 'Sent' ? null : { title: `Feedback is open until ${untilText(w.closesAt, now, zone)}.`, text: 'Sending it marks you present.' },
@@ -441,8 +451,8 @@ function missedMoment(ctx, m) {
     .sort((a, b) => a.start - b.start)
     .map((g) => ({
       id: g.sessionId || g.groupId,
-      title: `${g.groupName} · ${formatDateTime(g.start, zone)}`,
-      sub: [(g.facilitatorNames || []).join(' and '), Number.isInteger(g.seatsLeft) ? (g.seatsLeft === 1 ? '1 space for visitors' : `${g.seatsLeft} spaces for visitors`) : ''].filter(Boolean).join(' · '),
+      title: `${g.groupName}, ${formatDateTime(g.start, zone)}`,
+      sub: [(g.facilitatorNames || []).join(' and '), Number.isInteger(g.seatsLeft) ? (g.seatsLeft === 1 ? '1 space for visitors' : `${g.seatsLeft} spaces for visitors`) : ''].filter(Boolean).join(', '),
       href: url(ROUTES.requests, { cohort: ctx.cohort.id, kind: 'switchWeek', session: g.sessionId, group: g.groupId }),
       groupName: g.groupName,
     }));
@@ -470,7 +480,7 @@ function nextMoment(ctx, i, sentWeek) {
   const b = sessionBits(ctx, i);
   const theirs = i.visit ? '' : groupClock(i.start, zone, ctx.groupZone);
   const fac = i.visit ? (i.facilitatorNames || []).join(' and ') : ctx.facNames.join(' and ');
-  const meta = [`Class ${i.number}`, b.title, `${lengthText(i.durationMin)}${fac ? ` with ${fac}` : ''}`].filter(Boolean).join(' · ');
+  const meta = [`Class ${i.number}`, b.title, `${lengthText(i.durationMin)}${fac ? ` with ${fac}` : ''}`].filter(Boolean).join(', ');
   return {
     kind: 'next',
     eyebrow: eyebrowFor(ctx, i, i.visit ? 'visiting' : ''),
@@ -511,7 +521,7 @@ function progress(ctx, reflectionRequired) {
   else {
     const then = reflectionRequired ? ', then your Course reflection' : '';
     const miss = counts.canMiss > 0 ? ` You can miss ${counts.canMiss} more.` : ' You cannot miss another one.';
-    text = `Needs ${plural(counts.needed, 'session')}${then}.${miss}`;
+    text = `Needs ${plural(counts.needed, 'class', 'classes')}${then}.${miss}`;
   }
   const extra = [];
   const pend = marks.find((m) => m.value === 'Sent' || m.value === 'OpenNow');
@@ -524,7 +534,7 @@ function progress(ctx, reflectionRequired) {
     attended: counts.attended,
     held: counts.held,
     summary: `${counts.attended} of ${counts.held} attended`,
-    mini: [`${counts.attended} of ${counts.held} attended`, ...extra].join(' · '),
+    mini: [`${counts.attended} of ${counts.held} attended`, ...extra].join(', '),
     text,
   };
 }
@@ -645,7 +655,7 @@ function groupVm(ctx, people, me) {
 
 // ---------- Me ----------
 
-/** "9 hours a week · Tue, Thu, Sat" from the member's free half hours */
+/** "9 hours a week, Tue, Thu, Sat" from the member's free half hours */
 export function freeHoursText(slots) {
   const list = Array.isArray(slots) ? slots : [];
   if (!list.length) return { text: 'Not shared yet', sub: '' };
@@ -684,7 +694,7 @@ function meVm(ctx, member, me, closed) {
   const p = ctx.counts;
   return {
     title: 'Me',
-    small: [me.name, zone.split('/').pop().replace(/_/g, ' ')].filter(Boolean).join(' · '),
+    small: [me.name, zone.split('/').pop().replace(/_/g, ' ')].filter(Boolean).join(', '),
     freeHours: closed ? null : { text: fh.text, sub: fh.sub, href: url(ROUTES.confirm, { cohort: ctx.cohort.id }) },
     zone: { text: `${zone.replace(/_/g, ' ')} (${zoneAbbr(now, zone)})`, sub: 'Every time here and in our emails uses it', href: closed ? '' : url(ROUTES.confirm, { cohort: ctx.cohort.id }) },
     notifications: { text: 'Reminders and emails', sub: 'Class reminders, the feedback form, time changes', href: ROUTES.settings },
@@ -692,5 +702,213 @@ function meVm(ctx, member, me, closed) {
     certs,
     requests: openReqs,
     leave: closed ? null : ['Confirmed', 'NotPlaced', 'Placed', 'OnTrack', 'AtRisk'].includes(ctx.status) ? { label: 'Leave the course', href: url(ROUTES.confirm, { cohort: ctx.cohort.id }) } : null,
+  };
+}
+
+// ---------- Me A: the path to the certificate (mockups/m30-member-portal/me.html, variation A) ----------
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const word = (n) => WORDS[n] || String(n);
+/** "8:00 pm": the clock alone (the time zone row on Me names the zone once) */
+export const clockOnly = (instant, zone) => formatTime(instant, zone).replace(/ \S+$/, '');
+/** "18 Nov" */
+export function dayMonth(instant, zone) {
+  const p = zonedParts(instant, zone);
+  return `${p.day} ${SHORT_MONTHS[p.month - 1]}`;
+}
+/** "9, 16 and 23 Dec", "30 Dec and 6 Jan": the month once per run of days in it */
+export function joinDates(instants, zone) {
+  const ps = instants.map((t) => zonedParts(t, zone));
+  const bits = ps.map((p, k) => (k === ps.length - 1 || ps[k + 1].month !== p.month ? `${p.day} ${SHORT_MONTHS[p.month - 1]}` : String(p.day)));
+  return bits.length < 2 ? bits.join('') : `${bits.slice(0, -1).join(', ')} and ${bits[bits.length - 1]}`;
+}
+
+/**
+ * The one sentence that answers "am I on track", the calm line under it, and the stops: one per class, then the
+ * reflection seal. From the marks (a class made up with another group counts), the sessions and their dates (a booked
+ * visit gives its own date), the certificate rule (sessionCount, maxMissed, reflectionRequired) and the status.
+ */
+export function pathVm(ctx, reflectionRequired) {
+  const { marks, counts, now, zone, inst, status } = ctx;
+  const today = localDate(now, zone);
+  const visits = new Map((ctx.input?.visits || []).map((v) => [v.number, { ...v, start: ms(v.startsAt) }]).filter(([, v]) => v.start != null));
+  const startOf = (n) => visits.get(n)?.start ?? inst.get(n)?.start ?? null;
+  // the next class to go to: the first not yet held, today or later
+  const nextN = PLACED.includes(status) ? marks.find((m) => m.value === 'NotYet' && startOf(m.number) != null && sessionEnd(startOf(m.number), inst.get(m.number)?.durationMin || 0) > now)?.number : undefined;
+  const stops = marks.map((m) => {
+    const n = m.number;
+    const at = m.value === 'AttendedElsewhere' && m.hostStart ? m.hostStart : startOf(n);
+    const date = at != null ? dayMonth(at, zone) : '';
+    const day = at != null ? String(zonedParts(at, zone).day) : '';
+    const base = { n, date, day, label: date, sub: `Class ${n}` };
+    if (ATTENDED.includes(m.value)) return { ...base, state: 'done', sub: m.value === 'AttendedElsewhere' ? `with ${m.hostGroupName || 'another group'}` : `Class ${n}` };
+    if (m.value === 'Missed') return { ...base, state: m.final ? 'miss' : 'makeup', sub: m.final ? 'Missed' : 'Can make up' };
+    if (m.value === 'NotHeldForThem') return { ...base, state: 'skip', sub: 'Before you joined' };
+    if (m.value === 'NotHeld') return { ...base, state: 'todo', label: 'New date', date: '', day: '', sub: `Class ${n}` };
+    if (['OpenNow', 'Sent', 'PendingCheckin', 'Waiting'].includes(m.value)) return { ...base, state: 'wait', sub: m.value === 'OpenNow' ? 'Feedback open' : 'Waiting for check-in' };
+    if (n === nextN) {
+      const d = localDate(at, zone);
+      const when = d === today ? 'Today' : d === addDaysToDate(today, 1) ? 'Tomorrow' : date;
+      const v = visits.get(n);
+      return { ...base, state: 'next', label: when, sub: clockOnly(at, zone), when: `${when}, ${clockOnly(at, zone)}`, visit: v ? v.groupName || '' : '' };
+    }
+    const v = visits.get(n);
+    return { ...base, state: 'todo', sub: v?.groupName ? `with ${v.groupName}` : `Class ${n}` };
+  });
+  // the line between two stops is lit (wine) when the left one is done and the right one is reached
+  stops.forEach((s, k) => {
+    const right = stops[k + 1];
+    s.lit = s.state === 'done' && !!right && ['done', 'next', 'wait'].includes(right.state);
+  });
+  const r = ctx.input?.reflection || {};
+  const seal = reflectionRequired
+    ? status === 'Certified'
+      ? { state: 'done', label: 'Reflection', sub: 'Sent' }
+      : status === 'Eligible'
+        ? { state: 'next', label: 'Reflection', sub: ms(r.closesAt) ? `by ${dayMonth(ms(r.closesAt), zone)}` : 'Open now' }
+        : { state: 'todo', label: 'Reflection', sub: 'about 10 min' }
+    : null;
+  if (seal && stops.length) stops[stops.length - 1].lit = stops[stops.length - 1].state === 'done' && seal.state !== 'todo';
+
+  // the sentence and the calm line
+  const { needed, held, attended, missed, canMiss } = counts;
+  const left = Math.max(0, needed - attended);
+  const then = reflectionRequired ? 'then your reflection' : 'then your certificate';
+  const rule = `Your certificate needs ${needed} of the ${held} classes.`;
+  const more = (n) => `${n}${attended ? ' more' : ''} ${n === 1 ? 'class' : 'classes'}`;
+  let tone = 'track';
+  let sentence;
+  let calm;
+  let cta = null;
+  if (status === 'Certified') {
+    tone = 'done';
+    sentence = 'Your certificate is ready';
+    calm = 'You came to enough classes and sent your reflection.';
+    if (ctx.input?.certificate?.href) cta = { label: 'See my certificate', href: ctx.input.certificate.href };
+  } else if (status === 'Eligible') {
+    tone = 'done';
+    sentence = reflectionRequired ? 'Your reflection is the last step' : 'You came to enough classes';
+    calm = reflectionRequired ? 'You came to enough classes. Write it and your certificate comes by email.' : 'Your certificate comes by email.';
+    if (r.href) cta = { label: 'Write my reflection', href: r.href };
+  } else if (status === 'ReflectionLapsed') {
+    tone = 'done';
+    sentence = 'Your reflection link closed';
+    calm = 'You came to enough classes. Write to the team and they can open it again for you.';
+    cta = { label: 'Write to us', href: 'mailto:contact@aisafetyindia.org' };
+  } else if (status === 'OutOfReach' || status === 'RemovalPending') {
+    tone = 'out';
+    sentence = 'The certificate is out of reach this time';
+    calm = 'You missed more classes than this course allows. You can still come to your group, or move to the next cohort and start fresh.';
+  } else if (left === 0) {
+    tone = 'done';
+    sentence = 'You came to enough classes';
+    calm = reflectionRequired ? 'Your reflection opens once your attendance is final. We email you.' : 'Your certificate comes once your attendance is final.';
+  } else if (canMiss === 0) {
+    tone = 'behind';
+    sentence = `${more(left)}, and you cannot miss one`;
+    calm = `${rule} ${missed ? `You missed ${word(missed)}, so come to every class left.` : 'Come to every class.'}`;
+  } else {
+    sentence = `${more(left)}, ${then}`;
+    calm = `${rule} You can miss ${word(canMiss)}${missed ? ' more' : ''} and still get it.`;
+    if (!ctx.group) calm += ' Your class dates come with your group.';
+  }
+
+  // the phone line: the next class, then the dates left, then the reflection
+  const next = stops.find((s) => s.state === 'next' && s.when);
+  let phone = '';
+  if (next && tone !== 'out') {
+    const after = stops.filter((s) => s.state === 'todo' && s.n > next.n && startOf(s.n) != null).map((s) => startOf(s.n));
+    const tail = [after.length ? joinDates(after, zone) : '', seal ? 'your reflection' : ''].filter(Boolean);
+    phone = `${next.when}.${tail.length ? ` Then ${tail.join(', and ')}.` : ''}`;
+  }
+  return {
+    tone,
+    sentence,
+    calm,
+    cta,
+    stops,
+    seal,
+    phone,
+    foot: ['track', 'behind'].includes(tone) && PLACED.includes(status) ? 'Missed a class? Join another group that week and it still counts.' : '',
+  };
+}
+
+const DAY_ORDER = Object.keys(SHORT_DAYS);
+
+/** Her card: face, name, track and group; free hours as a small week with her class inside; the time zone and its clock. */
+export function cardVm(ctx, member, me, track, closed) {
+  const { now, zone, group, inst } = ctx;
+  const slots = new Set((Array.isArray(member.availability) ? member.availability : []).filter((s) => /^[a-z]{3}-\d\d:[03]0$/.test(String(s)) && SHORT_DAYS[String(s).slice(0, 3)]));
+  // her class: the nearest own class from now (the group's usual time), in her zone
+  const own = [...inst.values()].filter((i) => i.status !== 'NotHeld').sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now))[0];
+  const cls = new Set();
+  let classDay = '';
+  if (own) {
+    classDay = DAYS[zonedParts(own.start, zone).weekday];
+    const n = Math.max(1, Math.round((own.durationMin || 0) / 30));
+    for (let k = 0; k < n; k++) {
+      const p = zonedParts(own.start + k * 30 * 60e3, zone);
+      cls.add(`${p.weekday}-${String(p.hour).padStart(2, '0')}:${p.minute < 30 ? '00' : '30'}`);
+    }
+  }
+  const idx = (s) => Number(s.slice(4, 6)) * 2 + (s.slice(7) === '30' ? 1 : 0);
+  const all = [...slots, ...cls].map(idx);
+  const lo = Math.min(18, ...all.map((i) => i - (i % 2))); // 9:00 at the latest
+  const hi = Math.max(46, ...all.map((i) => i + 1 + ((i + 1) % 2))); // 23:00 at the earliest
+  const week = DAY_ORDER.map((d) => ({
+    day: SHORT_DAYS[d],
+    letter: SHORT_DAYS[d][0],
+    cls: [...cls].some((s) => s.startsWith(d)),
+    cells: Array.from({ length: hi - lo }, (_, k) => {
+      const i = lo + k;
+      const id = `${d}-${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
+      return cls.has(id) ? 'c' : slots.has(id) ? 'f' : '';
+    }),
+  }));
+  const h = slots.size / 2;
+  const hours = slots.size ? `${Number.isInteger(h) ? h : h.toFixed(1)} free ${h === 1 ? 'hour' : 'hours'} a week.` : 'Free hours not shared yet.';
+  const fits = own && slots.size ? ([...cls].every((s) => slots.has(s)) ? `Your ${classDay} class fits.` : `Your ${classDay} class is outside them.`) : '';
+  const city = zone === 'UTC' ? 'UTC' : zone.split('/').pop().replace(/_/g, ' ');
+  const change = closed ? '' : url(ROUTES.confirm, { cohort: ctx.cohort.id });
+  return {
+    uid: me.uid || '',
+    name: me.name || '',
+    line: [track?.name, group?.name].filter(Boolean).join(', '),
+    week: slots.size || cls.size ? week : null,
+    hours,
+    fits,
+    hoursHref: change,
+    zoneText: `${city} time, ${clockOnly(now, zone)} now`,
+    zoneSub: 'Every time here uses it',
+    zoneHref: change,
+  };
+}
+
+const SLACK_ID = /^[UW][A-Z0-9]{6,20}$/;
+const EMAIL = /^[^\s@<>"'`\\]+@[^\s@<>"'`\\]+\.[a-z]{2,}$/i;
+
+/** The facilitator: face, name, one Message button (a Slack direct message when their Slack member id is in the data,
+ *  else email), and the group's faces. No contact in the data: no button (the page never makes one up). */
+export function facilitatorVm(ctx, people, me) {
+  const g = ctx.group;
+  if (!g) return null;
+  const facs = (g.facilitatorUids || []).filter((u) => people[u]?.name);
+  const members = (g.memberUids || []).map((u) => ({ uid: u, name: u === me.uid ? '' : firstName(people[u]?.name), me: u === me.uid }));
+  const first = facs[0];
+  let message = null;
+  if (first) {
+    const p = people[first];
+    const label = `Message ${firstName(p.name)}`;
+    if (SLACK_ID.test(String(p.slackId || ''))) message = { label, href: `https://slack.com/app_redirect?channel=${p.slackId}`, external: true };
+    else if (EMAIL.test(String(p.email || ''))) message = { label, href: `mailto:${p.email}` };
+  }
+  return {
+    uid: first || '',
+    name: facs.map((u) => people[u].name).join(' and '),
+    role: facs.length > 1 ? 'Your facilitators' : 'Your facilitator',
+    message,
+    members,
+    count: plural(members.length, 'person', 'people'),
   };
 }

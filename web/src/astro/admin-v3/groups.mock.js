@@ -6,6 +6,9 @@
 // "Groups, done" in the sidebar and "Suggested" in the list.
 import { buildCohortSeed } from '../admin-v2/people.seed.js';
 import { COHORT2 } from './sample.story.js';
+import { registerSampleSeeds } from './sample.cast.js';
+import { CLASS_MINUTES, FIRST_WEEK, HOME_ZONE, classStart, groupOf } from './sample.cohort.js';
+import { atLocalTime, zonedParts } from '../../../../shared/time.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
@@ -95,5 +98,39 @@ export function sameCast(data, { now = Date.now() } = {}) {
   }
   d.people = [...people.values()];
   d.groups = groups;
+  registerSampleSeeds(d.people.map((p) => [p.uid, p.name])); // faces that fit the names (sample.cast.js)
+  return sameWeek(d);
+}
+
+/**
+ * The one sample week (sample.cohort.js): each group meets on the day and at the time Today and Calendar show, from the
+ * week of Mon 16 Nov, and everyone in a group is free at their group's class time (in their own zone), so the page marks
+ * nobody as missing a class by accident. Pure: returns a new object.
+ */
+export function sameWeek(data) {
+  const d = clone(data);
+  const by = new Map(d.people.map((p) => [p.uid, p]));
+  const pad = (n) => String(n).padStart(2, '0');
+  for (const g of d.groups) {
+    const s = groupOf(String(g.name || '').replace(/^Group /, ''));
+    if (!s) continue;
+    g.schedule = { weekday: s.weekday, startLocal: s.start, tz: HOME_ZONE, durationMin: CLASS_MINUTES };
+    const start = classStart(s.letter, 1, { planned: true });
+    for (const uid of [...g.memberUids, ...g.facilitatorUids]) {
+      const p = by.get(uid);
+      if (!p) continue;
+      const slots = new Set(p.availability || []);
+      for (let m = 0; m < CLASS_MINUTES; m += 30) {
+        const t = zonedParts(start + m * 60000, p.tz || HOME_ZONE);
+        slots.add(`${t.weekday}-${pad(t.hour)}:${pad(t.minute - (t.minute % 30))}`);
+      }
+      p.availability = [...slots];
+    }
+  }
+  if (d.anchors) {
+      // the confirm and publish deadlines a running cohort has passed: two weeks and one week before class 1
+    const first = atLocalTime(FIRST_WEEK, '00:00', HOME_ZONE);
+    d.anchors = { ...d.anchors, firstWeekStart: first, confirmDeadlineAt: first - 14 * 86400000, publishAt: first - 7 * 86400000 };
+  }
   return d;
 }

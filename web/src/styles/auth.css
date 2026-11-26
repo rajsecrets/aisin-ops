@@ -127,6 +127,9 @@
     .a-actions { position: sticky; bottom: 0; margin: 0 -20px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
       background: var(--paper); transition: box-shadow .2s; }
     .a-actions.stuck { box-shadow: 0 -1px 0 var(--line); }   /* stuck over the form: a hairline, not a fade over the fields */
+    /* the sign up form is taller than a phone and ends in the rules and the terms box that Continue needs: Continue
+       follows them in the flow, with room above it, and never sits over a rule (U94) */
+    .a-body:has(#terms) .a-actions { position: static; margin-top: 8px; box-shadow: none; }
     html { scroll-padding-bottom: 120px; }   /* a focused field never hides under the sticky action bar */
   }
 

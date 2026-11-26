@@ -37,7 +37,9 @@ export async function boot(root) {
   const st = { open: null };
   const settingsHref = `../admin-v3/settings${api.mock ? '?mock=1' : ''}`;
   const draw = () => {
-    mountBar(root, { title, back: `./${api.mock ? '?mock=1' : ''}`, tools: autoTools({ formId, mockQ, count }) });
+    // the form's name in the toolbar (U66); on a phone Back names its parent, Forms (U65)
+    const phone = !!globalThis.matchMedia?.('(max-width: 760px)').matches;
+    mountBar(root, { title, titled: true, back: `./${api.mock ? '?mock=1' : ''}`, backLabel: phone ? 'Forms' : '', tools: autoTools({ formId, mockQ, count }) });
     view.innerHTML = renderAutomations(list, { open: st.open, settingsHref });
   };
   draw();

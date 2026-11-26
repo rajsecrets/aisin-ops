@@ -68,3 +68,17 @@ button.ax-sh-row:disabled { cursor: default; color: #6E6E73; background: none; }
 .ax-toast button { min-height: 28px; margin-right: -8px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .06); font: 500 14px var(--f); color: var(--aisin); cursor: pointer; }
 .ax-toast button:hover { background: rgba(0, 0, 0, .1); }
 .ax-toast button i { margin-left: 8px; font-style: normal; font-weight: 400; color: #515154; }
+/* a phone: above the floating dock and the Now strip (--ax-dock, copied from the frame by sessions.kit.js), never under them */
+@media (max-width: 760px) { .ax-toast { left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--ax-dock, 96px) + 12px); z-index: 40; transform: none; justify-content: space-between; max-width: none; font-size: 15px; } }
+
+/* the phone (under 760 px): the sheet is a bottom sheet, as every sheet of the phone shell (ui/phone.css .pt-bs): inset
+   8 px, round corners, rows 44 px or more */
+@media (max-width: 760px) {
+  dialog.ax-sh { width: auto; max-width: none; max-height: calc(100% - 64px); margin: auto 8px max(8px, env(safe-area-inset-bottom)); border-radius: 28px; background: #fff; font-size: 17px; line-height: 1.4; }
+  .ax-sh-in { padding: 20px 16px 16px; }
+  .ax-sh-sub { font-size: 15px; }
+  .ax-sh-note, .ax-sh-bad { font-size: 15px; }
+  .ax-sh-row { min-height: 48px; font-size: 17px; }
+  .ax-sh-row p { font-size: 15px; }
+  .ax-sh .p-button { min-height: 44px; }
+}

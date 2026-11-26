@@ -189,12 +189,16 @@ const paintRows = `(${paintAppRows.toString()})();`;
 const v3Keys = V3_PAGES.filter((k) => PAGE_KEYS.includes(k));
 
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
-const preload = ['admin-v2/shell.js', 'admin-v3/shell.views.js', 'ui/icons.js', 'admin-v2/shell.icons.js', 'esc.js', 'shared/time.js', 'shared/settings.js',
+const preload = ['admin-v2/shell.js', 'admin-v3/shell.views.js', 'admin-v3/shell.phone.js', 'ui/icons.js', 'ui/phone.js', 'ui/sheet.js', 'admin-v2/shell.icons.js', 'esc.js', 'shared/time.js', 'shared/settings.js',
   'shared/schemas/cohort-limits.js', 'vendor/lucide.js', 'vendor/lucide-names.js', 'vendor/lucide-paths.js', 'cohort/cache.js',
   'firebase/firebase-cohort-shell.js', 'firebase/firebase-auth.js', 'firebase/firebase-config.js', 'firebase/firebase-team.js']
-  .map((f) => `${root}${f}`)
-  .concat(['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`));
-const preloadAll = `<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>\n${preload.map((h) => `<link rel="modulepreload" href="${h}">`).join('\n')}`;
+  .map((f) => `${root}${f}`);
+// the Firebase SDK is asked for from the head on live pages only: in sample mode (?mock=1 on a review host) nothing reads
+// Firebase, so the page never fetches it from gstatic (U96). reviewAllowed comes from the early script above.
+const sdk = ['app', 'auth', 'firestore', 'functions'].map((m) => `${FIREBASE_SDK}/firebase-${m}.js`);
+const sdkPreload = `(function () { try { if (new URLSearchParams(location.search).get('mock') === '1' && reviewAllowed(location.hostname, ${JSON.stringify(TEST_HOSTS)})) return; } catch (e) {}
+  ${JSON.stringify(sdk)}.forEach(function (h) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = h; document.head.appendChild(l); }); })();`;
+const preloadAll = `<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>\n${preload.map((h) => `<link rel="modulepreload" href="${h}">`).join('\n')}\n<script>${sdkPreload}</script>`;
 // a suite page asks first who the person is, so it preloads no module: the shell, the menu and the icons are fetched only for
 // a team member, and a guest page (who 'guest') loads nothing of the Admin. The connection hint carries no request.
 const preloadHtml = who === 'guest' ? '' : who === 'either' ? '<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>' : preloadAll;
@@ -224,6 +228,8 @@ else {
   try { source = (await import('${root}firebase/firebase-cohort-shell.js')).shellSource(); } catch (e) { source = null; }
 }
 ${firstRunBoot}mountShell(document, { review, base: '${root}', source, views: VIEWS, deps: { esc, time, settings, limits, icon, now, avatar } });
+// the phone shell (docs/build/PHONE-PLAN.md section 8): titles, the Cohort list, the Now strip, the sheets' handles
+import('${root}admin-v3/shell.phone.js').then((p) => p.mountPhone(document)).catch(() => {});
 ${backBoot}`;
 const bootMid = `// the sidebar toggle: folds the docked sidebar (remembered), or opens the overlay one (Esc or a click outside closes it)
 const html = document.documentElement, tog = document.getElementById('ax-sidetoggle'), side = document.getElementById('v2-side');
@@ -404,7 +410,14 @@ if (review.mock) {
   let queued = false;
   const keep = () => {
     queued = false;
-    for (const box of bar.querySelectorAll('.ap-tabs, .ax-ss-bar, .ax-fb-seg, .ax-an-periods, #ax-sub:has(.ax-fb-seg)')) {
+    // the quiet line beside the title, when a narrow window cuts it with an ellipsis, can still be read in full on hover
+    const sub = bar.querySelector('#ax-sub');
+    if (sub && !sub.children.length) {
+      if (sub.scrollWidth > sub.clientWidth + 1) sub.title = sub.textContent.trim();
+      else sub.removeAttribute('title');
+    }
+    for (const box of bar.querySelectorAll('.ap-tabs, .ax-ss-bar, .ax-fb-seg, .ax-an-periods, .hk-seg, #ax-sub:has(.ax-fb-seg), #ax-sub:has(.pv-seg)')) {
+      box.classList.add('pt-fade-x'); // ui/parts.css: the right edge fades while more tabs wait past it
       if (box.scrollWidth <= box.clientWidth + 1) continue;
       const el = box.querySelector(chosen);
       if (!el) continue;
@@ -416,6 +429,7 @@ if (review.mock) {
   if (bar) {
     new MutationObserver(soon).observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-current', 'class'] });
     addEventListener('resize', soon);
+    soon();
   }
 }
 `;
@@ -457,6 +471,7 @@ if (team) {
   const kept = heldSource(source, data);
   sh.mountShell(document, { review, base, source: kept, views: vw.VIEWS, deps: { esc: es.esc, time, settings, limits, icon: ic.icon, now: () => Date.now(), avatar: (p) => av.avatarImg(p?.uid || p?.id || 'someone', { size: 48 }) } });
   for (const t of ['v2:ready', 'v2:cohort']) document.addEventListener(t, () => setTimeout(() => av.upgradeAvatars(document).catch(() => {}), 0));
+  import(base + 'admin-v3/shell.phone.js').then((p) => p.mountPhone(document)).catch(() => {});
 } else {
   // not on the team, or signed out, or offline: no gate, no sidebar, no search. The page draws its own states.
   try { for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.startsWith('aisi:v3:menu')) sessionStorage.removeItem(k); } } catch (e) {}
@@ -485,6 +500,7 @@ const boot = who ? bootWho + bootWhoMid + bootTail : bootHead + bootMid + bootTa
     <link rel="stylesheet" href={`${base}vendor/puppertino.css`}>
     <link rel="stylesheet" href={`${base}admin-v3.css`}>
     <link rel="stylesheet" href={`${base}admin-v3-grid.css`}>
+    {who !== 'guest' && <link rel="stylesheet" href={`${base}ui/phone.css`}>}
     {who && <link rel="stylesheet" href={suiteCssUrl}>}
     <slot name="head" />
   </Fragment>
@@ -512,4 +528,10 @@ const boot = who ? bootWho + bootWhoMid + bootTail : bootHead + bootMid + bootTa
   </div>
   <div class="vh" id="v2-live" aria-live="polite"></div>
   <script type="module" is:inline set:html={boot} />
+  <script>
+    // the class going on now for the phone's Now strip on a page opened by link (admin-v3/now.source.js; the shell asks)
+    (window as any).aisinLiveClass = (shell: unknown) => import('../admin-v3/now.source.js').then((m) => m.liveClass(shell));
+    // a swipe up on the Now strip (or its handle) opens the class in place: who is here and Check in (PHONE-PLAN.md section 14)
+    (window as any).aisinNowSheet = (o: unknown) => import('../admin-v3/now.sheet.js').then((m) => m.openNowSheet(o as never));
+  </script>
 </Admin>

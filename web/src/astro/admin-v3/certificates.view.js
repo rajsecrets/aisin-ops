@@ -16,9 +16,13 @@
 //   the badges: face, name, programme, state. Right-click: Open certificate, Copy certificate link, Copy email
 // Everyone is shown (no fold). Issuing stays review mode only (see certificates.client.js).
 
+import { searchHtml as kitSearch } from '../ui/search.js';
 import { cohortWeek, localDate, toInstant } from '../../../../shared/time.js';
 import * as NS from './nextstep.js';
 import { faceHtml } from './parts/face.js';
+import { sampleSeed } from './sample.faces.js';
+
+export { sampleSeed };
 
 let esc = null;
 export function useEscape(fn) {
@@ -78,7 +82,9 @@ export function pickCohort(cohorts, { id = '', name = '' } = {}) {
  * the end of its last week; the record's old end date never says it finished.
  */
 export function cohortNow(shellCohort, record, zone = 'Asia/Kolkata') {
-  const base = { id: shellCohort?.id || record?.id || '', name: shellCohort?.name || record?.name || '' };
+  // ids: every id the chosen cohort goes by (the frame's, and the record's when it was found by name: the sample's
+  // Cohort 1 is mock-cohort-1 in the frame and cohort-1 on its applications)
+  const base = { id: shellCohort?.id || record?.id || '', name: shellCohort?.name || record?.name || '', ids: [...new Set([shellCohort?.id, record?.id].filter(Boolean))] };
   if (shellCohort?.status !== 'Running') return { ...base, endDate: record?.endDate || '', running: false };
   const n = Number(shellCohort.sessionCount);
   if (shellCohort.firstWeekStart == null || !Number.isInteger(n) || n < 1) return { ...base, endDate: '', running: true };
@@ -109,12 +115,13 @@ export function ruleOf(record, valueOf) {
  * certificate yet). apps: Map id -> fromApp. all: count every application (the review sample has one cohort of its own).
  * { gets: [{ id, name, programme }], not: [{ id, name, why }], issued }
  */
-export function whoOf(apps, certs, { cohortId = '', all = false } = {}) {
+export function whoOf(apps, certs, { cohortId = '', cohortIds = null, all = false } = {}) {
+  const mine = new Set(cohortIds || [cohortId]);
   const gets = [];
   const not = [];
   let issued = 0;
   for (const a of apps.values()) {
-    if (!a.accepted || (!all && a.cohortId !== cohortId)) continue;
+    if (!a.accepted || (!all && !mine.has(a.cohortId))) continue;
     if (a.certificateId && certs.has(a.certificateId)) {
       issued += 1;
       continue;
@@ -138,13 +145,14 @@ export const STATES = Object.freeze([
  * Everyone accepted in the cohort and where they are: issued (has a certificate), ready (completed, no certificate yet)
  * or notYet (not marked as completed). apps: Map id -> fromApp. [{ id, name, programme, state, certId, when, email, why }]
  */
-export function peopleOf(apps, certs, { cohortId = '', all = false } = {}) {
+export function peopleOf(apps, certs, { cohortId = '', cohortIds = null, all = false } = {}) {
+  const mine = new Set(cohortIds || [cohortId]);
   const out = [];
   for (const a of apps.values()) {
-    if (!a.accepted || (!all && a.cohortId !== cohortId)) continue;
+    if (!a.accepted || (!all && !mine.has(a.cohortId))) continue;
     const c = a.certificateId && certs.has(a.certificateId) ? certs.get(a.certificateId) : null;
     const base = { id: a.id, name: a.name || 'No name given', programme: c?.programme || a.track || '', email: a.email || '' };
-    if (c) out.push({ ...base, state: 'issued', certId: c.id, when: shortDay(c.issuedAt) });
+    if (c) out.push({ ...base, state: 'issued', certId: c.id, when: shortDay(c.issuedAt), at: c.issuedAt ? +c.issuedAt : 0 });
     else if (a.completed) out.push({ ...base, state: 'ready' });
     else out.push({ ...base, state: 'notYet', why: 'Not marked as completed' });
   }
@@ -174,9 +182,11 @@ export function buildCertificates({ certs = new Map(), cohort = null, today = ''
   let finish = '';
   if (cohort?.name && okIso(cohort.endDate)) finish = `${cohort.name} ${!cohort.running && cohort.endDate < today ? 'finished' : 'finishes'} on ${longDay(cohort.endDate)}`;
   const n = (x) => (Number.isFinite(Number(x)) ? Math.max(0, Math.round(Number(x))) : 0);
-  const who = apps && NS.isFinished(status) ? whoOf(apps, certs, { cohortId: cohort?.id || '', all: mock }) : null;
+  // only the people of the cohort chosen in the frame, in the sample too (Cohort 2 never lists Cohort 1's people)
+  const ids = cohort?.ids?.length ? cohort.ids : [cohort?.id || ''];
+  const who = apps && NS.isFinished(status) ? whoOf(apps, certs, { cohortIds: ids }) : null;
   const everyone = apps
-    ? peopleOf(apps, certs, { cohortId: cohort?.id || '', all: mock })
+    ? peopleOf(apps, certs, { cohortIds: ids })
     : latest
       ? latest.list.map((c) => ({ id: `c:${c.id}`, name: c.holderName || 'No name given', programme: c.programme, state: 'issued', certId: c.id, when: shortDay(c.issuedAt), email: '' }))
       : [];
@@ -224,7 +234,7 @@ export function facesHtml(vm, ui = {}) {
 /** The search field, drawn once, so typing never loses focus. */
 export function searchHtml(q = '') {
   need();
-  return `<label class="ce-search"><svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span class="vh">Search a name or programme</span><input type="search" data-ce-q placeholder="Search a name or programme" value="${esc(q)}" maxlength="80" autocomplete="off"></label>`;
+  return kitSearch({ value: q, placeholder: 'Search a name or programme', label: 'Search a name or programme', cls: 'ce-search', attrs: 'data-ce-q', maxlength: 80 });
 }
 
 /** The whole phrase, or the start of every word, finds a person (never a lone letter inside a word). */
@@ -251,7 +261,9 @@ export function badgesHtml(vm, ui = {}) {
     const link = p.state === 'issued' && p.certId && !vm.mock ? safeHref(`/certificate/${encodeURIComponent(p.certId)}`) : '';
     const st = p.state === 'issued' ? (p.when ? `Issued ${p.when}` : 'Issued') : p.state === 'ready' ? 'Ready to issue' : p.why || 'Not yet';
     const inner = `${faceHtml({ id: p.id }, { size: 40 })}<span class="ce-bt"><b>${esc(p.name)}</b>${p.programme ? `<span>${esc(p.programme)}</span>` : ''}</span><span class="ce-st ce-${esc(p.state)}">${esc(st)}</span>`;
-    const data = `data-ctx-ce${p.email ? ` data-email="${esc(p.email)}"` : ''}${link ? ` data-cert="${esc(link)}"` : ''}`;
+    // a Ready to issue badge carries its id, so its right-click menu has the row's own Issue and Hold (U91)
+    const ready = p.state === 'ready' && readyMenu(vm).length ? ` data-ce-id="${esc(p.id)}"` : '';
+    const data = `data-ctx-ce${ready}${p.email ? ` data-email="${esc(p.email)}"` : ''}${link ? ` data-cert="${esc(link)}"` : ''}`;
     return link ? `<a class="ce-bd" href="${esc(link)}" data-ctx="badge" ${data}>${inner}</a>` : `<div class="ce-bd" tabindex="0" data-ctx="badge" ${data}>${inner}</div>`;
   };
   return `<p class="ce-count">${esc(`${label}, ${list.length}`)}</p><div class="ce-badges">${list.map(badge).join('')}</div>`;
@@ -264,12 +276,105 @@ ${lead(vm)}
 ${facesHtml(vm, ui)}
 ${(vm.people || []).length ? searchHtml(ui.q) : ''}
 <div data-badges>${badgesHtml(vm, ui)}</div>
+${phoneHtml(vm, ui)}
 </div>`;
+}
+
+// ---------- the phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/certificates.html) ----------
+// Under 760 px (certificates.css hides the desktop parts there, and this block above it): one big number, what is left
+// to do ("2 ready to issue"), with one quiet line; one crimson Issue pill under it (review mode only, as the toolbar's
+// button); then Ready, Not yet (each with its reason in one quiet line) and the issued as one row of faces that pushes
+// the full list, with its search at the top. A ready row swipes for Hold and Issue (review mode only).
+// ui: { held: Set of ids held back (review mode), view: '' | 'issued', pq: the issued list's search words }
+
+// Sample faces that fit the names: sample.faces.js (ui/face.js uses a seed only in the sample).
+const phFace = (vm, p, size) => faceHtml(vm.mock && sampleSeed(p.name) ? { id: p.id, seed: sampleSeed(p.name) } : { id: p.id }, { size });
+
+/** The phone's groups: ready (not held), not yet (held first, each with its reason) and issued. */
+export function phoneGroups(vm, ui = {}) {
+  const held = ui.held instanceof Set ? ui.held : new Set();
+  const list = vm.people || [];
+  const ready = list.filter((p) => p.state === 'ready' && !held.has(p.id));
+  const heldBack = list.filter((p) => p.state === 'ready' && held.has(p.id)).map((p) => ({ ...p, why: 'Held back' }));
+  const notYet = [...heldBack, ...list.filter((p) => p.state === 'notYet')];
+  const issued = list.filter((p) => p.state === 'issued');
+  return { ready, notYet, issued };
+}
+
+const PCHEV = '<svg class="ax-ic ce-pch" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9.5 6 6 6-6 6"/></svg>';
+const PBACK = '<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
+
+/** The quiet line under the number: the rest, said once ("30 issued, 3 not yet"). */
+export function phoneQuiet(g) {
+  const parts = [];
+  if (g.issued.length) parts.push(`${g.issued.length} issued`);
+  if (g.notYet.length) parts.push(`${g.notYet.length} not yet`);
+  return parts.join(', ');
+}
+
+/** One person row of the phone list: a face, the name, one quiet line. */
+function phoneRow(vm, p, quiet, { ready = false } = {}) {
+  const link = p.state === 'issued' && p.certId && !vm.mock ? safeHref(`/certificate/${encodeURIComponent(p.certId)}`) : '';
+  const inner = `${phFace(vm, p, 40)}<span class="ce-prt"><b>${esc(p.name)}</b>${quiet ? `<span>${esc(quiet)}</span>` : ''}</span>`;
+  const data = ready ? ` data-ce-ready="${esc(p.id)}"` : p.state === 'issued' ? ` data-ctx-ce${p.email ? ` data-email="${esc(p.email)}"` : ''}${link ? ` data-cert="${esc(link)}"` : ''}` : '';
+  return link ? `<li><a class="ce-prow" href="${esc(link)}"${data}>${inner}</a></li>` : `<li><div class="ce-prow"${ready && vm.mock ? ' tabindex="0"' : ''}${data}>${inner}</div></li>`;
+}
+
+/** The phone block: the main screen, or the issued list pushed over it (ui.view === 'issued'). */
+export function phoneHtml(vm, ui = {}) {
+  need();
+  const g = phoneGroups(vm, ui);
+  if (ui.view === 'issued') return `<div class="ce-ph" data-ce-ph>${phoneIssuedHtml(vm, ui)}</div>`;
+  const head = '<h1 class="ce-plt" tabindex="-1">Certificates</h1>';
+  if (!(vm.people || []).length) return `<div class="ce-ph" data-ce-ph>${head}<p class="ce-pempty">No certificates issued yet.</p></div>`;
+  const quiet = phoneQuiet(g);
+  const issue = vm.issue && g.ready.length ? `<div class="ce-pact"><button type="button" class="ce-pill" data-issue aria-haspopup="dialog"${vm.issue.ok && !vm.busy ? '' : ' disabled'}>${esc(vm.busy ? 'Issuing' : `Issue ${g.ready.length}`)}</button></div>` : '';
+  const hero = `<div class="ce-hero"><span class="ce-pnum">${esc(g.ready.length)}</span><span class="ce-hx"><b>ready to issue</b>${quiet ? `<span>${esc(quiet)}</span>` : ''}</span></div>${issue}`;
+  const group = (label, rows) => (rows.length ? `<h2 class="ce-psh">${esc(label)}</h2><ul class="ce-pls">${rows.join('')}</ul>` : '');
+  const ready = g.ready.map((p) => phoneRow(vm, p, p.programme, { ready: true }));
+  const notYet = g.notYet.map((p) => phoneRow(vm, p, p.why || 'Not yet'));
+  let issued = '';
+  if (g.issued.length) {
+    const last = [...g.issued].sort((x, y) => (y.at || 0) - (x.at || 0)).map((p) => p.when).find(Boolean) || ''; // the newest issue
+    const stack = `<span class="ce-pstack" aria-hidden="true">${g.issued.slice(0, 5).map((p) => phFace(vm, p, 28)).join('')}</span>`;
+    const n = g.issued.length;
+    issued = group('Issued', [`<li><button type="button" class="ce-prow ce-pmore" data-ce-push="issued">${stack}<span class="ce-prt"><b>${esc(`${n} ${n === 1 ? 'person' : 'people'}`)}</b>${last ? `<span>${esc(last)}</span>` : ''}</span>${PCHEV}</button></li>`]);
+  }
+  return `<div class="ce-ph" data-ce-ph>${head}${hero}${group('Ready', ready)}${group('Not yet', notYet)}${issued}</div>`;
+}
+
+/** The issued list, pushed: Back to Certificates, the title, the search at the top, everyone issued. */
+export function phoneIssuedHtml(vm, ui = {}) {
+  need();
+  return `<div class="ce-phead"><button type="button" class="ce-pback" data-ce-back>${PBACK}<span>Certificates</span></button></div><h1 class="ce-plt" tabindex="-1">Issued</h1>
+${kitSearch({ value: ui.pq || '', placeholder: 'Search', label: 'Search a name or programme', cls: 'ce-search ce-psearch', attrs: 'data-ce-pq', maxlength: 80 })}
+<div data-ce-prows>${phoneIssuedRowsHtml(vm, ui)}</div>`;
+}
+
+/** The issued rows, filtered by the search (drawn alone while typing, so the field keeps its focus). The date is said
+ * once, on the Issued row that opens this list, so each row's quiet line is the programme only. */
+export function phoneIssuedRowsHtml(vm, ui = {}) {
+  need();
+  const all = phoneGroups(vm, ui).issued;
+  const list = all.filter((p) => matches(p, ui.pq));
+  if (!list.length) return `<p class="ce-pempty">${esc(ui.pq ? `Nobody matches "${ui.pq}".` : 'No certificates issued yet.')}</p>`;
+  return `<ul class="ce-pls">${list.map((p) => phoneRow(vm, p, p.programme)).join('')}</ul>`;
+}
+
+/** A ready row's actions (swipe left, long press, right click): Hold and Issue, in review mode only. */
+export function readyMenu(vm) {
+  if (!vm?.issue || !vm.issue.ok || vm.busy) return [];
+  return [
+    { key: 'hold', label: 'Hold' },
+    { key: 'issue', label: 'Issue' },
+  ];
 }
 
 /** The right-click menu of a badge: only what the viewer can already see on it. */
 export function badgeMenu(el) {
   const items = [];
+  // a Ready to issue badge (review mode, signatures in place): the same Issue and Hold as its phone row (U91)
+  if (el?.getAttribute?.('data-ce-id')) items.push({ key: 'issue', label: 'Issue certificate' }, { key: 'hold', label: 'Hold back' }, '-');
   if (el?.getAttribute?.('data-cert')) items.push({ key: 'open', label: 'Open certificate' }, { key: 'link', label: 'Copy certificate link' });
   if (el?.getAttribute?.('data-email')) items.push({ key: 'email', label: 'Copy email' });
   return items;

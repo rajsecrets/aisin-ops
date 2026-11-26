@@ -22,6 +22,7 @@ import { upgradeFaces } from '../ui/face.js';
 import { mountPeek } from '../ui/peek.js';
 import { bindMenu, copyWithToast } from '../ui/ctx.js';
 import { setSelect } from '../ui/select.js';
+import { closeSheet, openSheet } from '../ui/sheet.js';
 
 const TILE_KEY = 'aisin.v3.settingsTile';
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]+\.[a-z]{2,}$/i;
@@ -61,9 +62,24 @@ export function tileFromHash(hash) {
   if (h === 's-history') return { tile: '', setting: '', history: true };
   const m = /^s-([a-z]+)(?::([\w.:-]{1,60}))?$/.exec(h);
   if (m && TILE_IDS.includes(m[1])) return { tile: m[1], setting: m[2] || '' };
-  const OLD = { reminders: 'reminders', zone: 'time', connectors: 'services', more: 'services' };
-  return OLD[h] ? { tile: OLD[h], setting: '' } : null;
+  if (/^c-[\w-]+$/.test(h)) return { tile: 'services', setting: '' }; // one service's sheet
+  return Object.hasOwn(SHEET_TILE, h) ? { tile: SHEET_TILE[h], setting: '' } : null;
 }
+
+/** The old hashes and each sheet's hash, with the tile whose row opens it (the sheet still opens over that tile). */
+export const SHEET_TILE = Object.freeze({
+  reminders: 'reminders',
+  zone: 'time',
+  'my-calendar': 'time',
+  connectors: 'services',
+  more: 'services',
+  mail: 'services',
+  emails: 'data',
+  demo: 'data',
+  cohorts: 'cohorts',
+  cohort: 'cohorts',
+  'cohort-new': 'cohorts',
+});
 
 // ---------- the settings this page saves itself: read, write, words ----------
 
@@ -188,6 +204,12 @@ export function mountTiles(root, { mock = false, store = null, toast = () => {},
   }
   const fromHash = tileFromHash(location.hash);
   if (fromHash?.tile) S.tile = fromHash.tile;
+  // on a phone (PHONE-PLAN.md phase 2) the tiles are a settings list; a row pushes its tile's screen (Back returns)
+  const mq = globalThis.matchMedia?.('(max-width: 760px)'); // ui/phone.js PHONE_MEDIA
+  const phone = () => !!mq?.matches;
+  S.pushed = !!fromHash?.tile;
+  let pushedHere = false; // pushed by a tap here, so Back goes back in the browser's history
+  mq?.addEventListener?.('change', () => redraw());
   const shell = () => globalThis.aisinShell || {};
   const cohort = () => shell().cohort || null;
   const ctx = () => ({ store: S.store, cohortId: cohort()?.id || 'default' });
@@ -223,6 +245,9 @@ export function mountTiles(root, { mock = false, store = null, toast = () => {},
       sample,
       me: shell().me || null,
       now: Date.now(),
+      phone: phone(),
+      pushed: phone() && S.pushed,
+      changesToday: S.history.filter((h) => !h.undone && new Date(h.at).toDateString() === new Date().toDateString()).length,
     };
   };
   V.useExtras(data);
@@ -273,7 +298,7 @@ export function mountTiles(root, { mock = false, store = null, toast = () => {},
       tools.before(slot);
     }
     const sub = document.getElementById('ax-sub');
-    if (sub && !sub.textContent) sub.textContent = 'Changes save as you make them';
+    if (sub && !sub.textContent) sub.textContent = 'Changes save as you make them. A sheet saves with its button.';
   }
   function hydrate() {
     if (!root.querySelector('.st-work')) return;
@@ -281,6 +306,7 @@ export function mountTiles(root, { mock = false, store = null, toast = () => {},
     mountColours();
     bar();
     checkPending();
+    refreshESheet();
     // the first draw: a link (search, a copied link) may name a setting or the history
     if (fromHash && !arrived) {
       arrived = true;
@@ -445,6 +471,20 @@ export function mountTiles(root, { mock = false, store = null, toast = () => {},
     setTimeout(() => goSetting(t.setting), 80);
   };
   addEventListener('hashchange', followHash);
+  // Back on the phone: the list again, the row of the tile that was open in focus
+  function phoneBack() {
+    const was = S.tile;
+    S.pushed = false;
+    pushedHere = false;
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+    redraw();
+    // after the page's own focus keeping has run: the row of the tile that was open
+    setTimeout(() => root.querySelector(`[data-st-push="${CSS.escape(was || '')}"]`)?.focus({ preventScroll: true }), 0);
+  }
+  addEventListener('popstate', () => {
+    if (!phone() || !S.pushed || tileFromHash(location.hash)?.tile) return;
+    phoneBack();
+  });
 
   root.addEventListener(
     'click',
@@ -462,6 +502,20 @@ export function mountTiles(root, { mock = false, store = null, toast = () => {},
     true,
   );
   root.addEventListener('click', (e) => {
+    const push = e.target.closest('[data-st-push]');
+    if (push) {
+      S.pushed = true;
+      history.pushState({ st: 'pushed' }, '', `${location.pathname}${location.search}#s-${push.dataset.stPush}`);
+      pushedHere = true;
+      setTile(push.dataset.stPush, { hash: false });
+      root.closest('.ax-content')?.scrollTo?.(0, 0);
+      return root.querySelector('.st-ptitle')?.focus({ preventScroll: true });
+    }
+    if (e.target.closest('[data-st-back]')) {
+      if (pushedHere) return history.back();
+      return phoneBack();
+    }
+    if (e.target.closest('[data-st-hist]')) return openHistory('', e.target.closest('[data-st-hist]'));
     const t = e.target.closest('[data-tile]');
     if (t && t.classList.contains('st-tile')) return setTile(t.dataset.tile, { focus: true });
     const who = e.target.closest('[data-st-who]');
@@ -532,6 +586,62 @@ export function mountTiles(root, { mock = false, store = null, toast = () => {},
       e.preventDefault();
       commit(f);
     }
+  });
+
+  // ---------- Emails on a phone: a row opens its sheet (owner approved 25 Nov 2026, m27-phone-declutter/emails.html) ----------
+  // The sheet is the kit's (ui/sheet.js, on the page's body), so its controls are wired here to the same saves as the
+  // page's: a choice (data-st-seg), a field (data-st-in: the preview follows each key, Enter or leaving saves it).
+  let esheet = null; // { kind, el }
+  const esheetBody = (kind) => V.emailSheetHtml(kind, V.dataFor(S.vm || {}, data()));
+  function refreshESheet() {
+    if (!esheet || !esheet.el.isConnected) return;
+    // the sheet belongs to the phone's Emails screen: Back, another tile or the computer width closes it
+    if (!phone() || !S.pushed || V.tileFor(V.dataFor(S.vm || {}, data())) !== 'emails') return void closeSheet();
+    const box = esheet.el.querySelector('[data-st-esh]');
+    if (!box || box.contains(document.activeElement)) return; // never under a field being typed in
+    box.innerHTML = esheetBody(esheet.kind);
+  }
+  function openESheet(kind, from) {
+    if (!V.ESHEETS[kind]) return;
+    const sh = openSheet({ title: V.ESHEETS[kind], html: `<div class="st-esh" data-st-esh="${kind}">${esheetBody(kind)}</div>`, back: from, onClose: () => (esheet = null) });
+    esheet = { kind, el: sh.el };
+    const el = sh.el;
+    el.addEventListener('click', (e) => {
+      const sg = e.target.closest('[data-st-seg]');
+      if (!sg || sg.disabled) return;
+      change(sg.dataset.stSeg, sg.dataset.v);
+      const box = el.querySelector('[data-st-esh]');
+      if (box) box.innerHTML = esheetBody(kind);
+      el.querySelector(`[data-st-seg][data-v="${CSS.escape(sg.dataset.v)}"]`)?.focus();
+    });
+    el.addEventListener('input', (e) => {
+      const f = e.target.closest?.('[data-st-in]');
+      if (!f) return;
+      S.drafts[f.dataset.stIn] = f.value;
+      light();
+    });
+    const save = (f) => {
+      if (S.drafts[f.dataset.stIn] === undefined) return;
+      const ok = change(f.dataset.stIn, f.value);
+      const box = el.querySelector('[data-st-esh]');
+      if (box) box.innerHTML = esheetBody(kind);
+      if (!ok) el.querySelector('[data-st-in]')?.focus();
+    };
+    el.addEventListener('change', (e) => {
+      const f = e.target.closest?.('[data-st-in]');
+      if (f) save(f);
+    });
+    el.addEventListener('keydown', (e) => {
+      const f = e.target.closest?.('[data-st-in]');
+      if (f && e.key === 'Enter') {
+        e.preventDefault();
+        save(f);
+      }
+    });
+  }
+  root.addEventListener('click', (e) => {
+    const r = e.target.closest?.('[data-st-esheet]');
+    if (r) openESheet(r.dataset.stEsheet, r);
   });
 
   // ---------- What changed: the kit's side panel ----------

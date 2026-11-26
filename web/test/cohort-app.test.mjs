@@ -600,7 +600,7 @@ test('H2: sign-out (firebase-auth.js) unregisters the phone through unregisterPu
     writeFileSync(join(d, 'sdk', 'firebase-functions.js'), `${stub(['getFunctions', 'connectFunctionsEmulator'])}
 export const httpsCallable = (f, name) => async (data) => { globalThis.__calls.push('callable:' + name + ':' + data.token); return { data: { ok: true } }; };`);
     writeFileSync(join(d, 'firebase', 'firebase-auth.js'), SOURCE.replace(SDK_LINE, `const SDK = ${JSON.stringify(pathToFileURL(join(d, 'sdk')).href)};`));
-    writeFileSync(join(d, 'firebase', 'firebase-config.js'), `export const firebaseConfig = { projectId: 'demo' };\nexport const firestoreDatabaseId = '(default)';\nexport const APP_CHECK_SITE_KEY = '';`);
+    writeFileSync(join(d, 'firebase', 'firebase-config.js'), `export const firebaseConfig = { projectId: 'demo' };\nexport const firestoreDatabaseId = '(default)';\nexport const APP_CHECK_SITE_KEY = '';\n// pickConfig for test.aisafetyindia.org, a test row with its own project (R5-5)\nexport const PICK = { live: false, local: false, emulator: false, liveAsked: false, demo: false };`);
     copyFileSync(join(APP, 'push.js'), join(d, 'app', 'push.js'));
     const store = new Map([['aisin-app-push', JSON.stringify({ uid: 'asha', token: 'tok-asha', at: Date.now() })], ['aisi:form:x@a', '1']]);
     const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), key: () => null };

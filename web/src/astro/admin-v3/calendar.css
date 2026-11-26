@@ -11,13 +11,21 @@ body:has(#calendar-v3 .cl-tb) .ax-bar .ax-title { position: absolute; width: 1px
 .ax-content:has(#calendar-v3) { padding: 0 16px 16px; }
 #calendar-v3 { height: 100%; }
 .cl { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-.cl-v-cal { height: calc(100dvh - var(--ax-bar-h, 52px) - 40px); min-height: 520px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .05); overflow: hidden; }
-.cl-v-meet, .cl-v-poll { border-radius: 16px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .05); min-height: calc(100dvh - var(--ax-bar-h, 52px) - 40px); }
+/* U24: the calendar's bar is the page's toolbar row, in the frame's toolbar place (the frame's own bar is empty here, so
+   it lies over the page and lets clicks through to its own parts only), and the grid is the one card under it */
+.ax-main:has(#calendar-v3 .cl-tb) { position: relative; }
+.ax-main:has(#calendar-v3 .cl-tb) > .ax-bar { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+.ax-main:has(#calendar-v3 .cl-tb) > .ax-bar > * { pointer-events: auto; }
+html:is(.ax-folded, .ax-overlay) #calendar-v3 .cl-tb { padding-left: 52px; } /* past the sidebar button */
+.cl-v-cal { height: calc(100dvh - 16px); min-height: 520px; }
+.cl-body { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 16px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .05); overflow: hidden; }
+.cl-v-meet, .cl-v-poll { min-height: calc(100dvh - 16px); }
+.cl-v-meet > :not(.cl-tb), .cl-v-poll > :not(.cl-tb) { border-radius: 16px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .05); }
 .cl-msg { padding: 24px; color: var(--cl-grey); }
 .cl-ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the toolbar */
-.cl-tb { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 8px 16px 8px 24px; border-bottom: 1px solid var(--cl-hair); flex: none; }
+.cl-tb { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 4px 0 4px 4px; flex: none; }
 .cl-title { font: 400 24px/32px var(--cl-serif); white-space: nowrap; letter-spacing: -.01em; }
 .cl-tbtn { margin: 0 0 0 -8px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; }
 .cl-tbtn:hover { background: rgba(0, 0, 0, .04); }
@@ -62,7 +70,7 @@ body:has(#calendar-v3 .cl-tb) .ax-bar .ax-title { position: absolute; width: 1px
 .cl-head { min-height: 52px; align-items: center; border-bottom: 1px solid var(--cl-hair); flex: none; padding-right: var(--cl-sb, 0px); }
 .cl-head:has(+ .cl-ad) { border-bottom: 0; }
 .cl-gl { font-size: 12px; color: var(--cl-grey); text-align: right; padding-right: 8px; }
-.cl-dh { display: flex; align-items: baseline; justify-content: center; gap: 8px; height: 40px; margin: 0 4px; border: 0; border-radius: 10px; background: none; color: var(--cl-ink); cursor: pointer; padding: 0; align-self: center; align-items: center; }
+.cl-dh { display: flex; align-items: baseline; justify-content: center; gap: 8px; height: 40px; margin: 0 4px; border: 0; border-radius: 10px; background: none; color: var(--cl-ink); font: inherit; cursor: pointer; padding: 0; align-self: center; align-items: center; }
 .cl-dh:hover { background: rgba(0, 0, 0, .04); }
 .cl-dh small { font-size: 12px; color: var(--cl-grey); }
 .cl-dh b { font: 400 24px/32px var(--f, inherit); min-width: 32px; text-align: center; }
@@ -101,6 +109,9 @@ body:has(#calendar-v3 .cl-tb) .ax-bar .ax-title { position: absolute; width: 1px
 .cl-ev { position: absolute; z-index: 2; padding: 4px 8px; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; font: 400 12px/16px var(--f, inherit); cursor: pointer; user-select: none; -webkit-user-select: none; transition: box-shadow .15s var(--cl-ease); min-width: 0; }
 .cl-ev b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cl-ev small { font-size: 12px; color: var(--cl-grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-ev.cl-wrap > b { white-space: normal; overflow-wrap: normal; word-break: normal; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; flex: none; } /* U25: room for two lines */
+.cl-ev.cl-wrap2 > small { white-space: normal; overflow-wrap: normal; word-break: normal; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; flex: none; }
+.cl-ev.cl-notime > small, .cl-ev.cl-narrow > em { display: none; }
 .cl-ev:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, .10); }
 .cl-ev.cl-short { padding-block: 0; }
 /* the ghost of a new event in the clicked slot, until it is saved or cancelled */
@@ -277,8 +288,9 @@ body:has(#calendar-v3 .cl-tb) .ax-bar .ax-title { position: absolute; width: 1px
 @media (max-width: 900px) { .cl-res { grid-template-columns: 1fr; gap: 24px; } .cl-rl { position: static; } }
 @media (max-width: 720px) {
   .ax-content:has(#calendar-v3) { padding: 0 8px 8px; }
-  .cl-v-cal { height: calc(100dvh - var(--ax-bar-h, 52px) - 16px); min-height: 560px; border-radius: 14px; }
-  .cl-tb { padding: 12px 12px 8px 16px; gap: 8px; }
+  .cl-v-cal { height: calc(100dvh - 8px); min-height: 560px; }
+  .cl-body { border-radius: 14px; }
+  .cl-tb { padding: 4px 0 4px 4px; gap: 8px; }
   .cl-tbr { gap: 8px; }
   .cl-today { display: none; }
   .cl-btn { padding: 0 12px; }
@@ -328,3 +340,100 @@ body:has(#calendar-v3 .cl-tb) .ax-bar .ax-title { position: absolute; width: 1px
   .cl-agi { grid-template-columns: 76px 20px minmax(0, 1fr); }
   .cl-agn { flex-direction: column; gap: 0; }
 }
+
+/* ---------- the phone (PHONE-PLAN.md phase 2; mockups/m26-phone/screens-2.html "Calendar", screens-3.html "Move a class";
+   APPLE-MOBILE-GUIDE.md) ----------
+   Under 760 px the page draws V.phoneHtml: no toolbar of its own; the month is the large title (the shell sets its size),
+   a week strip, the day's heading with its all-day things, the day as a time line with the time now in crimson, and a
+   plus low on the trailing side. Rows 17 px, quiet lines 15 px; every tap target 44 px. The event card and the move
+   sheet rise from the bottom. Above 760 px none of this is drawn. */
+.cl-fab { display: none; }
+@media (max-width: 760px) {
+  .ax-content:has(#calendar-v3) { padding: 4px max(16px, env(safe-area-inset-right)) 96px max(16px, env(safe-area-inset-left)); }
+  #calendar-v3 { height: auto; }
+  .cl-v-phone { height: auto; display: block; }
+  .cl-ptitle { margin: 0; }
+  .cl-ptitle .cl-tbtn { margin: 0 0 0 -8px; min-height: 44px; }
+  /* the week strip: seven days, today in crimson, the day in view filled in ink */
+  .cl-wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 8px -8px 0; touch-action: pan-y; }
+  .cl-wd { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 4px 0; border: 0; border-radius: 14px; background: none; color: var(--cl-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cl-wd small { font: 500 12px/16px var(--f, inherit); color: var(--cl-grey); }
+  .cl-wd b { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; font: 500 17px var(--f, inherit); transition: background-color .15s var(--cl-ease), color .15s var(--cl-ease); }
+  .cl-wd i { width: 5px; height: 5px; border-radius: 50%; background: #B0B0B5; }
+  .cl-wd i.no { background: transparent; }
+  .cl-wd.cl-wtd b { color: var(--cl-crimson); }
+  .cl-wd.on b { background: var(--cl-ink); color: #fff; }
+  .cl-wd.on.cl-wtd b { background: var(--cl-crimson); }
+  .cl-wd:active b { background: rgba(0, 0, 0, .08); }
+  .cl-wd[disabled] { cursor: default; }
+  .cl-wd[disabled] b, .cl-wd[disabled] small { color: #B0B0B5; }
+  /* the day's heading: its name, then its all-day things as quiet chips */
+  .cl-pdh { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding-top: 12px; border-top: .5px solid rgba(60, 60, 67, .18); }
+  .cl-pdh h2 { font: 400 15px/20px var(--f, inherit); color: var(--cl-grey); }
+  .cl-pads { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .cl-pad { min-height: 44px; max-width: 100%; padding: 0 16px; border: 0; border-radius: 22px; background: rgba(118, 118, 128, .12); font: 500 15px var(--f, inherit); color: var(--cl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .cl-pad.cl-needs { color: var(--cl-crimson); }
+  /* the day as a time line: a time, then the event; the line between them is the day */
+  .cl-ptl { position: relative; padding: 12px 0 0; }
+  .cl-ptl::before { content: ""; position: absolute; top: 20px; bottom: 16px; left: 80px; width: 1px; background: var(--cl-hair); }
+  .cl-pev { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 32px; padding: 4px 0; }
+  .cl-pat { padding-top: 12px; text-align: right; font: 400 15px/20px var(--f, inherit); color: var(--cl-grey); white-space: nowrap; }
+  .cl-pblk { min-height: 44px; padding: 12px 12px 8px; border-radius: 12px; background: #F0F0F3; cursor: pointer; transition: transform .12s var(--cl-ease); -webkit-tap-highlight-color: transparent; }
+  .cl-pblk:active { transform: scale(.98); }
+  .cl-pblk b { display: block; font: 400 17px/22px var(--f, inherit); overflow-wrap: anywhere; }
+  .cl-pblk > span:not(.cl-pfs) { display: block; font: 400 15px/20px var(--f, inherit); color: var(--cl-grey); }
+  .cl-pblk.cl-pk-class.cl-tr-tech { background: #F6ECEE; color: #5A1A2A; }
+  .cl-pblk.cl-pk-class.cl-tr-gov { background: #E8F1F1; color: #123B3D; }
+  .cl-pblk.cl-pk-class > span:not(.cl-pfs) { color: inherit; opacity: .85; }
+  .cl-pblk.cl-pk-own { background: #fff; box-shadow: inset 0 0 0 1px #D1D1D6; }
+  .cl-pfs { display: flex; margin-top: 8px; }
+  /* a past class is quieter but readable (U26): a neutral tile and the second ink, never faded; 4.5 to 1 or better */
+  .cl-past .cl-pblk, .cl-past .cl-pblk.cl-pk-class.cl-tr-tech, .cl-past .cl-pblk.cl-pk-class.cl-tr-gov { background: #EBEBEF; color: #515154; box-shadow: none; }
+  .cl-past .cl-pblk > span:not(.cl-pfs) { color: #636366; opacity: 1; }
+  .cl-pfree { padding: 12px 0; font: 400 15px/20px var(--f, inherit); color: var(--cl-grey); }
+  /* the time now: a crimson line with its time */
+  .cl-pnow { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 32px; align-items: center; height: 20px; margin: 4px 0; }
+  .cl-pnow span { text-align: right; font: 500 12px/16px var(--f, inherit); color: var(--cl-crimson); }
+  .cl-pnow i { position: relative; height: 2px; margin-left: -16px; background: var(--cl-crimson); }
+  .cl-pnow i::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--cl-crimson); }
+  /* New event: a plus low on the trailing side, above the tab bar and the Now strip */
+  .cl-fab { display: grid; place-items: center; position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--ax-dock, 84px) + 16px); width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--cl-crimson); color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); cursor: pointer; transition: transform .12s var(--cl-ease); }
+  .cl-fab:active { transform: scale(.94); }
+  .cl-fab .cl-ic { width: 26px; height: 26px; stroke-width: 2.2; }
+
+  /* the event card and the create card rise from the bottom, as sheets */
+  .cl-pop { left: 8px !important; right: 8px !important; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; width: auto; max-height: calc(100% - 64px);
+    padding: 24px 16px 16px; border-radius: 28px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .3), 0 -4px 30px rgba(0, 0, 0, .14); animation: cl-rise .26s cubic-bezier(.2, .8, .2, 1) both; font-size: 17px; line-height: 24px; }
+  .cl-pop::before { content: ""; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: #C7C7CC; }
+  .cl-pop > small, .cl-pop .cl-pw, .cl-pop .cl-pn { font-size: 15px; line-height: 20px; }
+  .cl-pop .cl-px { width: 44px; height: 44px; right: 8px; top: 8px; }
+  .cl-pop .cl-row { min-height: 44px; font-size: 17px; }
+  .cl-pop :is(.cl-btn, .cl-chip, .pt-pill, .cl-ct, .cl-cl) { min-height: 44px; font-size: 17px; }
+  .cl-pop .cl-tg { min-width: 51px; min-height: 31px; }
+  .cl-pop .cl-pmove { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: var(--cl-ink); cursor: pointer; }
+  @keyframes cl-rise { from { transform: translateY(24px); opacity: 0; } }
+
+  /* the move sheet (the kit's sheet, ui/sheet.js): a day, a time, who is free, one crimson button low */
+  .pt-bs.cl-mvs { --cl-ink: var(--ax-label, #1d1d1f); --cl-grey: var(--ax-label-2, #6e6e73); --cl-hair: #E6E6EA; --cl-crimson: var(--aisin, #9B1C2E); --cl-ease: cubic-bezier(.2, .7, .2, 1); }
+  .cl-mvs .pt-bs-b { padding-bottom: 8px; }
+  .cl-mvl { margin: 12px 0 4px; font: 400 15px/20px var(--f, inherit); color: var(--cl-grey); }
+  .cl-wk2 { margin: 0 -8px; }
+  .cl-wk2 .cl-wd { min-height: 60px; }
+  .cl-wk2 .cl-wd.cl-was b { box-shadow: inset 0 0 0 1.5px #B0B0B5; }
+  .cl-wk2 .cl-wd.on b { box-shadow: none; }
+  .cl-mvts, .cl-mvall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .cl-mvall { margin-top: 12px; max-height: 196px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+  .cl-mvt { min-height: 44px; padding: 0 4px; border: 0; border-radius: 22px; background: #F0F0F3; font: 500 15px var(--f, inherit); color: var(--cl-ink); white-space: nowrap; cursor: pointer; }
+  .cl-mvt.on { background: var(--cl-ink); color: #fff; }
+  .cl-mvt[disabled] { color: #B0B0B5; background: #F7F7F9; cursor: default; }
+  .cl-mvok { display: flex; align-items: center; gap: 8px; margin: 20px 0 0; font: 400 15px/20px var(--f, inherit); color: var(--cl-grey); }
+  .cl-mvok.ok { color: var(--cl-ink); }
+  .cl-mvok .cl-ic { width: 18px; height: 18px; }
+  .cl-mvsa { display: flex; justify-content: center; margin-top: 20px; }
+  .cl-mvgo { min-height: 52px; padding: 0 28px; border: 0; border-radius: 26px; background: var(--cl-crimson); color: #fff; font: 700 17px var(--f, inherit); cursor: pointer; transition: transform .12s var(--cl-ease), opacity .2s; }
+  .cl-mvgo:active { transform: scale(.97); }
+  .cl-mvgo[disabled] { opacity: .35; cursor: default; }
+  .cl-mvtell { margin: 8px 0 0; text-align: center; font: 400 15px/20px var(--f, inherit); color: var(--cl-grey); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { .cl-pop { animation: none; } .cl-wd b, .cl-pblk, .cl-fab, .cl-mvgo { transition: none; } }

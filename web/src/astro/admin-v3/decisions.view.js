@@ -12,6 +12,7 @@
 // previewDecisionBatch, sendDecisionBatch, undoDecisionBatch read through admin v2's rules.
 // Pure string building; every value through esc() (useEscape). The taps: decisions.client.js.
 
+import { searchHtml } from '../ui/search.js';
 import { cardState, EMAIL_LINE, hardBlocks, noteText, OUTCOME_LABEL, OUTCOME_ORDER, typedOk } from '../admin-v2/decisions.view.js';
 import { avg4, CRIT, fmt1, mean, pathTo, RECS, TRACKS } from '../admin-v2/applications.view.js';
 import { dayLong, safeHref, useEscape as useEscapeApps } from './applications.view.js';
@@ -19,6 +20,8 @@ import { faceHtml, stackHtml } from './parts/face.js';
 import { tableHtml } from './parts/table.js';
 import { toHtml } from '../ui/richtext.js';
 import { needPower } from './plain.js';
+import { pillHtml } from '../ui/pill.js';
+import { sampleSeed } from './sample.faces.js';
 
 let esc = null;
 export function useEscape(fn) {
@@ -235,8 +238,8 @@ const toDate = (v) => {
 
 /** The seats number: a button, double click (or Enter) to change it. */
 /** The seats number: for an admin a button (double click or Enter to change it); for everyone else plain text. */
-const seatBtn = (s, edit) => {
-  const words = s.seats == null ? 'seats not set' : String(s.seats);
+const seatBtn = (s, edit, first = false) => {
+  const words = s.seats == null ? `${first ? 'Seats' : 'seats'} not set` : String(s.seats);
   if (!edit) return `<span class="dk-seatv">${esc(words)}</span>`;
   return `<button type="button" class="dk-seat" data-seat="${esc(s.id)}" title="Click to change" aria-label="${esc(`${s.name} seats: ${s.seats ?? 'not set'}. Click to change`)}">${esc(words)}</button>`;
 };
@@ -244,8 +247,8 @@ const seatBtn = (s, edit) => {
 export const canEditSeats = (me) => me?.role === 'admin';
 function seatsWords(m) {
   const edit = canEditSeats(m.me);
-  const one = (s) => (s.seats == null ? `${esc(s.accepted)} accepted, ${seatBtn(s, edit)}` : `${esc(s.accepted)} of ${seatBtn(s, edit)} seats`);
-  if (m.track) return one(m.seats[0]);
+  const one = (s) => (s.seats == null ? seatBtn(s, edit) : `${esc(s.accepted)} of ${seatBtn(s, edit)} seats`);
+  if (m.track) return m.seats[0]?.seats == null ? seatBtn(m.seats[0], edit, true) : one(m.seats[0]); // the line starts with it
   return m.seats.map((s) => `${esc(s.name)} ${one(s)}`).join(', ');
 }
 /** The one line under the title. */
@@ -253,7 +256,7 @@ export function subLine(m, now = Date.now()) {
   need();
   const close = toDate(m.closeAt);
   const when = close ? `${+close < +now ? 'applications closed' : 'applications close'} ${esc(dateShort(close, m.zone))}` : '';
-  return [`${esc(m.toReview)} to review`, seatsWords(m), when].filter(Boolean).join(', ');
+  return [seatsWords(m), when].filter(Boolean).join(', '); // the counts are on the capsules under it (U15)
 }
 
 /** The capsules. */
@@ -286,7 +289,9 @@ export function columns(m, { zone, nextId = null, team = [] } = {}) {
       cell: (a) => {
         const open = m.me?.role === 'admin' || hasRead(a, m.me);
         const words = open ? readersOf(a).map((u) => verdictWord(a.R[u]?.verdict)).filter(Boolean) : [];
-        const txt = words.length ? words.join(', ') : `${readersOf(a).length} of 2`;
+        // one form (U16): the reads you may see, and how many of the two there are while one is missing
+        const n = readersOf(a).length;
+        const txt = words.length ? `${words.join(' and ')}${n < 2 ? `, ${n} of 2` : ''}` : `${n} of 2`;
         return `${esc(txt)}${open && isSplit(a) ? ' <em class="dk-split" title="Two reads far apart: it needs a third read">third read</em>' : ''}`;
       },
     },
@@ -301,7 +306,8 @@ export function tablesHtml(m, { zone, sort = null, active = null, team = [] } = 
   need();
   const nextId = sort ? null : m.next?.id;
   const cols = columns(m, { zone, nextId, team });
-  const empty = m.q ? 'No one matches that search.' : m.f === 'needs' ? 'Every application here has its two reads.' : 'No one here yet.';
+  // with no applications at all, say that, never a claim about reads (first-run test 25 Nov 2026)
+  const empty = !m.counts?.all ? 'No applications yet. People show here once they apply.' : m.q ? 'No one matches that search.' : m.f === 'needs' ? 'Every application here has its two reads.' : 'No one here yet.';
   const rowClass = (a) => (a.id === nextId ? 'dk-row-next' : '');
   const base = { columns: cols, rowKey: (a) => a.id, sort, density: 'compact', frozen: true, empty, active, rowClass };
   if (m.track) return tableHtml({ ...base, rows: ordered(m, sort), label: `Applications, ${m.track.name}` });
@@ -329,8 +335,9 @@ export function lettersNote(L) {
 }
 
 /** The whole page (inside the frame). */
-export function renderDesk(m, { zone, sort = null, active = null, team = [], now = Date.now(), note = '', letters = null } = {}) {
+export function renderDesk(m, { zone, sort = null, active = null, team = [], now = Date.now(), note = '', letters = null, phone = null } = {}) {
   need();
+  if (phone) return `<div class="dk dk-on-ph"><h1 class="dk-plt">Decisions</h1>${note ? `<p class="dk-note" role="alert">${esc(note)}</p>` : ''}${phoneDeskHtml(m, phone.here, { closed: phone.closed })}</div>`;
   const title = m.track ? m.track.name : 'All tracks';
   return `<div class="dk">
 <header class="dk-head"><h1 class="dk-h1"><button type="button" class="dk-title" data-act="track" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(`Track: ${title}. Change`)}">${esc(title)}${IC_CHEV}</button></h1>
@@ -338,8 +345,52 @@ export function renderDesk(m, { zone, sort = null, active = null, team = [], now
 ${capsHtml(m)}
 ${note ? `<p class="dk-note" role="alert">${esc(note)}</p>` : ''}
 <div class="dk-tables">${tablesHtml(m, { zone, sort, active, team })}</div>
-${lettersNote(letters)}
+${m.counts?.all ? lettersNote(letters) : ''}
 </div>`;
+}
+
+// ---------- the phone (under 760 px: docs/build/PHONE-PLAN.md phase 2, mockups/m26-phone screens-1 Decisions) ----------
+// One track at a time (a segmented control), the seats left as one big number over the seat bar, Accept the agreed
+// ones (the one main button), then the reads that disagree and the agreed ones as phone rows. A row opens the
+// application in the peek; swipe it for Accept or Waitlist (the same actions as its menu). decisions.css shows this
+// under 760 px only; the desktop keeps its title, capsules and table.
+
+const UNDECIDED = ['received', 'review', 'shortlisted', 'interview'];
+const ranks = (a) => readersOf(a).map((u) => verdictRank(a.R[u]?.verdict)).filter((x) => x >= 0);
+/** Two or more reads, all Yes or Strong yes, not yet decided, and the person may accept now. */
+export const agreedOf = (here, me, closed = false) => (here || []).filter((a) => UNDECIDED.includes(a.status) && ranks(a).length >= 2 && Math.min(...ranks(a)) >= 2 && !isSplit(a) && canDecide(a, 'accepted', me, closed));
+/** Reads two or more steps apart, not yet decided. */
+export const splitOf = (here) => (here || []).filter((a) => UNDECIDED.includes(a.status) && isSplit(a));
+/** "Strong yes and No", "Yes, twice". */
+export function readsWords(a) {
+  const w = readersOf(a).map((u) => verdictWord(a.R[u]?.verdict)).filter(Boolean);
+  if (!w.length) return 'No reads yet';
+  if (w.length === 2 && w[0] === w[1]) return `${w[0]}, twice`;
+  return w.length === 2 ? `${w[0]} and ${w[1]}` : w.join(', ');
+}
+/** How many of the agreed ones Accept takes now: all of them, or as many as there are seats left. */
+export function acceptCount(agreed, seat) {
+  const left = seat?.seats == null ? Infinity : Math.max(0, seat.seats - seat.accepted);
+  return Math.min(agreed.length, left);
+}
+
+/** The Decisions page on a phone. here: the chosen track's applications. */
+export function phoneDeskHtml(m, here, { closed = false } = {}) {
+  need();
+  const segs = m.tracks.map((t) => `<button type="button" class="dk-pseg" data-ptrack="${esc(t.id)}" aria-pressed="${m.track?.id === t.id}">${esc(String(t.name).replace(/ AI Safety$/, '').replace(/^AI /, ''))}</button>`).join('');
+  const s = m.seats[0] || { seats: null, accepted: 0 };
+  const left = s.seats == null ? null : Math.max(0, s.seats - s.accepted);
+  const hero = left == null ? `<b class="dk-pbig">${esc(s.accepted)}</b><p><b>accepted</b><span>Seats are not set for this track</span></p>` : `<b class="dk-pbig">${esc(left)}</b><p><b>${left === 1 ? 'seat left' : 'seats left'}</b><span>${esc(`${s.accepted} of ${s.seats} taken`)}</span></p>`;
+  const cells = s.seats > 0 && s.seats <= 200 ? `<div class="dk-pseats" aria-hidden="true">${Array.from({ length: s.seats }, (_, i) => `<i${i < s.accepted ? ' class="f"' : ''}></i>`).join('')}</div>` : '';
+  const agreed = agreedOf(here, m.me, closed);
+  const n = s.seats == null ? 0 : acceptCount(agreed, s); // no seat limit: nothing to fill, so no bulk Accept; each row decides
+  const act = n ? `<button type="button" class="p-button p-button-primary dk-pacc" data-act="accept-agreed">${esc(`Accept ${n} agreed`)}</button>` : '';
+  // the reads show only where they differ; under Agreed the heading says it once
+  const row = (a, reads = true) => `<li class="dk-pli" data-pid="${esc(a.id)}"><button type="button" class="dk-pr" data-open="${esc(a.id)}" data-ctx="row">${faceHtml({ uid: a.uid || a.id, photo: a.photo }, { size: 40 })}<span class="dk-prt"><b>${esc(a.name)}</b>${reads ? `<span>${esc(readsWords(a))}</span>` : ''}</span></button></li>`;
+  const split = splitOf(here);
+  const list = (head, items, reads = true) => (items.length ? `<p class="dk-plab">${esc(head)}</p><ul class="dk-pls">${items.map((a) => row(a, reads)).join('')}</ul>` : '');
+  const none = !split.length && !agreed.length ? `<p class="dk-pnone">${esc(m.toReview ? `${m.toReview} still to review. Agreed reads show here.` : 'Nothing waits for a decision in this track.')}</p>` : '';
+  return `<div class="dk-ph"><div class="dk-psegs" role="group" aria-label="Track">${segs}</div><div class="dk-phero">${hero}</div>${cells}${act ? `<div class="dk-pact">${act}</div>` : ''}${list('Reads far apart', split)}${list('Agreed', agreed, false)}${none}</div>`;
 }
 
 // ---------- the peek: one function, easy to swap for the owner's pick (24 Nov 2026) ----------
@@ -393,6 +444,78 @@ ${qa.map(([q, v]) => `<section class="dk-qa"><h3>${esc(q)}</h3>${v ? toHtml(v) :
 </div>`;
 }
 
+// ---------- one person on a phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/decide.html) ----------
+// The desktop peek's nine controls at its foot become: Back to Decisions and More on top; the person (face, name, one
+// quiet line, the track); the reads first (the two that disagree, each with the one line its reader wrote); the two
+// answers that matter; the seats left; then two choices low on the screen, Waitlist and Accept (the one crimson pill).
+// Shortlist, Decline, a note, your read and the CV are in More (phoneMoreItems). No keyboard hints: a phone has no keys.
+const IC_BACK = '<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
+const IC_DOTS = '<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>';
+const shortTrack = (t) => String(t || '').replace(/ AI Safety$/, '').replace(/^AI /, '');
+const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || 'A reviewer';
+/**
+ * The phone's person screen, inside the peek (decisions.css hides the peek's own bar on a phone).
+ * o: { me, team, closed, seats: '8 seats left in Technical.' }
+ */
+export function phonePeekHtml(a, { me, team = [], closed = false, seats = '' } = {}) {
+  need();
+  const head = `<div class="dk-pph"><button type="button" class="dk-pback" data-pk-back>${IC_BACK}<span>Decisions</span></button><button type="button" class="dk-pmore" data-act="pk-more" aria-label="More" aria-haspopup="menu">${IC_DOTS}</button></div>`;
+  if (!a) return `<div class="dk-pp">${head}<p class="dk-nil">This application is not in the list any more.</p></div>`;
+  const A = a.answers || {};
+  const nameOf = (u) => (team || []).find((t) => t.uid === u)?.name || a.R?.[u]?.name || 'A reviewer';
+  const seen = me?.role === 'admin' || hasRead(a, me) ? readersOf(a) : [];
+  const hidden = readersOf(a).length - seen.length;
+  const read = (u) => {
+    const r = a.R[u];
+    const said = verdictWord(r.verdict) || (avg4(r.scores) != null ? `${fmt1(avg4(r.scores))} of 5` : '');
+    return `<li><div class="dk-prow">${faceHtml({ uid: u, seed: sampleSeed(nameOf(u)) }, { size: 40 })}<span class="dk-prt"><b>${esc(`${said}, ${firstName(nameOf(u))}`)}</b>${r.notes ? `<span>${esc(r.notes)}</span>` : ''}</span></div></li>`;
+  };
+  const readsHead = isSplit(a) ? 'Two reads disagree' : seen.length ? 'Reads' : '';
+  const reads = seen.length ? `<p class="dk-plab">${esc(readsHead)}</p><ul class="dk-pls">${seen.map(read).join('')}</ul>` : '';
+  const left = readersOf(a).length;
+  const note = !left ? 'No reads yet.' : hidden ? 'Other reads stay hidden until you give yours. Give it in More.' : left === 1 ? 'It needs a second read.' : '';
+  const qa = (h, v) => (v ? `<section class="dk-pqa"><h3>${esc(h)}</h3>${toHtml(v)}</section>` : '');
+  const rest = [
+    ['One thing you have built, written or organised that you are proud of', A.po],
+    ...Object.entries(a.formAnswers || {}).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v ?? '')]),
+  ].filter(([, v]) => v);
+  const all = rest.length ? `<details class="dk-pall"><summary>All answers</summary>${rest.map(([h, v]) => qa(h, v)).join('')}</details>` : '';
+  const line = [a.role, a.loc || a.city].filter(Boolean).join(', ');
+  const btn = (to, label, cls) => `<button type="button" class="${cls}" data-dec="${esc(to)}"${canDecide(a, to, me, closed) ? '' : ' disabled'}>${esc(label)}</button>`;
+  return `<div class="dk-pp" data-id="${esc(a.id)}">${head}
+<div class="dk-pwho">${faceHtml({ uid: a.uid || a.id, photo: a.photo, seed: sampleSeed(a.name) }, { size: 64 })}<div><h2 class="dk-pnm" id="dk-pkh" tabindex="-1">${esc(a.name)}</h2>${line ? `<p>${esc(line)}</p>` : ''}</div></div>
+<div class="dk-ptags">${a.track ? pillHtml(shortTrack(a.track)) : ''}${a.status && !UNDECIDED.includes(a.status) ? pill(a.status) : ''}</div>
+${reads}${note ? `<p class="dk-pq">${esc(note)}</p>` : ''}
+${qa('Why now', A.wn)}${qa('Done in AI safety', A.pw)}${all}
+${seats ? `<p class="dk-pq dk-pseat">${esc(seats)}</p>` : ''}
+<div class="dk-pdock">${btn('waitlist', 'Waitlist', 'dk-pwait')}${btn('accepted', 'Accept', 'dk-pyes')}</div>
+</div>`;
+}
+/** More on the phone's person screen: the rest of the desktop peek's controls, as one menu (a sheet on a phone). */
+export function phoneMoreItems(a, { me, closed = false } = {}) {
+  if (!a) return [];
+  const mine = a.R?.[me?.uid];
+  const canRead = (me?.role === 'admin' || me?.role === 'reviewer') && !mine?.verdict && mine?.conflict !== true;
+  return [
+    { key: 'shortlisted', label: 'Shortlist', disabled: !canDecide(a, 'shortlisted', me, closed) },
+    { key: 'rejected', label: 'Decline', disabled: !canDecide(a, 'rejected', me, closed) },
+    '-',
+    ...(canRead ? [{ key: 'read', label: 'Give your read' }] : []),
+    ...(me?.role === 'admin' || me?.role === 'reviewer' ? [{ key: 'note', label: mine?.notes ? 'Change your note' : 'Add a note' }] : []),
+    ...(extLink(a.link) ? [{ key: 'cv', label: 'Open the CV' }] : []),
+  ];
+}
+/** The sheet for Give your read: the four words, given once. */
+export function phoneReadHtml() {
+  need();
+  return `<p class="dk-pq">It stays once given, and the other reads show after you do.</p><div class="dk-pvds" role="group" aria-label="Your read">${VERDICTS.map(([k, l]) => `<button type="button" class="dk-pvd" data-pverdict="${esc(k)}">${esc(l)}</button>`).join('')}</div>`;
+}
+/** The sheet for Add a note: one line for the next reader. */
+export function phoneNoteHtml(a, me) {
+  need();
+  return `<label class="dk-pnote"><span>One line for the next reader</span><input type="text" id="dk-pnote" maxlength="300" autocomplete="off" value="${esc(a?.R?.[me?.uid]?.notes || '')}"></label><button type="button" class="dk-pyes dk-psave" data-pnote-save>Save</button>`;
+}
+
 /** Your read: four verdict words (keys 1 to 4) and an optional one-line note. */
 export function readRowHtml(mine) {
   const v = mine?.verdict || '';
@@ -417,7 +540,7 @@ export function actsHtml(m, { q = '' } = {}) {
   const ok = !!m && m.canSend && !!m.next && !m.held;
   const label = m?.next ? `Send ${plural(n, 'letter')}…` : 'Send letters…';
   const why = !m ? 'The letters are loading.' : !m.canSend ? 'Sending needs the Decide places and Approve powers.' : m.held ? 'A batch is about to send.' : !m.next ? 'No track is ready to send yet.' : `Sends the letters for ${m.next.track.name}.`;
-  return `<div class="ap-acts dk-acts" role="group" aria-label="Decisions"><label class="dk-find"><span class="vh">Search applications</span><input type="search" id="dk-q" placeholder="Search" autocomplete="off" spellcheck="false" value="${esc(q)}"></label><button type="button" class="p-button p-button-primary ap-main" data-act="send-open"${m && !m.next ? ' hidden' : ''} aria-haspopup="dialog" title="${esc(why)}"${ok ? ` data-track="${esc(m.next.track.id)}"` : ' disabled aria-disabled="true"'}>${esc(label)}</button><button type="button" class="p-toolbar-btn p-toolbar-circle ap-more" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="More" title="More">${IC_MORE}</button></div>`;
+  return `<div class="ap-acts dk-acts" role="group" aria-label="Decisions">${searchHtml({ id: 'dk-q', value: q, placeholder: 'Search', label: 'Search applications', cls: 'dk-find' })}<button type="button" class="p-button p-button-primary ap-main" data-act="send-open"${m && !m.next ? ' hidden' : ''} aria-haspopup="dialog" title="${esc(why)}"${ok ? ` data-track="${esc(m.next.track.id)}"` : ' disabled aria-disabled="true"'}>${esc(label)}</button><button type="button" class="p-toolbar-btn p-toolbar-circle ap-more" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="More" title="More">${IC_MORE}</button></div>`;
 }
 export const barHtml = (m, o) => actsHtml(m, o);
 

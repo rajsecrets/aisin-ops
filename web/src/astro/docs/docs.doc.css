@@ -146,3 +146,12 @@ html:has(.dd-page) body.ax-body { background: var(--ax-bg); }
   .dd-card { padding: var(--ax-s4); }
   .dd-main > .dd-here { top: var(--ax-s4); right: var(--ax-s4); }
 }
+
+/* the phone (declutter review 25 Nov 2026): Back names Docs at the size of the shell's Back; the bar's icons are 44 px;
+   Share is a quiet word in ink, not a crimson button beside them */
+@media (max-width: 760px) {
+  .ax[data-who]:not([data-guest]):not([data-state="loading"]) .ax-bar .suite-teamback { display: inline-flex; align-items: center; gap: 2px; height: 44px; min-height: 44px; font: 400 17px/22px var(--f); color: var(--ax-label); text-decoration: none; }
+  .ax[data-who] .ax-bar .suite-teamback .ax-ic { width: 24px; height: 24px; }
+  .ax-body .dd-tools .dd-ib { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+  .ax-body .dd-tools #dx-share.is-main { min-height: 44px; padding: 0 8px; border: 0; background: none; box-shadow: none; color: var(--ax-label); font-weight: 500; }
+}

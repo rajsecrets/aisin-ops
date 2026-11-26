@@ -89,6 +89,24 @@ export async function boot({ esc, root = document.getElementById('alumni-v3'), l
     }
     const html = person ? '' : V.barHtml(vm);
     if (slot.innerHTML !== html) slot.innerHTML = html;
+    // the phone's one Back (declutter review 25 Nov 2026): on a person it names this list, Follow alumni, and leads to it
+    const pb = doc.querySelector('.ax-bar .ax-pback');
+    const words = pb?.querySelector('span');
+    if (pb && words) {
+      if (!('alHref' in pb.dataset)) {
+        pb.dataset.alHref = pb.getAttribute('href') || '';
+        pb.dataset.alWords = words.textContent;
+      }
+      if (person) {
+        pb.setAttribute('href', V.selfHref(vm.mock));
+        pb.setAttribute('data-al-list', '');
+        words.textContent = 'Follow alumni';
+      } else {
+        pb.setAttribute('href', pb.dataset.alHref);
+        pb.removeAttribute('data-al-list');
+        words.textContent = pb.dataset.alWords;
+      }
+    }
   };
 
   // ---------- the small note with Undo (the mockup's: ink, white words, no timer; the next tap closes it) ----------
@@ -175,7 +193,7 @@ export async function boot({ esc, root = document.getElementById('alumni-v3'), l
     root.querySelectorAll('.al-stop[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.m) === vm.m)));
     place();
     const head = vm.foldable ? vm.rows.slice(0, V.FOLD) : vm.rows;
-    $('al-first').innerHTML = V.renderRows(head);
+    $('al-first').innerHTML = V.renderRows(head, V.remindRowHtml(vm));
     $('al-rest').innerHTML = vm.foldable ? V.renderRows(vm.rows.slice(V.FOLD)) : '';
     upgradeFaces(root);
     $('al-more').hidden = !vm.foldable;
@@ -244,7 +262,12 @@ export async function boot({ esc, root = document.getElementById('alumni-v3'), l
   // the toolbar lives in the frame, outside the page, so its taps are heard on the document
   doc.addEventListener('click', async (e) => {
     const t = e.target instanceof Element ? e.target : null;
-    if (t?.closest('#al-go') && !S.busy) {
+    if (t?.closest('.ax-pback[data-al-list]')) {
+      e.preventDefault();
+      if (loc.hash) win.history.pushState(null, '', loc.pathname + loc.search);
+      return route();
+    }
+    if (t?.closest('#al-go, [data-remind]') && !S.busy) {
       const vm = vmNow();
       if (vm.state !== 'list' || !vm.pending.length) return;
       const month = vm.m;

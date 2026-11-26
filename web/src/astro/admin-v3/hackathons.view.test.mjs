@@ -138,7 +138,8 @@ test('Pipeline: the title, the broken rule, the strip, one lane and one card per
   assert.match(html, /Delhi has no venue partner yet\./);
   assert.equal(count(html, /class="lb /g), 3);
   assert.equal(count(html, /class="next"/g), 3);
-  assert.equal(count(html, /data-open="/g), 6, 'a lane and a card per event');
+  assert.equal(count(html, /data-open="/g), 9, 'a lane, a card and a phone row per event');
+  assert.equal(count(html, /class="hk-pr"/g), 3, 'the phone list: one row per event');
   assert.match(html, /4 late/);
   assert.match(html, /<i class="today"/);
   assert.match(html, /<b>Today<\/b>/);
@@ -602,8 +603,13 @@ test('Files: no dash, no off-grid column, no extra font or size in the files', (
   for (const f of ['./hackathons.view.js', './hackathons.client.js', './hackathons.mock.js', './hackathons.playbook.js', './hackathons.css', './hackathons.astro', '../pages/admin-v3/hackathons.astro', './hackathons.view.test.mjs', '../../../../docs/build/ADMIN-V3-HACKATHONS-PLAN.md']) {
     assert.doesNotMatch(read(f), DASHES, `${f} has an en or em dash`);
   }
-  const css = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const m of css.matchAll(/font-weight:\s*(\d+)|font:\s*(\d+)\s/g)) assert.ok([400, 500, 700].includes(Number(m[1] || m[2])), `weight ${m[1] || m[2]}`);
+  const all = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of all.matchAll(/font-weight:\s*(\d+)|font:\s*(\d+)\s/g)) assert.ok([400, 500, 700].includes(Number(m[1] || m[2])), `weight ${m[1] || m[2]}`);
+  // the phone (760 px and under, APPLE-MOBILE-GUIDE.md) has its own scale: 13 footnotes, 15 quiet lines, 17 rows, 22 the
+  // Next card title (Title 2); the large title is the kit size (ax-lt)
+  const PHONE = /@media \(max-width: 760px\) \{((?:[^{}]*\{[^}]*\})*[^{}]*)\}/g;
+  for (const blk of all.matchAll(PHONE)) for (const m of blk[1].matchAll(/font-size:\s*([\d.]+)px|font:\s*\d+\s+([\d.]+)px/g)) assert.ok([12, 13, 15, 17, 22].includes(Number(m[1] || m[2])), `phone size ${m[1] || m[2]}`);
+  const css = all.replace(PHONE, '');
   // the event title is the one serif (owner approved Libre Baskerville 400 titles, M5): only the .hk-h1sel rule may use
   // var(--serif) and the 40 px title size; every other rule stays Satoshi at 12, 14 or 24
   const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
@@ -725,4 +731,224 @@ test('Review: the page is for people who may see it, a role is checked, and add 
   assert.match(client, /const who = ids\.filter\(\(n\) => team\.some\(\(p\) => p\.id === n\)\)/, 'only people on the team can be put on a step');
   assert.match(client, /x\.isComposing/);
   assert.match(client, /el\.disabled = true/);
+});
+
+// ---------- the phone (phone review 25 Nov 2026) ----------
+
+test('Phone: Hackathons sits beside the cohorts, so no tab is lit and Back goes where the person came from', async () => {
+  const S = await import('./shell.views.js');
+  const { fromPath } = await import('../admin-v2/shell.js');
+  const m = (over) => ({ review: { mock: true, as: 'owner' }, active: 'hackathons', path: '/admin-v3/hackathons', cohort: { id: 'mock-cohort-2', name: 'Cohort 2' }, ...over });
+  assert.equal(S.phoneTabOf('hackathons', '/admin-v3/hackathons'), '', 'not the Cohort tab');
+  assert.equal(S.phoneTabOf('groups'), 'cohort', 'a cohort page still is');
+  assert.deepEqual(S.phoneBack(m({ from: '/admin-v3/applications?mock=1&as=owner' })), { href: '/admin-v3/applications?mock=1&as=owner', label: 'Applications' });
+  assert.equal(S.phoneBack(m({ from: '/admin-v3/sessions' })).label, 'Classes');
+  assert.equal(S.phoneBack(m({ from: '/admin-v3/calendar' })).label, 'Calendar');
+  for (const from of ['', '/admin-v3/hackathons?mock=1', 'https://evil.example/admin-v3/today', '//evil.example/admin-v3/today', '/somewhere']) {
+    const b = S.phoneBack(m({ from }));
+    assert.equal(b.label, 'Today', `from ${from || 'nowhere'}`);
+    assert.match(b.href, /\/today\?/, 'the Today tab address');
+  }
+  assert.doesNotMatch(S.appbarHtml(m({ from: '' }), { esc }), /Cohort|data-cohort-open/);
+  assert.equal(fromPath('http://localhost:8784/admin-v3/groups?mock=1#cohort', 'http://localhost:8784'), '/admin-v3/groups?mock=1');
+  assert.equal(fromPath('https://evil.example/admin-v3/groups', 'http://localhost:8784'), '');
+  assert.equal(fromPath('', 'http://localhost:8784'), '');
+  assert.equal(fromPath('not a url', 'http://localhost:8784'), '');
+});
+
+test('Phone: the team shows real faces only; open roles are words, never dashed circles; nobody named says No team yet', async () => {
+  const { model } = await sample();
+  const e = attribution(model);
+  const html = V.renderEvent(model, e, { week: THIS_WEEK, openKey: null, kept: new Set() }, true);
+  assert.doesNotMatch(html, /hk-tlp/, 'a named person: the faces and "4 roles open"');
+  const nobody = { owner: '', onsite: '', comms: '', ops: '' };
+  const empty = V.renderEvent(model, { ...e, ev: { ...e.ev, ...nobody } }, { week: THIS_WEEK, openKey: null, kept: new Set() }, true);
+  assert.match(empty, /<span class="hk-tlp">No team yet<\/span><\/button>/);
+  const css = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const phone = [...css.matchAll(/@media \(max-width: 760px\) \{((?:[^{}]*\{[^}]*\})*[^{}]*)\}/g)].map((x) => x[1]).join('\n');
+  assert.match(phone, /\.hk \.hk-team \.hk-av\.none \{ display: none; \}/, 'no placeholder circle on a phone');
+  assert.match(phone, /\.hk \.hk-team \.hk-tlp \{ display: inline;/);
+  assert.match(css, /^\.hk-tlp \{ display: none; \}/m, 'the desktop is unchanged');
+});
+
+test('Phone: a step has one check circle; Remove is the long press menu last line in red, with Undo, never a bin on every row', () => {
+  const css = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const phone = [...css.matchAll(/@media \(max-width: 760px\) \{((?:[^{}]*\{[^}]*\})*[^{}]*)\}/g)].map((x) => x[1]).join('\n');
+  assert.match(phone, /\.hk \.hk-side \.pt-pill:has\(\.pt-stack-none\) \{ display: none; \}/, 'nobody named: no second empty circle');
+  assert.match(phone, /\.hk \.hk-side \.hk-ia \{ display: none; \}/, 'no bin on a phone row');
+  assert.match(phone, /\.hk-flash \{[^}]*bottom: calc\(var\(--ax-dock, 96px\) \+ 84px\)/, 'Undo shows above the dock and the plus');
+  const client = read('./hackathons.client.js');
+  assert.match(client, /\{ key: 'rm', label: 'Remove', danger: true \}\];/, 'Remove is the last line, the red one');
+  assert.match(client, /bindSwipe\(box, '\[data-ctx="step"\]', planItems, planPick/, 'swipe and long press on a step');
+  assert.match(client, /flash\('Removed\. ' \+ it\.title, \(\) => \{/, 'with Undo');
+});
+
+test('Phone: the list ends above the plus, and the plus sits above the floating dock', () => {
+  const css = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.ax-body:has\(\.hk-fab:not\(\[hidden\]\)\) \.ax-content \{ padding-bottom: calc\(var\(--ax-dock, 0px\) \+ 88px\); \}/);
+  assert.match(read('../ui/phone.css'), /\.pt-fab\.pt-fab\.pt-fab \{[^}]*bottom: calc\(var\(--ax-dock, 0px\) \+ 16px\)/, 'the plus is placed from the dock, never on it');
+});
+
+test('Phone: crimson once (the plus); late is said in words, one marked count in ink', () => {
+  const css = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const phone = [...css.matchAll(/@media \(max-width: 760px\) \{((?:[^{}]*\{[^}]*\})*[^{}]*)\}/g)].map((x) => x[1]).join('\n');
+  assert.match(phone, /\.hk \.hk-lab \.need \{ color: var\(--ax-label\); font-weight: 500; \}/);
+  assert.match(phone, /\.hk \.hk-when\.late \{ color: var\(--ax-label-2\);/);
+  assert.match(phone, /\.hk-pr-q\.late \{ color: var\(--ax-label\); \}/);
+  assert.match(phone, /\.hk-pdet li em\.late \{ color: var\(--ax-label\);/);
+  // the last word on each, in source order, is the quiet one
+  const last = (sel) => [...phone.matchAll(new RegExp(`${sel} \\{ color: ([^;]+);`, 'g'))].pop()?.[1];
+  assert.equal(last('\\.hk-pr-q\\.late'), 'var(--ax-label)');
+  assert.equal(last('\\.hk-pdet li em\\.late'), 'var(--ax-label)');
+});
+
+test('Phone: the three views are one segmented control across the width, each part 44 px', () => {
+  const css = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.ax-bar \.hk-seg \{ min-height: 44px; flex: 1 1 auto; \}/);
+  assert.match(css, /\.ax-bar \.hk-seg \.p-toolbar-btn \{ flex: 1; height: 44px; min-height: 44px; font-size: 15px; \}/);
+});
+
+// ---------- the Event on a phone, variation A made calmer (docs/build/PHONE-PLAN.md section 12) ----------
+
+const phoneCss = () => {
+  const css = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...css.matchAll(/@media \(max-width: 760px\) \{((?:[^{}]*\{[^}]*\})*[^{}]*)\}/g)].map((x) => x[1]).join('\n');
+};
+const phoneEvent = async (over = {}) => {
+  const { model } = await sample();
+  const e = attribution(model);
+  return { model, e, html: V.phoneEventHtml(model, e, { week: V.monOf(model.today), ...over }, true) };
+};
+
+test('Phone Event: the name is the large title (one h1) with one quiet line; no face and no "open" count in the header', async () => {
+  const { e, html } = await phoneEvent();
+  assert.equal(count(html, /<h1/g), 1);
+  assert.match(html, /<h1 class="hk-pe-t"><button type="button" data-pe="event" aria-haspopup="dialog"[^>]*>Agent Attribution<\/button><\/h1>/);
+  assert.ok(html.includes(`<p class="hk-pe-q">Delhi, ${H.fmt(e.ev.d)}, 11 days to go</p>`));
+  const head = html.slice(0, html.indexOf('hk-pe-ph'));
+  assert.doesNotMatch(head, /<img|pt-face|hk-av|face/, 'no face in the header');
+  assert.doesNotMatch(html, /roles? open|4 open/, 'the team lives in the sheet');
+});
+
+test('Phone Event: the phase is one quiet line and a thin progress line; the checks not met are said in the plan sheet only', async () => {
+  const { model, e, html } = await phoneEvent();
+  const now = V.T.nowLine(e.phases, model.today).text;
+  assert.match(now, /^Launch and fill, until /);
+  assert.ok(html.includes(`<span>${now}</span><span class="hk-pe-bar" aria-hidden="true"><i style="width:`));
+  assert.doesNotMatch(html, /not met/, 'not on the screen');
+  assert.match(V.phonePlanSheetHtml(e, model.today, true), /^<p class="hk-ps-q">2 checks not met<\/p>/);
+  assert.ok(V.planFrac(e, model.today) > 0 && V.planFrac(e, model.today) < 1);
+});
+
+test('Phone Event: no week strip; a small "This week" label with the week before and after (44 px)', async () => {
+  const { html } = await phoneEvent();
+  assert.match(html, /<p class="hk-pe-lab" aria-live="polite">This week<\/p>/);
+  assert.match(html, /data-pewk="-1" aria-label="Week before"/);
+  assert.match(html, /data-pewk="1" aria-label="Week after"/);
+  assert.doesNotMatch(html, /class="lens"|hk-strip|wkd/, 'no strip or day row');
+  assert.match(phoneCss(), /\.hk-pe-arr \{[^}]*width: 44px; height: 44px;/);
+});
+
+test('Phone Event: one Next card: "Next", late as quiet words, the title, who, and Done; nothing else on it', async () => {
+  const { e: e0, html } = await phoneEvent();
+  const card = html.match(/<div class="hk-pe-card"[\s\S]*?<\/div>/)[0];
+  const first = e0.tasks.find((t) => t.title === 'Name the event owner and on-site lead');
+  assert.ok(card.includes(`<p class="hk-pe-k"><span>Next</span><span>Late since ${H.fmt(first.date)}</span></p>`));
+  assert.match(card, /<h2 class="hk-pe-ct"><button type="button" class="hk-pe-open" data-pstep="[^"]+" aria-haspopup="dialog">Name the event owner and on-site lead<\/button><\/h2>/);
+  assert.match(card, /<p class="hk-pe-who">Nobody yet<\/p>/);
+  assert.match(card, />Done<\/button>/);
+  assert.doesNotMatch(card, /Assign|Why it matters|<details|<svg|badge/, 'Assign and Why it matters live in the sheet');
+  assert.equal(count(html, /class="hk-pe-card"/g), 1);
+  // a named person says the name
+  const { model, e } = await phoneEvent();
+  const wk = V.monOf(model.today);
+  const named = { ...e, tasks: e.tasks.map((t) => (t.state === 'over' ? { ...t, state: 'done' } : t)) };
+  assert.match(V.phoneEventHtml(model, named, { week: wk }, true), /<p class="hk-pe-who">Aditya<\/p>/);
+});
+
+test('Phone Event: crimson once, on Done; the plus is hidden on the Event view; late rows are ink, never crimson', async () => {
+  const { html } = await phoneEvent();
+  assert.equal(count(html, /p-button-primary/g), 1, 'one filled crimson button');
+  assert.match(html, /class="p-button p-button-primary hk-pe-done"/);
+  const css = phoneCss();
+  const red = [...css.matchAll(/([^{}]+)\{([^}]*var\(--aisin\)[^}]*)\}/g)].map((m) => m[1].trim()).filter((s) => /hk-p[es]/.test(s));
+  assert.deepEqual(red, ['.hk-ps-r.danger'], 'only Remove, in a sheet, uses the crimson ink');
+  assert.match(css, /\.hk-pe-row\.late \.d \{ color: var\(--ax-label\); font-weight: 500; \}/);
+  assert.match(V.barHtml('event'), /class="hk-fab pt-fab" data-new hidden>/, 'no plus on the Event view');
+  assert.doesNotMatch(V.barHtml('pipeline'), /data-new hidden/, 'the plus stays on Pipeline');
+  assert.match(read('./hackathons.client.js'), /b\.hidden = v === 'new' \|\| v === 'event';/);
+});
+
+test('Phone Event: the rest are one line rows (the title and the day), with no check circle; late rows say late to a screen reader', async () => {
+  const { e, html } = await phoneEvent();
+  const reg = e.tasks.find((t) => t.title === 'Register the hub on the Apart page');
+  const rows = [...html.matchAll(/<li class="hk-pe-row[^"]*"[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  assert.equal(rows.length, 5);
+  for (const r of rows) {
+    assert.equal(count(r, /<span class="t">/g), 1);
+    assert.equal(count(r, /<span class="d">/g), 1);
+    assert.doesNotMatch(r, /hk-tick|<small|<p /, 'one line, no circle');
+  }
+  assert.ok(rows[0].includes(`aria-label="Register the hub on the Apart page, late since ${H.fmt(reg.date)}"><span class="t">Register the hub on the Apart page</span><span class="d">${V.phoneDay(reg)}</span>`));
+  assert.match(V.phoneDay(reg), /^\d+ \w{3}$/, 'the day without the weekday');
+  assert.match(phoneCss(), /\.hk-pe-rb \.t \{[^}]*white-space: nowrap;/);
+  assert.match(phoneCss(), /\.hk-pe-rb \{[^}]*min-height: 48px;/);
+  assert.equal(V.phoneDay({ state: 'today', date: '2026-12-01' }), 'Today');
+});
+
+test('Phone Event: a long week shows six rows, then "Show all"; done steps step back', async () => {
+  const { model, e } = await phoneEvent();
+  const evWeek = V.monOf(e.ev.d);
+  const left = V.phoneSteps(e, { week: evWeek, thisWeek: V.monOf(model.today), today: model.today });
+  assert.ok(left.length > V.PHONE_ROWS + 1);
+  const html = V.phoneEventHtml(model, e, { week: evWeek }, true);
+  assert.equal(count(html, /class="hk-pe-row/g), V.PHONE_ROWS);
+  assert.match(html, new RegExp(`data-pmore="1"><span class="t">Show all ${left.length}</span>`));
+  assert.doesNotMatch(html, /class="hk-pe-card"/, 'no Next card on another week');
+  assert.equal(count(V.phoneEventHtml(model, e, { week: evWeek, all: true }, true), /class="hk-pe-row/g), left.length);
+  const done = { ...e, tasks: e.tasks.map((t) => ({ ...t, state: 'done' })) };
+  assert.match(V.phoneEventHtml(model, done, { week: V.monOf(model.today) }, true), /<p class="hk-pe-none">All done this week<\/p>/);
+});
+
+test('Phone Event: the sheets: events and team, a step (who, when, why, actions with Remove last), New step', async () => {
+  const { model, e } = await phoneEvent();
+  const ev = V.phoneEventSheetHtml(model, e);
+  assert.equal(count(ev, /data-pev=/g), 3);
+  assert.match(ev, /aria-current="true"/);
+  assert.match(ev, /<p class="hk-ps-h">Team<\/p>/);
+  assert.match(ev, /<span>Comms<\/span><em>Aditya<\/em>/);
+  const t = e.tasks.find((x) => x.state === 'over');
+  const st = V.phoneStepSheetHtml(e, t, true);
+  assert.match(st, /Program lead, nobody yet/);
+  assert.ok(st.includes(`Late since ${H.fmt(t.date)}`));
+  assert.match(st, /<p class="hk-ps-h">Why it matters<\/p><p class="hk-ps-p">The Go gate needs an owner and an on-site lead\.<\/p>/);
+  assert.deepEqual([...st.matchAll(/data-pact="(\w+)"/g)].map((m) => m[1]), ['done', 'assign', 'when', 'rm']);
+  assert.doesNotMatch(V.phoneStepSheetHtml(e, t, false), /data-pact/, 'no actions without a store');
+  assert.match(V.phoneNewStepHtml(), new RegExp(`maxlength="${V.LIMITS.step}"`));
+  assert.doesNotMatch(V.phoneEventHtml(model, e, { week: V.monOf(model.today) }, false), /data-pdone|data-pnew/, 'live without a store: no Done, no New step');
+});
+
+test('Phone Event: drawn for the phone only, the desktop unchanged; escaped; no dash', async () => {
+  const css = read('./hackathons.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /^\.hk-pe \{ display: none; \}/m, 'hidden above 760 px');
+  assert.match(phoneCss(), /#hk-v-event > \.hk-head, #hk-v-event > \.hk-nowbar, #hk-v-event > \.hk-pplan, #hk-v-event > \.hk-focus \{ display: none; \}/);
+  const { model, e } = await phoneEvent();
+  const full = V.renderEvent(model, e, { week: THIS_WEEK, openKey: null, kept: new Set() }, true);
+  assert.match(full, /id="hk-pe"/);
+  const bad = { ...e, ev: { ...e.ev, name: HOSTILE, city: HOSTILE }, tasks: e.tasks.map((t) => ({ ...t, title: HOSTILE, who: [HOSTILE] })) };
+  const all = [V.phoneEventHtml(model, bad, { week: V.monOf(model.today) }, true), V.phoneEventSheetHtml(model, bad), V.phoneStepSheetHtml(bad, bad.tasks[0], true)].join('');
+  assert.ok(!all.includes(RAW));
+  assert.doesNotMatch(all + V.phoneEventHtml(model, e, { week: V.monOf(model.today) }, true), DASHES);
+});
+
+test('Phone Event: swipe right ends in Done past 40 percent (or 120 px) or on a quick flick; never to the left', async () => {
+  const { swipeRightEnds } = await import('../ui/swipe.js');
+  assert.equal(swipeRightEnds(130, 400, 358), true);
+  assert.equal(swipeRightEnds(100, 400, 358), false);
+  assert.equal(swipeRightEnds(40, 50, 358), true, 'a flick');
+  assert.equal(swipeRightEnds(-200, 100, 358), false);
+  const client = read('./hackathons.client.js');
+  assert.match(client, /bindSwipeRight\(box, '#hk-pe \[data-pk\]'/);
+  assert.match(client, /bindMenu\(\s*box,\s*'#hk-pe \[data-pk\]'/);
+  assert.match(client, /flash\('Done\. ' \+ t\.title, \(\) => \{/, 'Done has Undo');
 });

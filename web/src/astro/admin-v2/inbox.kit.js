@@ -6,11 +6,12 @@
 //   ?mock=1             the old admin's sample data (src/astro/admin/*.mock.json), nothing written anywhere
 //   &state=<word>       the screen's own states (each client's header lists them)
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { esc } from '../../static/esc.js';
 
 export { esc };
 
-export const LIVE_HOST = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+export const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 export const TZ = 'Asia/Kolkata';
 
 /** The review state from the address: { mock, state, live, q }. On the live host every key is dropped. */

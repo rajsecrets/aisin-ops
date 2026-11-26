@@ -135,6 +135,22 @@ describe('people gallery: my own profile', () => {
     await no(setDoc(P(as('priya'), 'priya'), mine('everyone')));
     await no(updateDoc(P(as('priya'), 'priya'), { visibility: 'everyone', updatedAt: serverTimestamp() }));
   });
+  test('R4-1: a field present while its switch is off is refused; switched off fields live in the owner only hidden doc', async () => {
+    await no(setDoc(P(as('priya'), 'priya'), mine('everyone', { fields: { role: false }, role: 'x' })));
+    await no(setDoc(P(as('priya'), 'priya'), mine('everyone', { bio: 'hello' })), 'bio is off in mine()');
+    await no(setDoc(P(as('priya'), 'priya'), mine('everyone', { fields: { cohort: false }, groupName: 'Group D' })), 'cohort off also drops the group name');
+    await no(setDoc(P(as('priya'), 'priya'), mine('everyone', { fields: { cohort: false }, hub: 'Pune' })), 'and the hub');
+    await no(setDoc(P(as('priya'), 'priya'), mine('everyone', { fields: { open: false }, open: ['Mentoring'] })));
+    await ok(setDoc(P(as('priya'), 'priya'), mine('everyone', { fields: { role: true }, role: 'x' })));
+    await ok(setDoc(P(as('priya'), 'priya'), mine('everyone', { fields: { role: false } })));
+    const H = (db, u) => doc(db, 'galleryHidden', u);
+    await ok(setDoc(H(as('priya'), 'priya'), { role: 'Researcher', bio: 'b', open: ['Mentoring'], updatedAt: serverTimestamp() }));
+    await ok(getDoc(H(as('priya'), 'priya')));
+    await no(getDoc(H(as('dev'), 'priya')), 'no other member reads it');
+    await no(getDoc(H(as('boss'), 'priya')), 'nor an admin');
+    await no(setDoc(H(as('priya'), 'priya'), { email: 'p@example.com', updatedAt: serverTimestamp() }));
+    await no(setDoc(H(as('dev'), 'priya'), { role: 'x', updatedAt: serverTimestamp() }));
+  });
   test('choosing Nobody deletes the profile; the owner may', async () => { await ok(deleteDoc(P(as('dev'), 'dev'))); });
   test('the link: https only, no credentials, owner only', async () => {
     const L = (db, u) => doc(db, 'galleryLinks', u);
@@ -151,9 +167,17 @@ describe('people gallery: open views, consent, reports, appeals', () => {
     await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'galleryProfiles', 'priya'), prof('Priya Sharma', 'group', { groupId: 'gD' })); });
   });
   test('a viewer writes their own view row, with the time now; the person viewed reads it', async () => {
-    await ok(setDoc(V(as('priya'), 'dev', 'priya'), { viewerUid: 'priya', name: 'Priya Sharma', at: serverTimestamp() }));
-    await ok(getDoc(V(as('dev'), 'dev', 'priya')));
-    await no(getDoc(V(as('sneha'), 'dev', 'priya')));
+    await ok(setDoc(V(as('priya'), 'sneha', 'priya'), { viewerUid: 'priya', name: 'Priya Sharma', at: serverTimestamp() }));
+    await ok(getDoc(V(as('sneha'), 'sneha', 'priya')));
+    await no(getDoc(V(as('dev'), 'sneha', 'priya')));
+  });
+  test('R4-2: a named view row only when the person viewed may see the viewer: never past My group only, or a pause', async () => {
+    const row = () => ({ viewerUid: 'priya', name: 'Priya Sharma', at: serverTimestamp() });
+    await no(setDoc(V(as('priya'), 'dev', 'priya'), row()), 'priya is My group only (gD), dev is outside it');
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'galleryProfiles', 'priya'), prof('Priya Sharma', 'everyone')); });
+    await ok(setDoc(V(as('priya'), 'dev', 'priya'), row()), 'everyone: dev may see her, so her name goes');
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'galleryProfiles', 'priya'), prof('Priya Sharma', 'everyone', { paused: true })); });
+    await no(setDoc(V(as('priya'), 'dev', 'priya'), row()), 'paused: no name goes');
   });
   test('refused: a view in someone else\'s name, a back-dated view, a view of yourself, a view of a hidden profile', async () => {
     await no(setDoc(V(as('priya'), 'dev', 'sneha'), { viewerUid: 'sneha', name: 'S', at: serverTimestamp() }));

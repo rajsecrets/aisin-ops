@@ -10,6 +10,25 @@ import { accountCss, MOCK_NAME } from '../../member/data';
 
 const title = 'Community · AI Safety India';
 const description = 'Members who chose to be found: find a mentor, a collaborator or a teammate. Members only.';
+// U86: Community is opened from Me, so on a phone it keeps the member tabs (Today, Course, Group, Me), the same floating
+// bar as the other member pages (member/confirm.css), in place of the website's tab bar. The gallery itself is untouched.
+const memberTabsCss = `.mt-tabs { display: none; }
+@media (max-width: 1023.98px) {
+  body:has(.mt-tabs) #tabbar { display: none; }
+  .mt-tabs { position: fixed; z-index: 25; left: 20px; right: 20px; bottom: calc(18px + env(safe-area-inset-bottom)); height: 62px; border-radius: 31px; display: flex; padding: 4px; max-width: 560px; margin-inline: auto; background: color-mix(in srgb, var(--paper) 74%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.7), 0 0 0 .5px var(--line), 0 1px 1px rgba(28,26,23,.04), 0 12px 40px -12px rgba(28,26,23,.30); }
+  .mt-tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 27px; font-size: 12px; font-weight: 500; color: var(--ink); text-decoration: none; }
+  .mt-tabs a svg { color: var(--ink-3); }
+  .mt-tabs a[aria-current="page"] { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--red); font-weight: 700; }
+  .mt-tabs a[aria-current="page"] svg { color: var(--red); }
+  .mt-tabs a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+}`;
 const card = `${shareBlock({ ...share('account', title), url: `${APP}/account/people` }, { title, description })}\n<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">\n<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">`;
 ---
-<InfoLayout page="account/people.html" base="../" account={MOCK_NAME} site title={title} description={description} share={card} style={auth + accountCss}><Gallery /></InfoLayout>
+<InfoLayout page="account/people.html" base="../" account={MOCK_NAME} site title={title} description={description} share={card} style={auth + accountCss + memberTabsCss}><Gallery />
+<nav class="mt-tabs" aria-label="Your course">
+  <a href="/account/course#today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
+  <a href="/account/course#course"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span>Course</span></a>
+  <a href="/account/course#group"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Group</span></a>
+  <a href="/account/course#me" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span></a>
+</nav>
+</InfoLayout>

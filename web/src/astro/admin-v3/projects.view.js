@@ -13,6 +13,7 @@
 //     submitted: 'YYYY-MM-DD', updated: 'YYYY-MM-DD', readers: [uid], reads: { [uid]: { verdict, note, at } },
 //     visibility: 'team' | 'members' | 'public', promotedFrom?: { id, name }, promotedTo?: id, history: [{ at, text }] }
 // A helper (from People, opted in): { uid, name, line, track, can: [need], optIn: true }
+import { searchHtml } from '../ui/search.js';
 import { faceHtml, stackHtml } from '../ui/face.js';
 import { namesText } from '../ui/people.js';
 import { fieldHtml } from '../ui/fields.js';
@@ -69,6 +70,7 @@ export const VIEWS = Object.freeze([
 export const QUIET_DAYS = 30;
 export const QUEUE_SHOWN = 5;
 export const ROW_H = 36; // one row and one group heading, so the window is plain arithmetic
+export const ROW_H_PHONE = 64; // on a phone (760 px and under) a row is a list row: the title over a quiet line; no head row
 const WRITEUP = /^(paper|report|slides|write ?up|demo|draft|post)$/i;
 
 const word = (list, k) => list.find((x) => x[0] === k)?.[1] || '';
@@ -290,11 +292,60 @@ export function chipsHtml(f) {
     .join('');
 }
 
-/** The one toolbar line: views as tabs with counts, the filters that are on, search, Filter, Group, Add. */
+/** The one toolbar line: views as tabs with counts, the filters that are on, search, Filter (which holds Group by too),
+ * and Add a project as the one main button (UI issue U47). */
 export function cohortBarHtml(f, counts, { canEdit = false } = {}) {
   need();
   const views = viewsHtml(VIEWS.map(([k, label]) => ({ key: k, label, count: fmtN(counts[k]) })), f.view || 'all');
-  return `<div class="pj-bar">${views}<span class="pj-chips" id="pj-chips">${chipsHtml(f)}</span><span class="pj-tools"><label class="pj-search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.25"/><path d="m20 20-4.4-4.4"/></svg><input id="pj-q" type="search" placeholder="Search" value="${esc(f.q || '')}" aria-label="Search projects, people, cohorts and hackathons" autocomplete="off"></label><button type="button" class="p-button pj-mb" data-menu="filter" aria-haspopup="menu">Filter</button><button type="button" class="p-button pj-mb" data-menu="group" aria-haspopup="menu">Group</button>${canEdit ? '<button type="button" class="p-button pj-mb" data-act="add">Add a project</button>' : ''}</span></div>`;
+  return `<div class="pj-bar">${views}<span class="pj-chips" id="pj-chips">${chipsHtml(f)}</span><span class="pj-tools">${searchHtml({ id: 'pj-q', value: f.q || '', placeholder: 'Search', label: 'Search projects, people, cohorts and hackathons', cls: 'pj-search' })}<button type="button" class="p-button pj-mb" data-menu="filter" aria-haspopup="menu">Filter</button>${canEdit ? '<button type="button" class="p-button p-button-primary pj-mb" data-act="add">Add a project</button>' : ''}</span></div>`;
+}
+
+/** The phone's views (mockups/m27-phone-declutter/projects.html): three segments, For you (the reader's queue), All
+ * and Accepted. To review and Promoted are in the Filter sheet. Which one is on: '' when the sheet's choice is. */
+export const PHONE_SEGS = Object.freeze([
+  ['mine', 'For you'],
+  ['all', 'All'],
+  ['accepted', 'Accepted'],
+]);
+export function phoneSegOf(f) {
+  const v = f?.view || 'all';
+  if (f?.mine) return v === 'all' ? 'mine' : '';
+  return v === 'all' || v === 'accepted' ? v : '';
+}
+/** The Filter sheet's rows on a phone: [section, [[key, label, on]]]; the same choices as the desktop's Filter and
+ * Group menus, with To review and Promoted (the views the segments leave out). Keys as the desktop menu's. */
+export function phoneFilterRows(f, group) {
+  const is = (k, v) => f?.[k] === v;
+  return [
+    ['Group by', [['group:on', 'Cohort or hackathon', !!group], ['group:off', 'Nothing', !group]]],
+    ['Show', [['view:review', 'To review', is('view', 'review')], ['view:promoted', 'Promoted', is('view', 'promoted')], ['quiet', 'Gone quiet', !!f?.quiet], ['split', 'Split reads', !!f?.split]]],
+    ['Track', [['track:technical', 'Technical', is('track', 'technical')], ['track:governance', 'Governance', is('track', 'governance')]]],
+    ['From', [['kind:cohort', 'Cohorts', is('kind', 'cohort')], ['kind:hackathon', 'Hackathons', is('kind', 'hackathon')]]],
+    ['Stage', COHORT_STAGES.map(([k, n]) => [`stage:${k}`, n, is('stage', k)])],
+    ['Needs', NEEDS.map(([k, n]) => [`needs:${k}`, n, is('needs', k)])],
+  ];
+}
+const CHECK = '<svg class="pj-fck" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+export function phoneFilterHtml(f, group) {
+  need();
+  return phoneFilterRows(f, group)
+    .map(([h, rows]) => `<h3 class="pj-fh">${esc(h)}</h3><div class="pj-fls">${rows.map(([k, l, on]) => `<button type="button" class="pj-fr" data-pf="${esc(k)}" aria-pressed="${on}"><span>${esc(l)}</span>${on ? CHECK : ''}</button>`).join('')}</div>`)
+    .join('');
+}
+/** The phone's head of the cohort list (hidden above 760 px): the large title, one quiet line (the place, which switches,
+ * and what is left for you), one segmented control and one Filter button; Add a project is a plus low on the trailing
+ * side, in thumb reach. Search hides under the title until the list is pulled down (projects.client.js). */
+export function phoneHeadHtml(f, c, { canEdit = false, space = 'cohort' } = {}) {
+  need();
+  const n = word(SPACES, space) || SPACES[0][1];
+  const on = phoneSegOf(f);
+  const segs = PHONE_SEGS.filter(([k]) => k !== 'mine' || c.mine || f.mine)
+    .map(([k, l]) => `<button type="button" class="pj-pseg" data-pseg="${esc(k)}" aria-pressed="${on === k}">${esc(l)}${k === 'mine' && c.mine ? `<span>${esc(fmtN(c.mine))}</span>` : ''}</button>`)
+    .join('');
+  const count = Object.keys(FILTER_WORDS).filter((k) => k !== 'mine' && f[k]).length + (f.view === 'review' || f.view === 'promoted' ? 1 : 0);
+  const left = c.mine ? `, ${esc(fmtN(c.mine))} left for you` : '';
+  const plus = canEdit ? '<button type="button" class="pj-fab" data-act="add" aria-label="Add a project"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>' : '';
+  return `<div class="pj-ph"><h1 class="pj-plt">Projects</h1><p class="pj-psub"><button type="button" class="pj-psp" data-act="space" aria-haspopup="menu" aria-label="${esc(`${n}. Change`)}">${esc(n)}${iconSvg('down', { size: 14, cls: 'pj-space-c' })}</button>${left}</p><div class="pj-pctl"><div class="pj-psegs" role="group" aria-label="Show">${segs}</div><button type="button" class="pj-pf" data-pfilter aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filter${count ? `<span>${esc(count)}</span>` : ''}</button></div>${plus}</div>`;
 }
 
 /** The table frame: the head row and an empty body the client fills a window at a time. */
@@ -328,7 +379,7 @@ export function rowHtml(r, i, ctx) {
   const p = r.p;
   const on = ctx.open === p.id;
   const sel = ctx.sel?.has(p.id);
-  return `<tr class="pt-row${on ? ' pt-on' : ''}${sel ? ' pj-sel' : ''}" data-row="${esc(p.id)}" data-ctx="row" tabindex="-1" aria-rowindex="${i + 2}" aria-selected="${on || !!sel}"><th scope="row" class="pt-frz pj-c-title">${quietDot(p, ctx.today)}<span class="pj-tt">${esc(p.title)}</span></th><td>${stackHtml((p.team || []).map(person), { size: 20 })}</td>${r.in ? '<td class="pj-src"></td>' : `<td class="pj-src" title="${esc(p.source?.name || '')}">${esc(p.source?.name || '')}</td>`}<td>${r.in && TRACKS[p.track] && r.in.includes(TRACKS[p.track]) ? '' : trackPill(p.track)}</td><td class="pj-stg" title="${esc(stageWord(p))}">${esc(stageWord(p))}</td><td>${readsCell(p, ctx)}</td><td class="pj-date">${esc(dayWords(p.submitted))}</td></tr>`;
+  return `<tr class="pt-row${on ? ' pt-on' : ''}${sel ? ' pj-sel' : ''}" data-row="${esc(p.id)}" data-ctx="row" tabindex="-1" aria-rowindex="${i + 2}" aria-selected="${on || !!sel}"><th scope="row" class="pt-frz pj-c-title">${quietDot(p, ctx.today)}<span class="pj-tt" title="${esc(p.title)}">${esc(p.title)}</span></th><td>${stackHtml((p.team || []).map(person), { size: 20 })}</td>${r.in ? '<td class="pj-src"></td>' : `<td class="pj-src" title="${esc(p.source?.name || '')}">${esc(p.source?.name || '')}</td>`}<td>${r.in && TRACKS[p.track] && r.in.includes(TRACKS[p.track]) ? '' : trackPill(p.track)}</td><td class="pj-stg" title="${esc(stageWord(p))}">${esc(stageWord(p))}</td><td>${readsCell(p, ctx)}</td><td class="pj-date">${esc(dayWords(p.submitted))}</td></tr>`;
 }
 
 /** The body for rows [from, to): a spacer above and below keeps the scroll height of every row. */

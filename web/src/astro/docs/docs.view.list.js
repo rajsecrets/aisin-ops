@@ -54,7 +54,7 @@ export function searchField(query = '') {
 
 /** The one filled button of the page, in the toolbar (admins). */
 export function newButton() {
-  return h('button', { type: 'button', class: 'p-button p-button-primary dl-new', 'data-dl-new': '1', 'aria-haspopup': 'dialog' }, 'New');
+  return h('button', { type: 'button', class: 'p-button p-button-primary dl-new pt-fab', 'data-dl-new': '1', 'aria-haspopup': 'dialog' }, 'New');
 }
 
 // ---------- one doc ----------
@@ -126,14 +126,14 @@ const STATE_WORD = { done: 'Done', now: 'Now', next: 'Next' };
 export function sessionDots(tabs) {
   const now = tabs.find((t) => t.state === 'now');
   const label = `${tabs.filter((t) => t.state === 'done').length} of ${tabs.length} sessions done${now ? `, session ${now.week} now` : ''}`;
-  return h('span', { class: 'dl-dots', role: 'img', 'aria-label': label }, tabs.map((t) => h('i', { class: `dl-dot is-${t.state}`, title: `Session ${t.week}: ${STATE_WORD[t.state]}` })));
+  return h('span', { class: 'dl-dots', role: 'img', 'aria-label': label }, tabs.map((t) => h('i', { class: `dl-dot is-${t.state}`, title: `Class ${t.week}: ${STATE_WORD[t.state]}` })));
 }
 
 /** One track doc as a sheet of paper: the track, this session's title, one quiet line, the first lines (kept live by the
  *  client through updatePrev), the six dots and who is here. It is a dl-prev, so updatePrev works on it. */
 export function trackCard(track, preview, { href, zone, here = [], faces = [] } = {}) {
   const d = track.current;
-  const title = `Session ${track.week}: ${d.title || 'Untitled'}`;
+  const title = `Class ${track.week}: ${d.title || 'Untitled'}`;
   const card = h(
     'a',
     { class: 'dl-prev dl-track', href, 'data-doc': d.id, 'data-ctx': 'row', 'aria-label': [`${track.name} track`, title, track.groupName].filter(Boolean).join(', ') },
@@ -162,7 +162,7 @@ export function generalSection(docs, { now = Date.now(), zone } = {}) {
 
 /** For the team: every group's session docs, folded under one quiet line (the old list, unchanged inside). */
 export function everySession(nodes, count) {
-  return h('details', { class: 'dl-every' }, h('summary', { class: 'dl-every-s' }, `Every group's session docs, ${count}`), h('div', { class: 'dl-every-in' }, nodes));
+  return h('details', { class: 'dl-every' }, h('summary', { class: 'dl-every-s' }, `Every group's class docs, ${count}`), h('div', { class: 'dl-every-in' }, nodes));
 }
 
 // ---------- states ----------

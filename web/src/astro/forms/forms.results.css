@@ -34,3 +34,30 @@
 .fx-peek .fx-pql { font-size: 12px; line-height: 16px; font-weight: 500; color: #515154; }
 .fx-peek .fx-pqa { display: flex; flex-wrap: wrap; gap: 4px; }
 .fx-peek .fx-ans { font-size: 16px; line-height: 24px; }
+
+/* the phone (under 760 px, mockups/m27-phone-declutter/forms.html): the form name as the large title, its state as a quiet
+   line, one segmented control (Summary, People), bars with counts, People as rows. The toolbar keeps Back and one More
+   (Download CSV, Automations, Close the form); the desktop's view switch and Download CSV are not drawn there. */
+.fx-pmore { display: none; }
+@media (max-width: 760px) {
+  .fx .fx-desk { display: none; }
+  .fx .fx-rph { display: block; }
+  #v2-topr .fx-seg, #v2-topr [data-act="csv"], #v2-topr [data-act="more"] { display: none; }
+  #v2-topr .fx-pmore { display: inline-flex; width: 44px; height: 44px; }
+  .fx .fx-pseg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 16px 0 0; padding: 2px; border-radius: 10px; background: rgba(0, 0, 0, .06); }
+  .fx .fx-pseg button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border: 0; border-radius: 8px; background: none; font: 500 15px/20px var(--f); color: var(--fx-ink); }
+  .fx .fx-pseg button[aria-pressed="true"] { background: var(--fx-card); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .12); }
+  .fx .fx-pseg span { font-weight: 400; color: var(--fx-grey); }
+  .fx .fx-pbars { padding: 0 16px; }
+  .fx .fx-pbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 8px 0; }
+  .fx .fx-pbar > span { font: 400 16px/22px var(--f); }
+  .fx .fx-pbar > b { font: 400 15px/20px var(--f); color: var(--fx-grey); }
+  .fx .fx-pbar > i { grid-column: 1 / -1; display: block; height: 8px; border-radius: 4px; background: var(--fx-fill); overflow: hidden; }
+  .fx .fx-pfill { display: block; width: var(--w, 0%); height: 100%; border-radius: 4px; background: var(--fx-ink); }
+  .fx .fx-pwords { margin: 0; padding: 0 16px; font: 400 16px/24px var(--f); }
+  .fx .fx-pwords span { color: var(--fx-grey); }
+  .fx .fx-plong > li { padding: 12px 16px; font: 400 16px/24px var(--f); }
+  .fx .fx-plong > li + li::before { left: 16px; }
+  .fx .fx-pall { width: 100%; min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; text-align: left; font: 400 16px/24px var(--f); color: var(--fx-grey); }
+  .fx .fx-rph .fx-err { margin: 12px 0 0; }
+}

@@ -138,6 +138,11 @@ export function groupsVm(data, board, ui = {}) {
       members,
       open: !!ui.open?.has?.(g.id),
       movable: editable && g.status === 'Suggested',
+      // the phone's line under the group's name (said once): the track, who facilitates, the status
+      track: trackShort(data.cohort, g.trackId),
+      fac: facs.length ? `${fac} ${facs.length === 1 ? 'facilitates' : 'facilitate'}` : fac,
+      status,
+      count,
     };
   });
   const placed = board.groups.reduce((n, g) => n + g.memberUids.length, 0);
@@ -149,6 +154,8 @@ export function groupsVm(data, board, ui = {}) {
       ? { uid: menuP.uid, name: menuP.name, from: menuFrom.id, to: cards.filter((c) => c.trackId === menuFrom.trackId && c.id !== menuFrom.id && c.movable).map((c) => ({ id: c.id, name: c.name, time: c.time, n: c.members.length })) }
       : null;
   const tracks = suggestTracks(data, board);
+  // the people no group holds yet, first on the phone (mockups/m27-phone-declutter/groups.html)
+  const waitingList = notPlaced(board, data.people).map((p) => ({ uid: p.uid, name: p.name, short: shortName(p.name), trackId: p.trackId, track: trackShort(data.cohort, p.trackId) }));
   const count = (s) => board.groups.filter((g) => g.status === s).length;
   return {
     cards,
@@ -161,6 +168,7 @@ export function groupsVm(data, board, ui = {}) {
     editable,
     anyMovable: cards.some((c) => c.movable),
     menu,
+    waiting: waitingList,
     msg: ui.msg || '',
     suggest: tracks.length ? { tracks, label: tracks.some((t) => board.groups.some((g) => g.trackId === t)) ? 'Suggest again' : 'Suggest now' } : null,
     busy: !!ui.busy,
@@ -230,8 +238,53 @@ export function renderGroups(vm) {
   const say = `<p class="ax-gp-say" role="status">${esc(vm.msg)}</p>`;
   if (!vm.cards.length) return `<div class="ax-gp">${h1}<p class="ax-group ax-empty">No groups yet. They are suggested after the confirm deadline.</p>${say}</div>`;
   // the one help line, only while names can move; the zone is said once, in the line beside the title (audit 25 Nov)
-  const how = vm.anyMovable ? `<p class="ax-gp-foot">Drag a person to another group, or right-click their name and choose Move to.</p>` : '';
-  return `<div class="ax-gp">${h1}<div class="ax-cards">${vm.cards.map((c) => card(c, vm)).join('')}</div>${say}${how}</div>`;
+  // a phone has no drag and no right click: there a long press on the name opens the same menu (groups.css shows one line)
+  const how = vm.anyMovable ? `<p class="ax-gp-foot"><span class="ax-gp-desk">Drag a person to another group, or right-click their name and choose Move to.</span><span class="ax-gp-phone">Press and hold a name, then choose Move to.</span></p>` : '';
+  return `<div class="ax-gp">${h1}${phoneHtml(vm)}<div class="ax-cards">${vm.cards.map((c) => card(c, vm)).join('')}</div>${say}${how}</div>`;
+}
+
+// ---------- the phone (under 760 px, mockups/m27-phone-declutter/groups.html, approved 25 Nov 2026) ----------
+// Groups as faces: the large title and the line beside it, the people waiting first (crimson, Place at the end), then a
+// wall of faces per group, four to a row, 56 px faces in 44 px or larger targets. The group's line says the time, the
+// track and who facilitates once. A tap on a face opens the Move to sheet (phoneSheetHtml). groups.css shows this only
+// on a phone; the cards stay the desktop's. No data-uid or data-group here: those are the desktop's hooks.
+const TRACK_TINT = { Technical: 'w', Governance: 't' };
+export function phoneHtml(vm) {
+  need();
+  const wait = vm.waiting?.length
+    ? `<p class="ax-gp-psh ax-gp-pwait"><span>Waiting<b>${vm.waiting.length}</b></span></p><ul class="ax-gp-pls">${vm.waiting.map((w) => `<li><button type="button" class="ax-gp-pr" data-pface="${esc(w.uid)}">${faceHtml({ uid: w.uid }, { size: 40 })}<span class="ax-gp-ptx"><b>${esc(w.name)}</b><span>${esc(`${w.track}, not in a group yet`)}</span></span><span class="ax-gp-pe">Place</span></button></li>`).join('')}</ul>`
+    : '';
+  const walls = vm.cards
+    .map((c) => {
+      const line = [c.time, c.track, c.fac, c.status].filter(Boolean).join(', ');
+      const faces = c.members.map((m) => `<button type="button" class="ax-gp-pf${m.missed ? ' flag' : ''}" data-pface="${esc(m.uid)}" aria-label="${esc(`${m.name}${m.missed ? `, ${missWords(m.missed)}` : ''}`)}">${faceHtml({ uid: m.uid }, { size: 56 })}<span aria-hidden="true">${esc(m.short)}</span></button>`).join('');
+      return `<section class="ax-gp-pg" aria-label="${esc(c.name)}"><p class="ax-gp-psh"><span><i class="ax-gp-td ${TRACK_TINT[c.track] || ''}" aria-hidden="true"></i>${esc(c.name)}</span><span>${esc(c.count)}</span></p><p class="ax-gp-pq${c.warn ? ' warn' : ''}">${esc(line)}</p>${faces ? `<div class="ax-gp-fw">${faces}</div>` : '<p class="ax-gp-pq">Nobody in this group yet.</p>'}</section>`;
+    })
+    .join('');
+  return `<div class="ax-gp-ph"><h1 class="ax-gp-plt">Groups</h1><p class="ax-gp-sub">${esc(vm.sub)}</p>${wait}${walls}</div>`;
+}
+
+/**
+ * The Move to sheet for one person on the phone: who and where they are, the groups of their track that take changes
+ * (each with its time and size), and their page. A published group says where changes are made instead.
+ * { title, html } or null when the person is not on the page.
+ */
+export function phoneSheetHtml(vm, uid) {
+  need();
+  const from = vm.cards.find((c) => c.members.some((m) => m.uid === uid));
+  const m = from ? from.members.find((x) => x.uid === uid) : vm.waiting?.find((w) => w.uid === uid);
+  if (!m) return null;
+  const trackId = from ? from.trackId : m.trackId;
+  const to = vm.cards.filter((c) => c.trackId === trackId && c !== from && c.movable && (!from || from.movable));
+  const where = from ? `Now in ${from.name}${m.missed ? `, ${missWords(m.missed)}` : ''}` : 'Not in a group yet';
+  const rows = to.length
+    ? `<ul class="ax-gp-sls">${to.map((c) => `<li><button type="button" class="ax-gp-sr" data-pto="${esc(c.id)}" data-pwho="${esc(uid)}"><b>${esc(c.name)}</b><span>${esc(`${c.time}, ${c.count}`)}</span></button></li>`).join('')}</ul>`
+    : `<p class="ax-gp-snote">${esc(from && !from.movable ? 'These groups are published. Changes now are switches and placements, on the People page.' : 'No other group of this track takes changes.')}</p>`;
+  const page = `<ul class="ax-gp-sls"><li><a class="ax-gp-sr ax-gp-sgo" href="${esc(personHref(uid, vm.link))}"><b>${esc(`Open ${m.short}'s page`)}</b></a></li></ul>`;
+  return {
+    title: `${from ? 'Move' : 'Place'} ${m.short}`,
+    html: `<div class="ax-gp-who">${faceHtml({ uid }, { size: 48 })}<div><b>${esc(m.name)}</b><span>${esc(where)}</span></div></div>${to.length ? '<p class="ax-gp-ssh">Move to</p>' : ''}${rows}${page}`,
+  };
 }
 
 /** The toolbar's button: Suggest again (or Suggest now), as a glass capsule. */

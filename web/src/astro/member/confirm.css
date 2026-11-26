@@ -45,9 +45,13 @@ html[data-cf="loading"] .cf > :not(.cf-load):not(.cm-tabs) { display: none; }
 .cm-fill:hover { background: var(--red-hover); }
 .cm-gray { background: var(--cm-fill); color: var(--ink); }
 .cm-gray:hover { background: var(--cm-fill-2); }
-.cm-plain { background: transparent; color: var(--cm-link); padding: 0 12px; }
+/* one crimson per view: the filled button; a plain button beside it is ink (U80) */
+.cm-plain { background: transparent; color: var(--ink); padding: 0 12px; }
+.cm-plain:hover { background: var(--cm-fill); }
 .cm-btn:focus-visible, .cm-row:focus-visible, .cm-tabs a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .cm-btn[disabled] { opacity: .55; cursor: default; }
+/* a filled button that cannot be used yet is grey, not a faded crimson (U80) */
+.cm-fill[disabled] { background: var(--cm-fill-2); color: var(--ink-2); opacity: 1; }
 .cm-sec { margin-top: 32px; }
 .cm-sec > .cm-head { font-size: 12px; line-height: 18px; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; padding: 0 16px; }
 .cm-group { background: var(--card); border-radius: 16px; overflow: hidden; list-style: none; margin: 0; padding: 0; }

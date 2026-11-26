@@ -1,4 +1,4 @@
-  <script>(() => { const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1', s = q.get('state'); h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.cf = !mock ? 'loading' : ['confirm', 'signin', 'wrong', 'ended', 'decline', 'declined', 'confirmed', 'leave', 'left', 'facilitator', 'error'].includes(s) ? s : 'confirm'; })();</script>
+  <script>(() => { const q = new URLSearchParams(location.search); if (/*IS_LIVE_HOST*/false) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1', s = q.get('state'); h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.cf = !mock ? 'loading' : ['confirm', 'signin', 'wrong', 'ended', 'decline', 'declined', 'confirmed', 'leave', 'left', 'facilitator', 'error'].includes(s) ? s : 'confirm'; })();</script>
   <div class="cf cm wrap">
     <nav class="cm-tabs" aria-label="Your course">
       <a href="/account/course#today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
@@ -148,7 +148,7 @@ function gridStatus(st) {
   const len = view ? hoursText(view.sessionMinutes) : '';
   const text = days.length
     ? `${days.length > 2 ? `${days.slice(0, -1).join(', ')} and ${days.at(-1)}` : days.join(' and ')}: no block of ${len} yet.`
-    : !gridOk ? `Mark at least one block of ${len} to confirm.` : '';
+    : !gridOk ? 'Mark at least one block to confirm.' : '';
   for (const p of [$('#cf-hstatus'), $('#cf-hstatus2')]) { p.textContent = text; p.hidden = !text; p.classList.toggle('is-warn', days.length > 0); }
 }
 
@@ -220,7 +220,7 @@ function render() {
   if (v.state === 'wrongPerson') return show('wrong');
   if (v.state === 'ended') { $('#cf-ended').textContent = v.endedText ? `This offer ended on ${v.endedText}.` : 'This offer ended.'; return show('ended'); }
   if (['facilitator', 'declined', 'left'].includes(v.state)) return show(v.state);
-  $('#cf-eyb').textContent = [v.cohort?.name, v.track?.name].filter(Boolean).join(' · ');
+  $('#cf-eyb').textContent = [v.cohort?.name, v.track?.name].filter(Boolean).join(', ');
   slots = [...(v.slots || [])];
   hoursLine();
   $('#cf-go').textContent = v.buttonLabel || 'Confirm my place';
@@ -259,7 +259,7 @@ function hoursLine() {
   const marked = slots.length / 2;
   $('#cf-len').textContent = marked
     ? `${hoursText(marked * 60)} a week marked, times in ${v.zoneAbbr || String(v.zone || '').replace(/_/g, ' ')}`
-    : `Classes are ${hoursText(v.sessionMinutes)}. Pick blocks of at least ${hoursText(v.sessionMinutes)}.`;
+    : `Pick blocks as long as a class, ${hoursText(v.sessionMinutes)}.`;
 }
 
 // ---------- the sheets ----------
@@ -362,17 +362,19 @@ async function undo(h) {
 $('#cf-undo').addEventListener('click', () => hold && undo(hold));
 
 // ---------- review states (?mock=1) ----------
-// Sample answers shaped like the server's. The sample deadline is "3 days from now" written in the sample zone by the
-// browser only for review; live pages always show the server's text.
+// Sample answers shaped like the server's. The sample times are fixed moments around the sample day (Tue 1 Dec 2026,
+// admin-v3/sample.today.js), never the clock, so the deadline reads the same on every load (U79); live pages always show
+// the server's text.
 const MOCK_START = H.dataset.cf; // the review state the page opened in (the live state changes as the person acts)
 function mockCall(name) {
   const st = MOCK_START;
   const sample = (ms) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date(ms)).replace(/,/, '') + ' IST';
   const base = { cohort: { id: 'sample', name: 'Sample cohort' }, track: { id: 'technical', name: 'Technical AI Safety' }, sessionMinutes: 120, zone: 'Asia/Kolkata', zoneAbbr: 'IST', buttonLabel: 'Confirm, times in IST', undoSeconds: 10 };
-  const soon = Date.now() + 3 * 864e5;
+  const soon = Date.UTC(2026, 11, 4, 15, 30); // Fri 4 Dec 2026, 9:00 pm IST
+  const ended = Date.UTC(2026, 10, 30, 15, 30); // Mon 30 Nov 2026, 9:00 pm IST
   if (name === 'confirmView') {
     if (st === 'wrong') return { state: 'wrongPerson' };
-    if (st === 'ended') return { ...base, state: 'ended', endedText: sample(Date.now() - 864e5) };
+    if (st === 'ended') return { ...base, state: 'ended', endedText: sample(ended) };
     if (['confirmed', 'leave'].includes(st)) return { ...base, state: 'confirmed', slots: ['tue-19:00', 'tue-19:30', 'tue-20:00', 'tue-20:30', 'tue-21:00', 'tue-21:30'], canLeave: true, canEdit: true, publishText: sample(soon + 3 * 864e5).split(' ').slice(0, 3).join(' '), slackUrl: '#' };
     if (['facilitator', 'declined', 'left', 'signin', 'error'].includes(st)) return { ...base, state: st };
     return { ...base, state: 'confirm', slots: [], deadline: { text: sample(soon) } };

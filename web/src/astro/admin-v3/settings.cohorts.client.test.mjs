@@ -62,3 +62,31 @@ test('save through the store writes the patch', async () => {
   const again = await s.load();
   assert.equal(again.cohorts.find((x) => x.id === c.id).name, `${c.name} renamed`);
 });
+
+test('New cohort: the tracks from Setup with their seats, and the three dates in one group (first-run test)', async () => {
+  const V = await import('./settings.cohorts.view.js');
+  const { esc } = await import('../../static/esc.js');
+  V.useEscape(esc);
+  const programs = [{ name: 'Technical', colour: '#5A1A2A' }, { name: 'Governance', colour: '#123B3D' }];
+  const html = V.renderCohortSheets({ status: 'ready', cohorts: [], actor: null, programs, seatsDefault: { Technical: 20, Governance: 15 }, open: new Set() }, { view: 'cohort-new' });
+  const sheet = html.slice(html.indexOf('data-coform="new"'), html.indexOf('</form>', html.indexOf('data-coform="new"')));
+  assert.match(sheet, /Tracks and seats/);
+  assert.match(sheet, /<b id="co-new-t-0">Technical<\/b>/);
+  assert.match(sheet, /<b id="co-new-t-1">Governance<\/b>/);
+  assert.match(sheet, /data-co-new-seat="Governance"/);
+  for (const k of ['openDate', 'closeDate', 'startDate']) assert.match(sheet, new RegExp(`data-co-nd="${k}"`));
+  assert.match(sheet, /Course starts/);
+  assert.doesNotMatch(sheet, /usual|Applications switch/, 'plain words: no history assumed, no control that is not here');
+  // one source: the new cohort's tracks are the setup's names, with the usual rules kept for the usual ones
+  const t = V.tracksFromPrograms(programs, { Technical: 24 });
+  assert.deepEqual(t.map((x) => x.name), ['Technical', 'Governance']);
+  assert.equal(t[0].seats, 24);
+  assert.ok(t[1].overrides, 'Governance keeps its group sizes');
+  assert.equal(V.tracksFromPrograms([]), null);
+});
+
+test('Cohort sheet: plain names for the folded parts', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('./settings.cohorts.view.js', import.meta.url), 'utf8');
+  for (const w of ["'Windows'", "'Automations'", "not automatic`", "'Test mode',"]) assert.ok(!src.includes(w), w);
+  for (const w of ['Dates and deadlines', 'Automatic steps', 'Who gets emails']) assert.ok(src.includes(w), w);
+});

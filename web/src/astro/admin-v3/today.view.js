@@ -15,6 +15,9 @@
 import { zonedParts } from '../../../../shared/time.js';
 import { V3_PAGES } from './pages.js';
 import { plain } from './plain.js';
+import { nowRecord, startedMinutes, writeNow } from '../ui/phone.js';
+import { faceHtml, stackHtml, upgradeFaces } from '../ui/face.js';
+import { sampleSeed } from './sample.faces.js';
 
 let esc = null;
 export function useEscape(fn) {
@@ -32,6 +35,7 @@ const P = {
   pen: '<path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   arrow: '<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>',
+  book: '<path d="M12 6.5C10.3 5.3 8 4.8 4.5 5v13c3.5-.2 5.8.3 7.5 1.5 1.7-1.2 4-1.7 7.5-1.5V5c-3.5-.2-5.8.3-7.5 1.5zM12 6.5v13"/>',
 };
 const ic = (k) => `<svg class="ax-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[k]}</svg>`;
 // each kind of Needs you item, by the tone the model gives it
@@ -88,10 +92,9 @@ export function startsIn(ms) {
 /** The quiet line under the greeting: the week, then what waits ("A class tonight and 4 things that need you"). */
 export function leadLine(vm) {
   const today = (vm.sessions?.rows || []).filter((r) => r.isToday && !r.held).length;
-  const n = vm.needs?.items?.length || 0;
   const cls = today === 1 ? 'A class today' : today > 1 ? `${today} classes today` : '';
-  const needs = n === 1 ? '1 thing that needs you' : n > 1 ? `${n} things that need you` : '';
-  const what = cls && needs ? `${cls} and ${needs}` : cls || (needs ? needs.replace(/^./, (c) => c.toUpperCase()) : '');
+  // the Needs you card carries its own count: the line does not repeat it
+  const what = cls;
   // one fact once: when nothing waits, the Needs you card says so, and the line under the greeting does not repeat it
   return [weekLine(vm), what].filter(Boolean).join('. ') || (vm.needs ? '' : 'Nothing needs you today');
 }
@@ -121,7 +124,7 @@ function hero(vm, r) {
   const when = `${r.isToday ? 'Today' : r.dayLong || r.day}, ${noZone(vm, r.time)} to ${noZone(vm, r.endTime)}`;
   const eyebrow = r.live ? 'In class now' : 'Next up';
   const center = r.live
-    ? `<small>In class until</small><b>${esc(noZone(vm, r.endTime))}</b>`
+    ? `<small>Ends in</small><b>${esc(startsIn(Math.max(0, (r.end ?? NaN) - vm.now)) || 'a moment')}</b>` // the end time is in the line beside it (U04)
     : soon
       ? `<small>Starts in</small><b>${esc(soon)}</b><small>${esc(noZone(vm, r.time))}</small>`
       : `<small>Next</small><b>${esc(r.dayLong || r.day)}</b><small>${esc(noZone(vm, r.time))}</small>`;
@@ -186,8 +189,10 @@ function done(vm) {
 <dialog class="ax-sheet" data-sheet="done" aria-labelledby="ax-done-h"><h2 id="ax-done-h" tabindex="-1">Done for you today</h2><ul class="ax-group">${rows}</ul><div class="ax-sheet-b"><button type="button" class="p-button" data-close>Close</button></div></dialog>`;
 }
 
+// the date sits under the large title on a phone (today.css shows it there; the desktop has it beside the toolbar title)
 function greet(vm, line) {
-  return `<div class="td-greet"><h1 id="ax-today-h" tabindex="-1">${esc(vm.greeting)}</h1>${line ? `<p class="ax-lead">${esc(line)}</p>` : ''}</div>`;
+  const date = barDate(vm);
+  return `<div class="td-greet"><h1 id="ax-today-h" tabindex="-1">${esc(vm.greeting)}</h1>${date ? `<p class="td-date">${esc(date)}</p>` : ''}${line ? `<p class="ax-lead">${esc(line)}</p>` : ''}</div>`;
 }
 
 /** The whole Today page (inside the Apple frame's main area). */
@@ -201,6 +206,7 @@ export function renderToday(vm) {
   const cards = [r ? hero(vm, r) : '', needsCard(vm, !r), weekCard(vm), done(vm)].join('\n');
   return `<div class="ax-inner td-wrap">
 ${greet(vm, leadLine(vm))}
+${phoneHome(vm)}
 <div class="td-bento">
 ${cards}
 </div>
@@ -211,10 +217,27 @@ ${cards}
 /** The date beside the toolbar title, e.g. "Tuesday 1 December" (the page writes it into the frame's bar). */
 export const barDate = (vm) => String(vm.dateLine || '').split(' · ')[0];
 
-/** After each draw: the date beside the toolbar title (the frame's #ax-sub), and the cards hidden for today. */
+/** The class in progress for the phone's Now strip (ui/phone.js nowRecord), or null when no class is on. */
+export function liveNow(vm, at) {
+  const r = vm.empty ? null : nextClass(vm);
+  if (!r || !r.live) return null;
+  return nowRecord({ group: r.group, until: noZone(vm, r.endTime), href: v3Href(r.href), startedMin: startedMinutes(r.meta), at });
+}
+
+/** After each draw: the date beside the toolbar title (the frame's #ax-sub), the class in progress kept for the phone's
+ * Now strip (the shell reads it on every page), and the cards hidden for today. */
 export function afterDraw(vm, root) {
-  const sub = root?.ownerDocument?.getElementById('ax-sub');
+  const doc = root?.ownerDocument;
+  const sub = doc?.getElementById('ax-sub');
   if (sub) sub.textContent = barDate(vm);
+  let store = null;
+  try {
+    store = doc?.defaultView?.sessionStorage;
+  } catch {
+    /* storage blocked: the strip shows nowhere */
+  }
+  if (store) writeNow(store, liveNow(vm, Date.now()));
+  if (root?.querySelector?.('.td-ph img[data-avatar-seed]')) upgradeFaces(root);
   afterHooks.forEach((fn) => fn(vm, root));
 }
 const afterHooks = new Set();
@@ -231,4 +254,126 @@ export function renderLoading() {
 export function renderError(message) {
   need();
   return `<div class="ax-inner td-wrap"><div class="td-greet"><h1>Today</h1><p class="ax-lead" role="alert">Today could not load. ${esc(plain(message, '') || 'Check your connection and try again.')}</p><button type="button" class="p-button ax-btn" data-retry>Try again</button></div></div>`;
+}
+
+// ---------- the phone Home (owner chose m28 variation A, "Lock screen", 25 Nov 2026: docs/build/PHONE-PLAN.md section 9) ----------
+// Drawn with the page and shown under 760 px only (today.css); the desktop cards are not drawn there, except This week.
+//   the date as one quiet line (the face is the bar's, top right: one face, it opens Me)
+//   the hero    the class going on now in its course colour with a countdown to its end and Check in; else the next class
+//   Needs you   a stack of cards with faces, the top one full and two peeking; no buttons: drag right for the item's own
+//               action (it opens the decision where it is made), drag left for Not now (to the back of the stack, in this
+//               browser, with Undo: today.stack.js), tap to open, long press for every action. A reviewer's applications
+//               to read come first.
+// The class number, the group's faces and the person behind each item come from the same view model (today.model.js).
+
+// a sample face that fits the name (review mode only; ui/face.js ignores a seed on the live site)
+const face = (p, size) => faceHtml({ uid: p.uid, ...(sampleSeed(p.name) ? { seed: sampleSeed(p.name) } : {}) }, { size });
+
+/** "1:17" for 77 minutes, h:mm, the minutes rounded up so it never says 0:00 while time is left; '' when none is left. */
+export function clockLeft(ms) {
+  if (!(ms > 0)) return '';
+  const m = Math.ceil(ms / 60000);
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** The course colour of a track: 'gov' (teal), 'tech' (wine) or '' (ink). */
+export const trackTone = (t) => (/govern/i.test(t || '') ? 'gov' : /techn/i.test(t || '') ? 'tech' : '');
+
+/** The phone's hero: the class going on now, else the next one. '' when no class is left this week. */
+export function lockHero(vm, r) {
+  if (!r) return '';
+  const href = v3Href(r.href);
+  const num = Number.isFinite(r.number) ? `, class ${r.number}` : '';
+  const left = r.live ? (r.end ?? NaN) - vm.now : r.start - vm.now;
+  const near = r.live || (left > 0 && left <= 12 * HOUR);
+  const tomorrow = (r.chips || []).some((c) => c.text === 'Tomorrow');
+  const day = tomorrow ? 'Tomorrow' : r.dayLong || r.day || '';
+  const when = r.isToday ? 'today' : tomorrow ? 'tomorrow' : day;
+  const time = noZone(vm, r.time);
+  const end = noZone(vm, r.endTime);
+  // the countdown keeps its width as it ticks (tabular figures, today.css); the client moves it once a minute
+  const cd = (at) => `<span class="td-cd" data-cd="${esc(at)}" role="timer">${esc(clockLeft(at - vm.now) || '0:00')}</span>`;
+  let top;
+  let big;
+  let line;
+  if (r.live) {
+    top = '<span class="td-lk-live"><i></i>In class now</span>';
+    big = `${cd(r.end)}<span class="td-lk-u">left</span>`;
+    line = `${r.group}${num}, until ${end}`;
+  } else if (near) {
+    top = '<span class="td-lk-e">Starts in</span>';
+    big = cd(r.start);
+    line = `${r.group}${num}, ${when} at ${time}`;
+  } else {
+    top = '<span class="td-lk-e">Next class</span>';
+    big = `<span class="td-cd td-cd-day">${esc(day)}</span>`;
+    line = `${r.group}${num}, ${time}`;
+  }
+  const faces = (r.faces || []).slice(0, 6).map((uid) => ({ uid }));
+  const who = faces.length ? `${stackHtml(faces, { size: 26, max: 6 })}<span>${esc(`${r.seats || faces.length} in the group`)}</span>` : '';
+  const act = r.live && href ? `<a class="td-lk-btn" href="${esc(href)}">Check in</a>` : '';
+  const label = r.live ? `In class now: ${r.group}${num}, until ${end}` : `Next class: ${r.group}${num}, ${when} at ${time}`;
+  return `<article class="td-lk ${trackTone(r.track)}" data-ctx="card" data-card="now" data-name="${esc(r.group)}"${href ? ` data-href="${esc(href)}"` : ''} tabindex="0" aria-label="${esc(label)}">
+<div class="td-lk-top">${top}${r.track ? `<span>${esc(r.track)}</span>` : ''}</div>
+<div class="td-lk-big">${big}</div>
+<p class="td-lk-t">${esc(classWord(line))}</p>
+${who || act ? `<div class="td-lk-foot">${who}${act}</div>` : ''}
+</article>`;
+}
+
+/** What the stack holds, in its first order: a reviewer's applications to read, then every Needs you item. */
+export function stackItems(vm) {
+  const reads = (vm.reads || []).map((r) => ({ id: `reads:${r.cohortId}`, read: r }));
+  return [...reads, ...(vm.needs?.items || [])];
+}
+
+/** "127 applications to read" (one: "1 application to read"). */
+export const readsTitle = (n) => `${n} ${n === 1 ? 'application' : 'applications'} to read`;
+
+/** The words a swipe right shows behind a card, the item's own action said in full ("Remove from Group C"). */
+export function swipeLabel(it) {
+  if (it.read) return 'Start reading';
+  if (it.kind === 'removal') {
+    const where = /\sfrom\s(.+)$/.exec(String(it.title || ''));
+    return where ? `Remove from ${where[1]}` : 'Remove';
+  }
+  if (it.kind === 'attendanceClaim') return 'Correct the mark';
+  if (it.kind === 'notHeldNoDate') return 'Set a new date';
+  return String(it.action || 'Open');
+}
+
+/** Only taking a person out is destructive: its swipe and menu item are crimson. Every other action is ink. */
+export const swipeDanger = (it) => !it.read && it.kind === 'removal';
+
+// One card, no buttons (owner chose "Swipe the card", 25 Nov 2026: mockups/m31-needs-you-gesture A): drag right does
+// the item's action (data-act, crimson when data-danger), drag left is Not now (data-later; one card alone has nowhere
+// to go back to), a tap or Enter opens the item (data-href), a long press or the menu key shows every action
+// (today.client.js). today.stack.js moves it.
+function stackCard(vm, it, alone = false) {
+  const act = swipeLabel(it);
+  const attrs = (id, href, title, line) =>
+    `class="td-sc" data-id="${esc(id)}"${href ? ` data-href="${esc(href)}"` : ''} data-act="${esc(act)}"${swipeDanger(it) ? ' data-danger' : ''}${alone ? '' : ' data-later'} tabindex="0" aria-haspopup="menu" aria-label="${esc(`${title}.${line ? ` ${line}.` : ''} Enter opens it, the menu key shows every action`)}"`;
+  if (it.read) {
+    const r = it.read;
+    const h = v3Href(`/admin-v2/applications?cohort=${encodeURIComponent(r.cohortId)}`);
+    const line = [r.cohortName, r.done ? `You have read ${r.done} of ${r.all}` : ''].filter(Boolean).join('. ');
+    return `<li ${attrs(it.id, h, readsTitle(r.left), line)}><i class="td-sc-ic">${ic('book')}</i><div class="td-sc-tx"><b>${esc(readsTitle(r.left))}</b>${line ? `<span title="${esc(line)}">${esc(line)}</span>` : ''}</div></li>`;
+  }
+  const h = v3Href(itemHref(it));
+  const lead = it.who ? face(it.who, 44) : `<i class="td-sc-ic">${ic(TONE_ICON[it.tone] || 'bell')}</i>`;
+  const more = it.text ? classWord(it.text) : '';
+  const title = classWord(it.title);
+  return `<li ${attrs(it.id, h && h !== '#' ? h : '', title, more)}>${lead}<div class="td-sc-tx"><b>${esc(title)}</b>${more ? `<span title="${esc(more)}">${esc(more)}</span>` : ''}</div></li>`;
+}
+
+function stackPart(vm) {
+  const items = stackItems(vm);
+  if (!items.length) return '<section class="td-stw calm" aria-label="Needs you"><p class="td-calm">Nothing needs you today</p></section>';
+  return `<section class="td-stw" aria-labelledby="td-ny"><header class="td-sl"><h2 id="td-ny">Needs you</h2><span class="td-ct">${esc(items.length)}</span></header><ol class="td-stk" data-stack>${items.map((it) => stackCard(vm, it, items.length === 1)).join('')}</ol></section>`;
+}
+
+/** The phone's Home: the date, the hero, the stack (This week follows, the desktop's own card). */
+export function phoneHome(vm) {
+  const date = barDate(vm);
+  return `<section class="td-ph" aria-label="Home">${date ? `<p class="td-pd">${esc(date)}</p>` : ''}${lockHero(vm, nextClass(vm))}${stackPart(vm)}</section>`;
 }

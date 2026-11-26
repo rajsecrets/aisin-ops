@@ -47,10 +47,7 @@
 .pj-chip button:hover { background: rgba(0, 0, 0, .07); }
 .pj-chip svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .pj-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
-.pj-search { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(0, 0, 0, .05); color: var(--ax-label-2); }
-.pj-search svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; flex: none; }
-.pj-search input { width: 160px; border: 0; background: none; font: 400 14px var(--f); color: var(--ax-label); outline: none; padding: 0; }
-.pj-search input::-webkit-search-cancel-button { display: none; }
+.pj-search { width: 200px; }
 .pj .pj-mb { height: 32px; min-height: 32px; padding: 0 16px; border-radius: 999px; font: 500 14px var(--f); }
 
 /* ---------- the windowed table: fixed widths, so rows never jump as the window moves ---------- */
@@ -229,8 +226,7 @@ dialog.pj-sheet::backdrop { background: rgba(0, 0, 0, .3); }
   .pj-bar { flex-wrap: wrap; }
   .pj-bar .pt-views { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .pj-tools { margin-left: 0; width: 100%; flex-wrap: wrap; }
-  .pj-search { flex: 1 1 100%; }
-  .pj-search input { width: 100%; }
+  .pj-search { flex: 1 1 100%; width: auto; }
   /* the frozen title column leaves room to read the other columns beside it */
   .pj-vt col.pj-w-title { width: 160px; }
   .pj-vt .pt-frz { max-width: 160px; }
@@ -241,3 +237,106 @@ dialog.pj-sheet::backdrop { background: rgba(0, 0, 0, .3); }
   .pj-check dt { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .pj, .pj-state, .pj-card, .pj-pcard, .pj-prog i { animation: none; transition: none; } }
+
+/* ---------- the phone (PHONE-PLAN.md phase 2, APPLE-MOBILE-GUIDE.md): a list, not a table ----------
+   Each project is one 64 px row (ROW_H_PHONE in projects.view.js, so the window of rows stays plain arithmetic): the
+   title (17) over a quiet line (15) with where it came from and its reads; the team's faces at the end. Track, stage
+   and the date are in the project's sheet, which a tap opens; swipe and long press give the row menu. A group heading
+   is a row of the same height, its name at the foot like a section header. The views are a segmented control with the
+   count under each word; search, Filter, Group and Add are 44 px. The AI Safety India board is one column. */
+@media (max-width: 760px) {
+  .pj-line { margin: 0 0 8px; font-size: 15px; }
+  /* 44 px tall without opening up the sentence's line: the negative margin takes the extra height back */
+  .pj-w { min-height: 44px; padding: 0 4px; margin: -12px -4px; vertical-align: middle; }
+  .pj-bar .pt-views { display: flex; width: 100%; flex: 1 1 100%; overflow: visible; gap: 0; padding: 0; border-radius: 12px; background: rgba(118, 118, 128, .12); }
+  .pj-bar .pt-views.pt-fade-x { -webkit-mask-image: none; mask-image: none; }
+  .pj-bar .pt-view { flex: 1 1 0; min-width: 0; height: 48px; padding: 0 2px; flex-direction: column; justify-content: center; gap: 0; border-radius: 12px; font-size: 14px; line-height: 18px; box-shadow: none; }
+  .pj-bar .pt-view[aria-selected="true"] { background: #fff; box-shadow: inset 0 0 0 2px #E3E3E8, 0 1px 3px rgba(0, 0, 0, .12); }
+  .pj-bar .pt-view-n { font-size: 12px; line-height: 16px; }
+  .pj-chips { flex-wrap: wrap; }
+  .pj-chip { height: 32px; font-size: 14px; }
+  .pj-chip button { width: 44px; height: 44px; margin: -8px -2px -8px -8px; }
+  .pj .pj-mb, .pj .pj-new { height: 44px; min-height: 44px; font-size: 15px; }
+  /* New project: the one main button, low on the trailing side above the tabs; the list keeps room under its last card */
+  .pj .pj-new { position: fixed; z-index: 25; right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--ax-dock, 0px) + 16px); height: 48px; min-height: 48px; padding: 0 20px; border-radius: 24px;
+    font-size: 17px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
+  .pj:has(.pj-new) { padding-bottom: 72px; }
+
+  .pj-tw.pt-tablewrap { box-shadow: none; border-radius: 12px; }
+  .pj-vt { min-width: 0; table-layout: auto; display: block; }
+  .pj-vt colgroup, .pj-vt thead { display: none; }
+  .pj-vt tbody { display: block; }
+  .pj-vt tbody tr.pt-row, .pj-vt tbody tr.pt-grp { position: relative; display: grid; box-sizing: border-box; height: 64px; }
+  .pj-vt tbody tr.pt-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "t t t" "s r e"; align-items: center; /* the title takes the whole width; the faces sit at the end of the quiet line (UI issue U50) */ column-gap: 0; padding: 12px 16px 8px; }
+  .pj-vt tbody tr.pt-row + tr.pt-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--ax-sep); }
+  .pj-vt tbody tr :is(th, td) { display: block; height: auto; padding: 0; position: static; max-width: none; background: none !important; box-shadow: none !important; min-width: 0; }
+  .pj-vt tbody tr.pt-row > th.pt-frz { grid-area: t; display: flex; align-items: center; max-width: none; padding-right: 8px; font-size: 17px; line-height: 22px; }
+  .pj-vt tbody tr.pt-row > th .pj-tt { min-width: 0; white-space: nowrap; }
+  .pj-vt tbody tr.pt-row > td:nth-child(2) { grid-area: e; padding-left: 8px; }
+  .pj-vt tbody tr.pt-row > td.pj-src { grid-area: s; max-width: 52vw; font-size: 15px; line-height: 20px; color: var(--ax-label-2); }
+  .pj-vt tbody tr.pt-row > td.pj-src:not(:empty) { margin-right: 8px; }
+  .pj-vt tbody tr.pt-row > td.pj-src:not(:empty)::after { content: ","; }
+  .pj-vt tbody tr.pt-row > td:nth-child(6) { grid-area: r; font-size: 15px; line-height: 20px; color: var(--ax-label-2); }
+  .pj-vt tbody tr.pt-row > td:nth-child(4), .pj-vt tbody tr.pt-row > td.pj-stg, .pj-vt tbody tr.pt-row > td.pj-date { display: none; }
+  .pj-vt tbody tr.pt-row:active { background: rgba(0, 0, 0, .04); }
+  .pj-vt tbody tr.pt-grp { align-items: end; padding: 0 16px 8px; background: var(--ax-bg); }
+  .pj-vt tbody tr.pt-grp th { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ax-label-2); }
+  .pj-vt tbody tr.pt-grp .pt-grp-l { font-weight: 500; color: var(--ax-label); }
+  .pj-gb { min-height: 44px; }
+  .pj-vt tr.pj-pad { display: block; }
+  .pj-vt tr.pj-pad td { display: block; }
+
+  .pj-board { grid-template-columns: minmax(0, 1fr); overflow: visible; scroll-snap-type: none; }
+  .pj-col { min-height: 0; }
+  .pj-col h2 { font-size: 13px; padding: 4px 8px 8px; }
+  .pj-card h3, .pj-pcard h3 { font-size: 17px; line-height: 22px; }
+}
+
+/* ---------- the phone's head (mockups/m27-phone-declutter/projects.html, approved 25 Nov 2026) ----------
+   Six layers of controls folded into one: the large title, one quiet line (the place, which switches, and what is left
+   for you), one segmented control (For you, All, Accepted) and one Filter button that opens a sheet with every other
+   choice. Search hides under the title until the list is pulled down; Add a project is a plus low on the trailing side,
+   in thumb reach. No amber dot on a phone: Gone quiet is in Filter and in the project's sheet. Above 760 px none of this
+   is drawn and the toolbar is the desktop's. */
+.pj-ph { display: none; }
+@media (max-width: 760px) {
+  .pj-cz { display: flex; flex-direction: column; }
+  .pj-cz > .pj-ph, .pj-cz > .pj-bar, .pj-cz .pj-tools { display: contents; }
+  .pj-cz > h1.vh, .pj-cz > .pj-line, .pj-cz .pj-bar .pt-views, .pj-cz .pj-tools .pj-mb { display: none; }
+  html:has(.pj-cz) .ax-bar .pj-tbar { display: none; }
+  .pj-plt { order: 1; margin: 0; font: 400 34px/41px var(--serif); letter-spacing: -.2px; }
+  .pj-psub { order: 2; margin: 0; font-size: 15px; line-height: 20px; color: var(--ax-label-2); }
+  .pj-psp { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -12px 0; vertical-align: middle; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  .pj-psp .pj-space-c { width: 14px; height: 14px; }
+  .pj-cz .pj-search { order: 3; display: none; margin: 8px 0 0; }
+  .pj-cz.pj-sopen .pj-search { display: flex; }
+  .pj-pctl { order: 4; display: flex; align-items: center; gap: 8px; margin: 12px 0 0; }
+  .pj-psegs { flex: 1; min-width: 0; display: flex; padding: 2px; border-radius: 10px; background: rgba(118, 118, 128, .12); }
+  .pj-pseg { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: none; font: 500 15px/20px var(--f); color: var(--ax-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .pj-pseg span { margin-left: 4px; font-weight: 400; color: var(--ax-label-2); }
+  .pj-pseg[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .12); }
+  .pj-pf { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: rgba(118, 118, 128, .12); font: 500 15px/20px var(--f); color: var(--ax-label); cursor: pointer; }
+  .pj-pf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .pj-pf span { min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--ax-label); color: #fff; font-size: 13px; line-height: 20px; text-align: center; box-sizing: border-box; } /* ink, so crimson stays on the plus and the ticks */
+  :is(.pj-pseg, .pj-pf, .pj-psp):active { transform: scale(.97); }
+  .pj-cz .pj-chips { order: 5; }
+  .pj-cz .pj-chip { margin-top: 8px; }
+  .pj-cz .pj-chips:empty { display: none; }
+  .pj-cz .pj-chip:has([data-clear="mine"]) { display: none; } /* For you is the segment; never a chip too */
+  .pj-cz > .pj-tw { order: 6; margin-top: 16px; }
+  .pj-cz > #pj-say { order: 7; }
+  .pj-qd { display: none !important; }
+  .pj-fab { position: fixed; z-index: 25; right: max(20px, env(safe-area-inset-right)); bottom: calc(var(--ax-dock, 0px) + 16px); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--aisin); color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); cursor: pointer; transition: transform .1s ease-out; }
+  .pj-fab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; }
+  .pj-fab:active { transform: scale(.94); }
+  /* the Filter sheet: inset groups of 48 px rows, a crimson tick on the ones that are on */
+  .pj-fsheet { padding: 0 8px 16px; }
+  .pj-fh { margin: 16px 8px 4px; font: 400 13px/20px var(--f); color: var(--ax-label-2); }
+  .pj-fls { overflow: hidden; border-radius: 12px; background: var(--ax-group, #fff); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07); }
+  .pj-fr { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 16px; border: 0; background: none; font: 400 17px/22px var(--f); color: var(--ax-label); text-align: left; cursor: pointer; }
+  .pj-fr + .pj-fr::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: rgba(60, 60, 67, .18); }
+  .pj-fr:active { background: #F2F2F4; }
+  .pj-fck { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--aisin); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { :is(.pj-pseg, .pj-pf, .pj-psp, .pj-fab):active { transform: none; } .pj-fab { transition: none; } }

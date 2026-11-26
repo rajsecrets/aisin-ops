@@ -1,8 +1,129 @@
-/* The new Admin (v3), Apps. Only this page's parts; the frame, the grouped list and its rows are admin-v3.css.
-   No new colours: the icon is the quiet ink (--ax-label-2), never a crimson tile, and "Coming" is the row's own
-   quiet end text. One reading width, the same as Settings. */
-.ax-apps { max-width: var(--ax-w-list); }
-.ax-apps > h1 + .ax-group { margin-top: 0; }
-/* the icon is a 16 glyph centred in a 28 box, as on every page, so the names start at 100 */
-.ax-apps .ax-row > i.ax-apps-ic, .ax-apps .ax-rowlink > i.ax-apps-ic { width: var(--ax-icon-box); height: var(--ax-icon-box); padding: calc((var(--ax-icon-box) - var(--ax-icon)) / 2); box-sizing: border-box; flex: none; border-radius: 0; background: none; color: var(--ax-label-2); }
-.ax-apps .ax-row > div { min-width: 0; }
+/* The new Admin (v3), the Suite home: U3 "Live and recent" (mockups/m25-declutter/u3.html, approved 25 Nov 2026).
+   The frame is admin-v3.css and the grid admin-v3-grid.css; this file draws the live row and the wall of recent files.
+   Sizes 12, 14 and the title (32, serif). Weights 400, 500, 700 (the one number in a live line). Corners: tile 12,
+   picture 8. Crimson: the live dot only. Track colours: Technical wine #5A1A2A, Governance teal #123B3D (website
+   brand.css); never blue or violet. No style attributes: every size and colour is a class here. */
+.sui { --sui-ease: cubic-bezier(.2, .8, .2, 1); --sui-well: #F0F0F3; --sui-paper: #F7F5F0; --sui-line: rgba(29, 29, 31, .16); --sui-line-2: rgba(29, 29, 31, .28);
+  --sui-lift: 0 0 0 1px rgba(0, 0, 0, .05), 0 2px 4px rgba(0, 0, 0, .03); --sui-lift2: 0 0 0 1px rgba(0, 0, 0, .06), 0 12px 32px rgba(0, 0, 0, .09);
+  max-width: none; padding-bottom: 64px; }
+/* one title pattern for the Suite (U39): the toolbar title says Suite, as on Docs, Forms and Slides; the serif h1 is the phone's large title */
+.sui-title { padding: 24px var(--ax-pad) 0; font: 400 32px/40px var(--serif); letter-spacing: -0.01em; color: var(--ax-label); }
+@media (min-width: 761px) { .sui-title { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.sui-sec { margin: var(--ax-gap-label-top) 0 var(--ax-gap-label-bottom); padding: 0 var(--ax-pad); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ax-label-2); }
+.sui-sect:first-of-type .sui-sec { margin-top: 24px; }
+
+/* ---------- live now: one slim row, a tile per app ---------- */
+.sui-live { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ax-gap-card); }
+.sui-lt { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; min-width: 0; padding: 12px; border-radius: var(--ax-radius); background: var(--ax-group);
+  box-shadow: var(--sui-lift); transition: transform .22s var(--sui-ease), box-shadow .22s var(--sui-ease); }
+.sui-lt:hover { transform: translateY(-2px); box-shadow: var(--sui-lift2); }
+.sui-lt .sui-pic { padding: 8px 12px; }
+.sui-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--aisin); }
+.sui-t { display: grid; gap: 2px; min-width: 0; }
+.sui-t b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ax-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sui-t small { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--ax-label-2); }
+.sui-t small > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sui-lt small { gap: 8px; }
+.sui-lt strong { font-weight: 700; color: var(--ax-label); }
+
+/* ---------- recent: the wall, each file drawn as itself ---------- */
+.sui-wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; margin: 0; padding: 0; list-style: none; }
+.sui-wall > li { min-width: 0; }
+.sui-item { display: flex; flex-direction: column; gap: 8px; min-width: 0; border-radius: var(--ax-radius); }
+.sui-item .sui-t { padding: 0 4px; }
+.sui-frame { display: block; border-radius: 8px; transition: transform .24s var(--sui-ease), box-shadow .24s var(--sui-ease); }
+.sui-item:hover .sui-frame { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(0, 0, 0, .1); }
+.sui-item[data-pinned] .sui-t b::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 2px 0; border-radius: 50%; background: var(--ax-label-3); }
+.sui-ic { width: 14px; height: 14px; flex: none; color: var(--ax-label-2); }
+.sui-wait .sui-pic { background: var(--sui-well); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .sui-lt, .sui-frame { transition: none; } .sui-lt:hover, .sui-item:hover .sui-frame { transform: none; } }
+
+/* the pictures: 16 by 9, a hairline, each file's own words (U48) */
+.sui-pic { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; padding: 12px 16px; border-radius: 8px; background: var(--ax-group); box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); }
+.sui-pic i { display: block; height: 4px; margin-bottom: 8px; border-radius: 2px; background: var(--sui-line); }
+/* the file's own title, then its first lines, cut where the picture ends: never grey bars that read as loading */
+.sui-txt .sui-h { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0 0 4px; color: var(--ax-label); font: 400 12px/16px var(--serif); }
+.sui-txt .sui-p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+.sui-form.sui-txt .sui-p { -webkit-line-clamp: 2; margin-bottom: 8px; }
+.sui-form.sui-txt i.b { height: 12px; margin-bottom: 4px; }
+.sui-mail.sui-txt .sui-h { font-family: var(--f); font-weight: 500; -webkit-line-clamp: 1; }
+
+/* a doc: a page of lines on the cream paper of Docs */
+.sui-doc { background: var(--sui-paper); }
+.sui-doc i:nth-child(1) { width: 44%; height: 8px; margin-bottom: 12px; background: var(--sui-line-2); }
+.sui-doc i:nth-child(2) { width: 100%; }
+.sui-doc i:nth-child(3) { width: 92%; }
+.sui-doc i:nth-child(4) { width: 96%; }
+.sui-doc i:nth-child(5) { width: 84%; }
+.sui-doc i:nth-child(6) { width: 60%; }
+.sui-lt .sui-doc i { margin-bottom: 4px; }
+.sui-lt .sui-doc i:nth-child(1) { height: 4px; margin-bottom: 8px; }
+.sui-cur i:nth-child(4) { position: relative; overflow: visible; }
+.sui-cur i:nth-child(4)::after { content: ""; position: absolute; right: -4px; top: -4px; width: 2px; height: 12px; border-radius: 1px; background: var(--ax-label); }
+
+/* a deck: its slide, in the deck's colour */
+.sui-deck { display: flex; flex-direction: column; justify-content: space-between; background: #1D1D1F; box-shadow: none; color: #fff; }
+.sui-deck[data-tone="tech"] { background: #5A1A2A; }
+.sui-deck[data-tone="gov"] { background: #123B3D; }
+.sui-deck[data-tone="light"] { background: #F5F3EE; color: var(--ax-label); box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); }
+.sui-deck b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 400 12px/16px var(--serif); }
+.sui-sh { display: block; }
+.sui-deck .sui-sh i { height: 6px; margin-bottom: 4px; background: rgba(255, 255, 255, .22); }
+.sui-deck[data-tone="light"] .sui-sh i { background: var(--sui-line); }
+.sui-sh[data-shape="bars"] i:nth-child(1) { width: 76%; background: rgba(255, 255, 255, .86); }
+.sui-sh[data-shape="bars"] i:nth-child(2) { width: 52%; background: rgba(255, 255, 255, .6); }
+.sui-sh[data-shape="bars"] i:nth-child(3) { width: 32%; background: rgba(255, 255, 255, .42); }
+.sui-sh[data-shape="bars"] i:nth-child(4) { width: 16%; background: rgba(255, 255, 255, .32); }
+.sui-sh[data-shape="line"] { position: relative; height: 24px; }
+.sui-sh[data-shape="line"] i { position: absolute; top: 8px; width: 8px; height: 8px; margin: 0; border-radius: 50%; background: rgba(255, 255, 255, .8); }
+.sui-sh[data-shape="line"]::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: rgba(255, 255, 255, .4); }
+.sui-sh[data-shape="line"] i:nth-child(1) { left: 12%; } .sui-sh[data-shape="line"] i:nth-child(2) { left: 30%; }
+.sui-sh[data-shape="line"] i:nth-child(3) { left: 58%; } .sui-sh[data-shape="line"] i:nth-child(4) { left: 80%; }
+.sui-sh[data-shape="dots"] { display: flex; gap: 8px; }
+.sui-sh[data-shape="dots"] i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .8); }
+.sui-sh[data-shape="words"] { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.sui-sh[data-shape="words"] i { height: 8px; margin: 0; }
+.sui-sh[data-shape="words"] i:nth-child(1) { width: 40%; background: rgba(255, 255, 255, .8); }
+.sui-sh[data-shape="words"] i:nth-child(2) { width: 24%; } .sui-sh[data-shape="words"] i:nth-child(3) { width: 32%; }
+.sui-deck[data-tone="light"] .sui-sh i:nth-child(1) { background: var(--sui-line-2); }
+
+/* a form: its questions, each a line and a box */
+.sui-form { background: var(--ax-bg); }
+.sui-form i.q { width: 48%; height: 6px; margin-bottom: 4px; background: var(--sui-line); }
+.sui-form i.b { height: 16px; margin-bottom: 8px; border-radius: 4px; background: var(--ax-group); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.sui-lt .sui-form i.b { height: 12px; margin-bottom: 4px; }
+
+/* an email: the sender's face and the thread's lines */
+.sui-mail { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-content: start; background: var(--ax-bg); }
+.sui-mail i:nth-child(1) { width: 70%; height: 6px; background: var(--sui-line-2); }
+.sui-mail i:nth-child(2) { width: 100%; } .sui-mail i:nth-child(3) { width: 92%; } .sui-mail i:nth-child(4) { width: 60%; }
+
+/* a Find a time: a week of five days, the time picked in ink */
+.sui-cal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 12px; background: var(--ax-bg); }
+.sui-cal:not(.sui-txt) > span, .sui-days > span { position: relative; border-radius: 4px; background: var(--ax-group); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
+.sui-cal i { position: absolute; left: 4px; right: 4px; height: 20%; margin: 0; border-radius: 4px; background: var(--sui-line); }
+.sui-cal span i:nth-child(1) { top: 8%; }
+.sui-cal span i:nth-child(2) { top: 60%; height: 16%; }
+.sui-cal span:nth-child(even) i:nth-child(1) { top: 22%; height: 26%; }
+.sui-cal span:nth-child(even) i:nth-child(2) { top: 70%; }
+.sui-cal i.pk { z-index: 1; height: 24%; background: var(--ax-label); }
+.sui-cal i.pk.r0 { top: 6%; } .sui-cal i.pk.r1 { top: 30%; } .sui-cal i.pk.r2 { top: 52%; } .sui-cal i.pk.r3 { top: 72%; }
+/* with its name on top: the name, then the week under it */
+.sui-cal.sui-txt { display: flex; flex-direction: column; gap: 8px; }
+.sui-cal.sui-txt .sui-h { flex: none; margin: 0; -webkit-line-clamp: 1; }
+.sui-days { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.sui-days small { display: block; padding: 4px 0 0; text-align: center; color: var(--ax-label-2); font: 400 12px/16px var(--f); }
+
+/* the quiet states */
+.sui-empty, .sui-fail { margin-top: 24px; padding: 0 var(--ax-pad); font-size: 14px; line-height: 20px; color: var(--ax-label-2); }
+.sui-fail { font-size: 12px; line-height: 16px; }
+.sui-retry { height: 28px; margin-left: 4px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ax-label); font: 500 12px var(--f); cursor: pointer; }
+.sui-retry:hover { background: rgba(0, 0, 0, .05); }
+
+/* ---------- narrower windows: three files a row, the live tiles stacked; on a phone two files a row ---------- */
+@media (max-width: 1100px) { .sui-live { grid-template-columns: minmax(0, 1fr); } .sui-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .sui-lt { grid-template-columns: 96px minmax(0, 1fr); }
+  .sui-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .sui-title { padding-top: 8px; }
+}

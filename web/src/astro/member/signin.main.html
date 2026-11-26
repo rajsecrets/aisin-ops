@@ -21,7 +21,7 @@
       document.documentElement.dataset.authCheck = '1';
       if (sessionStorage.getItem('aisin-signin-hop')) return;   // one early hop per tab: after that, Firebase decides (below)
       sessionStorage.setItem('aisin-signin-hop', '1');
-      const n = q.get('next') || '', back = ((/^\/[a-z0-9][\w\-\/.]*(?:[?#][^\s<>"'`\\]*)?$/i.test(n) && !n.includes('..') && !n.includes('//') && /^\/(?:account|admin-v2|admin-v3|app|apply|docs|forms)(?:\.html)?(?:[/?#]|$)/i.test(n))
+      const n = q.get('next') || '', back = ((/^\/[a-z0-9][\w\-\/.]*(?:[?#][^\s<>"'`\\]*)?$/i.test(n) && !n.includes('..') && !n.includes('//') && /^\/(?:account|admin-v2|admin-v3|app|apply|docs|forms|join)(?:\.html)?(?:[/?#]|$)/i.test(n))
         || /^(?:account|app|apply)\.html(?:[?#][^\s<>"'`]*)?$/i.test(n)) ? n : '';
       // this page never paints on the hop, so no crossfade from it (it would fade the account in from an empty page)
       addEventListener('pageswap', e => { if (e.viewTransition) e.viewTransition.skipTransition(); });
@@ -86,7 +86,7 @@
 // v2.10 (red team C1): the review states (?mock=1, ?step=) are read with URLSearchParams, as the server reads them, and
 // never on the live host. There the stand-in never answers either: a click before Firebase is ready waits for it, and a
 // Firebase that did not load reads as offline.
-const LIVE_SITE = /^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname), REVIEW_Q = new URLSearchParams(location.search);
+const LIVE_SITE = /*IS_LIVE_HOST*/false, REVIEW_Q = new URLSearchParams(location.search);
 if (LIVE_SITE) ['mock', 'state', 'step', 'demo', 'as', 'owner', 'gate', 'empty', 'cert'].forEach(k => REVIEW_Q.delete(k));
 const AUTH_LOAD = REVIEW_Q.get('mock') === '1' ? null : import('/firebase/firebase-auth.js').catch(e => console.warn('Firebase not loaded, using the stand-in', e));
 // A click before Firebase has loaded waits for it everywhere (25 Nov 2026: on localhost it used to fall to the stand-in,
@@ -97,7 +97,7 @@ const A = () => window.AUTH || (LIVE_SITE || AUTH_LOAD ? AUTH_WAIT : window.AUTH
 // ?next=/apply: where to go once signed in. A page of this site only (firebase-auth.js safeNext: one slash, never //host),
 // or an older page.html link. It rides along to sign up, to the other door and to the links in our emails.
 // app 0.1 (security review F7): only a page of the app, as firebase-auth.js APP_NEXT.
-const APP_NEXT = /^\/(?:account|admin-v2|admin-v3|app|apply|docs|forms)(?:\.html)?(?:[/?#]|$)/i;
+const APP_NEXT = /^\/(?:account|admin-v2|admin-v3|app|apply|docs|forms|join)(?:\.html)?(?:[/?#]|$)/i;
 const RETURN = (n => (/^\/[a-z0-9][\w\-\/.]*(?:[?#][^\s<>"'`\\]*)?$/i.test(n) && !n.includes('..') && !n.includes('//') && APP_NEXT.test(n))
   || /^(?:account|app|apply)\.html(?:[?#][^\s<>"'`]*)?$/i.test(n) ? n : '')(new URLSearchParams(location.search).get('next') || '');
 const withNext = href => RETURN ? href + (href.includes('?') ? '&' : '?') + 'next=' + encodeURIComponent(RETURN) : href;

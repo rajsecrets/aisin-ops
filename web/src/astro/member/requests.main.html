@@ -1,4 +1,4 @@
-  <script>(() => { const q = new URLSearchParams(location.search); if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1', s = q.get('state'); h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.rq = !mock ? 'loading' : ['home', 'switch', 'track', 'next', 'done', 'fac', 'move', 'sub', 'notPlaced', 'signin', 'none', 'error'].includes(s) ? s : 'home'; })();</script>
+  <script>(() => { const q = new URLSearchParams(location.search); if (/*IS_LIVE_HOST*/false) ['mock', 'state'].forEach(k => q.delete(k)); const h = document.documentElement, mock = q.get('mock') === '1', s = q.get('state'); h.dataset.mode = mock ? 'mock' : 'live'; h.dataset.rq = !mock ? 'loading' : ['home', 'switch', 'track', 'next', 'done', 'fac', 'move', 'sub', 'notPlaced', 'signin', 'none', 'error'].includes(s) ? s : 'home'; })();</script>
   <div class="rq cm wrap">
     <nav class="cm-tabs" aria-label="Your course" data-nav="p">
       <a href="/account/course#today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Today</span></a>
@@ -123,10 +123,10 @@
       <p class="cm-head rq-h2" id="rq-m-times-h">And a time</p>
       <ul class="rq-opts cm-group" id="rq-times" aria-labelledby="rq-m-times-h"></ul>
       <p class="cm-body" id="rq-times-none" hidden>No time that day works. It would clash with another group or put classes out of order. Pick another day.</p>
-      <p class="cm-foot rq-info" id="rq-m-last" hidden>This is the last session: moving it also moves the certificate check and when the Course reflection opens.</p>
+      <p class="cm-foot rq-info" id="rq-m-last" hidden>This is the last class: moving it also moves the certificate check and when the Course reflection opens.</p>
       <p class="cm-foot rq-info">Moved here, never in Google Calendar. The calendar event and the feedback form move with it. Google emails the group. A time not everyone is free for goes to the team first.</p>
       <p class="a-alert cm-alert" id="rq-m-alert" role="alert" hidden></p>
-      <button type="button" class="cm-btn cm-fill wide" id="rq-m-go" disabled>Move session</button>
+      <button type="button" class="cm-btn cm-fill wide" id="rq-m-go" disabled>Move class</button>
     </section>
 
     <!-- facilitator: need a substitute -->
@@ -176,7 +176,7 @@ const KIND = Q.get('kind'), SESSION = Q.get('session');
 const MSG = {
   'host-full': 'That group just filled. Here are the others.',
   'visit-V3': 'You already have this class, or a visit booked for it.',
-  'visit-V4': 'Your own session has started. You can make it up only after it is marked missed.',
+  'visit-V4': 'Your own class has started. You can make it up only after it is marked missed.',
   'switching-off': 'Joining another group for a week is off for this course.',
   'already-asked': 'You already have a request waiting. Cancel it first to ask for something else.',
   'preview-first': 'Pick a group to see what changes first.',
@@ -184,7 +184,7 @@ const MSG = {
   'no-sessions-left': 'That group has no class left.',
   reason: 'Say in a few words why.',
   stale: 'Someone changed this a moment ago. Here is the latest.',
-  started: 'That session has started.',
+  started: 'That class has started.',
   'move-M1': 'That is too soon. Pick a later time.',
   'move-M2': 'That time is before the last class or after the next one.',
   'move-M3': 'That clashes with another class you lead.',
@@ -241,16 +241,16 @@ function reqList(el, list) {
 function renderHome() {
   const v = view;
   const day = v.next?.weekday ? { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }[v.next.weekday] : null;
-  $('#rq-h-eyb').textContent = [v.group?.name, v.next ? `Class ${v.next.number}` : null].filter(Boolean).join(' · ');
+  $('#rq-h-eyb').textContent = [v.group?.name, v.next ? `Class ${v.next.number}` : null].filter(Boolean).join(', ');
   $('#rq-h-h').textContent = day ? `Cannot make ${day}?` : 'Cannot make it this week?';
-  $('#rq-h-lead').textContent = v.next ? `Your session: ${v.next.when}.` : 'Your group has no class left to change.';
+  $('#rq-h-lead').textContent = v.next ? `Your class: ${v.next.when}.` : 'Your group has no class left to change.';
   $('#rq-h-stay').textContent = v.next ? `Your place in ${v.group?.name || 'your group'} stays the same unless you change it for good.` : '';
   $('#rq-week-track').textContent = v.track?.name ? `${v.track.name} groups only.` : '';
   const hosts = v.week?.hosts || [];
-  $('#rq-hosts').innerHTML = hosts.map((h, i) => radio('host', h.sessionId, `${h.groupName} · ${h.when}`, `${h.seatsFree} free`, i === 0)).join('');
+  $('#rq-hosts').innerHTML = hosts.map((h, i) => radio('host', h.sessionId, `${h.groupName}, ${h.when}`, `${h.seatsFree} free`, i === 0)).join('');
   const none = $('#rq-hosts-none');
   none.hidden = hosts.length > 0;
-  none.textContent = v.week?.off ? 'Joining another group for a week is off for this course.' : v.week?.booked ? 'You already booked another group for this class.' : v.week?.credit ? 'This session already counts for you.' : 'No other group of your track has space for visitors in this class.';
+  none.textContent = v.week?.off ? 'Joining another group for a week is off for this course.' : v.week?.booked ? 'You already booked another group for this class.' : v.week?.credit ? 'This class already counts for you.' : 'No other group of your track has space for visitors in this class.';
   picked = hosts[0]?.sessionId || null;
   $('#rq-book').hidden = !hosts.length;
   $('#rq-book').textContent = hosts[0] ? `Join ${hosts[0].groupName} this week` : 'Join this week';
@@ -284,8 +284,8 @@ $('#rq-book').addEventListener('click', async (e) => {
 function renderTargets() {
   const v = view;
   const list = kind === 'track' ? (v.trackTargets || []) : (v.targets || []);
-  $('#rq-s-eyb').textContent = [v.group?.name, v.track?.name].filter(Boolean).join(' · ');
-  $('#rq-targets').innerHTML = list.map((t) => radio('target', t.groupId, `${t.groupName} · ${t.when}`, t.full ? 'Full, the team looks' : `${t.seatsLeft} free`, false)).join('');
+  $('#rq-s-eyb').textContent = [v.group?.name, v.track?.name].filter(Boolean).join(', ');
+  $('#rq-targets').innerHTML = list.map((t) => radio('target', t.groupId, `${t.groupName}, ${t.when}`, t.full ? 'Full, the team looks' : `${t.seatsLeft} free`, false)).join('');
   $('#rq-targets-none').hidden = list.length > 0;
   $('#rq-preview').hidden = true;
   $('#rq-ask').disabled = true;
@@ -303,7 +303,7 @@ $('#rq-targets').addEventListener('change', async (e) => {
     target = p;
     const lost = p.notHeldForThem?.length ? ` Classes ${p.notHeldForThem.join(', ')} will not be held for you, so they never count against you.` : '';
     const counted = p.alreadyCounted?.length ? ` Classes ${p.alreadyCounted.join(' to ')} already count for you.` : '';
-    $('#rq-preview').innerHTML = `<b>${esc(p.groupName)}</b> from class ${esc(p.fromSessionNumber)}, ${esc(p.firstSession)}.${esc(lost)}${esc(counted)} Your total: <b>${esc(p.heldForYou)} sessions</b> held for you; you may miss ${esc(p.maxMissed)}.${p.full ? ' This group is full, so the team will look at it. You can write to us.' : ''}`;
+    $('#rq-preview').innerHTML = `<b>${esc(p.groupName)}</b> from class ${esc(p.fromSessionNumber)}, ${esc(p.firstSession)}.${esc(lost)}${esc(counted)} Your total: <b>${esc(p.heldForYou)} classes</b> held for you; you may miss ${esc(p.maxMissed)}.${p.full ? ' This group is full, so the team will look at it. You can write to us.' : ''}`;
     $('#rq-preview').hidden = false;
     $('#rq-ask').disabled = false;
     $('#rq-ask').textContent = p.full || p.trackChange ? 'Send to the team' : `Move to ${p.groupName}`;
@@ -435,7 +435,7 @@ async function loadMove(date) {
     $('#rq-times-none').hidden = o.times.length > 0;
     $('#rq-m-last').hidden = !o.lastSession;
     $('#rq-m-go').disabled = true;
-    $('#rq-m-go').textContent = 'Move session';
+    $('#rq-m-go').textContent = 'Move class';
     if (H.dataset.rq !== 'move') show('move');
   } catch (err) { alertIn(H.dataset.rq === 'move' ? '#rq-m-alert' : '#rq-f-alert', codeOf(err)); }
 }
@@ -445,7 +445,7 @@ $('#rq-times').addEventListener('change', (e) => {
   move.startAt = t?.startAt || null;
   move.allFree = !!t?.allFree;
   $('#rq-m-go').disabled = !t;
-  $('#rq-m-go').textContent = t ? (t.allFree ? `Move to ${t.date}` : `Ask the team: ${t.date}`) : 'Move session';
+  $('#rq-m-go').textContent = t ? (t.allFree ? `Move to ${t.date}` : `Ask the team: ${t.date}`) : 'Move class';
 });
 $('#rq-m-go').addEventListener('click', async (e) => {
   busy(e.target, true);
@@ -467,7 +467,7 @@ function renderSub(groupId) {
   $('#rq-u-eyb').textContent = g?.name || '';
   const list = $('#rq-u-list');
   list.querySelectorAll('.rq-opt').forEach((n) => n.remove());
-  list.insertAdjacentHTML('beforeend', (g?.sessions || []).map((s) => `<div class="rq-opt"><input type="checkbox" id="sub-${esc(s.sessionId)}" value="${esc(s.sessionId)}"><label for="sub-${esc(s.sessionId)}"><span>Class ${esc(s.number)} · ${esc(s.when)}</span>${TICK}</label></div>`).join(''));
+  list.insertAdjacentHTML('beforeend', (g?.sessions || []).map((s) => `<div class="rq-opt"><input type="checkbox" id="sub-${esc(s.sessionId)}" value="${esc(s.sessionId)}"><label for="sub-${esc(s.sessionId)}"><span>Class ${esc(s.number)}, ${esc(s.when)}</span>${TICK}</label></div>`).join(''));
   $('#rq-u-go').disabled = true;
   alertIn('#rq-u-alert', '');
   show('sub');
@@ -569,21 +569,21 @@ function mockCall(name) {
       state: 'facilitator', zone: 'Asia/Kolkata', zoneAbbr: 'IST',
       groups: [{ id: 'gA', name: 'Group A', sessions: [4, 5, 6].map((n, i) => ({ sessionId: `s${n}`, number: n, version: 1, when: `Tue ${8 + i * 7} Dec, 7:00 pm IST` })) }],
       asks: [{ requestId: 'r9', co: false, sessions: [{ sessionId: 'c5', number: 5, when: 'Thu 17 Dec, 7:30 pm IST' }] }],
-      requests: [{ id: 'r1', kind: 'substitute', status: 'Open', statusText: 'Asking', title: 'Substitute for session 6', live: true, canCancelSub: true }],
+      requests: [{ id: 'r1', kind: 'substitute', status: 'Open', statusText: 'Asking', title: 'Substitute for class 6', live: true, canCancelSub: true }],
     };
     return {
-      state: 'participant', zone: 'Asia/Kolkata', zoneAbbr: 'IST', track: { id: 'technical', name: 'Technical AI Safety' }, group: { id: 'gA', name: 'Group A' },
-      next: { sessionId: 's3', number: 3, when: 'Tue 1 Dec, 7:00 pm IST', weekday: 'Tue' },
-      week: { hosts: [{ sessionId: 'b3', groupName: 'Group B', when: 'Wed 2 Dec, 8:00 pm IST', seatsFree: 2 }, { sessionId: 'c3', groupName: 'Group C', when: 'Thu 3 Dec, 7:30 pm IST', seatsFree: 1 }] },
-      targets: [{ groupId: 'gB', groupName: 'Group B', when: 'Wed 2 Dec, 8:00 pm IST', seatsLeft: 1, full: false }, { groupId: 'gC', groupName: 'Group C', when: 'Thu 3 Dec, 7:30 pm IST', seatsLeft: 0, full: true }],
+      state: 'participant', zone: 'Asia/Kolkata', zoneAbbr: 'IST', track: { id: 'technical', name: 'Technical AI Safety' }, group: { id: 'gB', name: 'Group B' },
+      next: { sessionId: 's3', number: 3, when: 'Wed 2 Dec, 8:00 pm IST', weekday: 'Wed' },
+      week: { hosts: [{ sessionId: 'c3', groupName: 'Group C', when: 'Thu 3 Dec, 7:30 pm IST', seatsFree: 1 }] },
+      targets: [{ groupId: 'gA', groupName: 'Group A', when: 'Tue 8 Dec, 7:00 pm IST', seatsLeft: 1, full: false }, { groupId: 'gC', groupName: 'Group C', when: 'Thu 3 Dec, 7:30 pm IST', seatsLeft: 0, full: true }],
       tracks: [], nextCohort: { possible: true },
-      requests: [{ id: 'r2', kind: 'switchWeek', status: 'Booked', statusText: 'Booked', title: 'Class 2 with Group C', when: 'Thu 26 Nov, 7:30 pm IST', live: true, canCancel: false }],
+      requests: [{ id: 'r2', kind: 'switchWeek', status: 'Booked', statusText: 'Booked', title: 'Class 2 with Group A', when: 'Tue 24 Nov, 7:00 pm IST', live: true, canCancel: false }],
     };
   }
-  if (name === 'switchPreview') return { groupId: 'gB', groupName: 'Group B', fromSessionNumber: 3, notHeldForThem: [], alreadyCounted: [], heldForYou: 6, maxMissed: 1, firstSession: 'Wed 2 Dec, 8:00 pm IST', full: false };
+  if (name === 'switchPreview') return { groupId: 'gA', groupName: 'Group A', fromSessionNumber: 4, notHeldForThem: [], alreadyCounted: [], heldForYou: 6, maxMissed: 1, firstSession: 'Tue 8 Dec, 7:00 pm IST', full: false };
   if (name === 'moveOptions') return { number: 4, now: 'Tue 8 Dec, 7:00 pm IST', zoneAbbr: 'IST', date: '2026-12-09', lastSession: false, days: ['Mon 7', 'Tue 8', 'Wed 9', 'Thu 10', 'Fri 11', 'Sat 12'].map((l, i) => ({ date: `2026-12-${String(7 + i).padStart(2, '0')}`, label: l, any: i !== 1 })), times: [['19:00', 8], ['20:30', 7], ['18:00', 5]].map(([t, f]) => ({ startAt: `2026-12-09T${t}:00+05:30`, when: `${Number(t.slice(0, 2)) - 12}:${t.slice(3)} pm IST`, date: `Wed 9 Dec, ${Number(t.slice(0, 2)) - 12}:${t.slice(3)} pm IST`, free: f, total: 8, allFree: f === 8 })) };
-  if (name === 'bookWeekSwitch') return { state: 'booked', groupName: 'Group B', when: 'Wed 2 Dec, 8:00 pm IST' };
-  if (name === 'askGroupSwitch') return { state: 'approved', fromSessionNumber: 3, firstSession: 'Wed 2 Dec, 8:00 pm IST' };
+  if (name === 'bookWeekSwitch') return { state: 'booked', groupName: 'Group C', when: 'Thu 3 Dec, 7:30 pm IST' };
+  if (name === 'askGroupSwitch') return { state: 'approved', fromSessionNumber: 4, firstSession: 'Tue 8 Dec, 7:00 pm IST' };
   if (name === 'moveSession') return { state: 'moved', when: 'Wed 9 Dec, 7:00 pm IST' };
   if (name === 'askSubstitute') return { state: 'open', stage: 'askPool' };
   return { state: 'ok' };
@@ -596,7 +596,7 @@ if (MOCK) {
   if (st === 'next') show('next');
   if (st === 'move') { move = { sessionId: 's4', version: 1 }; await loadMove(); }
   if (st === 'sub') renderSub('gA');
-  if (st === 'done') done('You are booked into Group B for this class, Wed 2 Dec, 8:00 pm IST.');
+  if (st === 'done') done('You are booked into Group C for this class, Thu 3 Dec, 7:30 pm IST.');
   if (['signin', 'error'].includes(st)) show(st);
 } else if (H.dataset.rq !== 'signin') {
   await load();

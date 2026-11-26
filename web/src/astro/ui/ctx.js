@@ -21,6 +21,15 @@ export function menuHtml(items) {
 
 let current = null; // { el, untrack, back }
 
+// how the last menu was asked for: a key (Enter, the menu key, Shift F10) or a pointer. A menu opened by a pointer has
+// no item lit (U89: the first item opened filled black and looked chosen); one opened from the keyboard lights the
+// first item with the kit's focus look, so Up and Down start from it.
+let byKey = false;
+if (typeof globalThis.document?.addEventListener === 'function') {
+  globalThis.document.addEventListener('keydown', () => { byKey = true; }, true);
+  globalThis.document.addEventListener('pointerdown', () => { byKey = false; }, true);
+}
+
 export function closeMenu() {
   if (!current) return;
   const { el, untrack, back } = current;
@@ -31,20 +40,24 @@ export function closeMenu() {
 }
 
 /** Opens a menu at x, y. onPick(key) runs after the menu is gone. */
-export function openMenu(x, y, items, onPick, { back = null, doc = globalThis.document, win = globalThis } = {}) {
+export function openMenu(x, y, items, onPick, { back = null, doc = globalThis.document, win = globalThis, keyboard = byKey } = {}) {
   closeMenu();
   closeLayers();
   const el = doc.createElement('div');
   el.className = 'pt-menu';
   el.setAttribute('role', 'menu');
   el.innerHTML = menuHtml(items);
-  doc.body.appendChild(el);
+  // inside an open modal sheet the menu joins the sheet, else it would sit under it (as ui/select.js does)
+  (back?.closest?.('dialog[open]') || doc.body).appendChild(el);
   const r = el.getBoundingClientRect();
   moveTo(el, placeAt(x, y, r.width || 200, r.height || 120, viewOf(win)));
   const untrack = trackLayer(closeMenu);
   current = { el, untrack, back };
   const btns = () => [...el.querySelectorAll('.pt-mi:not([disabled])')];
-  btns()[0]?.focus();
+  // from the keyboard the first item takes focus; from a pointer the menu itself does, so the keys still work
+  el.tabIndex = -1;
+  if (keyboard) btns()[0]?.focus();
+  else el.focus({ preventScroll: true });
   el.addEventListener('click', (e) => {
     const b = e.target.closest('.pt-mi');
     if (!b || b.disabled) return;
@@ -58,7 +71,8 @@ export function openMenu(x, y, items, onPick, { back = null, doc = globalThis.do
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const n = list.length;
-      list[(i + (e.key === 'ArrowDown' ? 1 : -1) + n) % n]?.focus();
+      const next = i < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (i + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+      list[next]?.focus();
     } else if (e.key === 'Escape' || e.key === 'Tab') {
       e.preventDefault();
       e.stopPropagation();
@@ -108,10 +122,10 @@ export function makeLongPress({ delay = LONG_PRESS_MS, slop = 10, setTimer = set
 
 /** Right click (or the menu key, or Shift F10, or a long press on touch) on selector under root opens itemsFor(target). */
 export function bindMenu(root, selector, itemsFor, onPick, { doc = globalThis.document } = {}) {
-  const open = (t, x, y) => {
+  const open = (t, x, y, keyboard = false) => {
     const items = itemsFor(t);
     if (!items?.length) return false;
-    openMenu(x, y, items, (k) => onPick(k, t), { back: t, doc });
+    openMenu(x, y, items, (k) => onPick(k, t), { back: t, doc, keyboard });
     return true;
   };
   const onCtx = (e) => {
@@ -124,7 +138,7 @@ export function bindMenu(root, selector, itemsFor, onPick, { doc = globalThis.do
     const t = e.target.closest?.(selector);
     if (!t || !root.contains(t)) return;
     const r = t.getBoundingClientRect();
-    if (open(t, r.left + 16, r.bottom)) e.preventDefault();
+    if (open(t, r.left + 16, r.bottom, true)) e.preventDefault();
   };
   const onAway = (e) => {
     if (current && !current.el.contains(e.target)) closeMenu();

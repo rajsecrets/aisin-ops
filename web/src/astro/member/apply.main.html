@@ -100,7 +100,7 @@ if (body) { scan(); new MutationObserver(scan).observe(body, { childList: true, 
    Review states: ?step=2 to 7 (with &q=n on a phone) or done. */
 const Q = new URLSearchParams(location.search);
 // v2.10 (red team C1): the review states are read with URLSearchParams, as the server reads them, and never on the live host
-if (/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state', 'step', 'demo', 'as', 'owner', 'gate', 'empty', 'cert'].forEach(k => Q.delete(k));
+if (/*IS_LIVE_HOST*/false) ['mock', 'state', 'step', 'demo', 'as', 'owner', 'gate', 'empty', 'cert'].forEach(k => Q.delete(k));
 const USE_MOCK = ['mock', 'step', 'state', 'demo'].some(k => Q.has(k));
 // The real module is never swapped for the stand-in on failure: a fake "received" would be worse than an error.
 const READY = USE_MOCK ? null : import('/firebase/firebase-apply.js').then(m => m.SUBMIT);
@@ -127,7 +127,7 @@ const MOCK = {
   async user() {
     const s = Q.get('state');
     if (s === 'signedout') return null;
-    return { uid: 'demo-uid', name: 'Priya Sharma', email: 'priya@example.com', emailVerified: s !== 'unverified' };
+    return { uid: 'demo-uid', name: 'Pooja Bhat', email: 'pooja@example.com', emailVerified: s !== 'unverified' };
   },
   // getDoc(doc(db, 'cohorts', cohortId))  ->  exists, status 'open', now between opensAt and closesAt
   async cohortOpen() { return Q.get('state') !== 'closed'; },
@@ -621,7 +621,7 @@ const MSG = {
 
   /* ---------- start ---------- */
   const SAMPLE = { applyingAs: 'Participant', trackInterest: 'Technical AI Safety', role_affiliation: '3rd year B.Tech, IIT Madras', careerStage: 'Student (Undergrad or Masters)',
-    linkedinUrl: 'linkedin.com/in/priya-sharma', location: 'Bengaluru, Karnataka, India', backgroundMatch: 'Technical / ML / Engineering',
+    linkedinUrl: 'linkedin.com/in/pooja-bhat', location: 'Bengaluru, Karnataka, India', backgroundMatch: 'Technical / ML / Engineering',
     priorWork: 'Read the BlueDot AI Safety Fundamentals reading list.\nWent to an AI Safety India meetup in Bengaluru.',
     referralSource: 'LinkedIn post by AI Safety India', whyNow: 'I start a research internship next term and want a peer group for interpretability.\nI want to test whether this is the work I want to do.',
     proudOf: 'Built and shipped a timetable app for my college, now used by 2,000 students.', partnerShareConsent: 'No, keep it with AI Safety India', ageConfirmed: true,

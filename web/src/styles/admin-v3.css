@@ -15,6 +15,8 @@
 html.p-light-mode { font-synthesis: none; }
 .ax-body { margin: 0; background: var(--ax-bg); color: var(--ax-label); font: 400 14px/1.4 var(--f); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 :where(.ax-body) :is(h1, h2, p) { margin: 0; } /* no weight, so each page's own spacing rules win */
+.ax-body #v2-sw .v2-dot { display: none; } /* the cohort switch says its status in the quiet line under the name: no green or blue dot (U51) */
+:where(.ax-body) :where(button, input, select, textarea, optgroup) { font-family: inherit; } /* the browser draws controls in Arial: ours inherit Satoshi; no weight, so a part's own font still wins (U03) */
 .ax-body a:not(.btn) { color: inherit; text-decoration: none; }
 .ax-ic { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -61,6 +63,8 @@ html.p-light-mode { font-synthesis: none; }
 /* ---------- Today ---------- */
 .ax-inner { max-width: 760px; } /* one left edge: under the toolbar title */
 .ax-body .p-button { min-height: 28px; }
+/* every Puppertino button in Satoshi: its own rule names -apple-system, so New, Start and the rest drew in SF (U34) */
+html .p-button { font-family: var(--f); }
 .ax-top { display: flex; align-items: center; gap: 20px; }
 .ax-inner h1 { font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
 .ax-inner h1:focus { outline: none; }
@@ -220,9 +224,8 @@ html.ax-overlay.ax-side-open .ax-side.p-sidebar.p-sidebar-floating { transform: 
 ::view-transition-new(root) { animation: none; }
 /* the menu kept from the last page shows at once, while the sign-in check runs */
 html.ax-cached .ax[data-state="loading"] :is(.ax-side, .ax-side > *) { visibility: visible; }
-/* the page arrives: a short fade and a 6px rise, once, when its real content is in */
-.ax-content { opacity: 0; transform: translateY(6px); }
-html.ax-in .ax-content { opacity: 1; transform: none; transition: opacity .26s var(--ax-ease), transform .32s var(--ax-ease); }
+/* the page shows at once, with no entrance: the old fade waited for .ax-in from the page script and kept pages grey
+   for 3 to 4 seconds on a slow load (25 Nov 2026). Nothing may hide .ax-content (guards/phone.test.mjs) */
 .ax-tools, .ax-sub { transition: opacity .2s ease-out; }
 .ax[data-state="loading"] :is(.ax-tools, .ax-sub) { opacity: 0; }
 /* sheets and alerts rise and settle; the dimmed backdrop fades */
@@ -242,7 +245,6 @@ html.ax-in .ax-content { opacity: 1; transform: none; transition: opacity .26s v
 @keyframes ax-pop { from { opacity: 0; transform: scale(.96); } }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
-  .ax-content { opacity: 1; transform: none; }
   .ax-body dialog[open], .ax-body dialog[open]::backdrop, .ax .v2-layer > *, .ax .v2-scrim { animation: none !important; }
 }
 
@@ -294,6 +296,12 @@ html.ax-cached .ax-part { animation: none; }
 .ax-body .al-toast { --ax-ring: #fff; }
 .ax-body .ax-side :focus-visible:not(.ax-pc) { outline-offset: -2px; } /* inside the glass panel the ring stays on the panel */
 .ax-body :is(.p-toolbar-btn, .p-toolbar-circle, .p-toolbar-popup, .p-button):focus-visible { outline-offset: 2px; }
+/* the search field (U52): the field is the focus, never a ring hugging its text; on a phone it is a filled search
+   capsule with room inside, as in Apple's sheets */
+.ax-body #v2-q:focus-visible { outline: none !important; }
+.ax-body .v2-fform:focus-within { box-shadow: inset 0 -1.5px 0 var(--ax-label-3); }
+.ax-body .v2-find.as-sheet .v2-fform:focus-within { box-shadow: inset 0 -1px 0 var(--v2-sep); }
+.ax-body .v2-find.as-sheet #v2-q { min-height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(118, 118, 128, .12); }
 .ax-body .p-button:focus-visible { --p-button-focus: transparent; } /* the pale crimson halo is replaced by the ring above */
 .ax-body .ax-group :focus-visible { outline-offset: -2px; } /* a grouped list clips what is outside it: its rows ring inside */
 .ax-who i { overflow: hidden; background: #F7F5F0; }
@@ -338,8 +346,10 @@ html.ax-cached .ax-part { animation: none; }
 .ax-dot { position: relative; z-index: 1; width: 20px; height: 20px; flex: none; display: grid; place-items: center; }
 .ax-dot::after { content: ''; width: 0; height: 0; border-radius: 50%; }
 .ax-dot.done::after { width: 6px; height: 6px; background: #AEAEB2; box-shadow: 0 0 0 3px #F2F2F5; }
-.ax-dot.now::after { width: 8px; height: 8px; background: var(--ax-label); box-shadow: 0 0 0 3px #F2F2F5; }
+/* the cohort's step in progress is a ring; a filled ink dot means only "you are here", the open page (U11) */
+.ax-dot.now::after { width: 8px; height: 8px; background: #F2F2F5; box-shadow: inset 0 0 0 2px #636366, 0 0 0 3px #F2F2F5; }
 .ax-dot.later::after { width: 6px; height: 6px; background: #F2F2F5; box-shadow: inset 0 0 0 1.5px #AEAEB2, 0 0 0 3px #F2F2F5; }
+.ax-body .ax-side .ax-nav .p-sidebar-row.p-selected .ax-dot::after { width: 8px; height: 8px; background: var(--ax-label); box-shadow: 0 0 0 3px #fff; }
 .ax-body .ax-side .ax-nav .p-sidebar-row .p-sidebar-detail { margin-left: auto; }
 /* the foot: the organisation's name, set quietly */
 .ax-foot { margin-top: auto; padding: 16px 8px 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: var(--ax-label-2); }
@@ -358,3 +368,107 @@ html.ax-folded.ax-peek .ax-side.p-sidebar.p-sidebar-floating { display: flex; po
 /* the next step under an "Ask an admin" line (admin-v3/gate.next.js, basics lesson 10): who to ask, and Back to Today */
 .ax-body .ax-gate-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--ax-label-2); }
 .ax-body .ax-gate-next a.ax-gate-who, .ax-body .ax-gate-next a.ax-gate-back { color: var(--ax-label); text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .25); text-underline-offset: 4px; }
+
+/* ================= the phone shell (owner chose shell C, 25 Nov 2026: docs/build/PHONE-PLAN.md section 8) =================
+   Under 760 px (--ax-phone in ui/phone.css; ui/phone.js PHONE_MAX; the shell's own phone line) the sidebar is not drawn:
+   four tabs sit at the bottom, taking their own room (the page is never under them), the face top right opens the Me
+   menu as a sheet, Back names the parent, and the page's first heading is the large title. Above 760 px nothing here
+   applies. Every tap target of the frame is 44 px or more; the safe areas pad every edge. */
+@media (max-width: 760px) {
+  .ax-body .ax { display: flex; flex-direction: column; }
+  .ax-body .ax > .ax-win { flex: 1; min-height: 0; height: auto; }
+  .ax-body .ax .ax-side.p-sidebar.p-sidebar-floating, .ax-body .ax .ax-edge, .ax-body .ax .ax-sidetoggle, .ax-body .ax .ax-back, .ax-body .ax .v2-crumb { display: none !important; }
+
+  /* the tab bar and the Now strip: one floating glass dock over the page (owner chose variation B, 25 Nov 2026), 12 px
+     from the sides and above the home indicator. The glass and its small state are the kit's (ui/phone.css .pt-dock);
+     shell.phone.js puts pt-dock on it and shrinks it while the page scrolls down */
+  .ax-body .ax .ax-tabs { display: flex !important; position: absolute; z-index: 31; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, calc(env(safe-area-inset-bottom) - 8px)); background: none; pointer-events: none; }
+  .ax-body .ax .ax-tabs > * { pointer-events: auto; }
+  .ax:is([data-state="gate"], [data-state="offline"], [data-state="error"]) .ax-tabs { display: none !important; }
+  .ax-tabs .pt-pt { display: flex; height: auto; }
+  .ax-tabs .pt-pt-tab { width: auto; height: auto; background: none; color: var(--ax-label-2); }
+  .ax-tabs .pt-pt-tab.on { background: none; color: var(--aisin); font-weight: 500; }
+  .ax-tabs .pt-pt-n { width: auto; height: 18px; border-radius: 9px; background: var(--aisin); }
+  .ax-now[hidden] { display: none; }
+
+  /* the top bar: Back, the title in the middle, the page's tools and the face on the right; the quiet line under them */
+  .ax-body .ax-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0 4px; height: auto; min-height: 52px;
+    padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); transition: background-color .2s ease-out, box-shadow .2s ease-out; }
+  .ax-bar > :is(.ax-title, .ax-tools, .suite-back, .suite-teamback), .ax-bar .ax-appbar > * { grid-row: 1; }
+  /* what a page puts into the bar (its tabs, filters) gets a row of its own under the bar, the full width */
+  .ax-body .ax-bar > :not(.ax-title, .ax-appbar, .ax-tools, .suite-back, .suite-teamback, .ax-sidetoggle, .ax-back, .v2-crumb, #ax-sub, .suite-slot) { grid-column: 1 / -1; grid-row: auto; min-width: 0; max-width: 100%; margin: 0 0 8px; }
+  .ax-body .ax-bar .ax-appbar { display: contents !important; }
+  .ax-pback { grid-column: 1; justify-self: start; display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-height: 44px; padding: 0 8px 0 0; border-radius: 22px;
+    font: 400 17px/22px var(--f); color: var(--ax-label); }
+  .ax-pback .ax-ic { width: 24px; height: 24px; flex: none; }
+  .ax-pback span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ax-bar:has(.suite-back, .suite-teamback) .ax-pback { display: none; }
+  .ax-bar :is(.suite-back, .suite-teamback) { grid-column: 1; justify-self: start; min-height: 44px; }
+  .ax-body .ax-bar .ax-title { grid-column: 2; justify-self: center; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; transition: opacity .2s ease-out; }
+  html:not([data-lt="compact"]) .ax-bar .ax-title { opacity: 0; } /* the inline title waits for the shell (data-lt): no flash at load */
+  html[data-lt="compact"] .ax-bar { background: rgba(245, 245, 247, .94); box-shadow: inset 0 -.5px 0 rgba(0, 0, 0, .2); }
+  .ax-body .ax-bar .ax-tools { grid-column: 3; justify-self: end; margin: 0 48px 0 0; }
+  .ax-body .ax-bar .p-toolbar-circle { width: 44px; height: 44px; }
+  .ax-pme { grid-column: 3; justify-self: end; width: 44px; height: 44px; padding: 4px; border: 0; border-radius: 22px; background: none; cursor: pointer; }
+  .ax-pme i { display: block; width: 36px; height: 36px; overflow: hidden; border-radius: 50%; background: #F7F5F0; }
+  .ax-pme i :is(img, svg) { width: 100%; height: 100%; display: block; }
+  .ax-pme:active, .ax-pback:active { background: rgba(0, 0, 0, .06); }
+  .ax-body .ax-bar #ax-sub { grid-column: 1 / -1; grid-row: 2; min-width: 0; padding: 0 8px 8px; white-space: normal; font-size: 15px; } /* quiet lines 15 (Apple's subheadline) */
+  .ax-body .ax-bar #ax-sub:empty { display: none; }
+
+  /* the page: 16 px sides (and the safe areas), the large title in the serif */
+  /* the page scrolls under the glass: its foot leaves the dock's room (--ax-dock, measured at rest) so the last row
+     scrolls fully above it */
+  .v2-fo .k-page { display: none; } /* search: "Page" is not printed on every row (declutter review 25 Nov) */
+  #v2-cosheet .v2-dot { display: none; } /* the cohort switch: the status is the quiet word under the name, no green or blue dot (declutter review 25 Nov) */
+  .ax-body .ax-content { padding: 4px max(16px, env(safe-area-inset-right)) calc(var(--ax-dock, 0px) + 24px) max(16px, env(safe-area-inset-left)); }
+  html.ax-phone .ax-content .ax-lt.ax-lt { font: 400 34px/41px var(--serif); letter-spacing: -.2px; } /* Apple's large title, 34 (APPLE-MOBILE-GUIDE.md section 4) */
+
+  /* the Cohort list (#cohort): a page of the phone over the page you were on; it scrolls under the dock too */
+  .ax .ax-co { position: absolute; z-index: 30; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; background: var(--ax-bg); }
+  .ax .ax-co[hidden] { display: none; }
+  .ax-co:focus { outline: none; }
+  .ax-co-bar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; min-height: 52px;
+    padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); transition: background-color .2s ease-out, box-shadow .2s ease-out; }
+  .ax-co-ct { grid-column: 2; font: 700 17px/22px var(--f); opacity: 0; transition: opacity .2s ease-out; white-space: nowrap; }
+  .ax-co.ax-co-sc .ax-co-ct { opacity: 1; }
+  .ax-co.ax-co-sc .ax-co-bar { background: rgba(245, 245, 247, .94); box-shadow: inset 0 -.5px 0 rgba(0, 0, 0, .2); }
+  .ax-co-bar .ax-pme { grid-column: 3; }
+  .ax-co-in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 max(16px, env(safe-area-inset-right)) calc(var(--ax-dock, 0px) + 32px) max(16px, env(safe-area-inset-left)); }
+  .ax-co-lt { margin: 0; font: 400 34px/41px var(--serif); letter-spacing: -.2px; }
+  .ax-co-sw { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .ax-co-sw .ax-co-dn { width: 20px; height: 20px; flex: none; color: var(--ax-label-2); margin-top: 4px; }
+  .ax-co-sub { margin: 0; color: var(--ax-label-2); font: 400 15px/20px var(--f); }
+  .ax-co-h { margin: 24px 16px 6px; font: 400 13px/18px var(--f); color: var(--ax-label-2); } /* a section header: 13 */
+  .ax-co-ls { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07); }
+  .ax-co-ls li { position: relative; }
+  .ax-co-ls li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 52px; right: 0; height: .5px; background: rgba(60, 60, 67, .18); }
+  .ax-co-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px 0 16px; font: 500 17px/22px var(--f); color: var(--ax-label); }
+  .ax-co-row:active { background: #F2F2F4; }
+  .ax-co-i { width: 24px; height: 24px; flex: none; color: var(--ax-label-2); }
+  .ax-co-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ax-co-e { flex: none; font: 500 15px/20px var(--f); color: var(--aisin); }
+  .ax-co-e:empty { display: none; }
+  .ax-co .ax-co-ch { width: 16px; height: 16px; flex: none; color: #8A8A8F; }
+
+  /* the shell's menus as sheets: the drag handle on top (shell.phone.js adds it), 44 px rows */
+  .ax .v2-pop.as-sheet { padding-top: 6px; }
+  .ax .v2-pop.as-sheet > .pt-grab { margin: 0 auto 4px; }
+  .ax .v2-pop.as-sheet .v2-x { width: 44px; height: 44px; }
+  .ax .v2-pop.as-sheet .v2-co { min-height: 48px; }
+}
+
+/* a cohort page with no cohort yet (shell.js paintNoCohort): only its one sentence and Create your first cohort show;
+   the page's own markup waits, hidden, so no "Loading this week" sits under it forever (first-run test 25 Nov 2026) */
+.ax[data-nocohort] #v2-content > :not(#v2-none) { display: none !important; }
+.ax #v2-none { max-width: var(--ax-w-list, 760px); padding: 24px var(--ax-pad, 16px) 48px; }
+.ax #v2-none h1 { margin: 0; font: 400 40px/48px var(--serif); letter-spacing: -.01em; color: var(--ax-label); }
+.ax #v2-none h1:focus { outline: none; }
+.ax #v2-none p { margin: 8px 0 20px; font-size: 14px; line-height: 20px; color: var(--ax-label-2); }
+.ax #v2-none .btn-primary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px; background: var(--aisin); color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; }
+@media (max-width: 760px) {
+  .ax #v2-none { padding: 8px 0 32px; }
+  .ax #v2-none h1 { font-size: 34px; line-height: 40px; }
+  .ax #v2-none .btn-primary { min-height: 44px; }
+}

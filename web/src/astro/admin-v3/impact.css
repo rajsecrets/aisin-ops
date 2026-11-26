@@ -19,6 +19,13 @@
 .ax-bar .ax-im-per.p-toolbar-btn { gap: var(--ax-s1); padding: 0 var(--ax-s2) 0 var(--ax-s3); font: 500 14px var(--f); color: var(--ax-label); white-space: nowrap; }
 .ax-bar .ax-im-per .ax-ic { width: var(--ax-chev); height: var(--ax-chev); stroke-width: 2; }
 .ax-bar .ax-im-main.p-button { flex: none; font: 500 14px var(--f); white-space: nowrap; }
+.ax-bar .ax-im-more { display: none; }
+/* a phone: Export CSV waits in More, and the period chip is a 44 px target (phone review round 2, item 13) */
+@media (max-width: 760px) {
+  .ax-bar .ax-im-main.p-button { display: none; }
+  .ax-bar .ax-im-more.p-toolbar-circle { display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; }
+  .ax-bar .ax-im-per.p-toolbar-btn { min-height: 44px; }
+}
 .ax-im-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + var(--ax-s2)); min-width: 168px; padding: var(--ax-s1); border-radius: var(--ax-s3); display: grid;
   background: rgba(246, 246, 246, .96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 12px 36px rgba(0, 0, 0, .22);
   transform-origin: top right; animation: ax-pop .16s var(--ax-ease, ease-out); }

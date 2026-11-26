@@ -150,7 +150,8 @@ test('declutter 25 Nov: one-line toolbar, one all-day strip, a class time once a
   const groups = [...month.matchAll(/cl-mi-cls[^>]*>(<span class="cl-mt">[^<]*<\/span> )?([^<]+)</g)];
   const byName = new Map();
   for (const g of groups) byName.set(g[2], [...(byName.get(g[2]) || []), !!g[1]]);
-  for (const [name, times] of byName) assert.ok(times.filter(Boolean).length <= 1 || new Set(times).size === 1 && times.length === 1, `${name} shows its time once`);
+  // once per weekday it meets on: Group E's class 3 moved from Saturday to Sunday (sample.cohort.js), so it says the new day's time
+  for (const [name, times] of byName) assert.ok(times.filter(Boolean).length <= (/Group E/.test(name) ? 2 : 1), `${name} shows its time once`);
   // New event: one start and one end, never length chips beside a range
   const st = { title: '', date: TODAY, min: 600, len: 60, people: [], link: '', meet: false };
   const card = V.createCardHtml(st, model());
@@ -176,4 +177,74 @@ test('the week opens with nothing cut at the top: the first event whole, and the
   const first = Math.min(...V.daysOf(next).flatMap((d) => V.piecesOn(next.events, next.zone, d)).map((p) => p.from));
   const top = V.openTop(next, { date: TODAY, min: 14 * 60 }, 600);
   assert.ok(top <= px(first), 'the first event of the week starts in view');
+});
+
+test('the phone: a week strip from Monday, the day as a time line with now in crimson, a plus; no toolbar', () => {
+  const h = V.phoneHtml(model({ phone: true, mode: 'day' }));
+  assert.equal((h.match(/data-pday="/g) || []).length, 7);
+  assert.match(h, /data-pday="2026-11-23"/);
+  assert.match(h, /class="cl-wd on cl-wtd" data-pday="2026-11-26" aria-pressed="true"/);
+  assert.match(h, /class="cl-pnow" role="img" aria-label="Now, 2:00 pm"/);
+  assert.match(h, /data-new="1" aria-label="New event"/);
+  assert.doesNotMatch(h, /data-mode=|data-step=|cl-seg/, 'the desktop toolbar is not drawn');
+  assert.equal(V.phoneTitle(model()), 'November');
+  assert.equal(V.phoneTitle(model({ anchor: '2027-01-04' })), 'January 2027');
+  assert.match(V.phoneHtml(model({ anchor: '2026-11-29' })), /Nothing on this day|Nothing after/);
+});
+
+test('the phone: the move sheet offers the week of the class, passed days and times cannot be picked, and says who is free', () => {
+  const m = model({ phone: true });
+  const cls = sampleEvents(TODAY).find((e) => e.kind === 'class' && T.localParts(Z, e.start).date === TODAY); // Thursday 7:30 pm, Group C
+  const p0 = T.localParts(Z, cls.start);
+  const h = V.moveSheetHtml(cls, m, { date: p0.date, min: p0.min }, { total: 6, fac: 'Dev', busy: [] });
+  assert.match(h, /data-mvday="2026-11-25" aria-pressed="false" disabled/, 'Wednesday has passed');
+  assert.match(h, /That is when it is now/);
+  assert.match(h, /data-mvgo="1" disabled/);
+  const t = V.moveSheetHtml(cls, m, { date: '2026-11-27', min: p0.min }, { total: 6, fac: 'Dev', busy: [] });
+  assert.match(t, /Friday 27, 7:30 pm: all 6 and Dev are free/);
+  assert.doesNotMatch(t, /data-mvgo="1" disabled/);
+  assert.match(V.moveSheetHtml(cls, m, { date: '2026-11-27', min: p0.min }, { total: 6, fac: 'Dev', busy: ['Harsh', 'Dev'] }), /Harsh and Dev are busy/);
+  assert.match(V.moveSheetHtml(cls, m, { date: '2026-11-27', min: p0.min }, null), /Who is free shows once the Calendar backend is built/);
+  assert.match(h, /Maithili emails the 9 of them/, 'the 8 of Group C and Priya');
+  const src = mockSource({ today: TODAY, nowMs: NOW });
+  const c = src.moveCheck(cls, T.localToUtc(Z, '2026-11-27', 18 * 60));
+  assert.deepEqual(c.busy.includes('Harsh'), true, 'the sample has one clash on Friday evenings');
+});
+
+test('U24: the toolbar is the page row, the grid is the one card under it (the toolbar is not inside the card)', () => {
+  const html = V.calendarHtml(model());
+  assert.match(html, /^<div class="cl cl-v-cal" data-mode="week"><header class="cl-tb">.*<\/header><div class="cl-body">/s);
+  const css = readFileSync(new URL('./calendar.css', import.meta.url), 'utf8');
+  assert.match(css, /\.cl-body \{[^}]*border-radius: 16px; background: #fff;/, 'the card is the body');
+  assert.doesNotMatch(css.match(/\.cl-v-cal \{[^}]*\}/)[0], /background|box-shadow|border-radius/, 'the whole view is no card');
+});
+
+test('U25: an all-day name runs across its days up to the first day with a mark, so it is cut only where a mark sits', () => {
+  const days = V.daysOf(model());
+  const over = V.weekHtml(model({ events: [{ id: 'b', kind: 'luma', allDay: true, title: 'Launch and fill', sub: 'AI x Epistemics', from: days[0], to: days[6] }, { id: 'k', kind: 'gate', allDay: true, title: 'Gate', from: TODAY }] }));
+  assert.match(over, /class="cl-bar cl-bar-luma"[^>]*style="grid-column:2 \/ 5;grid-row:1"/, 'Monday to Wednesday, up to the mark on Thursday');
+  const free = V.weekHtml(model({ events: [{ id: 'b', kind: 'luma', allDay: true, title: 'Launch and fill', from: days[0], to: days[1] }] }));
+  assert.match(free, /class="cl-bar cl-bar-luma"[^>]*style="grid-column:2 \/ 4;grid-row:1"/, 'no mark: across both days');
+  const css = readFileSync(new URL('./calendar.css', import.meta.url), 'utf8');
+  assert.match(css, /\.cl-ev\.cl-wrap > b \{[^}]*-webkit-line-clamp: 2/, 'a tall event lets its title wrap (calendar.client.js fitEvents)');
+});
+
+test('U26: a past class on the phone is quieter but readable: a neutral tile, the second ink, never faded', () => {
+  const css = readFileSync(new URL('./calendar.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /\.cl-past[^{]*\{[^}]*opacity: \.\d/);
+  assert.match(css, /\.cl-past \.cl-pblk[^{]*\{ background: #EBEBEF; color: #515154;/);
+});
+
+test('U57: New starts at the next free hour of the working day, never at night', () => {
+  const at = (date, min) => ({ nowMs: T.localToUtc(Z, date, min), today: date, anchor: date });
+  // 9:40 pm: tomorrow at 9:00 am (the sample week has nothing then), not 10:00 pm
+  const night = V.nextSlot(model({ ...at(TODAY, 21 * 60 + 40), events: [] }));
+  assert.deepEqual(night, { date: T.addDays(TODAY, 1), min: 9 * 60 });
+  // 7:00 am: today at 9:00 am; 10:10 am: 10:30 am
+  assert.deepEqual(V.nextSlot(model({ ...at(TODAY, 7 * 60), events: [] })), { date: TODAY, min: 9 * 60 });
+  assert.deepEqual(V.nextSlot(model({ ...at(TODAY, 10 * 60 + 10), events: [] })), { date: TODAY, min: 10 * 60 + 30 });
+  // a busy hour is skipped
+  const busy = [{ id: 'x', kind: 'own', title: 'Busy', start: T.localToUtc(Z, TODAY, 9 * 60), end: T.localToUtc(Z, TODAY, 11 * 60) }];
+  assert.deepEqual(V.nextSlot(model({ ...at(TODAY, 7 * 60), events: busy })), { date: TODAY, min: 11 * 60 });
+  assert.deepEqual(V.WORK_HOURS, { from: 540, to: 1080 });
 });

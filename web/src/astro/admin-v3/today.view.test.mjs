@@ -2,6 +2,7 @@
 // keeps the hooks the shared client and shell wire to, and has no em or en dashes.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { buildToday } from '../admin-v2/today.model.js';
 import { mockInput } from '../admin-v2/today.mock.js';
 import { MOCK_PEOPLE } from '../admin-v2/shell.mock.js';
@@ -16,7 +17,7 @@ const vm = () => buildToday(mockInput({ as: 'admin', zone: 'home', state: 'full'
 test('Today: the greeting, one quiet line, then the cards in order: Next up, Needs you, This week, Done for you', () => {
   const html = V.renderToday(vm());
   assert.equal((html.match(/<h1/g) || []).length, 1);
-  assert.match(html, /<h1 id="ax-today-h" tabindex="-1">Good evening, Kavya<\/h1><p class="ax-lead">Week 3 of 6, Cohort 2\. A class today and 4 things that need you<\/p>/);
+  assert.match(html, /<h1 id="ax-today-h" tabindex="-1">Good evening, Kavya<\/h1><p class="td-date">Tuesday 1 December<\/p><p class="ax-lead">Week 3 of 6, Cohort 2\. A class today<\/p>/, 'the Needs you card has the count; the line does not repeat it');
   assert.equal(V.weekLine(vm()), 'Week 3 of 6, Cohort 2');
   const at = ['data-card="next"', 'data-card="needs"', 'data-card="week"', 'data-card="done"'].map((x) => html.indexOf(x));
   assert.ok(at.every((x, i) => x > 0 && (i === 0 || x > at[i - 1])), String(at));
@@ -29,7 +30,8 @@ test('Today: Next up is the class going on now (else the next one), with the rin
   const hero = html.slice(html.indexOf('data-card="next"'), html.indexOf('data-card="needs"'));
   assert.match(hero, /<span class="td-eyb live"><i><\/i>In class now<\/span><h2>Group D, Governance<\/h2>/);
   assert.match(hero, /class="td-ring"/);
-  assert.match(hero, /<small>In class until<\/small><b>10:00 pm<\/b>/);
+  assert.match(hero, /<small>Ends in<\/small><b>\d+ (h \d+ )?min<\/b>/, 'the ring counts down; the end time is said once, in the line beside it (U04)');
+  assert.equal(hero.split('10:00 pm').length - 1, 2, '10:00 pm in the label and the line, never a third time in the ring');
   assert.match(hero, /<a class="td-pri" href="\/admin-v3\/sessions\?[^"]+">Open the class<\/a>/);
   assert.doesNotMatch(hero, /[Ss]ession \d/, 'the screen says class');
   // nothing on now: the next class still to start, with the time left when it is near
@@ -211,4 +213,135 @@ test('Today: a row about one person opens that person (the correct sheet for a m
 test('Errors: Today never shows server text that is not a plain sentence', () => {
   assert.match(V.renderError('internal'), /Today could not load\. Check your connection and try again\./);
   assert.match(V.renderError('Sign in with a verified team account to see Today.'), /Sign in with a verified team account/);
+});
+
+test('Today on a phone: the date under the title; the class in progress kept for the Now strip from the view model', () => {
+  const m = vm();
+  assert.match(V.renderToday(m), /<h1 id="ax-today-h"[^>]*>[^<]+<\/h1><p class="td-date">/);
+  const at = Date.UTC(2026, 11, 1, 15, 10); // 8:40 pm in India, the class runs to 10:00 pm
+  const rec = V.liveNow(m, at);
+  assert.equal(rec.title, 'Group D, in class');
+  assert.equal(rec.until, '10:00 pm');
+  assert.match(rec.href, /^\/admin-v3\/sessions\?/);
+  assert.ok(rec.end > at);
+  m.sessions.rows = m.sessions.rows.map((r) => ({ ...r, live: false }));
+  assert.equal(V.liveNow(m, at), null, 'no class on: the strip is cleared');
+  // afterDraw writes it for the shell
+  const kept = new Map();
+  const store = { setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k), getItem: (k) => kept.get(k) ?? null };
+  const doc = { getElementById: () => null, defaultView: { sessionStorage: store } };
+  V.afterDraw(vm(), { ownerDocument: doc });
+  assert.match(kept.get('aisi:v3:now') || '', /Group D, in class/);
+  V.afterDraw(m, { ownerDocument: doc });
+  assert.equal(kept.has('aisi:v3:now'), false);
+});
+
+// ---------- the phone Home, variation A "Lock screen" (owner, 25 Nov 2026: docs/build/PHONE-PLAN.md section 9) ----------
+const phone = (m = vm()) => V.phoneHome(m);
+const noLive = (m) => {
+  // the class in progress has ended and was checked in: the next one is Group B tomorrow (the sample's Tue 1 Dec)
+  const i = m.sessions.rows.findIndex((r) => r.live);
+  m.sessions.rows.splice(i, 1);
+  return m;
+};
+
+test('Home on a phone: the countdown says h:mm, rounded up, never 0:00 while time is left', () => {
+  assert.equal(V.clockLeft(77 * 60000), '1:17');
+  assert.equal(V.clockLeft(20 * 60000), '0:20');
+  assert.equal(V.clockLeft(30000), '0:01');
+  assert.equal(V.clockLeft(0), '');
+  assert.equal(V.clockLeft(-5), '');
+  assert.equal(V.trackTone('Governance'), 'gov');
+  assert.equal(V.trackTone('Technical'), 'tech');
+  assert.equal(V.trackTone(''), '');
+});
+
+test('Home on a phone: a live class is the hero, in its course colour, with the countdown, the faces and Check in', () => {
+  const html = phone();
+  assert.match(html, /^<section class="td-ph" aria-label="Home"><p class="td-pd">Tuesday 1 December<\/p><article class="td-lk gov"/);
+  const hero = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
+  assert.match(hero, /<span class="td-lk-live"><i><\/i>In class now<\/span><span>Governance<\/span>/);
+  assert.match(hero, /<span class="td-cd" data-cd="\d+" role="timer">0:20<\/span><span class="td-lk-u">left<\/span>/, '9:40 pm to 10:00 pm');
+  assert.match(hero, /<p class="td-lk-t">Group D, class 3, until 10:00 pm<\/p>/);
+  assert.equal((hero.match(/class="avatar pt-face"/g) || []).length, 6, 'the group\'s faces');
+  assert.match(hero, /<span>6 in the group<\/span><a class="td-lk-btn" href="\/admin-v3\/sessions\?[^"]+">Check in<\/a>/);
+  assert.doesNotMatch(hero, /IST/, 'the zone is in the bar, not on the hero');
+});
+
+test('Home on a phone: no class on, the hero is the next class; no class left this week, no hero', () => {
+  const m = noLive(vm());
+  const hero = phone(m).slice(0, phone(m).indexOf('</article>'));
+  assert.match(hero, /<article class="td-lk tech"/, 'Group B is Technical: wine');
+  assert.doesNotMatch(hero, /In class now|Check in/);
+  assert.match(hero, /<span class="td-lk-e">Starts in<\/span>|<span class="td-lk-e">Next class<\/span>/);
+  assert.match(hero, /Group B, class 3, (tomorrow at )?8:00 pm/);
+  // near: within 12 hours it counts down
+  const soon = noLive(vm());
+  soon.now = soon.sessions.rows[0].start - 100 * 60000;
+  assert.match(V.lockHero(soon, soon.sessions.rows[0]), /<span class="td-lk-e">Starts in<\/span><span>Technical<\/span><\/div>\n<div class="td-lk-big"><span class="td-cd" data-cd="\d+" role="timer">1:40<\/span><\/div>/);
+  const none = vm();
+  none.sessions.rows = [];
+  assert.doesNotMatch(phone(none), /td-lk/);
+});
+
+test('Home on a phone: Needs you is a stack of cards with faces and no buttons; each carries its action, Not now and its page for the swipe', () => {
+  const html = phone();
+  assert.match(html, /<header class="td-sl"><h2 id="td-ny">Needs you<\/h2><span class="td-ct">4<\/span><\/header>/);
+  const cards = [...html.matchAll(/<li class="td-sc" data-id="([^"]+)"([^>]*)>(.*?)<\/li>/g)];
+  assert.deepEqual(cards.map((c) => c[1]), ['ap-removal-arjun', 'ap-claim-isha', 'ap-notheld-f2', 'noCheckin:b-2'], 'the model\'s order');
+  for (const [, , attrs, inner] of cards) {
+    assert.match(inner, /^<img class="avatar pt-face"[^>]+width="44"/, 'a face first');
+    assert.doesNotMatch(inner, /<button|<a /, 'no buttons on the card: swipe it, tap it or hold it');
+    assert.match(attrs, /^ data-href="\/admin-v3\/[^"]+" data-act="[^"]+"( data-danger)? data-later tabindex="0" aria-haspopup="menu" aria-label="[^"]+\. Enter opens it, the menu key shows every action"$/);
+  }
+  assert.deepEqual(cards.map((c) => /data-act="([^"]+)"/.exec(c[2])[1]), ['Remove from Group C', 'Correct the mark', 'Set a new date', 'Call Rahul'], 'the action said in full');
+  assert.deepEqual(cards.map((c) => / data-danger/.test(c[2])), [true, false, false, false], 'only taking a person out is crimson');
+  assert.match(cards[0][3], /data-avatar-seed="arjun"/, 'the person the item is about');
+  assert.match(cards[3][3], /data-avatar-seed="rahul"/, 'a class not checked in: its facilitator');
+  assert.equal(V.swipeLabel({ kind: 'removal', title: 'Remove a participant' }), 'Remove');
+  assert.equal(V.swipeLabel({ kind: 'moveRequest', action: 'Decide' }), 'Decide');
+  assert.equal(V.swipeLabel({ read: { left: 3 } }), 'Start reading');
+  const m = vm();
+  m.needs.items = [];
+  assert.match(phone(m), /<p class="td-calm">Nothing needs you today<\/p>/);
+});
+
+test('Home on a phone: a reviewer with applications waiting sees them first, never "Nothing needs you"', () => {
+  const m = vm();
+  m.needs.items = [];
+  m.reads = [{ cohortId: 'cohort-3', cohortName: 'Cohort 3', left: 127, done: 1, all: 128 }];
+  const html = phone(m);
+  assert.doesNotMatch(html, /Nothing needs you/);
+  assert.match(html, /<span class="td-ct">1<\/span>/);
+  assert.match(html, /<li class="td-sc" data-id="reads:cohort-3" data-href="\/admin-v3\/applications\?cohort=cohort-3" data-act="Start reading" tabindex="0" aria-haspopup="menu" aria-label="127 applications to read\. Cohort 3\. You have read 1 of 128\. Enter opens it, the menu key shows every action"><i class="td-sc-ic">.*?<\/i><div class="td-sc-tx"><b>127 applications to read<\/b><span title="Cohort 3\. You have read 1 of 128">Cohort 3\. You have read 1 of 128<\/span><\/div><\/li>/, 'one card alone: no Not now (no data-later)');
+  m.needs.items = vm().needs.items;
+  assert.ok(phone(m).indexOf('reads:cohort-3') < phone(m).indexOf('ap-removal-arjun'), 'the reads come first');
+  assert.match(phone(m), /data-id="reads:cohort-3" [^>]*data-act="Start reading" data-later /, 'with more cards, Not now');
+  assert.equal(V.readsTitle(1), '1 application to read');
+  // the model keeps only real counts for cohorts the person may see
+  const input = mockInput({ as: 'admin' });
+  input.reads = [{ cohortId: 'cohort-3', left: 127, done: 1, all: 128 }, { cohortId: 'nope', left: 3 }, { cohortId: 'cohort-2', left: 0 }, { cohortId: 'cohort-2', left: '9' }];
+  assert.deepEqual(buildToday(input).reads, [{ cohortId: 'cohort-3', cohortName: 'Cohort 3', left: 127, done: 1, all: 128 }]);
+});
+
+test('Home on a phone: drawn with the page, the desktop cards stay, plain words, every value escaped', () => {
+  const html = V.renderToday(vm());
+  assert.ok(html.indexOf('class="td-ph"') > html.indexOf('</h1>') && html.indexOf('class="td-ph"') < html.indexOf('class="td-bento"'));
+  assert.equal((html.match(/<h1/g) || []).length, 1);
+  assert.match(html, /data-card="week"/, 'This week stays for the phone too');
+  assert.doesNotMatch(phone().replace(/<[^>]+>/g, ' '), /[–—]|\bsession\b/i, 'the words say class');
+  const m = vm();
+  m.needs.items[0] = { ...m.needs.items[0], title: '<img src=x onerror=1>', who: { uid: '"x', name: 'A<b>' } };
+  assert.doesNotMatch(phone(m), /<img src=x|"x"|A<b>/);
+});
+
+test('Home on a phone: the Now strip hides on Home only (the hero says it); every other page keeps it', () => {
+  const shell = readFileSync(new URL('./shell.phone.js', import.meta.url), 'utf8');
+  assert.match(shell, /const today = root\.dataset\.active === 'today';/);
+  assert.match(shell, /now = phone\(\) && !today \? readNow\(store, /, 'no strip on Home');
+  // Today still keeps the class for the other pages
+  const kept = new Map();
+  const store = { setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k), getItem: (k) => kept.get(k) ?? null };
+  V.afterDraw(vm(), { ownerDocument: { getElementById: () => null, defaultView: { sessionStorage: store } } });
+  assert.ok(kept.has('aisi:v3:now'));
 });

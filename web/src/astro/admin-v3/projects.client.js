@@ -19,6 +19,9 @@ import * as K from '../admin-v2/inbox.kit.js';
 import * as V from './projects.view.js';
 import * as VD from './projects.verdict.js';
 import { bindLinkMenu, bindMenu, copyWithToast, openMenu } from '../ui/ctx.js';
+import { PHONE_MEDIA } from '../ui/phone.js';
+import { bindSwipe } from '../ui/swipe.js';
+import { closeSheet, openSheet } from '../ui/sheet.js';
 import { upgradeFaces } from '../ui/face.js';
 import { mountFields } from '../ui/fields.js';
 import { normaliseLink } from '../ui/link.js';
@@ -247,21 +250,30 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
   const compute = () => {
     const list = cohortList();
     const rows = V.sortCohort(V.filterCohort(list, S.f, me, today), S.sort, me);
-    FLAT = V.flatRows(rows, { group: S.group && !S.sort, groups, closed: S.closed, queue: V.readingQueue(list, me), showQueue: plain() });
+    FLAT = V.flatRows(rows, { group: S.group && !S.sort, groups, closed: S.closed, queue: V.readingQueue(list, me), showQueue: plain() && !phone() }); // a phone has For you as a segment, so not a group too
     IDS = [...new Set(FLAT.filter((r) => r.p).map((r) => r.p.id))];
     return rows.length;
   };
+  // the window's arithmetic: desktop rows of 36 under a 32 px head; phone list rows of 64 and no head (projects.css)
+  const phone = () => !!win.matchMedia?.(PHONE_MEDIA).matches;
+  const geo = () => (phone() ? { row: V.ROW_H_PHONE, head: 0 } : { row: V.ROW_H, head: 32 });
   const sizeWrap = () => {
     const w = byId('pj-tw');
     if (!w) return;
     const top = w.getBoundingClientRect().top;
-    w.style.height = `${Math.max(280, Math.round(win.innerHeight - top - 24))}px`; // CSSOM, never an inline style attribute
+    // on a phone the box ends above the tab bar (the frame's dock), not at the window's foot
+    // and above the plus (Add a project), so it never covers a row's faces (UI issue U50)
+    const fab = phone() ? root.querySelector('.pj-fab')?.getBoundingClientRect() : null;
+    const tabTop = phone() ? (doc.getElementById('v2-tabs')?.getBoundingClientRect().top ?? win.innerHeight) : win.innerHeight;
+    const foot = fab && fab.height ? Math.min(tabTop, fab.top) : tabTop;
+    w.style.height = `${Math.max(280, Math.round(foot - top - (phone() ? 8 : 24)))}px`; // CSSOM, never an inline style attribute
   };
   function paint(force = false) {
     const w = byId('pj-tw');
     const tb = byId('pj-tb');
     if (!w || !tb) return;
-    const [a, b] = V.windowOf(w.scrollTop, w.clientHeight, FLAT.length);
+    const g = geo();
+    const [a, b] = V.windowOf(w.scrollTop, w.clientHeight, FLAT.length, g);
     const key = `${a}:${b}:${FLAT.length}`;
     if (!force && key === last) return;
     last = key;
@@ -269,8 +281,8 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     tb.innerHTML = V.windowHtml(FLAT, a, b, ctxBase());
     const pads = tb.querySelectorAll('.pj-pad td');
     if (pads.length === 2) {
-      pads[0].style.height = `${a * V.ROW_H}px`;
-      pads[1].style.height = `${(FLAT.length - b) * V.ROW_H}px`;
+      pads[0].style.height = `${a * g.row}px`;
+      pads[1].style.height = `${(FLAT.length - b) * g.row}px`;
       pads[0].parentElement.hidden = a === 0;
       pads[1].parentElement.hidden = b === FLAT.length;
     }
@@ -286,8 +298,9 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     const w = byId('pj-tw');
     const i = FLAT.findIndex((r) => r.p?.id === id);
     if (!w || i < 0) return;
-    const y = 32 + i * V.ROW_H;
-    if (y < w.scrollTop + 32 || y + V.ROW_H > w.scrollTop + w.clientHeight) w.scrollTop = Math.max(0, y - w.clientHeight / 2);
+    const g = geo();
+    const y = g.head + i * g.row;
+    if (y < w.scrollTop + g.head || y + g.row > w.scrollTop + w.clientHeight) w.scrollTop = Math.max(0, y - w.clientHeight / 2);
     paint(true);
   }
   const refreshCohort = (keepTop = true) => {
@@ -295,6 +308,13 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     const list = cohortList();
     const line = root.querySelector('.pj-line');
     if (line) line.outerHTML = V.countsLineHtml(V.countsOf(list, me, today), S.f);
+    const ph = root.querySelector('.pj-ph');
+    if (ph) {
+      const had = doc.activeElement?.closest?.('.pj-ph [data-pseg], .pj-ph [data-pfilter]');
+      const sel = had ? (had.dataset.pseg ? `[data-pseg="${CSS.escape(had.dataset.pseg)}"]` : '[data-pfilter]') : '';
+      ph.outerHTML = V.phoneHeadHtml(S.f, V.countsOf(list, me, today), { canEdit, space: S.space });
+      if (sel) root.querySelector(`.pj-ph ${sel}`)?.focus({ preventScroll: true });
+    }
     const vc = V.viewCounts(list, S.f, me, today);
     for (const t of root.querySelectorAll('.pj-bar [data-view]')) {
       t.setAttribute('aria-selected', String(t.dataset.view === (S.f.view || 'all')));
@@ -314,7 +334,7 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
   function drawCohort() {
     compute();
     const list = cohortList();
-    root.innerHTML = `<div class="pj pj-cz"><h1 class="vh">Cohort and hackathon projects</h1>${V.countsLineHtml(V.countsOf(list, me, today), S.f)}${V.cohortBarHtml(S.f, V.viewCounts(list, S.f, me, today), { canEdit })}${V.tableFrameHtml(S.sort, FLAT.length)}<p class="vh" id="pj-say" aria-live="polite"></p></div>`;
+    root.innerHTML = `<div class="pj pj-cz${S.sopen || S.f.q ? ' pj-sopen' : ''}"><h1 class="vh">Cohort and hackathon projects</h1>${V.phoneHeadHtml(S.f, V.countsOf(list, me, today), { canEdit, space: S.space })}${V.countsLineHtml(V.countsOf(list, me, today), S.f)}${V.cohortBarHtml(S.f, V.viewCounts(list, S.f, me, today), { canEdit })}${V.tableFrameHtml(S.sort, FLAT.length)}<p class="vh" id="pj-say" aria-live="polite"></p></div>`;
     byId('pj-tw').addEventListener('scroll', onScroll, { passive: true });
     sizeWrap();
     last = '';
@@ -555,6 +575,10 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
   };
   bindMenu(root, 'tr[data-row]', rowItems, rowPick, { doc });
   bindMenu(root, '[data-ctx="card"]', cardItems, cardPick, { doc });
+  // on a phone a swipe left shows the menu's first actions after Open (a tap opens); the long press opens the whole menu
+  const notOpen = (items) => items.filter((it) => it.key !== 'open');
+  bindSwipe(root, 'tr[data-row]', (tr) => notOpen(rowItems(tr)), rowPick, { doc });
+  bindSwipe(root, '[data-ctx="card"]', (el) => notOpen(cardItems(el)), cardPick, { doc });
   // a group heading: fold or open it; the "For you" heading shows only what is left for you
   bindMenu(
     root,
@@ -618,9 +642,61 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     openMenu(r.left, r.bottom + 4, items, pick, { back: btn, doc, win });
   };
   const on = (v) => (v ? 'On' : '');
+  // the phone's Filter: one sheet with the desktop's Filter and Group choices and the two views the segments leave out;
+  // a tap turns a row on or off and the sheet stays, its ticks redrawn, so several can be set at once
+  const openPhoneFilter = (btn) => {
+    const s = openSheet({ title: 'Filter', html: `<div class="pj-fsheet">${V.phoneFilterHtml(S.f, S.group)}</div>`, back: btn, detent: 'large', doc, win });
+    s.el.addEventListener('click', (e) => {
+      const r = e.target.closest('[data-pf]');
+      if (!r) return;
+      const [a, b] = r.dataset.pf.split(':');
+      if (a === 'group') S.group = b === 'on';
+      else if (a === 'view') {
+        S.f.view = S.f.view === b ? 'all' : b;
+        S.f.mine = false;
+      } else if (b) S.f[a] = S.f[a] === b ? '' : b;
+      else S.f[a] = !S.f[a];
+      const k = r.dataset.pf;
+      s.el.querySelector('.pj-fsheet').innerHTML = V.phoneFilterHtml(S.f, S.group);
+      s.el.querySelector(`[data-pf="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+      refreshCohort(false);
+    });
+  };
+  // pull the list down at its top and the search field comes out from under the title (APPLE-MOBILE-GUIDE section 2);
+  // it stays out while it holds words. The frame's round Search finds projects too, so it is never the only way in
+  const revealSearch = () => {
+    const cz = root.querySelector('.pj-cz');
+    if (!cz || cz.classList.contains('pj-sopen') || !phone()) return;
+    cz.classList.add('pj-sopen');
+    S.sopen = true;
+    sizeWrap();
+    paint(true);
+  };
+  {
+    let y0 = null;
+    const atTop = () => (byId('pj-tw')?.scrollTop || 0) <= 0;
+    root.addEventListener('touchstart', (e) => (y0 = atTop() ? e.touches[0].clientY : null), { passive: true });
+    root.addEventListener('touchmove', (e) => {
+      if (y0 != null && e.touches[0].clientY - y0 > 48) revealSearch();
+    }, { passive: true });
+    root.addEventListener('wheel', (e) => {
+      if (e.deltaY < -20 && atTop()) revealSearch();
+    }, { passive: true });
+  }
   root.addEventListener('click', async (e) => {
     const t = e.target;
     if (t.closest('.pt-menu')) return;
+    // the phone's head: the place, the three segments, the Filter sheet
+    const psp = t.closest('.pj-ph [data-act="space"]');
+    if (psp) return openMenuAt(psp, V.SPACES.map(([k, n]) => ({ key: k, label: n, kbd: k === S.space ? 'On' : '' })), (k) => goSpace(k));
+    const pseg = t.closest('[data-pseg]');
+    if (pseg) {
+      const k = pseg.dataset.pseg;
+      S.f.mine = k === 'mine';
+      S.f.view = k === 'accepted' ? 'accepted' : 'all';
+      return refreshCohort(false);
+    }
+    if (t.closest('[data-pfilter]')) return openPhoneFilter(t.closest('[data-pfilter]'));
     const view = t.closest('[data-view]');
     if (view) {
       S.f.view = view.dataset.view;
@@ -681,6 +757,9 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
         return openMenuAt(
           menu,
           [
+            { key: 'group:on', label: 'Group by cohort or hackathon', kbd: on(S.group) },
+            { key: 'group:off', label: 'No groups', kbd: on(!S.group) },
+            '-',
             ...V.COHORT_STAGES.map(([k, n]) => ({ key: `stage:${k}`, label: n, kbd: on(S.f.stage === k) })),
             '-',
             { key: 'track:technical', label: 'Technical', kbd: on(S.f.track === 'technical') },
@@ -695,7 +774,8 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
           ],
           (k) => {
             const [a, b] = k.split(':');
-            if (b) S.f[a] = S.f[a] === b ? '' : b;
+            if (a === 'group') S.group = b === 'on';
+            else if (b) S.f[a] = S.f[a] === b ? '' : b;
             else S.f[a] = !S.f[a];
             refreshCohort(false);
           },
@@ -894,6 +974,11 @@ export async function boot({ esc, root = typeof document === 'undefined' ? null 
     paint(true);
   });
 
+  win.matchMedia?.(PHONE_MEDIA).addEventListener?.('change', () => {
+    if (S.space === 'cohort' && !S.submit) refreshCohort();
+  });
+  // a phone opens on For you when there is something left to read (the mockup's first segment); the computer keeps All
+  if (phone() && V.readingQueue(cohortList(), me).length) S.f.mine = true;
   draw();
   const want = q0.get('open');
   if (want && find(want)) {

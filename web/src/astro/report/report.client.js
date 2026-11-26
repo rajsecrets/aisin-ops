@@ -5,6 +5,7 @@
 // connection returns). Nothing typed is ever put into the page as markup.
 //
 // Review states (?mock=1, never on the live host; nothing is sent): &state=thanks | error | offline | busy | member
+import { isLiveHost } from '../../../../shared/sites.js';
 import { COPY, buildRequest, errorKind, mailtoHref, pageFrom, timeLine } from './report.logic.js';
 import { bannerHtml, sentRows, thanksLine } from './report.view.js';
 import { siteOrigin } from '../../static/site-links.js';
@@ -12,7 +13,7 @@ import { siteOrigin } from '../../static/site-links.js';
 const PENDING = 'aisin-report-pending';
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const LIVE = /^(apps\.)?aisafetyindia\.(org|com)$/i.test(location.hostname);
+const LIVE = isLiveHost(location.hostname);
 const MOCK = !LIVE && Q.get('mock') === '1';
 const STATE = MOCK ? Q.get('state') || '' : '';
 

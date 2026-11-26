@@ -10,6 +10,7 @@ import * as D from '../admin-v2/cohort-setup.data.js';
 import * as L from '../admin-v2/cohort-setup.logic.js';
 import * as T from '../admin-v2/cohort-setup.testmode.js';
 import * as V from './settings.cohorts.view.js';
+import { atLocalTime } from '../../../../shared/time.js';
 import { bindMenu, copyWithToast } from '../ui/ctx.js';
 
 export const VIEWS = Object.freeze(['cohorts', 'cohort', 'cohort-new']);
@@ -46,7 +47,7 @@ export function change(C, { k, kind, value, lvl = C.level ?? null }) {
  * root: the Settings section. opts: { esc, mock (the review word), as, fail, store (tests), toast(text, undo),
  * eager (load the list at once: the Cohorts tile shows it), onLoad(cohorts) (after each load or save) }.
  */
-export function mountCohorts(root, { esc, mock = null, as = 'admin', fail = false, store = null, toast = () => {}, eager = false, onLoad = () => {} } = {}) {
+export function mountCohorts(root, { esc, mock = null, as = 'admin', fail = false, store = null, toast = () => {}, eager = false, onLoad = () => {}, programs = () => [], seats = () => ({}) } = {}) {
   if (!root || typeof esc !== 'function') return null;
   V.useEscape(esc);
   const S = store || (mock ? D.mockStore(mock, { as, fail }) : D.liveStore());
@@ -61,7 +62,7 @@ export function mountCohorts(root, { esc, mock = null, as = 'admin', fail = fals
     }
     const f = document.activeElement;
     const key = host.contains(f) ? f?.getAttribute('data-key') : null;
-    host.innerHTML = V.renderCohortSheets(C, { view: hashView() });
+    host.innerHTML = V.renderCohortSheets({ ...C, programs: programs() || [], seatsDefault: seats() || {} }, { view: hashView() });
     const place = root.querySelector('.ax-st');
     if (place && host.parentElement !== place) place.appendChild(host);
     if (key) host.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
@@ -154,15 +155,26 @@ export function mountCohorts(root, { esc, mock = null, as = 'admin', fail = fals
   async function create(form) {
     const name = form.querySelector('#co-new-name')?.value || '';
     const src = form.querySelector('#co-new-src')?.value || '';
+    const keep = newBits();
     if (!name.trim()) {
-      C = { ...C, newForm: { name, src, err: 'Give the cohort a name.' } };
+      C = { ...C, newForm: { ...keep, name, src, err: 'Give the cohort a name.' } };
       return draw();
     }
-    C = { ...C, newForm: { name, src, busy: true } };
+    const zone = C.org?.homeZone || null;
+    const err = newCheck(keep, zone);
+    if (err) {
+      C = { ...C, newForm: { ...keep, name, src, err } };
+      return draw();
+    }
+    C = { ...C, newForm: { ...keep, name, src, busy: true } };
     draw();
     try {
       const source = src ? V.recordOf(C.cohorts.find((c) => c.id === src)) : null;
-      const record = L.newCohort({ name, number: L.nextNumber(C.cohorts), source, homeZone: C.org?.homeZone || null, actorUid: C.actor?.uid || null });
+      let record = L.newCohort({ name, number: L.nextNumber(C.cohorts), source, openDate: keep.openDate || undefined, closeDate: keep.closeDate || undefined, homeZone: zone, actorUid: C.actor?.uid || null });
+      // the organisation's tracks with their seats (one source with Setup); a copy keeps the copied cohort's
+      const own = source ? null : V.tracksFromPrograms(programs(), { ...(seats() || {}), ...(keep.seats || {}) });
+      if (own) record = { ...record, tracks: own };
+      if (keep.startDate) record = L.setValue(record, null, 'cohort.firstWeekStart', new Date(atLocalTime(keep.startDate, '00:00', zone)).toISOString());
       const id = L.cohortIdFor(record.name, C.cohorts.map((c) => c.id));
       await S.create(id, record);
       C = { ...C, cohorts: [{ ...record, id, people: {} }, ...C.cohorts], newForm: null };
@@ -171,9 +183,29 @@ export function mountCohorts(root, { esc, mock = null, as = 'admin', fail = fals
       location.hash = 'cohort';
       toast(`${record.name} created, in Planning`);
     } catch (e) {
-      C = { ...C, newForm: { name, src, err: String(e?.message || 'That did not work. Try again.') } };
+      C = { ...C, newForm: { ...keep, name, src, err: String(e?.message || 'That did not work. Try again.') } };
       draw();
     }
+  }
+
+  // the New cohort sheet's dates and seats, as the sheet shows them now
+  function newBits() {
+    const f = host?.querySelector('form[data-coform="new"]');
+    const out = { openDate: '', closeDate: '', startDate: '', seats: { ...(C.newForm?.seats || {}) } };
+    if (!f) return { ...out, ...(C.newForm || {}) };
+    for (const el of f.querySelectorAll('[data-co-nd]')) out[el.dataset.coNd] = /^\d{4}-\d\d-\d\d$/.test(el.value || '') ? el.value : '';
+    for (const el of f.querySelectorAll('[data-co-new-seat]')) {
+      const n = Number(el.value);
+      if (Number.isInteger(n) && n >= 1 && n <= 500) out.seats[el.dataset.coNewSeat] = n;
+    }
+    return out;
+  }
+  // the words match the fields on the sheet; every date is optional, but when two are there they are in order
+  function newCheck(d, zone) {
+    if ((d.openDate || d.closeDate || d.startDate) && !zone) return 'Set the home time zone first, in Settings, Time.';
+    if (d.openDate && d.closeDate && d.closeDate <= d.openDate) return 'Applications must close after they open.';
+    if (d.startDate && d.closeDate && d.startDate <= d.closeDate) return 'The course must start after applications close.';
+    return '';
   }
 
   // ---------- the controls (all inside the host) ----------
@@ -222,7 +254,8 @@ export function mountCohorts(root, { esc, mock = null, as = 'admin', fail = fals
     else if (el.id === 'co-test-to') {
       const r = T.parseRecipients(el.value);
       C = r.bad.length ? { ...C, testText: el.value, msg: `Not an email address: ${r.bad.slice(0, 3).join(', ')}` } : { ...C, testText: undefined, draft: T.setRecipients(C.draft, r.emails), msg: '' };
-    } else if (el.id === 'co-new-src') C = { ...C, newForm: { ...(C.newForm || {}), src: el.value, name: host.querySelector('#co-new-name')?.value || '' } };
+    } else if (el.id === 'co-new-src') C = { ...C, newForm: { ...(C.newForm || {}), ...newBits(), src: el.value, name: host.querySelector('#co-new-name')?.value || '' } };
+    else if (el.dataset.coNd || el.dataset.coNewSeat) C = { ...C, newForm: { ...(C.newForm || {}), ...newBits(), name: host.querySelector('#co-new-name')?.value || '', err: '' } };
     else return;
     draw();
   });

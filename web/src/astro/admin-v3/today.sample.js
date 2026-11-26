@@ -8,6 +8,7 @@
 const LETTERS = 'abcdef';
 const group = (l) => `mock-cohort-2-g00${LETTERS.indexOf(l) + 1}`;
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { waitShell } from '../admin-v2/inbox.kit.js';
 
 /** One string with the other samples' ids. */
@@ -57,11 +58,42 @@ export function viewerFromShell(input, me) {
 }
 
 /**
+ * Review state &state=next (sample only): no class is going on, so Home shows the next class. The class in progress is
+ * marked held, as if it had ended and been checked in.
+ */
+export function withoutLive(input) {
+  for (const d of Object.values(input.data || {})) {
+    for (const s of d.sessions || []) if (s.status === 'Live') Object.assign(s, { status: 'Held', checkIn: { result: 'Held', by: 'system', at: input.now } });
+  }
+  return input;
+}
+
+/**
+ * A reviewer's applications left to read in the sample: the Applications sample's own queue (the same count its page
+ * shows), for each cohort the person holds the Review power in. [] for anyone without it.
+ */
+export async function sampleReads(me) {
+  const ids = Object.entries(me?.powers || {})
+    .filter(([, p]) => Array.isArray(p) && p.includes('review'))
+    .map(([id]) => id);
+  if (!ids.length || me?.role === 'admin') return [];
+  try {
+    const [{ mockApi }, A] = await Promise.all([import('../admin-v2/applications.client.js'), import('./applications.view.js')]);
+    const api = await mockApi({ state: '' }, { me });
+    const open = Object.entries(api.cohorts || {}).find(([, c]) => c.status === 'open')?.[0] || 'all';
+    const q = A.queueOf(api.apps, { q: '', cohort: open, track: '', status: '', sort: 'new' }, api.me, A.NO_FILTER);
+    return ids.map((cohortId) => ({ cohortId, left: q.todo.length, done: q.done, all: q.all }));
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Starts the page. Sample mode (?mock=1, not on the live host, and not the loading or error states) mounts Today with
  * the aligned sample; everything else is admin v2's boot, unchanged.
  */
 export async function bootToday({ esc, views, boot }) {
-  const live = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname);
+  const live = isLiveHost(location.hostname);
   const q = live ? new URLSearchParams() : new URLSearchParams(location.search);
   const state = q.get('state');
   if (q.get('mock') !== '1' || state === 'loading' || state === 'error') return boot({ esc, views });
@@ -73,7 +105,8 @@ export async function bootToday({ esc, views, boot }) {
   if (me?.role !== 'admin' && me?.role !== 'operator') return null;
   const [{ mountToday }, { mockInput }] = await Promise.all([import('../admin-v2/today.client.js'), import('../admin-v2/today.mock.js')]);
   views.useEscape(esc);
-  const opts = { as: q.get('as') || 'admin', zone: q.get('tz') || 'home', state: state === 'new-org' ? 'empty' : state || 'full' };
+  const opts = { as: q.get('as') || 'admin', zone: q.get('tz') || 'home', state: state === 'new-org' ? 'empty' : state === 'next' ? 'full' : state || 'full' };
+  const reads = await sampleReads(me);
   // the People sample (about 41 KB) is read only when an approval is about a person, the first time one is looked up
   let people = null;
   const peopleSample = async (cohortId, first) => {
@@ -86,7 +119,13 @@ export async function bootToday({ esc, views, boot }) {
     }
   };
   try {
-    await mountToday(root, { load: async () => viewerFromShell(await sampleInput(mockInput, opts, peopleSample, (id) => me.role === 'admin' || !!(me.powers?.[id]?.length || me.powers?.['*']?.length)), me), api: { snooze: () => new Promise((r) => setTimeout(r, 40)) }, views });
+    const wants = (id) => me.role === 'admin' || !!(me.powers?.[id]?.length || me.powers?.['*']?.length);
+    const load = async () => {
+      const input = viewerFromShell(await sampleInput(mockInput, opts, peopleSample, wants), me);
+      if (state === 'next') withoutLive(input);
+      return { ...input, reads };
+    };
+    await mountToday(root, { load, api: { snooze: () => new Promise((r) => setTimeout(r, 40)) }, views });
   } catch (e) {
     console.warn('[TODAY] sample', e?.code || e);
     root.innerHTML = views.renderError();

@@ -21,6 +21,9 @@ import { pathTo } from '../admin-v2/applications.view.js';
 import { liveCall, openAlert, openMenu as openApMenu, showToast } from './applications.ui.js';
 import { tapGuard as V2tapGuard, toastHtml, useEscape as useEscapeApps } from './applications.view.js';
 import { bindMenu, openMenu } from './parts/ctx.js';
+import { bindSwipe } from '../ui/swipe.js';
+import { PHONE_MEDIA } from '../ui/phone.js';
+import { closeSheet, openSheet } from '../ui/sheet.js';
 import { upgradeFaces } from './parts/face.js';
 import { mountPeek } from './parts/peek.js';
 import { mountTable, nextSort } from './parts/table.js';
@@ -199,20 +202,31 @@ export async function boot({ root = document.getElementById('decisions') } = {})
   const ui = { overview: null, held: null, send: null, opening: false, undoing: false, track: (R.mock && q0.get('track')) || remember.get(TRACK_KEY) || '', f: (R.mock && q0.get('f')) || 'all', q: '', sort: null, seats: {}, note: appsNote };
   if (!V.FILTERS.some(([k]) => k === ui.f)) ui.f = 'all';
   const tracks = () => V.withSeats(V.tracksOf(cohortNow()), ui.seats);
+  const phoneNow = () => !!globalThis.matchMedia?.(PHONE_MEDIA).matches;
   const trackId = () => {
     const t = tracks();
-    if (ui.track === 'all') return 'all';
+    if (ui.track === 'all') return phoneNow() && t[0] ? t[0].id : 'all'; // a phone shows one track at a time
     return t.some((x) => x.id === ui.track) ? ui.track : t[0]?.id || 'all';
   };
   const model = () => V.deskModel({ apps: appsHere(), tracks: tracks(), track: trackId(), f: ui.f, q: ui.q, me, closeAt: cohortNow()?.closeAt ?? null, zone });
   const letters = () => (ui.overview ? V.buildModel(ui.overview, { now: Date.now(), cohort: cohortNow()?.name || '' }) : null);
-  const keys = () => [...root.querySelectorAll('tr[data-row]')].map((r) => r.getAttribute('data-row'));
+  // the order to walk in: the table's rows, or on a phone its list (the reads far apart first, then the agreed)
+  const keys = () => (phoneNow() ? [...root.querySelectorAll('.dk-ph [data-open]')].map((r) => r.dataset.open) : [...root.querySelectorAll('tr[data-row]')].map((r) => r.getAttribute('data-row')));
+  // on a phone the person screen says how many seats are left in their track
+  const seatsLine = () => {
+    const m = model();
+    const st = m.seats?.[0];
+    if (!st || st.seats == null || !m.track) return '';
+    const left = Math.max(0, st.seats - st.accepted);
+    return `${left} ${left === 1 ? 'seat' : 'seats'} left in ${String(m.track.name || '').replace(/ AI Safety$/, '').replace(/^AI /, '')}.`;
+  };
 
   // ----- the side peek: one render function (peekHtml), easy to swap -----
   const peek = mountPeek({
     label: 'Application',
     keys,
-    render: (id) => V.peekHtml(findApp(id), { me, team, zone, closed: closedNow() }),
+    // a phone draws the one person screen (decide.html); a computer the side peek
+    render: (id) => (phoneNow() ? V.phonePeekHtml(findApp(id), { me, team, closed: closedNow(), seats: seatsLine() }) : V.peekHtml(findApp(id), { me, team, zone, closed: closedNow() })),
     onShow: () => upgradeFaces(peek.el),
     doc,
     top: 'calc(var(--ax-bar-h) + 8px)', // opens under the toolbar, so Search and Send stay usable
@@ -223,7 +237,8 @@ export async function boot({ root = document.getElementById('decisions') } = {})
     const m = model();
     const ae = doc.activeElement;
     const focus = { f: ae?.dataset?.f, act: ae?.dataset?.act, row: ae?.matches?.('tr[data-row]') ? ae.getAttribute('data-row') : null, q: ae?.id === 'dk-q' ? [ae.selectionStart, ae.selectionEnd] : null };
-    root.innerHTML = V.renderDesk(m, { zone, sort: ui.sort, active: peek.isOpen ? peek.current : null, team, now: now(), note: ui.note, letters: letters() });
+    const phone = phoneNow() ? { here: appsHere().filter((a) => V.inTrack(a, m.track)), closed: closedNow() } : null;
+    root.innerHTML = V.renderDesk(m, { zone, sort: ui.sort, active: peek.isOpen ? peek.current : null, team, now: now(), note: ui.note, letters: letters(), phone });
     if (sub) sub.innerHTML = V.cohortBtnHtml(cohortNow()?.name || '');
     bar.hidden = false;
     bar.innerHTML = V.actsHtml(letters(), { q: ui.q });
@@ -276,6 +291,7 @@ export async function boot({ root = document.getElementById('decisions') } = {})
       }
       a.raw = to;
       if (peek.isOpen && next != null && findApp(next)) peek.open(next);
+      else if (peek.isOpen && phoneNow()) peek.close(); // the last one on a phone: back to the list
       const back = !!pathTo(to, from, me);
       toast(`${a.name} ${V.DONE_WORD[to] || 'moved'}. No letter goes until you press Send.`, {
         undo: back
@@ -435,6 +451,74 @@ export async function boot({ root = document.getElementById('decisions') } = {})
     { doc },
   );
 
+  // ----- the phone: a track segment, Accept the agreed ones, rows that open the peek and swipe for Accept or Waitlist -----
+  const acceptAgreed = async () => {
+    const m = model();
+    const here = appsHere().filter((a) => V.inTrack(a, m.track));
+    const list = V.agreedOf(here, me, closedNow()).slice(0, V.acceptCount(V.agreedOf(here, me, closedNow()), m.seats[0]));
+    if (!list.length || !guard.start()) return;
+    const done = [];
+    try {
+      for (const a of list) {
+        const from = a.status;
+        a.status = 'accepted';
+        if (await runSteps(a, from, 'accepted')) {
+          a.raw = 'accepted';
+          done.push([a, from]);
+        } else a.status = from;
+      }
+    } finally {
+      guard.end();
+      draw();
+    }
+    if (!done.length) return;
+    const back = done.every(([, from]) => !!pathTo('accepted', from, me));
+    toast(`Accepted ${done.length}. No letter goes until you press Send.`, {
+      undo: back
+        ? async () => {
+            for (const [a, from] of done) {
+              a.status = from;
+              if (await runSteps(a, 'accepted', from)) a.raw = from;
+              else a.status = 'accepted';
+            }
+            draw();
+          }
+        : null,
+    });
+  };
+  root.addEventListener('click', (e) => {
+    const sg = e.target.closest('[data-ptrack]');
+    if (sg) {
+      ui.track = sg.dataset.ptrack;
+      remember.set?.(TRACK_KEY, ui.track);
+      draw();
+      return root.querySelector(`[data-ptrack="${CSS.escape(ui.track)}"]`)?.focus({ preventScroll: true });
+    }
+    if (e.target.closest('[data-act="accept-agreed"]')) return void acceptAgreed();
+    const r = e.target.closest('.dk-pr[data-open]');
+    if (r) peek.open(r.dataset.open, r);
+  });
+  const phoneItems = (t) => {
+    const a = findApp(t.dataset.open || t.dataset.pid);
+    if (!a) return [];
+    return [
+      { key: 'accepted', label: 'Accept', disabled: !V.canDecide(a, 'accepted', me, closedNow()) },
+      { key: 'waitlist', label: 'Waitlist', disabled: !V.canDecide(a, 'waitlist', me, closedNow()) },
+      '-',
+      { key: 'open', label: 'Open' },
+      { key: 'copy', label: 'Copy email', disabled: !a.email },
+    ];
+  };
+  const phonePick = (k, t) => {
+    const id = t.dataset.open || t.dataset.pid;
+    if (k === 'open') return peek.open(id, t);
+    if (k === 'copy') return copyEmail(findApp(id));
+    decide(id, k);
+  };
+  bindMenu(root, '.dk-pr[data-ctx="row"]', phoneItems, phonePick, { doc });
+  bindSwipe(root, '.dk-pli', phoneItems, phonePick, { doc }); // the row's list item: the swiped buttons sit beside the row's button
+  globalThis.matchMedia?.(PHONE_MEDIA).addEventListener?.('change', () => draw());
+
   mountTable(root, {
     onRow: (id, el) => peek.open(id, el),
     onSort: (k) => {
@@ -491,6 +575,45 @@ export async function boot({ root = document.getElementById('decisions') } = {})
       toast(`Not saved (${e?.code || 'error'}).`);
     }
   };
+  // the phone's person screen: Back to Decisions, and More (Shortlist, Decline, your read, a note, the CV)
+  const phoneMore = (btn) => {
+    const id = peek.current;
+    const a = findApp(id);
+    const r = btn.getBoundingClientRect();
+    openMenu(r.right, r.bottom, V.phoneMoreItems(a, { me, closed: closedNow() }), (k) => {
+      if (k === 'shortlisted' || k === 'rejected') return decide(id, k);
+      if (k === 'cv' && /^https:\/\//i.test(a?.link || '')) return void globalThis.open(a.link, '_blank', 'noopener,noreferrer');
+      if (k === 'read') {
+        const sh = openSheet({ title: 'Your read', html: V.phoneReadHtml(), back: btn, doc });
+        sh.el.addEventListener('click', (e) => {
+          const v = e.target.closest('[data-pverdict]');
+          if (!v) return;
+          closeSheet();
+          saveRead(id, { verdict: v.dataset.pverdict });
+        });
+      }
+      if (k === 'note') {
+        const sh = openSheet({ title: 'A note for the next reader', html: V.phoneNoteHtml(a, me), back: btn, detent: 'large', doc });
+        const save = () => {
+          const v = sh.el.querySelector('#dk-pnote')?.value.trim().slice(0, 300) ?? '';
+          closeSheet();
+          if ((findApp(id)?.R?.[me?.uid]?.notes || '') !== v) saveRead(id, { notes: v });
+        };
+        sh.el.addEventListener('click', (e) => e.target.closest('[data-pnote-save]') && save());
+        sh.el.addEventListener('keydown', (e) => {
+          if (e.target.id === 'dk-pnote' && e.key === 'Enter') {
+            e.preventDefault();
+            save();
+          }
+        });
+      }
+    }, { back: btn, doc });
+  };
+  peek.el.addEventListener('click', (e) => {
+    if (e.target.closest('[data-pk-back]')) return peek.close();
+    const more = e.target.closest('[data-act="pk-more"]');
+    if (more) return phoneMore(more);
+  });
   peek.el.addEventListener('click', (e) => {
     const d = e.target.closest('[data-dec]');
     if (d && !d.disabled && peek.current) return decide(peek.current, d.dataset.dec);

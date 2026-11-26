@@ -1,8 +1,9 @@
 // AISIN Slides, the sample (mockups/m15-slides, approved round 3). Only ?mock=1 reads this file (api.js loads it with
 // import() inside the sample branch). The live path never shows it.
 //
-//   sampleDecks()        the deck list
-//   sampleDeck(id)       a deck with every slide; the open evening has all 11 types
+//   sampleDecks()        the deck list, each with its first slide
+//   SAMPLE_LIVE          what the home's live hero starts from
+//   sampleDeck(id)       a deck with every slide; the open evening has every type but the map (no official map yet)
 //   samplePeople(n)      500 people across the hubs, seeded so a run looks the same each time
 //   sampleAnswer(...)    what one simulated phone sends for a slide
 
@@ -19,7 +20,9 @@ const BY = {
 };
 
 const OPEN_EVENING = [
-  { id: '1', type: 'map', title: 'Where are you joining from tonight?', which: 'india', notes: '- Welcome everyone by place.\n- Two minutes, then move on.' },
+  // a poll of the hubs, not a map: the map slide has no official map of India drawn yet (audit 25 Nov U29), and the sample
+  // never shows a placeholder
+  { id: '1', type: 'poll', title: 'Where are you joining from tonight?', options: [...HUBS], w: [...HUBW], notes: '- Welcome everyone by place.\n- Two minutes, then move on.' },
   { id: '2', type: 'poll', title: 'Which risk should we discuss next week?', options: ['Misuse', 'Loss of control', 'Concentration of power', 'Jobs and the economy'], w: [0.28, 0.31, 0.27, 0.14], notes: '- Give it about ninety seconds.\n- If loss of control leads, link it to the next talk.' },
   { id: '3', type: 'scale', title: 'How sure are you that frontier AI will be safe by 2030?', lo: 'Not at all', hi: 'Completely', notes: 'Ask two people at each end of the scale why.' },
   { id: '4', type: 'cloud', title: 'One word: what worries you most about AI?', notes: 'Read the three biggest words out loud.' },
@@ -35,12 +38,15 @@ const DECKS = [
   { id: 'open-evening', title: 'Cohort 2, open evening: who controls AI?', code: SAMPLE_CODE, theme: 'stage', track: '', klass: 'Open evening, 3 hubs and online', by: BY.kavya, used: 'Live now', live: true, slides: OPEN_EVENING },
   { id: 'c2-class3', title: 'Cohort 2, class 3: alignment', code: '305 118', theme: 'crimson', track: 'technical', klass: 'Cohort 2, Technical, class 3', by: BY.aditya, used: 'Tue 17 Nov', slides: [OPEN_EVENING[1], OPEN_EVENING[5], OPEN_EVENING[2], OPEN_EVENING[7]] },
   { id: 'gov-week4', title: 'Governance week 4: who audits the auditors?', code: '771 204', theme: 'teal', track: 'governance', klass: 'Cohort 2, Governance, week 4', by: BY.priya, used: 'Thu 12 Nov', slides: [OPEN_EVENING[6], OPEN_EVENING[8], OPEN_EVENING[9]] },
-  { id: 'delhi-kickoff', title: 'Hackathon kickoff, Delhi', code: '640 552', theme: 'saffron', track: '', klass: 'Hackathon, Delhi', by: BY.priya, used: 'Tue 3 Nov', slides: [OPEN_EVENING[0], OPEN_EVENING[3], OPEN_EVENING[1]] },
+  { id: 'delhi-kickoff', title: 'Hackathon kickoff, Delhi', code: '640 552', theme: 'paper', track: '', klass: 'Hackathon, Delhi', by: BY.priya, used: 'Tue 3 Nov', slides: [OPEN_EVENING[0], OPEN_EVENING[3], OPEN_EVENING[1]] },
   { id: 'intro', title: 'Intro to AI safety', code: '118 930', theme: 'paper', track: '', klass: '', by: BY.dev, used: 'Not used yet', slides: [OPEN_EVENING[1], OPEN_EVENING[3], OPEN_EVENING[2], OPEN_EVENING[4]] },
 ];
 const clean = (d) => ({ ...structuredClone(d), code: d.code.replace(/\s/g, ''), slides: d.slides.map(({ w, ...s }) => structuredClone(s)) });
-export const sampleDecks = () => DECKS.map((d) => ({ id: d.id, title: d.title, code: d.code.replace(/\s/g, ''), theme: d.theme, track: d.track, klass: d.klass, by: d.by, used: d.used, live: !!d.live, kinds: d.slides.map((s) => s.type), count: d.slides.length }));
+// first: the deck's own first slide, which the Slides home draws as the deck's picture (S1 deck wall)
+export const sampleDecks = () => DECKS.map((d) => ({ id: d.id, title: d.title, code: d.code.replace(/\s/g, ''), theme: d.theme, track: d.track, klass: d.klass, by: d.by, used: d.used, live: !!d.live, kinds: d.slides.map((s) => s.type), count: d.slides.length, first: clean(d).slides[0] }));
 export const sampleDeck = (id) => { const d = DECKS.find((x) => x.id === id); return d ? clean(d) : null; };
+/** the live deck as the Slides home first sees it: the slide the room is on, how many are in the room, how many answered */
+export const SAMPLE_LIVE = Object.freeze({ deckId: 'open-evening', at: 0, here: 42, answered: 38 });
 /** the poll's sample weights, kept out of the deck so the editor never sees them */
 export const sampleWeights = (slideId) => OPEN_EVENING.find((s) => s.id === String(slideId))?.w || null;
 

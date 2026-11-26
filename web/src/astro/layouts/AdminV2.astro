@@ -16,6 +16,7 @@
 // shared/schemas/cohort-limits.js) and admin-v2.css are published by the coordinator: INTEGRATION-T05.md.
 import { NAV_KEYS } from '../admin-v2/shell.js';
 import type { Base } from '../lib/links';
+import { IS_LIVE_HOST_JS } from '../member/data'; // the live hosts: the one list in shared/sites.js
 import Admin from './Admin.astro';
 
 interface Props {
@@ -36,7 +37,7 @@ const root = base || './';
 // Before first paint: the framed review sizes (?w=phone or ?w=tablet) and the narrow sidebar, so nothing jumps.
 // The review states are dropped on the live host, as the other admin pages do (v2.10 red team C1).
 const early = `(function () { var q = new URLSearchParams(location.search), d = document.documentElement;
-  if (/^(www\\.)?aisafetyindia\\.(org|com)\\.?$/i.test(location.hostname)) { q.delete('w'); q.delete('rail'); }
+  if (${IS_LIVE_HOST_JS}) { q.delete('w'); q.delete('rail'); }
   var w = q.get('w'); if (w === 'phone' || w === 'tablet') d.classList.add('is-framed', 'w-' + w);
   var r = null; try { r = localStorage.getItem('aisi:v2:rail'); } catch (e) {}
   if (q.get('rail') === '1' || r === '1') d.classList.add('v2-rail');${v3Keys ? " d.classList.add('v3');" : ''} })();`;

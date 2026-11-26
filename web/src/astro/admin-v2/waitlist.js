@@ -13,6 +13,7 @@
 // (shared/time.js), so this file formats no dates. Review states: ?mock=1 &state=open|ask|paused|before|closed|empty
 // &track=<id> &sheet=remove|withdraw|putBack. Review states are off on the live host.
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { esc } from '../../static/esc.js';
 
 // a server or code message is shown only when it is a plain sentence; codes and internals get the page's own words
@@ -34,7 +35,7 @@ function refocus(root, key) {
 import mockData from './waitlist.mock.json';
 import { icon } from '../../static/vendor/lucide.js';
 
-const LIVE_HOSTS = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOSTS = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 const GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/></svg>';
 const CHEV = icon('chevron-right', { size: 16, cls: 'cm-chev' });
 const CLOSE = icon('x', { size: 16 });

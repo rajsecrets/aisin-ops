@@ -10,8 +10,26 @@
 // one to be acknowledged plus a margin, and the server never sees two of my batches closer than the rule allows.
 // The snapshot (snap, upTo) is written by the server only (review Y3); the browser reads it.
 
-import { makeGate, makePartLog, partRef as refOf } from './part-log.js';
+import { makeGate, makePartLog, partRef as refOf, readRows } from './part-log.js';
 import { plainDocError } from './docs.plain.js';
+
+/**
+ * The queries for the newest n docs this person may open (R4-7): every one ordered by updatedAt, newest first, and cut
+ * to n, so the Suite home never reads the whole organisation. The full list stays with the Docs page (listDocs).
+ * who: { admin, uid, leads: [groupId], memberOf: [groupId] }. Indexes: firebase/firestore.indexes.json (docs).
+ */
+export function recentQueries(F, col, who, n) {
+  const take = Math.max(1, Math.min(Number(n) || 1, 24));
+  const tail = [F.orderBy('updatedAt', 'desc'), F.limit(take)];
+  const qs = [];
+  if (who.admin) qs.push(F.query(col, F.where('trashed', '==', false), ...tail));
+  else {
+    for (const g of who.leads || []) qs.push(F.query(col, F.where('groupId', '==', g), F.where('trashed', '==', false), ...tail));
+    for (const g of who.memberOf || []) qs.push(F.query(col, F.where('groupId', '==', g), F.where('trashed', '==', false), F.where('accessOpen', '==', true), ...tail));
+    qs.push(F.query(col, F.where('shareUids', 'array-contains', who.uid), F.where('trashed', '==', false), ...tail));
+  }
+  return { qs, take };
+}
 
 export async function liveApi() {
   const fb = await import(/* @vite-ignore */ '/firebase/firebase-auth.js');
@@ -88,12 +106,19 @@ export async function liveApi() {
       for (const res of await Promise.allSettled(qs.map((q) => F.getDocs(q)))) if (res.status === 'fulfilled') for (const s of res.value.docs) seen.set(s.id, shapeDoc(s));
       return [...seen.values()];
     },
+    /** The newest n docs this person may open, for the Suite home: bounded queries only (R4-7). */
+    async recentDocs(n = 6) {
+      const { qs, take } = recentQueries(F, F.collection(db, 'docs'), { admin: me.admin, uid, leads: leads.map((g) => g.id), memberOf: memberOf.map((g) => g.id) }, n);
+      const seen = new Map();
+      for (const res of await Promise.allSettled(qs.map((q) => F.getDocs(q)))) if (res.status === 'fulfilled') for (const s of res.value.docs) seen.set(s.id, shapeDoc(s));
+      return [...seen.values()].sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)).slice(0, take);
+    },
     async preview(doc, { rows = false } = {}) {
       // the plain text the server writes with each snapshot (parts' `text`); no Yjs decoding on the list
       const out = { main: '', rows: [] };
       try {
         out.main = (await F.getDoc(partRef(doc.id, 'main'))).data()?.text || '';
-        if (rows) out.rows = (await F.getDocs(F.collection(db, 'docs', doc.id, 'rows'))).docs.map((r) => ({ uid: r.id, text: r.data().text || '' }));
+        if (rows) out.rows = (await readRows(F, db, doc.id)).map(({ uid, text }) => ({ uid, text }));
       } catch {
         // before membersFrom the parts are refused: the thumbnail says when it opens
       }

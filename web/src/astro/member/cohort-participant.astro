@@ -10,10 +10,12 @@
  *   cohort-participant.mock.js     fictional review states
  *   cohort-participant.css         the styles, brand tokens only
  *
- * The browser never writes here. Review states: ?mock=1 &state=before|live|open|sent|missed|atrisk|outofreach|
+ * The one browser write is Today's ticks (readingsDone on her own member record). Review states: ?mock=1 &state=before|live|open|sent|missed|atrisk|outofreach|
  * confirmed|notplaced|reflection|certified|left|none &zone=<IANA zone> #today|#course|#group|#me
  */
 import './cohort-participant.css';
+import './cohort-participant.today.css';
+import './cohort-participant.group.css';
 
 interface Props {
   cohortId?: string;

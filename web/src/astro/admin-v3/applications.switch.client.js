@@ -8,7 +8,7 @@
 
 import { applicationsState } from '../../../../shared/logic/applications.js';
 import { atLocalTime } from '../../../../shared/time.js';
-import { confirmFor, draftFrom, errorWords, inputFor, reopenDefault, toastFor, undoFor, closeCheck } from './cohorts.view.js';
+import { addDays, confirmFor, draftFrom, errorWords, inputFor, reopenDefault, toastFor, undoFor, closeCheck } from './cohorts.view.js';
 import { switchAlertHtml, switchHtml, switchModel, useEscape } from './applications.switch.view.js';
 import { liveCall, openAlert, showToast } from './applications.ui.js';
 import { toastHtml, useEscape as useEscapeApps } from './applications.view.js';
@@ -32,6 +32,7 @@ export function mockSwitchApi(record, zone, nowFn) {
         r.status = 'Applications open';
         r.openAt = d.action === 'open' ? t : at(d.openDate, '09:00');
         r.closeAt = at(d.closeDate, '23:59');
+        if (d.startDate) r.firstWeekStart = at(d.startDate, '00:00');
       } else if (d.action === 'close') r.closeAt = t;
       else if (d.action === 'reopen') r.closeAt = at(d.closeDate, '23:59');
       else if (d.action === 'cancel') {
@@ -130,9 +131,13 @@ export function mountSwitch(el, opts) {
     const key = f.dataset.f;
     const was = draft[key];
     draft[key] = f.value;
+    // a close date picked before the course start: the course starts a week later, changeable (first-run test)
+    const wasStart = draft.startDate;
+    if (key === 'closeDate' && f.value && (!draft.startDate || draft.startDate <= f.value) && model().editing) draft.startDate = addDays(f.value, 7);
     const m = model();
     const revert = () => {
       draft[key] = was;
+      draft.startDate = key === 'startDate' ? was : wasStart;
     };
     // a scheduled cohort: new dates are saved at once (asked first); open: a new close date moves it (asked first)
     if (m.state === 'scheduled' && (key === 'openDate' || key === 'closeDate') && !m.problem && !m.opensNow) return press('schedule', { revert });

@@ -27,6 +27,10 @@ test('choose: one radio card per group, in a fieldset with a legend, times as th
   assert.doesNotMatch(html, /3 spaces left/);
   assert.match(V.viewHtml({ state: 'confirm', choice: choice({ seatsLeft: 3 }) }), /3 spaces left/);
   assert.equal((html.match(/Fits your free hours/g) || []).length, 1);
+  // U81: one true message: a group fits, so the page never also says the free hours matched no group
+  assert.doesNotMatch(html, /did not match a group/);
+  assert.match(V.viewHtml({ state: 'choose', choices: [choice({ fits: false })] }), /did not match a group/);
+  assert.match(html, /id="cg-go" disabled>/);
   assert.match(html, /<label class="cg-opt" for="cg-0"><input type="radio" name="cg" id="cg-0" value="tB">/);
 });
 
@@ -34,7 +38,7 @@ test('choose: a late start says from which session, and that earlier ones do not
   // calm pass: the row says "From class 3 of 6"; the full sentence is on Check your choice
   assert.match(V.choiceHtml(choice({ fromSessionNumber: 3 }), 0), /From class 3 of 6/);
   const html = V.viewHtml({ state: 'confirm', choice: choice({ fromSessionNumber: 3 }) });
-  assert.match(html, /You join from class 3 of 6\. The sessions before it do not count against you\./);
+  assert.match(html, /You join from class 3 of 6\. The classes before it do not count against you\./);
   assert.doesNotMatch(V.choiceHtml(choice(), 0), /From class/);
   assert.doesNotMatch(V.viewHtml({ state: 'confirm', choice: choice() }), /You join from/);
 });
@@ -71,5 +75,5 @@ test('house rules on the page files: no em or en dashes, no fixed zone or date, 
   const css = read('choose-group.css');
   assert.ok(!/#[0-9a-f]{3,6}\b/i.test(css), 'colours come from brand.css tokens');
   // the review states are off on the live site, as on the account pages
-  assert.match(read('choose-group.main.html'), /aisafetyindia\\\.\(org\|com\)/);
+  assert.match(read('choose-group.main.html'), /if \(\/\*IS_LIVE_HOST\*\/false\) \['mock'/); // member/data.ts writes in the one list of live hosts
 });

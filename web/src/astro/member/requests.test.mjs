@@ -19,7 +19,7 @@ test('every review state named in the head script has a section that shows it', 
 });
 
 test('review states are off on aisafetyindia.org', () => {
-  assert.match(html, /aisafetyindia\\\.\(org\|com\)/);
+  assert.match(html, /if \(\/\*IS_LIVE_HOST\*\/false\) \['mock', 'state'\]/); // member/data.ts writes in the one list of live hosts
   assert.match(html, /\['mock', 'state'\]\.forEach\(k => q\.delete\(k\)\)/);
 });
 

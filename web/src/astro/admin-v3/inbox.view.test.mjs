@@ -494,9 +494,9 @@ test('New email: the sheet with To, Cc, Subject typed, every value escaped, plai
   assert.doesNotMatch(html, /<script|<img|<\/textarea><img/);
   assert.match(html, /as plain text, and a copy is saved to Sent/);
   assert.doesNotMatch(html, /quoted below/);
-  assert.match(V.newButtonHtml(), /<button type="button" class="ib3-new" data-act="new" title="New email" aria-label="New email">/);
+  assert.match(V.newButtonHtml(), /<button type="button" class="ib3-new pt-fab" data-act="new" title="New email" aria-label="New email">/);
   const col = V.columnHtml({ picker: '<p>P</p>', newBtn: V.newButtonHtml(), search: V.searchHtml('a"b'), rows: [], label: 'Messages', empty: '' });
-  assert.match(col, /<div class="ib3-head"><div class="ib3-pick"><p>P<\/p><button type="button" class="ib3-new"/);
+  assert.match(col, /<div class="ib3-head"><div class="ib3-pick"><p>P<\/p><button type="button" class="ib3-new[ "]/);
   assert.match(col, /value="a&quot;b"/);
   const fwd = V.composerHtml({ mode: 'forward', toRaw: '', ccRaw: '', subject: 'Fwd: x', text: '' });
   assert.match(fwd, /data-ph="Add a note to go with it"/);
@@ -560,4 +560,21 @@ test('Career advice: the form or a Contact career pill makes an Advising request
   assert.match(html, /<a class="ib3-link" href="\/admin-v3\/advising\?mock=1&amp;as=owner">Open in Advising<\/a>/);
   assert.doesNotMatch(V.formPaneHtml(s, { now, tz, team, me, advising: 'javascript:alert(1)' }), /Open in Advising/);
   assert.doesNotMatch(V.formPaneHtml(s, { now, tz, team, me }), /Open in Advising/);
+});
+
+test('The phone: older messages fold (ours too), one reply field signed by the voice, Back to the list', async () => {
+  const m = mailOf();
+  const l = await m.list({ folder: 'inbox' });
+  const t = l.threads.find((x) => x.uids.length === 2);
+  const { messages } = await m.read({ folder: 'inbox', v: l.v, uids: t.uids });
+  const ours = { ...messages[0], uid: 409, from: { name: 'AI Safety India', address: 'team@aisafetyindia.org' }, date: new Date(Date.parse(messages[0].date) + 6e5).toISOString(), text: 'Yes.' };
+  const list = [messages[0], ours, messages[1]];
+  assert.equal((V.threadPaneHtml(t, list, { now, tz, address: 'team@aisafetyindia.org' }).match(/data-act="unfold"/g) || []).length, 1, 'on a computer our reply stays open');
+  assert.equal((V.threadPaneHtml(t, list, { now, tz, address: 'team@aisafetyindia.org', fold: true }).match(/data-act="unfold"/g) || []).length, 2, 'on a phone only the newest is open');
+  const d = V.dockHtml({ voice: 'Maithili' });
+  assert.match(d, /placeholder="Reply as Maithili"/);
+  assert.match(d, /class="ib3-dsnd" aria-label="Send" disabled/, 'Send sleeps until there are words');
+  assert.doesNotMatch(V.dockHtml({ voice: 'Maithili', text: 'Yes' }), /aria-label="Send" disabled/);
+  assert.match(V.dockHtml({ voice: '<b>', text: '"x' }), /Reply as &lt;b&gt;.*value="&quot;x"/);
+  assert.match(V.phoneBackHtml('Inbox'), /data-act="phoneback".*<span>Inbox<\/span>/);
 });

@@ -1,0 +1,175 @@
+/* The phone shell's parts (docs/build/PHONE-PLAN.md section 8): tab bar, Now strip, bottom sheet, swiped row buttons.
+   Satoshi, the three inks, crimson #9B1C2E as the one accent. Light only. Every tap target 44 px or more.
+   The one phone width is 760 px (--ax-phone; ui/phone.js PHONE_MAX). Media queries cannot read a variable, so every
+   phone rule below says (max-width: 760px) and a guard checks that no other phone width is written. */
+:root { --ax-phone: 760px; --pt-ink: var(--ax-label, #1D1D1F); --pt-ink-2: var(--ax-label-2, #515154); --pt-ink-3: var(--ax-label-3, #8A8A8F);
+  --pt-cr: var(--aisin, #9B1C2E); --pt-sep: rgba(60, 60, 67, .18); --pt-f: var(--f, "Satoshi", -apple-system, sans-serif); }
+
+/* ---------- tab bar: four tabs, an icon over a word; the tab you are in is crimson ---------- */
+.pt-pt { list-style: none; margin: 0; padding: 4px 4px 0; display: flex; background: rgba(255, 255, 255, .96); box-shadow: inset 0 .5px 0 rgba(0, 0, 0, .2);
+  padding-bottom: max(4px, env(safe-area-inset-bottom)); padding-left: max(4px, env(safe-area-inset-left)); padding-right: max(4px, env(safe-area-inset-right)); }
+.pt-pt > li { flex: 1; min-width: 0; display: flex; }
+.pt-pt-tab { position: relative; flex: 1; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px;
+  color: var(--pt-ink-2); font: 500 12px/14px var(--pt-f); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.pt-pt-tab:active { background: rgba(0, 0, 0, .05); }
+.pt-pt-tab.on { color: var(--pt-cr); }
+.pt-pt-ic { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pt-pt-l { white-space: nowrap; }
+.pt-pt-n { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--pt-cr); color: #fff;
+  font: 700 12px/18px var(--pt-f); text-align: center; box-shadow: 0 0 0 2px #fff; font-variant-numeric: tabular-nums; }
+
+/* ---------- the Now strip: sits on the tab bar, like the mini player in Music ---------- */
+.pt-now { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+  background: rgba(255, 255, 255, .96); box-shadow: inset 0 .5px 0 rgba(0, 0, 0, .2), inset 0 -.5px 0 var(--pt-sep); color: var(--pt-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+a.pt-now:active, .pt-now:has(> a.pt-now-go:active) { background: #F2F2F4; }
+/* the card is a link (ring and words) and the close button at its end; the link fills the card's height */
+.pt-now-go { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: inherit; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; border-radius: inherit; }
+.pt-now-go:focus-visible, .pt-now-x:focus-visible { outline: 2px solid var(--pt-cr); outline-offset: -2px; }
+.pt-now-x { flex: none; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; border: 0; border-radius: 22px; padding: 0; background: transparent; color: var(--pt-ink-2); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pt-now-x:active { background: rgba(0, 0, 0, .06); }
+.pt-now-xi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* the handle (PHONE-PLAN.md section 14): a short bar on the strip's top edge, like a sheet's grabber; its 44 px target
+   sits half over the edge so the strip's words stay the link. Tap it, or swipe the strip up: the class opens in place */
+.pt-now { position: relative; }
+.pt-now-hd { position: absolute; z-index: 1; top: -22px; left: 50%; width: 64px; height: 44px; margin-left: -32px; padding: 0; border: 0; border-radius: 22px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.pt-now-hd i { position: absolute; top: 27px; left: 50%; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: rgba(0, 0, 0, .18); }
+.pt-now-hd:active i { background: rgba(0, 0, 0, .32); }
+.pt-now-hd:focus-visible { outline: 2px solid var(--pt-cr); outline-offset: -2px; }
+.pt-dock.pt-mini .pt-now-hd { display: none; } /* the small pill: a swipe up still opens it */
+/* hiding it: a short fade down, then the slot is hidden (admin-v3/shell.phone.js); dragged down, it follows the finger */
+.pt-now { transition: opacity .2s ease, transform .2s cubic-bezier(.2, .8, .2, 1); }
+.pt-now.pt-now-out { opacity: 0; transform: translateY(16px); }
+.pt-now.pt-now-drag { transition: none; }
+@media (prefers-reduced-motion: reduce) { .pt-now { transition: none; } }
+.pt-now-ring { width: 36px; height: 36px; flex: none; }
+.pt-now-trk { fill: none; stroke: #E5E5EA; stroke-width: 3.5; }
+.pt-now-arc { fill: none; stroke: var(--pt-cr); stroke-width: 3.5; stroke-linecap: round; }
+.pt-now-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pt-now-t { font: 500 17px/22px var(--pt-f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-now-s { font: 400 15px/20px var(--pt-f); color: var(--pt-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-now-s em { font-style: normal; font-weight: 500; color: var(--pt-cr); }
+
+/* ---------- the floating glass dock (owner chose variation B, 25 Nov 2026: mockups/m26-phone/tabbar-compare.html) ----------
+   A box with class pt-dock holding the Now strip's slot and the tab bar. At rest: the Now strip is a rounded glass card
+   over a glass capsule of four labelled tabs. With pt-mini (scrolling down, ui/phone.js dockStep): the tabs shrink to
+   their icons on the left and the Now strip is a glass pill beside them. The page scrolls under the glass; where blur
+   is not drawn, or the reader asks for less transparency, the glass is solid white 94 percent. */
+.pt-dock { --pt-glass: rgba(255, 255, 255, .62); display: flex; flex-direction: column; gap: 8px; }
+.pt-dock > .pt-pt, .pt-dock .pt-now { background: var(--pt-glass); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .08), 0 8px 24px rgba(0, 0, 0, .12); }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .pt-dock { --pt-glass: rgba(255, 255, 255, .94); } }
+@media (prefers-reduced-transparency: reduce) {
+  .pt-dock { --pt-glass: rgba(255, 255, 255, .94); }
+  .pt-dock > .pt-pt, .pt-dock .pt-now { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.pt-dock > .pt-pt { padding: 6px; border-radius: 30px; }
+.pt-dock .pt-pt-tab { min-height: 50px; border-radius: 24px; font: 500 11px/13px var(--pt-f); }
+.pt-dock .pt-pt-tab:active { background: rgba(0, 0, 0, .06); }
+.pt-dock > :not(.pt-pt) { min-width: 0; }
+.pt-dock .pt-now { min-height: 60px; border-radius: 22px; touch-action: none; }
+.pt-dock a.pt-now:active, .pt-dock .pt-now:has(> a.pt-now-go:active) { background: rgba(242, 242, 244, .9); }
+/* scrolling down: icons only, the Now strip a pill on the same line */
+.pt-dock.pt-mini { flex-direction: row; align-items: stretch; }
+.pt-dock.pt-mini > .pt-pt { order: -1; flex: none; padding: 4px 2px; }
+.pt-dock.pt-mini > .pt-pt > li { flex: none; }
+.pt-dock.pt-mini .pt-pt-tab { width: 46px; min-height: 48px; }
+.pt-dock.pt-mini .pt-pt-ic { width: 24px; height: 24px; }
+.pt-dock.pt-mini .pt-pt-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still read out */
+.pt-dock.pt-mini .pt-pt-n { top: 3px; left: calc(50% + 4px); }
+.pt-dock.pt-mini > :not(.pt-pt) { flex: 1; display: flex; }
+.pt-dock.pt-mini .pt-now { flex: 1; min-width: 0; min-height: 56px; gap: 8px; padding: 0 12px; border-radius: 28px; }
+.pt-dock.pt-mini .pt-now-x { display: none; } /* the small pill has room for the words only; the X is back with the full bar */
+.pt-dock.pt-mini .pt-now-ring { width: 24px; height: 24px; }
+.pt-dock.pt-mini .pt-now-t { font-size: 14px; line-height: 18px; }
+.pt-dock.pt-mini .pt-now-s { font-size: 12px; line-height: 16px; }
+.pt-now-wm { display: none; }
+.pt-dock.pt-mini .pt-now-u.pt-now-hw { display: none; } /* small: "Not checked in" in place of "Until 10:00 pm" */
+.pt-dock.pt-mini .pt-now-wm { display: inline; }
+/* the change of shape: a short settle, 180 ms; none at the first paint (pt-moved comes with the first change) */
+.pt-dock.pt-moved > * { animation: pt-dock-a .18s cubic-bezier(.2, .8, .2, 1) both; }
+.pt-dock.pt-moved.pt-mini > * { animation-name: pt-dock-b; }
+.pt-dock > .pt-pt { transform-origin: left bottom; }
+.pt-dock > :not(.pt-pt) { transform-origin: right bottom; }
+@keyframes pt-dock-a { from { opacity: .5; transform: scale(.96); } }
+@keyframes pt-dock-b { from { opacity: .5; transform: scale(.96); } }
+
+/* ---------- bottom sheet: inset 8 px, round corners, a drag handle ---------- */
+.pt-bs-dim { position: fixed; inset: 0; z-index: 88; background: rgba(0, 0, 0, .3); animation: pt-bs-fade .2s ease-out both; }
+.pt-bs { position: fixed; z-index: 89; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); max-height: calc(100% - 64px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px 0 16px; border-radius: 28px; background: #fff; box-shadow: 0 -4px 30px rgba(0, 0, 0, .14); color: var(--pt-ink); font: 400 17px/24px var(--pt-f);
+  animation: pt-bs-rise .26s cubic-bezier(.2, .8, .2, 1) both; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.pt-bs:focus { outline: none; }
+/* detents (Apple's sheets): medium is half the screen at most, short content its own height; large is the full sheet */
+.pt-bs[data-detent="medium"] { max-height: 50%; }
+.pt-bs[data-detent="large"] { min-height: calc(100% - 64px); }
+.pt-bs.pt-dragging, .pt-dragging { transition: none; }
+.pt-grab { width: 36px; height: 5px; margin: 0 auto 2px; border-radius: 3px; background: #C7C7CC; touch-action: none; }
+.pt-bs-h { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 48px; padding: 0 8px; }
+.pt-bs-h h2 { grid-column: 2; margin: 0; text-align: center; font: 700 17px/22px var(--pt-f); }
+.pt-bs-x { grid-column: 3; position: relative; width: 44px; height: 44px; border: 0; padding: 0; background: none; color: var(--pt-ink-2); cursor: pointer; display: grid; place-items: center; }
+.pt-bs-x::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: rgba(118, 118, 128, .12); }
+.pt-bs-x svg { position: relative; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pt-bs-b { padding: 0 16px; }
+@keyframes pt-bs-rise { from { transform: translateY(24px); opacity: 0; } }
+@keyframes pt-bs-fade { from { opacity: 0; } }
+
+/* ---------- swiped row buttons: slide in from the right edge of the row ---------- */
+.pt-sw-row { position: relative; overflow: hidden; }
+.pt-sw-acts { position: absolute; z-index: 2; top: 0; right: 0; bottom: 0; width: 0; display: flex; overflow: hidden; transition: width .22s cubic-bezier(.2, .8, .2, 1); }
+.pt-sw-drag .pt-sw-acts { transition: none; }
+.pt-sw-a { flex: 1 0 84px; min-width: 0; min-height: 44px; border: 0; padding: 0 8px; background: #8A8A8F; color: #fff; font: 500 14px var(--pt-f); cursor: pointer; white-space: nowrap; }
+.pt-sw-a.pt-sw-ink { background: var(--pt-ink); }
+.pt-sw-a.pt-sw-danger { background: var(--pt-cr); }
+
+@media (prefers-reduced-motion: reduce) { .pt-bs, .pt-bs-dim, .pt-sw-acts, .pt-dock > * { animation: none; transition: none; } }
+
+/* ---------- the plus: a page's create button under the phone width (declutter review 25 Nov 2026) ----------
+   Put pt-fab on the page's own New button: above 760 px nothing changes; under it the button is a 56 px crimson round
+   plus low on the trailing side, above the dock (--ax-dock), its words kept for the screen reader. */
+@media (max-width: 760px) {
+  html body .pt-fab.pt-fab.pt-fab { position: fixed; z-index: 25; right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--ax-dock, 0px) + 16px); display: grid; place-items: center;
+    width: 56px; height: 56px; min-width: 56px; min-height: 56px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--pt-cr); color: #fff; font-size: 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18); cursor: pointer; transition: transform .12s ease-out; -webkit-tap-highlight-color: transparent; }
+  html body .pt-fab.pt-fab.pt-fab > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html body .pt-fab.pt-fab.pt-fab::before, html body .pt-fab.pt-fab.pt-fab::after { content: ""; position: absolute; top: 50%; left: 50%; width: 24px; height: 2.5px; margin: -1.25px 0 0 -12px; border-radius: 2px; background: currentColor; opacity: 1; transform: none; }
+  html body .pt-fab.pt-fab.pt-fab::after { transform: rotate(90deg); }
+  html body .pt-fab.pt-fab.pt-fab:active { transform: scale(.94); }
+  html body .pt-fab.pt-fab.pt-fab[hidden] { display: none; }
+}
+
+/* ---------- under the phone width: every kit menu and popover is a bottom sheet ---------- */
+@media (max-width: 760px) {
+  .pt-menu, .pt-pop, [role="menu"]:not(.pt-bs [role="menu"]) { position: fixed !important; z-index: 90; background: #fff; left: 8px !important; right: 8px !important; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; width: auto !important;
+    min-width: 0 !important; max-width: none !important; max-height: calc(100% - 64px) !important; overflow-y: auto; border-radius: 28px; padding: 22px 8px 12px;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .3), 0 -4px 30px rgba(0, 0, 0, .14); animation: pt-bs-rise .26s cubic-bezier(.2, .8, .2, 1) both; transform: none; }
+  .pt-menu::before, .pt-pop:not(.pt-cal)::before, [role="menu"]::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: #C7C7CC; }
+  .pt-mi { height: auto; min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 17px; }
+  .pt-menu .pt-sep { margin: 4px 16px; }
+  /* the side peek (ui/peek.js) is a large sheet: the full width, from just under the top, round top corners, the page
+     dimmed behind; its Previous, Next and Close are 44 px (phase 2, Advising and Projects) */
+  .pt-peek.pt-peek { top: max(12px, env(safe-area-inset-top)) !important; left: 0; right: 0; bottom: 0; width: auto; border-radius: 12px 12px 0 0;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .3), 0 -4px 30px rgba(0, 0, 0, .14); }
+  .pt-peek.pt-in { animation: pt-bs-rise .26s cubic-bezier(.2, .8, .2, 1) both; }
+  .pt-pk-bar { height: 52px; }
+  .pt-pk-b { width: 44px; height: 44px; }
+  .pt-pk-b svg { width: 20px; height: 20px; }
+  .pt-pk-pos { font-size: 15px; }
+  .pt-pk-body { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- the toast under the phone width: across the screen, just above the floating dock (ui/toast.js measures
+   the dock as it shows: --pt-toast-b), Undo a 44 px target ---------- */
+@media (max-width: 760px) {
+  .pt-toast.pt-toast { left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: var(--pt-toast-b, max(16px, env(safe-area-inset-bottom))); max-width: none;
+    justify-content: space-between; font-size: 15px; transform: translateY(16px); }
+  .pt-toast.pt-toast.pt-open { transform: none; }
+  .pt-toast-undo.pt-toast-undo { min-width: 44px; min-height: 44px; margin: -8px -4px -8px 0; font-size: 17px; }
+}
+
+/* ---------- the kit search field on a phone (ui/search.js, the look in ui/parts.css): 44 px, 17 px words, no ring ---------- */
+@media (max-width: 760px) {
+  .pt-search { height: 44px; border-radius: 12px; }
+  .pt-search .pt-search-ic { width: 17px; height: 17px; }
+  .pt-search input { font-size: 17px; }
+  .pt-search:focus-within { background: rgba(118, 118, 128, .12); box-shadow: none; outline: 0; }
+}

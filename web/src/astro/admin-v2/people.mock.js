@@ -14,6 +14,7 @@ import * as time from '../../../../shared/time.js';
 import { DOC_ID, fakeDb, fakeTimeline } from './people.fakedb.js';
 import { correctionProblem } from './people.logic.js';
 import { buildCohortSeed } from './people.seed.js';
+import { registerSampleSeeds } from '../admin-v3/sample.cast.js';
 import { makePeopleApi } from './people.server.js';
 import { makeSessionsApi } from './sessions.server.js';
 
@@ -26,16 +27,22 @@ const POWERS = {
 };
 const ME = { owner: 'mock-owner', operator: 'mock-operator', reviewer: 'mock-reviewer', locked: 'mock-locked' };
 
-// The sample's "now": the Tuesday of this week at 10:40 pm in the home zone, the live moment of slides 38 and 42
-// (Tuesday groups met tonight: A held, D waiting for its check-in, both forms open).
+// The sample's "now": the Tuesday of this week at 9:40 pm in the home zone, the one sample moment (admin-v3/sample.today.js
+// SAMPLE_NOW), so Classes, People and Today tell the same time
+// (Tuesday groups met tonight: A held, D in class until 10:00 pm).
 export function mockNow(real = Date.now()) {
   const back = time.WEEKDAYS.indexOf(time.zonedParts(real, HOME).weekday);
-  return time.atLocalTime(time.addDaysToDate(time.localDate(real, HOME), 1 - back), '22:40', HOME);
+  return time.atLocalTime(time.addDaysToDate(time.localDate(real, HOME), 1 - back), '21:40', HOME);
 }
 
 export function mockBackend({ as = 'owner', state = null, now = mockNow() } = {}) {
   const c2 = buildCohortSeed({ cohortId: 'mock-cohort-2', cohortName: 'Cohort 2', cohortNumber: 2, homeZone: HOME, now, participants: state === 'empty' ? 0 : 42, facilitators: state === 'empty' ? 0 : 7 });
   const c3 = buildCohortSeed({ cohortId: 'mock-cohort-3', cohortName: 'Cohort 3', cohortNumber: 3, homeZone: HOME, now, participants: 0, facilitators: 0, weeksDone: -12 });
+  // one cohort length (audit 25 Nov U60): the sample's Classes shows the six weeks of the course that Today, Library and
+  // Feedback show, not six plus the two spare weeks the live setting keeps for moved classes
+  for (const d of c2.docs) if (d.path === 'cohorts/mock-cohort-2') d.data.settings = { ...d.data.settings, windows: { ...d.data.settings?.windows, 'schedule.slackWeeks': 0 } };
+  // each sample person's face fits their name: the cast seed for the name (admin-v3/sample.cast.js), never the id's own face
+  registerSampleSeeds([...c2.docs, ...c3.docs].filter((d) => d.path.startsWith('users/')).map((d) => [d.path.slice(6), d.data.name]).concat([['mock-owner', 'Kavya Rao'], ['mock-operator', 'Tara Menon']]));
   const db = fakeDb([...c2.docs, ...c3.docs, { path: 'users/mock-owner', data: { name: 'Kavya Rao', email: 'kavya.rao@example.com' } }, { path: 'users/mock-operator', data: { name: 'Tara Menon', email: 'tara.menon@example.com' } }]);
   const tl = fakeTimeline(db);
   const who = POWERS[as] === undefined ? 'owner' : as;

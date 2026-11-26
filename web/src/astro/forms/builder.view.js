@@ -94,9 +94,14 @@ ${main}
 }
 
 /** the More menu: three items at most. Drawn again every time it opens, so Discard is there as soon as the draft changes. */
+// on a phone the toolbar has no room for the Questions, Answers and Automations switch (U27, 25 Nov 2026): it is not
+// drawn there and Answers and Automations are the first two items here (forms.build.css shows them only on a phone)
 export function moreHtml({ formId, form, dirty, mockQ = '' }) {
   const live = Number.isInteger(form.liveVersion);
-  return `<button type="button" class="fx-mi" data-act="settings"><span>Settings</span>${icon('gear')}</button>
+  const n = form.answerCount || 0;
+  return `<a class="fx-mi fx-mi-ph" href="results?f=${encodeURIComponent(formId)}${esc(mockQ)}"><span>Answers, ${n}</span>${icon('chev')}</a>
+<a class="fx-mi fx-mi-ph" href="automations?f=${encodeURIComponent(formId)}${esc(mockQ)}"><span>Automations</span>${icon('chev')}</a>
+<button type="button" class="fx-mi" data-act="settings"><span>Settings</span>${icon('gear')}</button>
 ${live ? `<a class="fx-mi" href="answer?f=${encodeURIComponent(formId)}${esc(mockQ)}" target="_blank" rel="noopener"><span>Open the live form</span>${icon('eye')}</a>` : ''}
 ${live && dirty ? `<button type="button" class="fx-mi" data-act="discard"><span>Discard changes</span>${icon('close')}</button>` : ''}`;
 }
@@ -149,7 +154,6 @@ export function inspectorInner(q, { published, n, rules = undefined, questions =
   const limRow = lim ? `<label class="fx-row"><span class="fx-lbl">${lim === 'maxWords' ? 'Most words' : 'Most characters'}</span><input class="fx-in fx-num" type="number" inputmode="numeric" min="1" max="${lim === 'maxWords' ? 2000 : q.type === 'long' ? 5000 : 300}" data-i="${lim}" value="${esc(q[lim] ?? '')}" placeholder="No limit"></label>` : '';
   return `<div class="fx-dbar fx-ibar"><b id="ih">Question ${n}</b><button type="button" class="fx-ib fx-iclose" data-act="closeinsp" aria-label="Close">${icon('close')}</button></div>
 <div class="fx-dbody">
-<p class="fx-q fx-idnote">Answer id ${esc(q.id)}. ${published ? 'Kept so answers already given stay linked.' : 'Fixed once the form is live.'}</p>
 <div class="fx-group">
 <div class="fx-row"><span class="fx-lbl" id="type-l">Type</span><button type="button" class="fx-menubtn" data-act="typemenu" aria-haspopup="menu" aria-labelledby="type-l type-v"><span id="type-v">${esc(TYPES[q.type] || q.type)}</span>${icon('down')}</button></div>
 <div class="fx-row"><span class="fx-lbl" id="req-l">Required</span><label class="fx-switch"><input type="checkbox" data-i="required" aria-labelledby="req-l"${q.required ? ' checked' : ''}><i></i></label></div>

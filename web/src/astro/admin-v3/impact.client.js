@@ -14,7 +14,7 @@
 import { esc } from '../../static/esc.js';
 import * as K from '../admin-v2/inbox.kit.js';
 import * as V from './impact.view.js';
-import { bindMenu, copyWithToast } from '../ui/ctx.js';
+import { bindMenu, copyWithToast, openMenu } from '../ui/ctx.js';
 
 V.useEscape(esc);
 
@@ -173,7 +173,7 @@ export async function boot({ esc: escFn = esc, root = document.getElementById('i
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
     const toast = byId('ax-im-toast');
-    if (!(toast && toast.contains(t)) && !t.closest('#ax-im-export')) hideToast();
+    if (!(toast && toast.contains(t)) && !t.closest('#ax-im-export, .pt-menu')) hideToast(); // the More menu's Export CSV keeps its toast too
     if (t.closest('#ax-im-per')) {
       pop(!isOpen(), false);
       return;
@@ -187,6 +187,12 @@ export async function boot({ esc: escFn = esc, root = document.getElementById('i
     }
     if (!t.closest('.ax-im-perwrap')) pop(false, false);
     if (t.closest('#ax-im-export')) return save();
+    const more = t.closest('#ax-im-more');
+    if (more) {
+      const r = more.getBoundingClientRect();
+      openMenu(r.right, r.bottom + 4, [{ key: 'csv', label: 'Export CSV' }], (k) => k === 'csv' && save(), { back: more, doc });
+      return;
+    }
     if (t.closest('[data-retry]') && root.contains(t)) return load();
     const all = t.closest('#ax-im-all');
     if (all && root.contains(all)) {

@@ -8,6 +8,7 @@
 //   Take applications   The website shows the Apply button        [switch]
 //   Opens               [date]  9:00 am
 //   Closes              [date]  11:59 pm
+//   Course starts       [date]
 //   All times are IST. 64 people have applied so far.  Open. Applications close Mon 7 Dec, 11:59 pm IST.
 //
 // What the switch does: off to on opens now (no open date, or today) or schedules (a later open date); on to off
@@ -82,7 +83,7 @@ export function stateWords(m) {
   const t = (ms) => (ms == null || !z ? 'its close date' : `${dayWords(ms, z)}, ${clockWords(ms, z)}${abbr ? ` ${abbr}` : ''}`);
   if (m.state === 'notset') return 'Not taking applications yet.';
   if (m.state === 'scheduled') return `${opensInWords(m.win.openAt - m.now)}.`;
-  if (m.state === 'open') return `Open. Applications close ${t(m.win.closeAt)}.`;
+  if (m.state === 'open') return m.win.closeAt == null ? 'Open, with no close date yet.' : `Open. Applications close ${t(m.win.closeAt)}.`;
   if (m.state === 'closing') return `Closing soon, ${leftWords(m.msLeft).toLowerCase()}. Applications close ${t(m.win.closeAt)}.`;
   if (m.movedOn) return 'Closed. The cohort has moved on, so applications cannot open again.';
   return `Closed on ${t(m.win.closeAt)}.`;
@@ -120,6 +121,10 @@ export function switchHtml(m) {
   const savedTime = (ms) => (ms != null && m.zone ? clockWords(ms, m.zone) : null);
   const openTime = m.editing && m.opensNow && m.state === 'notset' ? 'Now' : (!m.editing || openVal === m.saved.openDate) && savedTime(m.win.openAt) || '9:00 am';
   const closeTime = (closeVal && closeVal === m.saved.closeDate && savedTime(m.win.closeAt)) || '11:59 pm';
+  // the course start: the check "starts after applications close" needs its field on the same page (first-run test:
+  // the switch said so with no field to fix it). Editable while the dates are (not yet open, or scheduled)
+  const startVal = m.editing ? d.startDate : m.saved.startDate;
+  const startOff = !act || !m.editing;
   const foot = [zoneLine(m), stateWords(m)];
   if (m.editing && act && m.state === 'notset') foot.push('Leave Opens empty to open now.');
   if (!act) foot.push('Only the owner and admins can open or close applications.');
@@ -129,6 +134,7 @@ export function switchHtml(m) {
 <div class="ax-row plain"><div><b id="axs-take">Take applications</b><p>The website shows the Apply button</p></div><span class="ax-end">${sw}</span></div>
 <div class="ax-row plain"><b id="axs-open">Opens</b><span class="ax-end">${dateCtl(openKey, openVal, 'Opens, date', openOff, m.zone)}${openOff && !openVal ? '' : `<span class="axs-time">${esc(openTime)}</span>`}</span></div>
 <div class="ax-row plain"><b id="axs-close">Closes</b><span class="ax-end">${dateCtl(closeKey, closeVal, m.state === 'closed' ? 'Reopen until, date' : 'Closes, date', closeOff, m.zone)}${closeOff && !closeVal ? '' : `<span class="axs-time">${esc(closeTime)}</span>`}</span></div>
+<div class="ax-row plain"><div><b id="axs-start">Course starts</b><p>The first class week, after applications close</p></div><span class="ax-end">${dateCtl('startDate', startVal, 'Course starts, date', startOff, m.zone)}</span></div>
 </div>
 <p class="axs-foot">${foot.map((x) => esc(x)).join(' ')}</p>
 ${m.problem && act ? `<p class="axs-problem" role="status">${esc(m.problem)}</p>` : ''}
@@ -140,4 +146,22 @@ export function switchAlertHtml(conf, { busy = false, error = '' } = {}) {
   need();
   const rows = conf.rows.map(([k, v]) => `<div class="ap-kv"><span>${esc(k)}</span><p>${esc(v)}</p></div>`).join('');
   return `<form method="dialog" class="ap-alert-in"><h2 id="ap-alert-h">${esc(conf.title)}</h2><p><b>${esc(conf.bold)}</b> ${esc(conf.text)}</p><div class="ax-group ap-kvs">${rows}</div>${error ? `<p class="axs-problem" role="alert">${esc(error)}</p>` : ''}<div class="ap-alert-b"><button type="button" class="p-button" data-alert="cancel"${busy ? ' disabled' : ''}>${esc(conf.cancel)}</button><button type="button" class="p-button p-button-primary" data-alert="ok"${busy ? ' disabled aria-busy="true"' : ''}>${esc(conf.button)}</button></div></form>`;
+}
+
+/**
+ * What the Applications page says above the switch while the cohort has no applications (first-run test: a table head
+ * with no rows said "Every application here has two reviews"). One true sentence and the next step: turn the switch
+ * on, then share the form. With no cohort at all, the step before: create the first cohort.
+ * o: { cohortName, newCohortHref, formsHref, canAct }
+ */
+export function emptyIntroHtml(o = {}) {
+  need();
+  if (!o.cohortName) {
+    return `<section class="axs-empty" aria-labelledby="axs-e-h"><h2 id="axs-e-h">No cohort yet</h2><p>Applications belong to a cohort. Create your first cohort, then open applications for it here.</p>${o.newCohortHref ? `<a class="p-button p-button-primary" href="${esc(o.newCohortHref)}">Create your first cohort</a>` : ''}</section>`;
+  }
+  const how = o.canAct
+    ? 'Pick when applications close and when the course starts, then turn on Take applications. The website shows the Apply button and applications land here.'
+    : 'An admin opens applications. They land here as people apply.';
+  const share = o.formsHref ? `<p class="axs-e-more">Once it is open, share the form link from <a href="${esc(o.formsHref)}">Forms</a>.</p>` : '';
+  return `<section class="axs-empty" aria-labelledby="axs-e-h"><h2 id="axs-e-h">No applications yet for ${esc(o.cohortName)}</h2><p>${esc(how)}</p>${share}</section>`;
 }

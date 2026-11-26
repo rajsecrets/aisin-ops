@@ -22,7 +22,7 @@ const vm = (over = {}) => G.guideModel({ me: owner, cohorts: [], setup: NEW_ORG,
 
 test('five to seven steps in order, each with one place to go', () => {
   const keys = vm().steps.map((s) => s.key);
-  assert.deepEqual(keys, ['zone', 'team', 'connect', 'cohort', 'form', 'demo']);
+  assert.deepEqual(keys, ['zone', 'cohort', 'form', 'team', 'connect', 'demo'], 'the cohort before its form (first-run test)');
   assert.ok(keys.length >= 5 && keys.length <= 7);
   const by = Object.fromEntries(vm().steps.map((s) => [s.key, s.href]));
   assert.deepEqual(by, {
@@ -54,7 +54,7 @@ test('progress comes from real data first: org record, team, cohorts, connectors
   assert.equal(vm().doneCount, 0);
   assert.equal(vm().total, 4);
   const done = vm({ setup: SET_UP, cohorts: COHORT });
-  assert.deepEqual(done.steps.filter((s) => s.done).map((s) => s.key), ['zone', 'team', 'connect', 'cohort', 'form']);
+  assert.deepEqual(done.steps.filter((s) => s.done).map((s) => s.key), ['zone', 'cohort', 'form', 'team', 'connect']);
   assert.equal(done.allDone, true);
   // the live orgSettings record: homeZone and adminCount, connectors as words or { status }
   const live = { homeZone: 'Asia/Kolkata', adminCount: 1, connectors: { calendar: 'connected', slack: 'needed' } };
@@ -105,8 +105,8 @@ test('the card: one row a step (title and one line), a check with a word, two qu
   assert.match(html, /v2-gd-r done"[^>]*data-step="zone".*?<span class="cm-ts">Done<\/span>/s);
   assert.match(html, /data-step="team".*?<span class="cm-ts">In Team<\/span>/s);
   assert.match(html, /data-step="connect".*?Optional, in Settings/s);
-  assert.match(html, /data-step="demo".*?Optional, test site only/s);
-  assert.match(html, /1 of 4 done/);
+  assert.match(html, /data-step="demo".*?Optional, in Settings, Data/s);
+  assert.match(html, /1 of 6 done/, 'the line counts the rows shown (first-run test)');
   assert.equal((html.match(/<button/g) || []).length, 2, 'law 3: two buttons');
   assert.doesNotMatch(html, /btn-primary|cm-btn fill/, 'law 2: no filled button on the card');
   assert.doesNotMatch(html, /<li>[^]*?<button[^]*?<\/li>/, 'no buttons inside rows');
@@ -213,4 +213,33 @@ test('the tour is a labelled modal dialog with a keyboard and no motion of its o
   assert.match(css, /\.v2-gd-b, \.v2-tour-b \{ min-height: 44px; min-width: 44px;/);
   const part = css.slice(css.indexOf('first-run guide'));
   assert.doesNotMatch(part, /#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d/);
+});
+
+test('the new Admin: the checklist is the kit group of rows, and no step opens the old Admin (first-run test)', () => {
+  const v3href = (p, h) => `/admin-v3/${p}?mock=1&as=owner${h}`;
+  const m = vm({ href: v3href, setup: { ...NEW_ORG, homeZone: 'Asia/Kolkata' } });
+  const by = Object.fromEntries(m.steps.map((s) => [s.key, s.href]));
+  assert.equal(by.cohort, '/admin-v3/settings?mock=1&as=owner#cohort-new', 'the New cohort sheet in Settings');
+  assert.equal(by.form, '/forms/?mock=1', 'the Suite Forms page');
+  for (const s of m.steps) assert.doesNotMatch(s.href, /\/admin-v2\//, s.key);
+  assert.equal(m.steps.find((s) => s.key === 'cohort').where, 'Settings');
+  assert.equal(vm({ href: (p, h) => `/admin-v3/${p}${h}` }).steps.find((s) => s.key === 'form').href, '/forms/', 'the live site: no sample word');
+  const html = G.guideCardHtml(m, deps);
+  assert.match(html, /<ul class="ax-group gd-list">/);
+  assert.equal([...html.matchAll(/<li class="ax-row plain gd-r[^"]*"><a class="ax-rowlink" href="[^"]+" data-step="[a-z]+">/g)].length, 6);
+  // the title and its line are separate blocks, so the words never run together ("zoneIn Settings")
+  assert.match(html, /<div><b>Set the home time zone<\/b><p>Done<\/p><\/div>/);
+  assert.match(html, /<b>Add your team<\/b><p>In Team<\/p>/);
+  assert.match(html, /1 of 6 done/);
+  assert.doesNotMatch(html, /p-button-primary/, 'no filled button on the card');
+  assert.equal((html.match(/<button/g) || []).length, 2);
+  // the v3 Today stylesheet draws the checklist
+  const css = read('src/astro/admin-v3/today.css');
+  for (const sel of ['.gd-list', '.gd-c', '.gd-r.done .gd-c', '.gd-foot', '.gd-acts']) assert.ok(css.includes(sel), sel);
+});
+
+test('the services step says the same words as the Setup assistant', () => {
+  assert.equal(G.GUIDE_STEPS.find((s) => s.key === 'connect').label, G.CONNECT_LABEL);
+  assert.ok(read('src/astro/admin-v3/setup.view.js').includes('CONNECT_LABEL'), 'setup.view.js uses the same label');
+  assert.equal(G.fromData('connect', { setup: { connectors: { calendar: 'connected', slack: 'connected', mail: 'needed' } } }), null, 'the mail sender too, when the record says');
 });

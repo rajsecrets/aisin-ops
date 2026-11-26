@@ -32,7 +32,7 @@ test('Desk: the track is the title, one line under it, the capsules count the tr
   const m = desk();
   const html = V.renderDesk(m, { zone: 'Asia/Kolkata', now: new Date('2026-11-24T10:00:00Z') });
   assert.match(html, /class="dk-title" data-act="track"[^>]*>Technical AI Safety<svg/);
-  assert.match(html, new RegExp(`<p class="dk-sub">${m.toReview} to review, \\d+ of <button type="button" class="dk-seat" data-seat="technical"[^>]*>24</button> seats, applications close Mon 30 Nov</p>`));
+  assert.match(html, new RegExp(`<p class="dk-sub">\\d+ of <button type="button" class="dk-seat" data-seat="technical"[^>]*>24</button> seats, applications close Mon 30 Nov</p>`));
   const tech = APPS().filter((a) => a.track === 'Technical AI Safety');
   assert.equal(m.counts.all, tech.length);
   assert.equal(m.counts.accepted, tech.filter((a) => a.status === 'accepted').length);
@@ -73,7 +73,7 @@ test('Desk: All tracks shows each track as its own group, never mixed, with its 
   const groups = html.split('<tr class="pt-grp">').slice(1);
   assert.ok(groups[0].includes('of 24 seats') && groups[1].includes('of 16 seats'));
   assert.match(V.subLine(m), /Technical AI Safety \d+ of <button[^>]*>24<\/button> seats, AI Governance \d+ of <button[^>]*>16<\/button> seats/);
-  assert.match(V.subLine(desk({ tracks: V.tracksOf({ tracks: [{ id: 'technical', name: 'Technical AI Safety' }] }) })), /\d+ accepted, <button[^>]*>seats not set<\/button>/);
+  assert.match(V.subLine(desk({ tracks: V.tracksOf({ tracks: [{ id: 'technical', name: 'Technical AI Safety' }] }) })), /^<button[^>]*>Seats not set<\/button>/, 'the accepted count is on its capsule, not repeated in the line (U15)');
 });
 
 test('Desk: filters and the search narrow the rows', () => {
@@ -151,7 +151,7 @@ test('Desk: names are plain text; Copy email is only in the right-click menu', (
 test('Toolbar: the search, the one main button for the next ready track, and More (Preview the letters)', () => {
   const m = V.buildModel(overview(), { now: NOW, people });
   const html = V.actsHtml(m, { q: 'x' });
-  assert.match(html, /<input type="search" id="dk-q"[^>]*value="x">/);
+  assert.match(html, /<input type="search" id="dk-q"[^>]*value="x"/);
   assert.equal((html.match(/p-button-primary/g) || []).length, 1);
   assert.match(html, new RegExp(`data-track="${MOCK.tracks[0].track.id}">Send ${MOCK.tracks[0].total} letters…<`));
   assert.match(html, /data-act="more"/);
@@ -269,4 +269,86 @@ test('declutter 25 Nov: empty cells are blank, one status ink (no green, no oran
   assert.doesNotMatch(read('./decisions.view.js'), /None yet/);
   assert.doesNotMatch(read('./applications.view.js'), /apx-nil">Not yet|`\$\{reviewers\(a\)\.length\} of 2`\) \},/);
   assert.doesNotMatch(read('./decisions.css'), /#3A7D5C|#B08A3E/i);
+});
+
+test('Decisions on a phone: track segments, seats left as one number with the seat bar, Accept N agreed, the reads that disagree, rows that swipe', () => {
+  const apps = V.sampleVerdicts(APPS());
+  const m = desk({ apps });
+  const here = apps.filter((a) => V.inTrack(a, m.track));
+  const html = V.renderDesk(m, { zone: 'Asia/Kolkata', now: NOW, phone: { here, closed: false } });
+  assert.doesNotMatch(html, /<table/, 'no table on a phone');
+  assert.match(html, /data-ptrack="technical" aria-pressed="true"/);
+  const s = m.seats[0];
+  if (s.seats != null) {
+    assert.match(html, new RegExp(`<b class="dk-pbig">${Math.max(0, s.seats - s.accepted)}</b>`));
+    assert.equal((html.match(/<i class="f"><\/i>/g) || []).length, Math.min(s.accepted, s.seats));
+  }
+  const agreed = V.agreedOf(here, ME);
+  const n = s.seats == null ? 0 : V.acceptCount(agreed, s);
+  if (s.seats == null) assert.doesNotMatch(html, /accept-agreed/, 'no seat limit: no Accept N agreed');
+  assert.doesNotMatch(html, /Agreed<\/p><ul class="dk-pls">[^]*?, twice</, 'agreed rows do not repeat the reads');
+  if (n) assert.match(html, new RegExp(`data-act="accept-agreed">Accept ${n} agreed<`));
+  assert.equal((html.match(/p-button-primary/g) || []).length, n ? 1 : 0, 'one main button at most');
+  const split = V.splitOf(here);
+  assert.ok(split.length >= 1, 'the sample has one split per track');
+  assert.match(html, /<p class="dk-plab">Reads far apart<\/p>/);
+  assert.match(html, /<li class="dk-pli" data-pid="[^"]+"><button type="button" class="dk-pr" data-open="[^"]+" data-ctx="row">/);
+  for (const a of agreed) assert.ok(V.readersOf(a).every((u) => V.verdictRank(a.R[u].verdict) >= 2));
+  // Accept takes no more than the seats left
+  assert.equal(V.acceptCount([1, 2, 3], { seats: 10, accepted: 9 }), 1);
+  assert.equal(V.acceptCount([1, 2, 3], { seats: null, accepted: 9 }), 3);
+  assert.equal(V.readsWords({ R: { a: { verdict: 'yes' }, b: { verdict: 'yes' } } }), 'Yes, twice');
+  assert.equal(V.readsWords({ R: { a: { verdict: 'strong_yes' }, b: { verdict: 'no' } } }), 'Strong yes and No');
+  assert.match(V.renderDesk(m, { zone: 'Asia/Kolkata', now: NOW }), /<table/, 'the desktop keeps its table');
+  assert.doesNotMatch(html, DASH);
+});
+
+// ---------- one person on a phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/decide.html) ----------
+const splitApp = () => {
+  const a = structuredClone(APPS().find((x) => x.status === 'review' || x.status === 'received') || APPS()[0]);
+  const [r1, r2] = TEAM.filter((t) => t.role === 'reviewer' || t.role === 'admin');
+  a.status = 'review';
+  a.R = { [r1.uid]: { verdict: 'strong_yes', notes: 'Ships LLM features with no evals', scores: {} }, [r2.uid]: { verdict: 'no', notes: '', scores: {} } };
+  return a;
+};
+
+test('Decide on a phone: Back to Decisions and More, the reads that disagree first, then two answers, then Waitlist and Accept', () => {
+  const a = splitApp();
+  const html = V.phonePeekHtml(a, { me: ME, team: TEAM, seats: '8 seats left in Technical.' });
+  assert.match(html, /data-pk-back><svg[^>]*>.*?<\/svg><span>Decisions<\/span><\/button><button type="button" class="dk-pmore" data-act="pk-more" aria-label="More"/);
+  assert.match(html, /<h2 class="dk-pnm" id="dk-pkh" tabindex="-1">/);
+  const order = ['Two reads disagree', 'Why now', 'Done in AI safety', '8 seats left in Technical.', 'data-dec="waitlist"', 'data-dec="accepted"'].map((w) => html.indexOf(w));
+  assert.ok(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), `in order: ${order}`);
+  assert.match(html, /<b>Strong yes, [^<]+<\/b><span>Ships LLM features with no evals<\/span>/, 'each read with the line its reader wrote');
+  assert.equal((html.match(/class="dk-pyes"/g) || []).length, 1, 'one crimson pill');
+  assert.equal((html.match(/data-dec=/g) || []).length, 2, 'two choices on the screen; the rest is in More');
+  assert.doesNotMatch(html, /<kbd|aria-keyshortcuts|Shift/, 'no keyboard hints on a phone');
+  assert.doesNotMatch(html, /dk-facts|Career stage|Heard about us/, 'the labelled facts fold into the quiet line');
+  assert.doesNotMatch(html, DASH);
+});
+
+test('Decide on a phone: More holds Shortlist, Decline, your read, a note and the CV; the sheets have no keys', () => {
+  const a = { ...splitApp(), link: 'https://example.com/cv' };
+  const fresh = { ...ME, uid: 'admin-not-read-yet' };
+  const items = V.phoneMoreItems(a, { me: fresh }).filter((x) => x !== '-');
+  assert.deepEqual(items.map((x) => x.label), ['Shortlist', 'Decline', 'Give your read', 'Add a note', 'Open the CV']);
+  const mine = { ...a, R: { ...a.R, [fresh.uid]: { verdict: 'yes', notes: 'ok', scores: {} } } };
+  assert.deepEqual(V.phoneMoreItems(mine, { me: fresh }).filter((x) => x !== '-').map((x) => x.label), ['Shortlist', 'Decline', 'Change your note', 'Open the CV'], 'a read is given once');
+  assert.equal((V.phoneReadHtml().match(/data-pverdict=/g) || []).length, 4);
+  assert.doesNotMatch(V.phoneReadHtml() + V.phoneNoteHtml(a, ME), /<kbd|aria-keyshortcuts/);
+  assert.match(V.phoneNoteHtml({ R: { [ME.uid]: { notes: '"><x>' } } }, ME), /value="&quot;&gt;&lt;x&gt;"/);
+});
+
+test('Decide on a phone: a reviewer who has not read sees no reads; every value escaped; decisions.css hides the peek bar on a phone only', () => {
+  const r = TEAM.find((t) => t.role === 'reviewer') || { uid: 'rv', role: 'reviewer' };
+  const a = splitApp();
+  delete a.R[r.uid];
+  const html = V.phonePeekHtml(a, { me: r, team: TEAM });
+  assert.doesNotMatch(html, /Two reads disagree|Strong yes,/);
+  assert.match(html, /Other reads stay hidden until you give yours\. Give it in More\./);
+  const bad = V.phonePeekHtml({ ...a, name: '<img onerror=1>', role: '"x"' }, { me: ME, team: TEAM });
+  assert.doesNotMatch(bad, /<img onerror/);
+  const css = readFileSync(new URL('./decisions.css', import.meta.url), 'utf8');
+  const tail = css.slice(css.indexOf('one person on a phone'));
+  assert.match(tail, /@media \(max-width: 760px\) \{\n  \.dk-peek \.pt-pk-bar \{ display: none; \}/);
 });

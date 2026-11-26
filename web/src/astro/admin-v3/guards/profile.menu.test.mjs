@@ -1,6 +1,7 @@
 // The profile menu (sidebar 6c, owner 25 Nov 2026): the face sits at the TOP of the sidebar and its menu (Settings, Your
 // account, Show the guide again, Report a problem, Sign out) drops down from it, anchored under the face and inside the
-// sidebar, at 1440, 1024 and 390 wide. Never the old pop-up from the foot of the sidebar.
+// sidebar, at 1440 and 1024 wide. Never the old pop-up from the foot of the sidebar. Under the phone width (760 px, shell C,
+// approved 25 Nov 2026) there is no sidebar: the face sits top right in the bar and the menu is the Me bottom sheet.
 //   npm run build, then: node --test web/src/astro/admin-v3/guards/profile.menu.test.mjs
 // Serves web/dist itself on a free port. Skipped (not failed) when dist is not built or no browser can start.
 import assert from 'node:assert/strict';
@@ -23,7 +24,7 @@ test('the shell anchors the Me menu under the face in the new sidebar', () => {
   assert.match(shell, /p\.style\.top = `\$\{Math\.round\(f\.bottom - o\.top/, 'its top is under the face');
 });
 
-test('browser: the profile menu drops down from the face, inside the sidebar, at 1440, 1024 and 390', async (t) => {
+test('browser: the profile menu drops down from the face, inside the sidebar, at 1440 and 1024; a bottom sheet at 390', async (t) => {
   if (!existsSync(join(DIST, 'admin-v3', 'today.html'))) return t.skip('web/dist is not built');
   let chromium;
   try {
@@ -53,6 +54,17 @@ test('browser: the profile menu drops down from the face, inside the sidebar, at
       await p.goto(`${base}/admin-v3/today?mock=1&as=owner`, { waitUntil: 'load' });
       await p.waitForFunction(() => document.getElementById('v2')?.dataset.state !== 'loading', null, { timeout: 8000 }).catch(() => {});
       await p.waitForTimeout(500);
+      if (width <= 760) {
+        // the phone shell: the face top right opens the Me menu as a bottom sheet
+        await p.locator('#v2-tabme').click();
+        await p.waitForTimeout(400);
+        const s = await p.evaluate(() => { const e = document.getElementById('v2-mesheet'); const r = e.getBoundingClientRect(); return { open: !e.hidden, sheet: e.classList.contains('as-sheet'), left: r.left, right: r.right, gap: innerHeight - r.bottom, words: e.innerText }; });
+        await ctx.close();
+        assert.ok(s.open && s.sheet, `at ${width}: the Me menu is a bottom sheet`);
+        assert.ok(s.left >= 0 && s.right <= width && s.gap <= 16, `at ${width}: on the bottom of the screen, inside it`);
+        for (const w of ['Settings', 'Your account', 'Sign out']) assert.ok(s.words.includes(w), `at ${width}: ${w}`);
+        continue;
+      }
       if (!(await p.locator('#v2-meb').isVisible())) {
         await p.locator('#ax-sidetoggle').click();
         await p.waitForTimeout(500);

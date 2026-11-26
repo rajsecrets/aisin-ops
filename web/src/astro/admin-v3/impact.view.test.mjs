@@ -460,3 +460,15 @@ test('The css keeps to the sizes, weights and inks of the brief', () => {
   assert.doesNotMatch(css, /prefers-color-scheme/, 'light only');
   assert.doesNotMatch(css, /var\(--aisin\)|#9B1C2E/i, 'crimson is the main button’s, from the shared p-button, not repeated here');
 });
+
+test('A phone: Export CSV waits in More and the period chip is 44 px (phone review round 2, item 13)', () => {
+  const bar = V.barHtml(vmOf('all'));
+  assert.match(bar, /<button type="button" class="p-toolbar-circle ax-im-more" id="ax-im-more" aria-haspopup="menu" aria-label="More">/);
+  assert.match(bar, /id="ax-im-export">Export CSV<\/button>/, 'a computer keeps the button');
+  const css = readFileSync(new URL('./impact.css', import.meta.url), 'utf8');
+  const phone = css.slice(css.indexOf('@media (max-width: 760px) {\n  .ax-bar .ax-im-main'));
+  assert.match(phone, /\.ax-bar \.ax-im-main\.p-button \{ display: none; \}/);
+  assert.match(phone, /\.ax-im-more\.p-toolbar-circle \{[^}]*width: 44px; height: 44px;/);
+  assert.match(phone, /\.ax-im-per\.p-toolbar-btn \{ min-height: 44px; \}/);
+  assert.match(readFileSync(new URL('./impact.client.js', import.meta.url), 'utf8'), /openMenu\([^)]*\[\{ key: 'csv', label: 'Export CSV' \}\]/);
+});

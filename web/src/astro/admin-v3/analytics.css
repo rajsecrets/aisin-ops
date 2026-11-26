@@ -35,6 +35,8 @@
 .ax-an-menu, .ax-an-cpop { transform-origin: top right; animation: ax-pop .16s var(--ax-ease, ease-out); }
 @media (prefers-reduced-motion: reduce) { .ax-an-menu, .ax-an-cpop { animation: none; } }
 .ax-an-menu > div { display: grid; margin-top: 4px; padding-top: 4px; border-top: .5px solid var(--ax-sep); }
+/* a phone: the menu takes the width of the screen under the toolbar, 8 px from each edge, never past the left edge (round 3) */
+@media (max-width: 480px) { .ax-an-menu { position: fixed; top: 52px; left: 8px; right: 8px; width: auto; } }
 .ax-an-mh { padding: 8px 12px 2px; font-size: 12px; color: var(--ax-label-2); }
 .ax-an-menu button { position: relative; font: inherit; text-align: left; border: 0; background: none; padding: 8px 32px 8px 12px; border-radius: 8px; cursor: pointer; min-height: 44px; }
 .ax-an-menu button:hover:not(:disabled), .ax-an-menu button:focus-visible { background: rgba(0, 0, 0, .07); outline: 0; }
@@ -133,4 +135,26 @@
   .ax-an-path > i { padding-left: 4px; }
   .ax-an-path > i::before { display: none; }
   .ax-an-path > i svg { order: 0; margin-left: 0; transform: rotate(90deg); }
+}
+/* ---------- the phone (PHONE-PLAN.md phase 2): phone list rows and 44 px targets ----------
+   The ranked lists read as phone rows: 17 px names, 48 px rows, the bar and the count at the end; Show all is a full
+   row. The period capsule and More in the bar's own row are 44 px; their menus are sheets (ui/phone.css). */
+@media (max-width: 760px) {
+  .ax-an-rk { grid-template-columns: minmax(0, 1fr) 48px 52px; min-height: 48px; padding: 0 16px; font-size: 17px; line-height: 22px; }
+  .ax-an-list li + li::before { left: 16px; }
+  .ax-an-all button { min-height: 48px; padding: 0 16px; font-size: 17px; }
+  .ax-an-path b { font-size: 17px; line-height: 22px; }
+  .ax-an-path span, .ax-body .ax-an-dev { font-size: 15px; line-height: 20px; }
+  .ax-body .ax-an-note { font-size: 13px; line-height: 18px; }
+  .ax-body .ax-an-line { font-size: 15px; }
+  .ax-an-bar .p-toolbar-btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
+  .ax-an-cpop .pt-pick, .ax-an-cpop .p-button, .ax-an-btn { min-height: 44px; }
+  .ax-an-cpop { position: fixed; top: auto; bottom: calc(var(--ax-dock, 0px) + 8px); left: 8px; right: 8px; width: auto; max-width: none; }
+}
+/* the phone (declutter review 25 Nov 2026): 1,202 is said once, by the big number; when the path starts with the same
+   count its first step and arrow are not drawn again. The period capsule and More are 44 px tall. */
+@media (max-width: 760px) {
+  .ax-an-same + .ax-an-path > div:first-child, .ax-an-same + .ax-an-path > i:nth-child(2) { display: none; }
+  body:has(.ax-an) .ax-bar .p-toolbar-btn { height: 44px; min-height: 44px; }
+  body:has(.ax-an) .ax-bar .p-toolbar-group { min-height: 44px; }
 }

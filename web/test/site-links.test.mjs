@@ -89,3 +89,25 @@ test('the built member pages: header, footer and tab bar write no relative websi
     assert.match(html, /<script type="module" src="\/site-links\.js"><\/script>/, `${p} loads /site-links.js`);
   }
 });
+
+// R5-6 follow up: the live hosts are one list, shared/sites.js (isLiveHost, LIVE_HOSTS). No page, module or layout keeps a
+// host pattern of its own (there were about 30, and they disagreed: some knew apps., some only www. and app.). Inline
+// scripts get the test written in at build (member/data.ts IS_LIVE_HOST_JS, the /*IS_LIVE_HOST*/false marker; site.js
+// through web/tools/sync-public.mjs). The one exception is the old guide's test host list (a test host, not a live one).
+test('one list of live hosts: no host pattern of our domain outside shared/sites.js', () => {
+  const ROOT = new URL('../../', import.meta.url);
+  const walk = (u) => readdirSync(u, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? (/^(node_modules|dist|public|paraglide)$/.test(d.name) ? [] : walk(new URL(`${d.name}/`, u))) : [new URL(d.name, u)]));
+  const files = [...walk(new URL('web/src/', ROOT)), ...readdirSync(new URL('firebase/', ROOT)).filter((f) => /\.js$/.test(f)).map((f) => new URL(`firebase/${f}`, ROOT))]
+    .filter((u) => /\.(js|mjs|ts|astro|html)$/.test(u.pathname) && !/\.test\.|\/test\//.test(u.pathname));
+  const pattern = /aisafetyindia\\+\.\(?(org|com)/;
+  const own = [];
+  for (const u of files) {
+    const lines = readFileSync(u, 'utf8').split('\n');
+    lines.forEach((l, i) => { if (pattern.test(l) && !/const TEST_HOST = /.test(l)) own.push(`${decodeURIComponent(u.pathname).split('/web/src/').pop()}:${i + 1}`); });
+  }
+  assert.deepEqual(own, [], 'these lines test the host with a pattern of their own; use isLiveHost (shared/sites.js) or IS_LIVE_HOST_JS');
+  assert.ok(files.length > 300, 'the walk found the source');
+  // the marker is written in everywhere: no built inline script keeps it
+  const site = readFileSync(new URL('web/src/static/site.js', ROOT), 'utf8');
+  assert.equal(site.split('/*IS_LIVE_HOST*/false').length, 2, 'site.js has its one marker (sync-public writes the test in)');
+});

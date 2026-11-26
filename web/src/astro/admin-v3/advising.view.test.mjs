@@ -154,3 +154,10 @@ test('the page is registered: a space in the sidebar, a page file, mock loaded o
   assert.doesNotMatch(client, /^import .*advising\.mock/m);
   assert.doesNotMatch(readFileSync(here('./advising.view.js'), 'utf8') + client, /[\u2013\u2014]/);
 });
+
+test('right-click: one Move to item that opens the stages, never a row of Move to items (U93)', () => {
+  const src = readFileSync(new URL('./advising.client.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /label: `Move to \$\{/);
+  assert.match(src, /\{ key: 'move', label: 'Move to' \}/);
+  assert.match(src, /else if \(k === 'move'\) pickStage\(/);
+});

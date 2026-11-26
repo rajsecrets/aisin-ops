@@ -145,3 +145,67 @@
   .lb-pick { padding: 0 4px 0 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .lb-cv, .lb-ring-on, .lb-sh, .lb-sheet, .lb-dot, .lb-sg { transition: none; } }
+
+/* ---------- the phone (PHONE-PLAN.md phase 2, APPLE-MOBILE-GUIDE.md): lists, 44 px targets, nothing sideways ----------
+   The shelf becomes one inset group: a row per reading, a small tile in the reading's tint (with the tick when read),
+   the title (17) and the author (15), the minutes at the end. Who is ready becomes a list: the face and name, then
+   "Read 2 of 3, answered" as the quiet line (library.view.js lb-pq); the reading columns stay on the desktop. The
+   question's dots, Builds on, the credit link, Aa and the buttons are 44 px. */
+.lb-pq { display: none; }
+@media (max-width: 760px) {
+  .lb-hero { padding-left: 0; }
+  .lb-h2 { margin-left: 0; font-size: 22px; line-height: 28px; }
+  .lb-shelf, .lb-shelf.pt-fade-x { display: block; overflow: visible; padding: 0; border-radius: 12px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06); -webkit-mask-image: none; mask-image: none; }
+  .lb-it { position: relative; display: block; }
+  .lb-it + .lb-it::before { content: ""; position: absolute; z-index: 1; top: 0; left: 72px; right: 0; height: .5px; background: var(--ax-sep); }
+  .lb-cv { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "tile t" "tile a"; align-content: center; column-gap: 16px; width: 100%; min-height: 72px; aspect-ratio: auto;
+    padding: 12px 80px 8px 16px; border-radius: 0; background: none; color: var(--ax-label); box-shadow: none; transform: none; }
+  .lb-cv:hover { transform: none; box-shadow: none; }
+  .lb-cv:active { background: rgba(0, 0, 0, .04); }
+  .lb-cv::before { content: ""; grid-area: tile; width: 40px; height: 52px; border-radius: 6px; background: var(--t); align-self: center; }
+  .lb-ct { grid-area: t; font: 400 17px/22px var(--f); -webkit-line-clamp: 2; }
+  .lb-ca { grid-area: a; font: 400 15px/20px var(--f); color: var(--ax-label-2); opacity: 1; }
+  .lb-done { opacity: 1; }
+  .lb-done .lb-ct { color: var(--ax-label-2); }
+  .lb-done .lb-ct::before { display: none; }
+  .lb-check { top: 50%; left: 24px; right: auto; margin-top: -12px; }
+  .lb-it > .lb-min { position: absolute; z-index: 1; top: 50%; right: 16px; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+
+  .lb-dots { gap: 0; }
+  .lb-dot { position: relative; width: 44px; height: 44px; background: none; border-radius: 0; }
+  .lb-dot::before { content: ""; position: absolute; top: 18px; left: 18px; width: 8px; height: 8px; border-radius: 50%; background: rgba(0, 0, 0, .15); transition: width .2s ease-out, left .2s ease-out; }
+  .lb-dot.done::before { background: var(--lb-ink, #5A1A2A); }
+  .lb-dot.on { width: 44px; background: none; }
+  .lb-dot.on::before { left: 10px; width: 24px; border-radius: 999px; background: var(--ax-label); }
+  .lb-ref { padding: 16px 0; margin: -16px 0; vertical-align: baseline; } /* 44 px without opening the sentence's line */
+  .lb-qt { font: 500 20px/26px var(--f); }
+  /* Send answers: the finishing action, low and full width above the tabs; the list keeps room under it */
+  .lb-hero-class .lb-send { position: fixed; z-index: 25; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--ax-dock, 0px) + 16px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
+  .lb:has(.lb-send) { padding-bottom: 80px; }
+  .lb-credit a, .lb-none a { padding: 16px 0; }
+  .lb .pt-rt-aa { min-width: 44px; min-height: 44px; }
+  .lb-btn { height: 48px; padding: 0 20px; font-size: 17px; }
+  .lb-qk { font-size: 13px; }
+  .lb-opt { font-size: 17px; line-height: 22px; }
+  .lb-sg { height: 44px; padding: 0 16px; }
+  .lb-pick { height: 44px; }
+  .lb-credit { font-size: 13px; }
+
+  .lb-tw { overflow: visible; }
+  .lb-table, .lb-table tbody { display: block; }
+  .lb-table thead, .lb-table tbody td { display: none; }
+  .lb-table tbody tr { display: block; }
+  .lb-table tbody th { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "f n" "f q"; column-gap: 12px; align-items: center; height: auto; min-height: 60px; padding: 8px 16px; white-space: normal; }
+  .lb-table .lb-who { display: contents; }
+  .lb-table .lb-who > :first-child { grid-area: f; width: 40px; height: 40px; }
+  .lb-table .lb-who > span { grid-area: n; font-size: 17px; line-height: 22px; }
+  .lb-pq { display: block; grid-area: q; font: 400 15px/20px var(--f); color: var(--ax-label-2); }
+}
+
+/* the phone (declutter review 25 Nov 2026): Next between questions is a quiet crimson word, not a black filled button;
+   Send answers stays the one filled button, low */
+@media (max-width: 760px) {
+  .lb-qnav .lb-next.lb-main { background: none; color: var(--aisin); padding: 0 12px; }
+  .lb-qnav .lb-next.lb-main:hover { background: rgba(0, 0, 0, .04); }
+}

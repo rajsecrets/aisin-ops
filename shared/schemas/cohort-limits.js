@@ -30,6 +30,9 @@ export const V2_PATTERNS = {
   OBJECT_REF: '^[a-zA-Z]+/[A-Za-z0-9_-]{1,200}$',
   // an event type: lower camel words joined by dots (member.statusChanged, session.checkIn)
   EVENT_TYPE: '^[a-z][A-Za-z]*([.][a-z][A-Za-z]*){0,3}$',
+  // a tick on the member's Today (member Today A, 25 Nov 2026): c{class}r{reading} or c{class}row (her row in the
+  // class doc), class and reading 1 to 20 (SESSION.number.max, the dashboard's readings cap)
+  READING_TICK: '^c([1-9]|1[0-9]|20)(r([1-9]|1[0-9]|20)|row)$',
 };
 
 // ---------- cohorts/{cohortId}: the config the v2 engine adds ----------
@@ -121,6 +124,7 @@ export const MEMBER = {
     'onboarding',
     'tz',
     'availability',
+    'readingsDone',
     'createdAt',
     'updatedAt',
   ],
@@ -171,8 +175,12 @@ export const MEMBER = {
   // availability: the weekly free half hours in the member's own zone (tz), as slot ids (V2_PATTERNS.SLOT,
   // shared/time.js slotId): 7 days x 48 half hours at most
   maxSlots: 336,
-  // the only fields the member writes themselves (their free hours and zone, LOGIC 4.3 "Edit own free hours")
-  selfWritable: ['availability', 'tz', 'updatedAt'],
+  // readingsDone: the readings and the class doc row she ticked on Today, tick id (V2_PATTERNS.READING_TICK) -> true;
+  // an untick deletes the id. Her own help, not proof she read: nobody else's page shows it
+  readingsDone: { max: 100 },
+  // the only fields the member writes themselves (their free hours and zone, LOGIC 4.3 "Edit own free hours", and
+  // their Today ticks)
+  selfWritable: ['availability', 'tz', 'readingsDone', 'updatedAt'],
   // a record in one of these states is closed: its member no longer edits it
   closedStatuses: ['Removed', 'Withdrew', 'MovedToNext', 'Ended', 'Past'],
 };

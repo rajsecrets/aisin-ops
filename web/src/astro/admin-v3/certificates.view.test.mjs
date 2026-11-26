@@ -65,11 +65,13 @@ test('Certificates: everyone accepted is issued, ready or not yet; the groups fi
   const el = (attrs) => ({ getAttribute: (k) => attrs[k] ?? null });
   assert.deepEqual(V.badgeMenu(el({ 'data-cert': '/certificate/K1', 'data-email': 'm@x.org' })).map((i) => i.key), ['open', 'link', 'email']);
   assert.deepEqual(V.badgeMenu(el({})), []);
+  // U91: a Ready to issue badge has its row actions, not only Copy
+  assert.deepEqual(V.badgeMenu(el({ 'data-ce-id': 'p1', 'data-email': 'm@x.org' })).map((i) => i.key || i), ['issue', 'hold', '-', 'email']);
 });
 
 test('Certificates: the finish date beside the title, in words', async () => {
   const vm = await sample();
-  assert.equal(vm.finish, 'Cohort 2 finished on Mon 12 October');
+  assert.equal(vm.finish, 'Cohort 1 finished on Sun 28 June', 'the certificate sample is the earlier cohort: Cohort 2 is in week 3 (U45)');
   assert.equal(V.buildCertificates({ cohort: { name: 'Cohort 2', endDate: '2026-12-27' }, today: '2026-12-01' }).finish, 'Cohort 2 finishes on Sun 27 December');
   assert.equal(V.shortDay('2026-09-19T06:00:00Z'), 'Sat 19 Sep');
 });
@@ -175,4 +177,89 @@ test('Certificates: the tiles use the numbers People shows, so the tile and the 
   assert.match(src, /const people = await peopleStanding\(cohort\);\s*if \(people\) return/);
   assert.match(src, /V\.cohortNow\(mine, rec,/);
   assert.match(src, /mock: !!R\.mock/);
+});
+
+// ---------- the phone (owner approved 25 Nov 2026: mockups/m27-phone-declutter/certificates.html) ----------
+import { fromApp } from '../admin-v2/certificates.view.js';
+const phoneVm = (extra = {}) => {
+  const apps = new Map(M.apps.map((a) => [a.id, fromApp(a.id, a)]));
+  return V.buildCertificates({ certs: certs(), apps, mock: true, status: 'Closed', cohort: { id: 'cohort-1', name: 'Cohort 1', endDate: '2026-06-28' }, today: '2026-07-02', ...extra });
+};
+
+test('Certificates on a phone: one big number of what is left, one quiet line, one crimson Issue pill under it', () => {
+  const vm = phoneVm();
+  const ph = V.phoneHtml(vm, {});
+  const g = V.phoneGroups(vm, {});
+  assert.equal(g.ready.length, 2);
+  assert.match(ph, /<h1 class="ce-plt"[^>]*>Certificates<\/h1>/, 'the large title');
+  assert.match(ph, /<span class="ce-pnum">2<\/span><span class="ce-hx"><b>ready to issue<\/b><span>24 issued, 4 not yet<\/span>/);
+  assert.equal((ph.match(/class="ce-pill"/g) || []).length, 1, 'one filled button on the screen');
+  assert.match(ph, />Issue 2<\/button>/);
+  // the pill is review mode only, as the toolbar's button: no honest issue on the live site
+  assert.doesNotMatch(V.phoneHtml({ ...vm, issue: null }, {}), /ce-pill/);
+  // the phone block sits after the desktop parts, which certificates.css hides under 760 px
+  assert.ok(V.renderCertificates(vm).includes(ph));
+  const css = fs.readFileSync(new URL('./certificates.css', import.meta.url), 'utf8');
+  assert.match(css, /\.ce-ph \{ display: none; \}/, 'never drawn on a computer');
+  assert.match(css, /\.ax-ce > :not\(\.ce-ph\), \.ax-ce-bar \{ display: none !important; \}/);
+  assert.doesNotMatch(css.slice(css.indexOf('---------- the phone')), /serif|Baskerville/, 'Satoshi only: the large title is the frame\'s');
+});
+
+test('Certificates on a phone: Ready, Not yet with each reason, and the issued as one row of faces', () => {
+  const vm = phoneVm();
+  const ph = V.phoneHtml(vm, {});
+  const heads = [...ph.matchAll(/<h2 class="ce-psh">([^<]+)<\/h2>/g)].map((m) => m[1]);
+  assert.deepEqual(heads, ['Ready', 'Not yet', 'Issued']);
+  assert.equal((ph.match(/data-ce-ready=/g) || []).length, 2, 'the two ready rows swipe');
+  assert.equal((ph.match(/<span>Not marked as completed<\/span>/g) || []).length, 4, 'each not yet says why, in one quiet line');
+  assert.match(ph, /<button type="button" class="ce-prow ce-pmore" data-ce-push="issued"><span class="ce-pstack" aria-hidden="true">(<img[^>]+>){5}<\/span><span class="ce-prt"><b>24 people<\/b><span>Mon 29 Jun<\/span>/, 'the newest issue');
+  assert.doesNotMatch(ph, /data-badges|ce-grp|Search/, 'no face strips, no badges, no search on the main screen');
+  assert.doesNotMatch(V.phoneIssuedRowsHtml(vm, {}), /Issued Mon/, 'the date is said once, not on each row');
+});
+
+test('Certificates on a phone: Hold moves a ready person to Not yet and out of the Issue count; the menu is review mode only', () => {
+  const vm = phoneVm();
+  const id = V.phoneGroups(vm, {}).ready[0].id;
+  const ph = V.phoneHtml(vm, { held: new Set([id]) });
+  assert.match(ph, /<span class="ce-pnum">1<\/span>/);
+  assert.match(ph, />Issue 1<\/button>/);
+  assert.match(ph, /<span>Held back<\/span>/);
+  assert.match(ph, /24 issued, 5 not yet/);
+  assert.deepEqual(V.readyMenu(vm).map((x) => x.label), ['Hold', 'Issue']);
+  assert.deepEqual(V.readyMenu({ ...vm, issue: null }), [], 'no swipe on the live site');
+  assert.deepEqual(V.readyMenu({ ...vm, busy: true }), []);
+});
+
+test('Certificates on a phone: the issued list is pushed, Back to Certificates, its search at the top finds words', () => {
+  const vm = phoneVm();
+  const ph = V.phoneHtml(vm, { view: 'issued' });
+  assert.match(ph, /data-ce-back><svg[^>]*>.*?<\/svg><span>Certificates<\/span><\/button>/);
+  assert.match(ph, /<h1 class="ce-plt" tabindex="-1">Issued<\/h1>\s*<label class="pt-search ce-search ce-psearch">/, 'the search right under the title');
+  assert.equal((ph.match(/<li>/g) || []).length, 24);
+  const rows = V.phoneIssuedRowsHtml(vm, { pq: 'div' });
+  assert.deepEqual([...rows.matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]), ['Divya Menon']);
+  assert.match(V.phoneIssuedRowsHtml(vm, { pq: 'zzz' }), /Nobody matches &quot;zzz&quot;\./);
+  // live data: an issued row is a link to its certificate and carries the right-click menu
+  const live = V.phoneIssuedRowsHtml({ ...vm, mock: false }, {});
+  assert.equal((live.match(/<a class="ce-prow" href="\/certificate\/[^"]+" data-ctx-ce/g) || []).length, 24);
+  assert.doesNotMatch(V.phoneIssuedRowsHtml(vm, {}), /href=/, 'the sample has no certificate pages');
+});
+
+test('Certificates on a phone: sample faces fit the names (a woman\'s face for a woman\'s name), live faces come from the id', () => {
+  const W = ['Ananya', 'Harsh', 'Isha', 'Kabir', 'Nikhil', 'Sneha', 'Aditya', 'Priya', 'Zoya'];
+  const Mn = ['Dev', 'Karan', 'Lina', 'Om', 'Mohit', 'Nisha', 'Meera', 'Rahul', 'Yash', 'Arjun', 'Waqar', 'Tara'];
+  for (const n of ['Meera Pillai', 'Tanvi Deshpande', 'Leela Ramaswamy', 'Divya Menon', 'Zara Qureshi']) assert.ok(W.includes(V.sampleSeed(n)), n);
+  for (const n of ['Karan Verma', 'Omar Siddiqui', 'Rohan Mehta', 'Aarav Shetty']) assert.ok(Mn.includes(V.sampleSeed(n)), n);
+  for (const a of M.apps) assert.ok(V.sampleSeed(a.name), `every sample name has a face: ${a.name}`);
+  // ui/face.js takes the seed only in the sample on a review host; here (no page) every face comes from the id
+  assert.doesNotMatch(V.phoneHtml({ ...phoneVm(), mock: false }, {}), /data-avatar-seed="Harsh"/);
+});
+
+test('Certificates on a phone: no em or en dashes, every value escaped', () => {
+  const vm = phoneVm();
+  const all = V.phoneHtml(vm, {}) + V.phoneHtml(vm, { view: 'issued', pq: '<b>' });
+  assert.doesNotMatch(all, /[–—]/);
+  assert.match(all, /value="&lt;b&gt;"/);
+  const bad = V.phoneHtml({ ...vm, people: [{ id: 'x', name: '<img onerror=1>', state: 'ready', programme: '"p"' }] }, {});
+  assert.doesNotMatch(bad, /<img onerror/);
 });

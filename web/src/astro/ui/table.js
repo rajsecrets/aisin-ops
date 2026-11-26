@@ -29,6 +29,8 @@ const ICON = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 const icon = (k) => (ICON[k] ? `<svg class="pt-fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[k]}</svg>` : '');
+/** The field icon a header shows before its name, for a page that draws its own header row (People). */
+export const fieldIcon = icon;
 const ARROW = { asc: '<path d="m7 14 5-5 5 5"/>', desc: '<path d="m7 10 5 5 5-5"/>' };
 
 /** The value a column sorts by. */
@@ -84,7 +86,7 @@ export function summarize(rows, columns, summary) {
 
 export function viewsHtml(views, current) {
   if (!views?.length) return '';
-  return `<div class="pt-views" role="tablist" aria-label="Views">${views
+  return `<div class="pt-views pt-fade-x" role="tablist" aria-label="Views">${views
     .map((v) => `<button type="button" role="tab" class="pt-view" data-view="${esc(v.key)}" aria-selected="${v.key === current}">${esc(v.label)}${v.count != null ? `<span class="pt-view-n">${esc(v.count)}</span>` : ''}</button>`)
     .join('')}</div>`;
 }

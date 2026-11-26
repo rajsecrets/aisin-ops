@@ -220,6 +220,26 @@ test('in a browser: mouse and keys choose, a custom city is added and kept, Tab 
     assert.equal(await page.locator('#tm').evaluate((b) => b.value), '18:45');
     assert.equal(await page.locator('#tm').innerText(), '6:45 pm');
 
+    // a box elsewhere scrolling leaves the menu open; a scroll that moves the button closes it (round 3: Settings "No
+    // email until" closed the moment it opened, when opening scrolled a box of the page)
+    await page.evaluate(() => {
+      const box = document.createElement('div');
+      box.id = 'box';
+      box.style.cssText = 'height:40px;overflow:auto';
+      box.innerHTML = '<div style="height:400px">x</div>';
+      document.body.prepend(box);
+      document.body.style.minHeight = '3000px';
+    });
+    await city.click();
+    await lb.waitFor();
+    await page.evaluate(() => { document.getElementById('box').scrollTop = 100; });
+    await page.waitForTimeout(100);
+    assert.equal(await lb.count(), 1, 'a scroll elsewhere keeps the menu open');
+    await page.evaluate(() => window.scrollBy(0, 200));
+    await page.waitForTimeout(100);
+    assert.equal(await lb.count(), 0, 'a scroll that moves the button closes the menu');
+    await page.evaluate(() => window.scrollTo(0, 0));
+
     assert.deepEqual(await page.evaluate(() => window.changes), ['city=Mumbai', 'city=Dehradun', 'city=Pune', 'day=2026-11-28', 'tm=18:45']);
     assert.deepEqual(errors, []);
   } finally {

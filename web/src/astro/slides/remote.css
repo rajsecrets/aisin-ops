@@ -1,0 +1,54 @@
+/* AISIN Slides: the presenter on a phone, the slides remote (mockups/m26-phone/screens-3.html, approved; review row 5 in
+   docs/build/PHONE-DECLUTTER-REVIEW.md). Drawn only under 760 px (deck.client.js draws remoteHtml there); the computer's
+   presenter is untouched. The slide on an ink card with "3 of 11", what is next, the room's ring and count with the top
+   three choices, your notes, then Back and one big crimson Next low in thumb reach. The frame's tab bar and Now strip step
+   away on this focus screen. Satoshi throughout, Libre Baskerville for the slide's words and the big number. */
+.sl-remote { --sl-ink: #1D1D1F; --sl-grey: #515154; display: flex; flex-direction: column; padding: 4px 16px calc(112px + env(safe-area-inset-bottom)); font-family: var(--f, "Satoshi", -apple-system, sans-serif); color: var(--sl-ink); }
+.sl-rstage { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 200px; padding: 40px 20px 36px; border-radius: 16px; background: var(--sl-ink); color: #fff; }
+.sl-rlv { position: absolute; top: 14px; left: 16px; display: inline-flex; align-items: center; gap: 6px; font: 500 12px/16px var(--f, sans-serif); color: rgba(255, 255, 255, .8); }
+.sl-rlv i { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.sl-rq { margin: 0; font: 400 24px/31px var(--serif, "Libre Baskerville", Georgia, serif); overflow-wrap: anywhere; }
+.sl-rsn { position: absolute; right: 16px; bottom: 12px; font-size: 13px; line-height: 18px; color: rgba(255, 255, 255, .72); font-variant-numeric: tabular-nums; }
+.sl-rnx { margin: 12px 0 0; font-size: 15px; line-height: 20px; color: var(--sl-grey); overflow-wrap: anywhere; }
+.sl-rlive { position: relative; margin-top: 24px; }
+.sl-rlivein { display: flex; gap: 20px; align-items: center; }
+.sl-ring { position: relative; flex: none; width: 132px; height: 132px; }
+.sl-ring svg { width: 132px; height: 132px; display: block; }
+.sl-ring circle { fill: none; stroke-width: 8; }
+.sl-ring-t { stroke: #E6E6EA; }
+.sl-ring-a { stroke: var(--sl-ink); stroke-linecap: round; transition: stroke-dasharray .5s cubic-bezier(.2, .8, .2, 1); }
+.sl-ring div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sl-ring b { font: 400 34px/40px var(--serif, "Libre Baskerville", Georgia, serif); font-variant-numeric: tabular-nums; }
+.sl-ring span { font-size: 14px; line-height: 20px; color: var(--sl-grey); }
+.sl-rbars { flex: 1; min-width: 0; }
+.sl-rof { margin: 0 0 10px; font-size: 15px; line-height: 20px; color: var(--sl-grey); }
+.sl-rbr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; margin-bottom: 10px; font-size: 15px; line-height: 20px; }
+.sl-rbr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-rbr b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.sl-rbr i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #EDEDF0; overflow: hidden; }
+.sl-rbr em { display: block; width: var(--w, 0%); height: 6px; border-radius: 3px; background: var(--sl-ink); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.sl-rnone { margin: 0; font-size: 15px; line-height: 20px; color: var(--sl-grey); }
+.sl-rmore { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--sl-grey); cursor: pointer; }
+.sl-rmore svg { width: 22px; height: 22px; }
+.sl-rmore:active { background: rgba(0, 0, 0, .06); }
+.sl-rnotes { margin-top: 28px; padding: 14px 16px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .07); font-size: 17px; line-height: 24px; }
+.sl-rnotes h2 { margin: 0 0 4px; font: 400 13px/18px var(--f, sans-serif); color: var(--sl-grey); }
+.sl-rnotes p { margin: 0 0 8px; }
+.sl-rnotes p:last-child { margin-bottom: 0; }
+.sl-rnotes ul { margin: 0; padding-left: 20px; list-style: disc; }
+.sl-rnotes ol { margin: 0; padding-left: 20px; list-style: decimal; }
+.sl-rdock { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 14px 16px max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(245, 245, 247, 0), #F5F5F7 28%); }
+.sl-rprev { display: grid; place-items: center; width: 56px; height: 56px; flex: none; padding: 0; border: 0; border-radius: 28px; background: rgba(0, 0, 0, .06); color: var(--sl-ink); cursor: pointer; }
+.sl-ric { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sl-rnext { flex: 1; max-width: 260px; height: 60px; padding: 0 32px; border: 0; border-radius: 30px; background: #9B1C2E; color: #fff; font: 500 17px/22px var(--f, sans-serif); cursor: pointer; }
+:is(.sl-rprev, .sl-rnext):disabled { opacity: .4; cursor: default; }
+:is(.sl-rprev, .sl-rnext):not(:disabled):active { transform: scale(.97); }
+.sl-rtmr { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font: 500 16px/20px var(--f, sans-serif); color: #515154; font-variant-numeric: tabular-nums; }
+/* the focus screen: no tab bar and no Now strip under the remote */
+html.sl-remote-on .ax-body .ax .ax-tabs, html.sl-remote-on .ax-body .ax .ax-now { display: none !important; }
+/* the frame's Back ends presenting: a full 44 px target here */
+html.sl-remote-on .ax-bar :is(.suite-back, .suite-teamback) { display: inline-flex; align-items: center; height: 44px; min-height: 44px; }
+@media (min-width: 761px) { .sl-remote { display: none; } } /* never on the computer, even for a moment while it redraws */
+@media (prefers-reduced-motion: reduce) { .sl-ring-a, .sl-rbr em { transition: none; } :is(.sl-rprev, .sl-rnext):active { transform: none; } }
+.sl-ring-0 { opacity: 0; }

@@ -5,10 +5,12 @@
 import { bindMenu } from '../ui/ctx.js';
 import { upgradeFaces } from '../ui/face.js';
 import { mountTable, nextSort } from '../ui/table.js';
+import { bindSwipe } from '../ui/swipe.js';
 import { showToast } from '../ui/toast.js';
 import { makeApi } from './api.js';
 import { mountBar, toaster, whenReady } from './fx.frame.js';
 import { heroOf, listTools, renderError, renderList, renderSkeleton } from './list.view.js';
+import { canShowInRoom } from './room.view.js';
 import '../ui/parts.css';
 import './forms.css';
 import './forms.list.css';
@@ -55,9 +57,18 @@ export async function boot(root) {
     const id = t.getAttribute('data-row') || t.getAttribute('data-form');
     const f = forms.find((x) => x.id === id);
     const live = f && Number.isInteger(f.liveVersion);
-    return [{ key: 'open', label: 'Open' }, { key: 'answers', label: 'Answers' }, { key: 'auto', label: 'Automations' }, '-', { key: 'copy', label: 'Copy link', disabled: !live }];
-  }, async (key, t) => {
+    const room = canShowInRoom(f, Date.now()) ? [{ key: 'room', label: 'Show it in the room' }] : [];
+    return [{ key: 'open', label: 'Open' }, { key: 'answers', label: 'Answers' }, { key: 'auto', label: 'Automations' }, '-', { key: 'copy', label: 'Copy link', disabled: !live }, ...room];
+  }, onPick);
+  // Show it in the room (PHONE-PLAN.md section 10): a big code the room scans, from the menu, the long press or a swipe
+  bindSwipe(view, '.fx-pr[data-form]', (t) => (canShowInRoom(forms.find((x) => x.id === t.getAttribute('data-form')), Date.now()) ? [{ key: 'room', label: 'Show code' }] : []), onPick);
+  async function onPick(key, t) {
     const id = t.getAttribute('data-row') || t.getAttribute('data-form');
+    if (key === 'room') {
+      const f = forms.find((x) => x.id === id);
+      if (f) (await import('./room.client.js')).openRoom({ api, form: f, back: t });
+      return;
+    }
     if (key === 'open') location.href = `build?f=${encodeURIComponent(id)}${mockQ}`;
     if (key === 'answers') location.href = `results?f=${encodeURIComponent(id)}${mockQ}`;
     if (key === 'auto') location.href = `automations?f=${encodeURIComponent(id)}${mockQ}`;
@@ -69,7 +80,7 @@ export async function boot(root) {
         showToast('Could not copy. The link is on the form page.');
       }
     }
-  });
+  }
   const onClick = async (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;

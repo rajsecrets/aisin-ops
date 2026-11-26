@@ -12,15 +12,15 @@ const WORD = { done: 'Done', now: 'Now' };
 
 /** The tabs' markup as nodes (pure enough to test with a fake document): the list, the current one marked. */
 export function sessionsPanel({ tabs, doc, zone }) {
-  const head = [trackNameOf(doc) ? `${trackNameOf(doc)} track` : 'Sessions', doc.groupName].filter(Boolean).join(', ');
+  const head = [trackNameOf(doc) ? `${trackNameOf(doc)} track` : 'Classes', doc.groupName].filter(Boolean).join(', ');
   const items = tabs.map((t) => {
     const here = t.doc && t.doc.id === doc.id;
     const end = t.state === 'next' ? (t.doc?.sessionStartsAt ? dayLabel(t.doc.sessionStartsAt, zone) : '') : WORD[t.state];
-    const body = [h('span', { class: `dd-st-dot is-${t.state}`, 'aria-hidden': 'true' }), h('span', { class: 'dd-st-t' }, h('b', {}, `Session ${t.week}`), h('span', {}, t.doc ? t.doc.title || 'Untitled' : 'Not made yet')), h('span', { class: 'dd-st-end' }, end)];
+    const body = [h('span', { class: `dd-st-dot is-${t.state}`, 'aria-hidden': 'true' }), h('span', { class: 'dd-st-t' }, h('b', {}, `Class ${t.week}`), h('span', {}, t.doc ? t.doc.title || 'Untitled' : 'Not made yet')), h('span', { class: 'dd-st-end' }, end)];
     if (!t.doc) return h('li', {}, h('span', { class: 'dd-st-row is-none', 'aria-disabled': 'true' }, body));
     return h('li', {}, h('a', { class: `dd-st-row${here ? ' is-here' : ''}`, href: docHref(t.doc.id), 'data-ctx': 'row', 'aria-current': here ? 'page' : null }, body));
   });
-  return h('nav', { class: 'dd-st', id: 'dd-sessions', 'aria-label': 'Sessions', hidden: true }, h('p', { class: 'dd-st-h' }, head), h('ul', { class: 'dd-st-list' }, items));
+  return h('nav', { class: 'dd-st', id: 'dd-sessions', 'aria-label': 'Classes', hidden: true }, h('p', { class: 'dd-st-h' }, head), h('ul', { class: 'dd-st-list' }, items));
 }
 
 /**
@@ -40,7 +40,7 @@ export async function mountSessions({ root, bar, api, doc, zone, now = Date.now(
 
   const panel = sessionsPanel({ tabs, doc, zone });
   const edge = h('div', { class: 'dd-st-edge', 'aria-hidden': 'true' });
-  const btn = h('button', { type: 'button', class: 'dd-st-btn dd-ib', id: 'dd-st-btn', 'aria-expanded': 'false', 'aria-controls': 'dd-sessions' }, art('sessions', 'ax-ic dd-ib-ic'), h('span', { class: 'dd-ib-t' }, 'Sessions'));
+  const btn = h('button', { type: 'button', class: 'dd-st-btn dd-ib', id: 'dd-st-btn', 'aria-expanded': 'false', 'aria-controls': 'dd-sessions' }, art('sessions', 'ax-ic dd-ib-ic'), h('span', { class: 'dd-ib-t' }, 'Classes'));
   root.append(edge, panel);
   bar.prepend(btn);
   bindLinkMenu(panel, '[data-ctx="row"]');

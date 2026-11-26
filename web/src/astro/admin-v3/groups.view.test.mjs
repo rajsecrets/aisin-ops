@@ -166,3 +166,65 @@ test('Drag and drop: only a name dragged on this page moves; text dragged in fro
   assert.doesNotMatch(src, /getData\('text\/plain'\)/, 'the client never reads plain text from a drop');
   assert.match(src, /dropUid\(e\.dataTransfer, dragging\)/);
 });
+
+test('Groups on a phone (mockups/m27-phone-declutter/groups.html): the large title, waiting first, a wall of faces per group, a tap opens Move to', async () => {
+  const data = await sample();
+  const vm = V.groupsVm(data, { groups: data.groups });
+  const html = V.renderGroups(vm);
+  const ph = V.phoneHtml(vm);
+  assert.ok(html.includes(ph), 'the page draws the phone block beside the cards');
+  assert.match(ph, /^<div class="ax-gp-ph"><h1 class="ax-gp-plt">Groups<\/h1><p class="ax-gp-sub">[^<]+, times in IST<\/p>/);
+  assert.doesNotMatch(ph, /data-uid=|data-group=/, 'the desktop hooks are not repeated');
+  // waiting first, in crimson words, with Place at the end
+  assert.ok(vm.waiting.length > 0, 'the suggested sample leaves people waiting');
+  assert.match(ph, new RegExp(`<p class="ax-gp-psh ax-gp-pwait"><span>Waiting<b>${vm.waiting.length}</b></span></p>`));
+  assert.equal((ph.match(/<span class="ax-gp-pe">Place<\/span>/g) || []).length, vm.waiting.length);
+  assert.ok(ph.indexOf('ax-gp-pwait') < ph.indexOf('ax-gp-pg'), 'waiting before the groups');
+  // a wall per group: every member a face button with the first name, the group's line once
+  for (const c of vm.cards) {
+    const sec = ph.split('<section class="ax-gp-pg"').find((s) => s.startsWith(` aria-label="${c.name}"`));
+    assert.ok(sec, c.name);
+    assert.equal((sec.match(/class="ax-gp-pf/g) || []).length, c.members.length);
+    assert.ok(sec.includes(`">${c.time}, ${c.track}, `), 'the time, the track, then who facilitates');
+    assert.match(sec, /<i class="ax-gp-td (w|t)" aria-hidden="true"><\/i>/, 'the track tint: wine or teal');
+  }
+  assert.match(ph, /<img class="avatar pt-face"[^>]*width="56"/, 'faces at 56');
+  // Move to: the other groups of the track that take changes, then the person's page
+  const c = vm.cards.find((x) => x.movable && x.members.length);
+  const m = c.members[0];
+  const sh = V.phoneSheetHtml(vm, m.uid);
+  assert.equal(sh.title, `Move ${m.short}`);
+  assert.match(sh.html, new RegExp(`Now in ${c.name}`));
+  const others = vm.cards.filter((x) => x.trackId === c.trackId && x !== c && x.movable);
+  assert.equal((sh.html.match(/data-pto="/g) || []).length, others.length);
+  assert.match(sh.html, /href="\/admin-v3\/people[^"]*#person-/);
+  const w = V.phoneSheetHtml(vm, vm.waiting[0].uid);
+  assert.equal(w.title, `Place ${vm.waiting[0].short}`);
+  assert.match(w.html, /Not in a group yet/);
+  assert.equal(V.phoneSheetHtml(vm, 'nobody'), null);
+  // a moved person lands in the wall of the group they went to
+  const to = others[0];
+  if (to) {
+    const res = moveMember({ groups: data.groups }, m.uid, to.id, data.people);
+    const after = V.phoneHtml(V.groupsVm(data, res.board));
+    const sec = after.split('<section class="ax-gp-pg"').find((s) => s.startsWith(` aria-label="${to.name}"`));
+    assert.match(sec, new RegExp(`data-pface="${m.uid}"`));
+  }
+  assert.doesNotMatch(ph + sh.html, DASHES);
+  const css = readFileSync(new URL('./groups.css', import.meta.url), 'utf8');
+  assert.match(css, /\.ax-gp-ph, \.ax-gp-phone \{ display: none; \}\n@media \(max-width: 760px\)/, 'only on a phone');
+  assert.match(css, /\.ax-gp-fw \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/, 'four to a row');
+  assert.match(css, /\.ax-gp-pf \{[^}]*min-height: 44px/);
+  assert.match(css, /#5A1A2A/);
+  assert.match(css, /#123B3D/);
+});
+
+test('Groups on a phone, published: a face opens its page, and the sheet says where changes are made', async () => {
+  const data = await sample('published');
+  const vm = V.groupsVm(data, { groups: data.groups });
+  const c = vm.cards.find((x) => x.members.length);
+  const sh = V.phoneSheetHtml(vm, c.members[0].uid);
+  assert.doesNotMatch(sh.html, /data-pto=/);
+  assert.match(sh.html, /These groups are published\. Changes now are switches and placements, on the People page\./);
+  assert.match(sh.html, /Open [^<]+&#39;s page/);
+});

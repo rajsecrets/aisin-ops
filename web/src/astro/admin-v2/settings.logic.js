@@ -10,6 +10,7 @@
 //   { homeZone: 'Area/City' | null, adminCount, connectors: { calendar, email, slack, push }, settings?: { testTeamEmails } }
 // A connector value is a word ('connected' | 'needed' | 'problem') or { status, account?, checkedAt?, note? }.
 
+import { isLiveHost as onLiveHost } from '../../../../shared/sites.js';
 import { COHORT_V2 } from '../../../../shared/schemas/cohort-limits.js';
 import { formatDateTime, isZone, zoneAbbr } from '../../../../shared/time.js';
 import { buildEmail } from './settings-email.js';
@@ -167,7 +168,7 @@ export function teamEmailsRequest(text, before = []) {
 // ---------- demo data (the TEST site only; firebase/functions/src/cohort/demo.js) ----------
 
 // the live site's host names: the Demo data row never shows there (the server refuses on the live project too)
-export const LIVE_HOST = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+export const LIVE_HOST = { test: (h) => onLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 export const isLiveHost = (host) => LIVE_HOST.test(String(host ?? ''));
 
 // demo: what demoDataStatus returned ({ available, loaded, people }) or null. Shown to an admin off the live site only.

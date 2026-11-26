@@ -63,7 +63,9 @@ export async function bootAnswer(root) {
     root.innerHTML = V.answerHtml(p, g, people());
     upgradeFaces(root);
     const w2 = root.querySelector('#mt-wrap');
-    if (w2) w2.scrollTop = sc ?? Math.max(0, (Math.min(...g.L.bands.flat().map((b) => b[0])) - g.lo - 30) * g.ppm);
+    // first open: the first open time of the poll (the morning when there is none), the whole day above and below it
+    const first = Math.min(...g.L.bands.flat().map((b) => b[0]));
+    if (w2) w2.scrollTop = sc ?? Math.max(0, ((Number.isFinite(first) ? first : 8 * 60) - g.lo - 30) * g.ppm);
     const n = root.querySelector('#mt-gname');
     if (n) {
       n.addEventListener('input', () => {

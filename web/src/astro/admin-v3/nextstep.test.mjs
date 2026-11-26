@@ -248,7 +248,9 @@ test('Publish groups: the words count only the people of tracks that were publis
 });
 
 test('the live host pattern is written once: nextstep.js and groups.client.js import it from the kit', () => {
-  assert.match(KIT, /export const LIVE_HOST = (\/.+\/i);/);
+  // the kit's LIVE_HOST is the one list of shared/sites.js (isLiveHost), not a pattern of its own
+  assert.match(KIT, /export const LIVE_HOST = \{ test: \(h\) => isLiveHost\(h\) \};/);
+  assert.match(KIT, /import \{ isLiveHost \} from '\.\.\/\.\.\/\.\.\/\.\.\/shared\/sites\.js';/);
   const pat = /\/\^\(\(www\|apps\?\)\\.\)\?aisafetyindia/;
   assert.doesNotMatch(read('./nextstep.js'), pat);
   assert.doesNotMatch(read('./groups.client.js'), pat);

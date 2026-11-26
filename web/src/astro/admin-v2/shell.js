@@ -58,6 +58,7 @@
 //             through a grant in the current cohort or '*'; it shows with no cohort yet (2.11 fix)
 //   'cohort'  one cohort's section (People, Times and groups, Sessions, Feedback): with no cohort yet it still shows
 //             for an admin (or an operator holding the power under '*') and opens a calm empty state instead
+import { isLiveHost } from '../../../../shared/sites.js';
 export const NAV = Object.freeze([
   { key: 'today', label: 'Today', icon: 'sun', group: 'top', scope: 'all', powers: null },
   { key: 'people', label: 'People', icon: 'users', group: 'cohort', scope: 'cohort', powers: ['peopleView'] }, // A1: See people, off by default
@@ -253,7 +254,7 @@ export const ME_URL = '/account';
 // status order in the switcher: what needs work first, closed ones last (shared/logic/cohort.js states)
 const OPEN_ORDER = ['Running', 'Onboarding', 'Reviewing', 'Applications open', 'Closing', 'Planning'];
 const CLOSED = ['Closed', 'Archived'];
-const LIVE_HOST = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 export const REVIEW_KEYS = Object.freeze(['mock', 'as', 'cohort', 'w', 'rail', 'open', 'state', 'zone', 'now']);
 const STORE = { cohort: 'aisi:v2:cohort', zone: 'aisi:v2:zone', rail: 'aisi:v2:rail', find: 'aisi:v2:find' };
 
@@ -270,7 +271,8 @@ export function readReview(search, host) {
     live,
     mock: get('mock') === '1',
     as: pick('as', ['owner', 'operator', 'reviewer', 'outsider']),
-    cohort: /^[A-Za-z0-9_-]{1,100}$/.test(get('cohort') || '') ? get('cohort') : null,
+    // the sample's short names (cohort=c3) stand for its cohorts (mock-cohort-3), so the page and the URL agree
+    cohort: /^[A-Za-z0-9_-]{1,100}$/.test(get('cohort') || '') ? (get('mock') === '1' && /^c\d{1,3}$/.test(get('cohort')) ? `mock-cohort-${get('cohort').slice(1)}` : get('cohort')) : null,
     w: pick('w', ['phone', 'tablet']),
     rail: get('rail') === '1',
     open: pick('open', ['switcher', 'me', 'cohort', 'more', 'find']),
@@ -339,6 +341,8 @@ export function useV3Pages(keys) {
 // may this page link to that section? On v2 pages always; on v3 pages only to sections that have a v3 page
 export const linkable = (key) => (v3Pages.size ? v3Pages.has(key) : !PAGES.some((p) => p.key === key && p.v3only));
 export const hrefFor = (key, review, cohortId) => `${v3Pages.has(key) ? V3_PREFIX : ROUTE_PREFIX}${key}${carryQuery(review, cohortId)}`;
+// a new cohort: admin v2's Cohorts page; the new Admin has none, so there it is the New cohort sheet in Settings
+export const newCohortHref = (review) => (v3Pages.size ? `${V3_PREFIX}settings${carryQuery(review, null)}#cohort-new` : `${ROUTE_PREFIX}cohorts${carryQuery(review, null)}#new`);
 
 // ---------- who may see what ----------
 
@@ -390,10 +394,12 @@ export function searchIndex(m, deps) {
   const pages = navFor(m.me, m.cohort?.id, deps.limits, PAGES).filter((p) => linkable(p.key));
   const open = new Map(pages.map((p) => [p.key, p]));
   const href = (key) => hrefFor(key, m.review, m.cohort?.id);
-  const out = pages.map((p) => ({ kind: 'page', label: p.label, words: p.words, icon: p.icon, href: href(p.key) }));
+  // the new Admin's phone names its pages as its tabs and Cohort list do: Classes, Groups (declutter review 25 Nov)
+  const name = (p) => (m.size === 'phone' && v3Pages.size && V3_PHONE_NAME[p.key]) || p.label;
+  const out = pages.map((p) => ({ kind: 'page', label: name(p), words: name(p) === p.label ? p.words : `${p.words || ''} ${p.label}`.trim(), icon: p.icon, href: href(p.key) }));
   for (const a of ACTIONS) {
     const p = open.get(a.page);
-    if (p) out.push({ kind: 'action', label: a.label, words: `${a.words} ${p.label}`, icon: 'arrow-right', href: href(a.page) + a.hash, where: p.label });
+    if (p) out.push({ kind: 'action', label: a.label, words: `${a.words} ${p.label}`, icon: 'arrow-right', href: href(a.page) + a.hash, where: name(p) });
   }
   if (open.has('people')) for (const p of m.people || []) if (p?.name) out.push({ kind: 'person', label: p.name, words: p.line || '', icon: 'user', where: p.line || '', query: p.name });
   if ((m.cohorts || []).length > 1) out.push({ kind: 'command', label: 'Switch cohort', words: 'change cohort choose', icon: 'chevrons-up-down', cmd: 'switcher' });
@@ -410,6 +416,7 @@ export function searchIndex(m, deps) {
   return out;
 }
 
+const V3_PHONE_NAME = { sessions: 'Classes', groups: 'Groups' };
 const KIND_RANK = { page: 0, command: 0.2, action: 0.4, person: 0.6 };
 
 // the matches for a query: every typed word starts a word of the entry; the label first, pages before actions.
@@ -689,7 +696,7 @@ export function resultsHtml(list, deps, active = 0) {
   return list
     .map((e, i) => {
       const on = i === active;
-      const word = e.kind === 'page' || e.kind === 'action' || e.kind === 'person' ? `<span class="k">${KIND_WORD[e.kind]}</span>` : '';
+      const word = e.kind === 'page' || e.kind === 'action' || e.kind === 'person' ? `<span class="k${e.kind === 'page' ? ' k-page' : ''}">${KIND_WORD[e.kind]}</span>` : '';
       const where = e.where ? `<span>${deps.esc(e.where)}</span>` : '';
       return `<li role="presentation"><div class="v2-fo${on ? ' on' : ''}" role="option" id="v2-fo-${i}" aria-selected="${on}" data-i="${i}">${deps.icon(e.icon)}<span class="t"><b>${deps.esc(e.label)}</b>${where}</span>${word}</div></li>`;
     })
@@ -732,8 +739,10 @@ export function noCohortHtml(m, deps) {
   if (!item) return '';
   const maker = navFor(m.me, null, deps.limits).some((n) => n.key === 'cohorts');
   const line = maker ? NO_COHORT[item.key] || 'This shows here once you have a cohort.' : 'An admin adds you to a cohort, then this fills in.';
-  const act = maker && linkable('cohorts') ? `<a class="btn btn-primary" href="${deps.esc(`${hrefFor('cohorts', m.review, null)}#new`)}">Create your first cohort</a>` : '';
-  return `<section class="v2-none" id="v2-none" aria-labelledby="v2-none-t"><h1 id="v2-none-t" tabindex="-1">${deps.esc(item.label)}</h1><p>${deps.esc(line)}</p>${act}</section>`;
+  const act = maker && (linkable('cohorts') || v3Pages.has('settings')) ? `<a class="btn btn-primary" href="${deps.esc(newCohortHref(m.review))}">Create your first cohort</a>` : '';
+  // the new Admin says Classes where admin v2 says Sessions (one name for each thing: first-run test 25 Nov 2026)
+  const words = (t) => (v3Pages.size ? String(t).replace(/\bSessions\b/g, 'Classes').replace(/\bsessions\b/g, 'classes') : t);
+  return `<section class="v2-none" id="v2-none" aria-labelledby="v2-none-t"><h1 id="v2-none-t" tabindex="-1">${deps.esc(words(item.label))}</h1><p>${deps.esc(words(line))}</p>${act}</section>`;
 }
 
 // ---------- storage (a per-viewer convenience: wrapped, never required) ----------
@@ -755,6 +764,16 @@ const store = {
   },
 };
 
+/** The page of this site a referrer names: its path and query (no hash), or '' for another site, no referrer or junk. */
+export function fromPath(referrer, origin) {
+  try {
+    const u = new URL(String(referrer || ''));
+    return u.origin === origin && /^\/(?![/\\])/.test(u.pathname) ? u.pathname + u.search : '';
+  } catch {
+    return '';
+  }
+}
+
 // ---------- mount (the browser) ----------
 
 export function mountShell(doc, opts) {
@@ -770,6 +789,7 @@ export function mountShell(doc, opts) {
     review,
     base: opts.base || '/',
     path: win.location.pathname,
+    from: fromPath(doc.referrer, win.location.origin), // the page of this site the person came from (a phone Back)
     active: root.dataset.active,
     rail: review.rail || store.get(STORE.rail) === '1',
     mac: /Mac|iPhone|iPad/.test(win.navigator.platform || ''),
@@ -988,7 +1008,8 @@ export function mountShell(doc, opts) {
     // The new Admin's sidebar (6c) has the profile face at its TOP: the Me menu drops down from that face, anchored
     // under it and inside the sidebar, at every width (owner, 25 Nov 2026), never the old pop-up from the foot.
     const face = id === 'v2-mesheet' ? $('v2-meb') : null;
-    const side = face?.closest?.('.ax-side');
+    // on a phone (the new Admin's phone shell) the sidebar is not drawn: the menu is a sheet from the face in the top bar
+    const side = !phone() && face?.closest?.('.ax-side');
     p.classList.toggle('as-sheet', !side && (phone() || id === 'v2-cosheet'));
     p.classList.toggle('from-face', !!side);
     if (side) {

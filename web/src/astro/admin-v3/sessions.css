@@ -84,6 +84,8 @@ body > .pp-say { position: absolute; width: 1px; height: 1px; margin: -1px; padd
 .ss-open { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 4px; }
 .ss-open:focus-visible { outline-offset: 2px; }
 .ss-meta { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--ax-label-2); }
+.ss-meta > span + span::before { content: ", "; }
+.ss-samew { display: none; }
 .ss-ppl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .ss-fac { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 2px; border-radius: 999px; background: var(--ss-well); font-size: 12px; font-weight: 500; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ss-fac.none { padding-left: 12px; color: var(--ax-label-2); }
@@ -98,7 +100,8 @@ body > .pp-say { position: absolute; width: 1px; height: 1px; margin: -1px; padd
 .ss-st.need i { background: var(--ax-label); box-shadow: none; }
 
 /* the one that needs you: twice as wide, says what to do */
-.ss-tk.feat { grid-column: span 2; grid-template-columns: 112px minmax(0, 1fr); box-shadow: 0 0 0 1.5px rgba(155, 28, 46, .35), 0 8px 24px rgba(155, 28, 46, .06); }
+.ss-tk.feat { grid-column: span 2; grid-template-columns: 112px minmax(0, 1fr); } /* a quiet card like the others: crimson only on its action (U61) */
+.ss-tk.feat .ss-ask + .ss-do + .ss-st { display: none; } /* the sentence above the button already says it, once */
 .ss-tk.feat .ss-stub b { font-size: 40px; line-height: 48px; }
 .ss-tk.feat .ss-body { grid-template-rows: auto auto auto auto 1fr auto; }
 .ss-ask { margin: 16px 0 0; max-width: 46ch; font-size: 14px; line-height: 20px; }
@@ -118,8 +121,105 @@ body > .pp-say { position: absolute; width: 1px; height: 1px; margin: -1px; padd
   .ss-tix { grid-template-columns: minmax(0, 1fr); }
   .ss-tk.feat { grid-column: auto; grid-template-columns: 84px minmax(0, 1fr); }
 }
-@media (max-width: 600px) {
-  .ax-bar:has(#ax-ss-bar .p-toolbar-btn) .ax-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ax-ss-bar { margin-left: 0; }
+/* the phone (under 760 px, the shell's one phone width: docs/build/PHONE-PLAN.md phase 2, APPLE-MOBILE-GUIDE.md): one week
+   line (Back, the week, Next, More) over one strip of seven days that fits the screen; the weeks and More leave the bar;
+   the classes are one grouped list of rows (the group, one quiet line, the status); a class opens as a bottom sheet, and
+   while it is on, Class now: the faces to tap and Check in */
+.ss-pw, .ss-cn { display: none; }
+@media (max-width: 760px) {
+  #ax-ss-bar, #ax-ss-more { display: none !important; }
+  .ss-pw { display: flex; align-items: center; gap: 4px; margin: 0 -8px 8px; }
+  .ss-pw-b { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--aisin); cursor: pointer; }
+  .ss-pw-b:active { background: rgba(0, 0, 0, .06); }
+  .ss-pw-b .ax-ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .ss-pw-t { flex: 1; margin: 0; text-align: center; font: 700 17px/22px var(--f); }
+  .ss-pw-t .ax-ss-now { font-size: 15px; }
+  .ss-strip { grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; gap: 2px; margin-top: 0; padding: 4px; border-radius: 12px; }
+  .ss-day { justify-items: center; gap: 4px; min-height: 64px; padding: 8px 0; text-align: center; }
+  .ss-day.today::after { left: 8px; right: 8px; }
+  .ss-dn { flex-direction: column-reverse; align-items: center; gap: 0; }
+  .ss-dn b { font: 500 20px/24px var(--f); }
+  .ss-dn span { font-size: 12px; }
+  .ss-marks { display: flex; justify-content: center; gap: 4px; min-height: 6px; }
+  .ss-mk { width: 6px; height: 6px; padding: 0; border-radius: 50%; font-size: 0; }
+  .ss-mk small { display: none; }
+  .ss-mk.need::before, .ss-mk.live::before { display: none; }
+  .ss-mk.held, .ss-mk.need { background: var(--ax-label); }
+  .ss-mk.live { background: var(--aisin); }
+  .ss-mk.coming, .ss-mk.moved { background: none; box-shadow: inset 0 0 0 1.5px var(--ax-label-3); }
+  .ss-none { display: none; }
+  .ss-lab { margin: 24px 4px 8px; font-size: 13px; font-weight: 400; }
+  .ss-tix { display: block; overflow: hidden; border-radius: 12px; background: var(--ax-group); }
+  .ss-tk, .ss-tk.feat { grid-template-columns: 56px minmax(0, 1fr); min-height: 64px; border-radius: 0; background: none; box-shadow: none; transform: none; }
+  .ss-tk + .ss-tk { box-shadow: inset 0 .5px 0 var(--ss-hair); }
+  .ss-tk:hover { transform: none; box-shadow: none; }
+  .ss-tk.ss-hit, .ss-tk.feat.ss-hit { box-shadow: inset 0 0 0 2px var(--ax-label); }
+  .ss-tk:active { background: #F2F2F4; }
+  .ss-stub { align-content: center; gap: 0; padding: 8px 0; border-right: 0; }
+  .ss-stub::before, .ss-stub::after, .ss-stub small, .ss-stub em { display: none; }
+  .ss-stub span { font-size: 12px; }
+  .ss-stub b, .ss-tk.feat .ss-stub b { font: 500 20px/24px var(--f); }
+  .ss-body, .ss-tk.feat .ss-body { display: block; padding: 12px 16px 8px 0; }
+  .ss-body h3 { font: 400 17px/22px var(--f); }
+  .ss-open { display: block; min-height: 44px; margin: -12px 0; padding: 12px 0; width: 100%; }
+  .ss-meta { margin-top: 2px; font-size: 15px; line-height: 20px; }
+  /* what every class shares is said once, over the list; the stub has the day, so a bare date is not printed again */
+  .ss-meta > .ss-same, .ss-st.ss-date { display: none; }
+  .ss-meta > span + span::before { content: none; }
+  .ss-meta > span:not(.ss-same) ~ span:not(.ss-same)::before { content: ", "; }
+  .ss-samew { display: inline; }
+  .ss-ppl { display: none; }
+  .ss-st { margin: 2px 0 0; padding: 0; box-shadow: none; font-size: 15px; line-height: 20px; }
+  .ss-st i { display: none; }
+  .ss-ask { margin-top: 8px; font-size: 15px; }
+  .ss-do { margin-top: 8px; }
+  .ss-go { height: 44px; padding: 0 20px; font-size: 17px; }
+  .ax-ss .ax-ss-foot { font-size: 13px; }
+
+  /* Class now: the count, the faces in fours, Check in (the one main button; the sheet's Done is then plain) */
+  .ss-cn { display: block; margin-top: 16px; }
+  .ss-cn-n { font-size: 15px; color: var(--ax-label-2); }
+  .ss-cn-n b { margin-right: 4px; font: 700 28px/34px var(--f); color: var(--ax-label); }
+  .ss-cn-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 0; margin-top: 12px; }
+  .ss-cn-p { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; padding: 8px 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+  .ss-cn-p:active { background: rgba(0, 0, 0, .05); }
+  .ss-cn-p .pt-face { width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #D1D1D6; opacity: .45; transition: opacity .2s ease-out, box-shadow .2s ease-out; }
+  .ss-cn-p, .ss-cn-p span, .ss-cn-in { font-family: var(--f); } /* our font on every name and button (U69) */
+  .ss-cn-p span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--ax-label-2); }
+  .ss-cn-p i { position: absolute; top: 44px; left: calc(50% + 14px); width: 24px; height: 24px; border-radius: 12px; background: var(--ax-label); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; transform: scale(0); transition: transform .2s ease-out; }
+  .ss-cn-p i svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ss-cn-p.in .pt-face { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ax-label); }
+  .ss-cn-p.in span { color: var(--ax-label); }
+  .ss-cn-p.in i { transform: scale(1); }
+  .ss-cn-q { margin-top: 12px; font-size: 15px; color: var(--ax-label-2); }
+  .ss-cn-do { margin-top: 16px; }
+  .ss-cn-in { width: 100%; min-height: 50px; border-radius: 25px; font-size: 17px; }
+  .ax-sh-in:has(.ss-cn) .ax-sh-b .p-button-primary { background: none; color: var(--ax-label); box-shadow: none; }
+  /* Attendance with no signal (PHONE-PLAN.md section 11): the honest line as a quiet pill, the tap time under a late
+     face, the hint under the faces; a face can be held for its menu, so the phone's own text menu never opens on it */
+  .ss-cn-st:empty { display: none; }
+  .ss-cn-cap { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 12px; border-radius: 16px; background: #F0F0F3; color: var(--ax-label-2); font-size: 15px; line-height: 20px; }
+  .ss-cn-cap.ok { color: var(--ax-label); }
+  .ss-cn-cap svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ss-cn-n { margin-top: 12px; }
+  .ss-cn-p { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  .ss-cn-p small { display: block; min-height: 18px; margin-top: -4px; font-size: 12px; line-height: 18px; white-space: nowrap; color: var(--ax-label-2); font-variant-numeric: tabular-nums; }
+  .ss-cn-h { margin-top: 12px; font-size: 15px; color: var(--ax-label-2); }
+  .ss-clash { margin-top: 16px; }
+  .ss-clash .ax-sh-b .p-button { min-height: 44px; }
+}
+/* the sample's "no signal" switch (?mock=1 only) and the page's line of what is kept on this phone, at every width */
+.ss-qw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+.ss-qw:has(.ss-q:empty) { display: none; }
+.ss-qw .ss-cn-sig { display: none; } /* Class now is phone only, so is its sample switch */
+.ss-q { margin: 0; font-size: 13px; color: var(--ax-label-2); }
+.ss-q:empty { display: none; }
+.ss-cn-sig { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #F0F0F3; color: var(--ax-label-2); font: 500 13px var(--f); cursor: pointer; }
+.ss-cn-sig[aria-pressed="true"] { background: var(--ax-label); color: #fff; }
+.ss-cn .ss-cn-sig { margin-top: 8px; }
+@media (max-width: 760px) {
+  .ss-q { font-size: 15px; }
+  .ss-qw.ss-qw:has(.ss-cn-sig) { display: flex; }
+  .ss-qw .ss-cn-sig { display: inline-block; }
 }
 @media (prefers-reduced-motion: reduce) { .ax-ss * { transition-duration: 0s !important; } }

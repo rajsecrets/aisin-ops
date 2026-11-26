@@ -36,7 +36,7 @@ test('Organisations: the requests, then the directory; only a hidden row says Hi
   assert.equal((html.match(/role="switch"/g) || []).length, 0, 'show and hide live in the right-click menu');
   assert.equal((html.match(/class="ax-og-hid">Hidden</g) || []).length, d.orgs.size - shown, 'normal says nothing');
   assert.equal((html.match(/data-ctx="org"/g) || []).length, d.orgs.size);
-  assert.match(html, /Kerala Responsible AI Lab<\/b><p>Responsible AI initiative, Kochi\. Sent from the website on Mon 16 Nov<\/p>/);
+  assert.match(html, /Kerala Responsible AI Lab<\/b><p><span class="ax-og-long">Responsible AI initiative, Kochi\. Sent from the website on Mon 16 Nov<\/span><span class="ax-og-short" aria-hidden="true">Kochi, Mon 16 Nov<\/span><\/p>/);
   assert.ok(html.indexOf('Kerala') < html.indexOf('Pune Alignment'), 'newest request first');
   assert.match(html, /A hidden organisation stays here but does not show on the website\. <a/);
   // the names in order, as v2 sorts them

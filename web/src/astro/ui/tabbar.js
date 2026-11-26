@@ -18,7 +18,7 @@ export function tabbarHtml({ spaces = [], current = '', pinned = false } = {}) {
       return `<a class="pt-tb-tab" href="${esc(s.href || '#')}" data-space="${esc(s.key)}"${on ? ' aria-current="page"' : ''}>${esc(s.label)}${count}</a>`;
     })
     .join('');
-  return `<div class="pt-tabbar" data-shown="${pinned}" data-pinned="${pinned}"><div class="pt-tb-zone" aria-hidden="true"></div><nav class="pt-tb" aria-label="Spaces">${tabs}<button type="button" class="pt-tb-pin" aria-pressed="${pinned}" aria-label="${pinned ? 'Unpin the tab bar' : 'Keep the tab bar shown'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/></svg></button></nav><button type="button" class="pt-tb-handle" aria-label="Show the spaces"></button></div>`;
+  return `<div class="pt-tabbar" data-shown="${pinned}" data-pinned="${pinned}"><div class="pt-tb-zone" aria-hidden="true"></div><nav class="pt-tb pt-fade-x" aria-label="Spaces">${tabs}<button type="button" class="pt-tb-pin" aria-pressed="${pinned}" aria-label="${pinned ? 'Unpin the tab bar' : 'Keep the tab bar shown'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/></svg></button></nav><button type="button" class="pt-tb-handle" aria-label="Show the spaces"></button></div>`;
 }
 
 /**

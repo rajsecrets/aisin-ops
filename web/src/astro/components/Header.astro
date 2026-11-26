@@ -12,7 +12,7 @@
 //   shellLink, /site-links.js); left out, the links are written as before
 import { translator } from '../lib/i18n';
 import { type Base, currentOf, href, type Lang, ROUTES, shellLink } from '../lib/links';
-import { MOCK_FACE } from '../member/data';
+import { IS_LIVE_HOST_JS, MOCK_FACE } from '../member/data';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -35,7 +35,7 @@ const asName = account === undefined ? '' : ` || (p.get('mock') === '1' ? '${acc
 // Until site.js draws the face, the plain head and shoulders shows (.me-gl).
 const asFace = account === undefined ? `''` : `(p.get('mock') === '1' ? '${MOCK_FACE}' : '')`;
 const END = '</' + 'script>'; // split: the compiler would escape a whole closing tag inside the frontmatter
-const me = String.raw`<script>(function () { try { var p = new URLSearchParams(/^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname) ? '' : location.search), q = (function (r) { return /^(owner|admin|operator|reviewer|outsider|facilitator|participant|applicant|guest)$/i.test(r) ? '' : r; })(p.get('as') || '')${asName}, u = q ? { name: q, uid: ${asFace} } : JSON.parse(localStorage.getItem('aisi:user') || 'null'); if (!u) return;
+const me = String.raw`<script>(function () { try { var p = new URLSearchParams(${IS_LIVE_HOST_JS} ?'' : location.search), q = (function (r) { return /^(owner|admin|operator|reviewer|outsider|facilitator|participant|applicant|guest)$/i.test(r) ? '' : r; })(p.get('as') || '')${asName}, u = q ? { name: q, uid: ${asFace} } : JSON.parse(localStorage.getItem('aisi:user') || 'null'); if (!u) return;
         var n = String(u.name || '').trim(), f = String(u.uid || ''), a = document.getElementById('me');
         a.href = '/account'; a.classList.add('is-in'); a.setAttribute('aria-label', n ? 'Your account, ' + n : 'Your account');
         if (f) a.dataset.face = f; a.querySelector('.me-nm').textContent = n.split(/\s+/)[0] || ''; } catch (e) {} })();${END}`;

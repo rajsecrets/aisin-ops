@@ -243,10 +243,10 @@ test('Certificates: ready to issue then issued, the sheets of the old page', () 
   assert.ok(rows.indexOf(ready[0]) < rows.findIndex((r) => r.kind === 'issued'));
   const cfg = Object.fromEntries(Object.entries(json('src/data/certificate.json')).filter(([k]) => !k.startsWith('_')));
   const cohorts = new Map(M.cohorts.map((c) => [c.id, c]));
-  const vm = { rows, apps, certs, cohorts, cfg, today: '2026-10-20', sigsOk: true, mock: true, tab: 'all', q: '' };
+  const vm = { rows, apps, certs, cohorts, cfg, today: '2026-07-02', sigsOk: true, mock: true, tab: 'all', q: '' };
   const list = C.renderList(vm);
   assert.equal(fills(list), 1);
-  assert.equal(C.completionFor(cohorts, 'cohort-2', 'x'), '2026-10-12');
+  assert.equal(C.completionFor(cohorts, 'cohort-1', 'x'), '2026-06-28');
   for (const h of [C.renderIssue(vm), C.renderRow(ready[0], vm), C.renderRow(rows.find((r) => r.cert), vm), C.renderMark({ ...vm, sel: new Map() }), C.renderDelete(rows.find((r) => r.cert))]) assert.ok(fills(h) <= 1 && buttons(h) <= 2);
   assert.match(C.renderList({ ...vm, sigsOk: false }), /disabled/);
 });

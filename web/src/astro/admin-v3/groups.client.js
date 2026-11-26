@@ -19,10 +19,12 @@ import { needPower } from './plain.js';
 import { isRunning } from './sample.story.js';
 import * as NS from './nextstep.js';
 import { upgradeFaces } from './parts/face.js';
-import { bindLinkMenu, bindMenu, copyWithToast } from '../ui/ctx.js';
+import { bindLinkMenu, bindMenu, copyWithToast, openMenu } from '../ui/ctx.js';
+import { PHONE_MEDIA } from '../ui/phone.js';
+import { closeSheet, openSheet } from '../ui/sheet.js';
 import { mountPeek } from '../ui/peek.js';
 import { makeSheet, makeToast } from './sessions.kit.js';
-import { afterDraw, classesHref, DRAG_TYPE, dropUid, groupsVm, peekHtml, publishSheetHtml, renderGroups, renderLoading, renderMessage, useEscape } from './groups.view.js';
+import { afterDraw, classesHref, DRAG_TYPE, dropUid, groupsVm, peekHtml, phoneSheetHtml, publishSheetHtml, renderGroups, renderLoading, renderMessage, useEscape } from './groups.view.js';
 
 const ERRORS = {
   'other-track': 'Groups keep one track. Move people only between groups of their own track.',
@@ -46,7 +48,7 @@ export function boot({ esc, root = document.getElementById('groups-v3'), loc = l
   const REVIEW_STATUS = NS.reviewStatus(loc.search, loc.hostname);
 
   const st = { api: null, data: null, board: null, cohortId: '', open: new Set(), menu: null, msg: '', busy: false, seq: 0, gated: false };
-  const vm = () => groupsVm(st.data, st.board, { ...st, mock: MOCK, cohortId: MOCK ? '' : st.cohortId, status: NS.statusNow(globalThis.aisinShell?.cohort, REVIEW_STATUS), shell: globalThis.aisinShell ?? null });
+  const vm = (over = {}) => groupsVm(st.data, st.board, { ...st, ...over, mock: MOCK, cohortId: MOCK ? '' : st.cohortId, status: NS.statusNow(globalThis.aisinShell?.cohort, REVIEW_STATUS), shell: globalThis.aisinShell ?? null });
   const names = () => new Map(st.board.groups.map((g) => [g.id, g.name]));
   const live = (text) => {
     const r = doc.getElementById('v2-live');
@@ -254,8 +256,17 @@ export function boot({ esc, root = document.getElementById('groups-v3'), loc = l
     rowSelector: '[data-row]',
     doc,
   });
-  const openMove = (uid) => {
+  // Move to: on the desktop a panel under the card's people; on a phone (no room beside the card) the kit menu, which is
+  // a bottom sheet there, with the same groups (one item each: the name, its time and size)
+  const openMove = (uid, el) => {
     peek.close();
+    const phone = globalThis.matchMedia?.(PHONE_MEDIA).matches;
+    const m = phone ? vm({ menu: uid }).menu : null;
+    if (m) {
+      const items = m.to.length ? m.to.map((g) => ({ key: g.id, label: `${g.name}, ${g.time}, ${g.n} people` })) : [{ key: '', label: 'No other group of this track takes changes', disabled: true }];
+      const r = el?.getBoundingClientRect?.();
+      return void openMenu(r ? r.left : 0, r ? r.bottom : 0, items, (to) => to && move(uid, to), { back: el, doc });
+    }
     st.menu = uid;
     draw('.ax-gc-menu button');
   };
@@ -275,7 +286,7 @@ export function boot({ esc, root = document.getElementById('groups-v3'), loc = l
     },
   );
   // a name: Open, Open in a new tab, Copy link, and Move to another group while the group takes changes
-  const nameMenu = { extra: (el) => (el.dataset.uid ? [{ key: 'move', label: 'Move to another group' }] : []), onExtra: (key, el) => key === 'move' && openMove(el.dataset.uid) };
+  const nameMenu = { extra: (el) => (el.dataset.uid ? [{ key: 'move', label: 'Move to another group' }] : []), onExtra: (key, el) => key === 'move' && openMove(el.dataset.uid, el) };
   bindLinkMenu(root, '[data-ctx="member"]', nameMenu);
   bindLinkMenu(peek.el, '[data-ctx="member"]', nameMenu);
 
@@ -283,6 +294,15 @@ export function boot({ esc, root = document.getElementById('groups-v3'), loc = l
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
     if (t.closest('[data-retry]')) return void load();
+    // the phone: a tap on a face (or Place for someone waiting) opens Move to as a sheet
+    const face = t.closest('[data-pface]');
+    if (face) {
+      const sh = phoneSheetHtml(vm(), face.dataset.pface);
+      if (!sh) return;
+      const s = openSheet({ title: sh.title, html: sh.html, back: face, doc });
+      upgradeFaces(s.el);
+      return;
+    }
     const open = t.closest('[data-row]');
     if (open) return void peek.open(open.dataset.row, open);
     const to = t.closest('[data-to]');
@@ -300,9 +320,15 @@ export function boot({ esc, root = document.getElementById('groups-v3'), loc = l
       draw(`[data-more="${CSS.escape(id)}"]`);
     }
   });
-  // the button in the frame's toolbar
+  // the button in the frame's toolbar, and a group picked in the phone's Move to sheet
   doc.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
+    const pick = e.target.closest('.pt-bs [data-pto]');
+    if (pick) {
+      closeSheet();
+      move(pick.dataset.pwho, pick.dataset.pto);
+      return;
+    }
     if (e.target.closest('#ax-gp-bar [data-suggest]')) suggest();
     else if (e.target.closest('#ax-gp-bar [data-publish]')) publishOpen();
     else if (e.target.closest('dialog.ax-sh [data-publish-go]')) publishGo();

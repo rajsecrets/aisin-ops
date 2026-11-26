@@ -6,21 +6,32 @@
 //          docs/build/SLIDES-SCALE-PLAN.md steps 3 to 5), so the pages say so in one plain line (OFF) and show no sample
 import { mockAllowed } from '../forms/ui.js';
 import { CLAIM_GROUPS, DEFAULT_THEME, newSlide, normCode } from './model.js';
+import { deckStore } from './decks.data.js';
+import { answer, blank } from './tally.js';
 
 export const OFF = Object.freeze({
   team: 'Slides is not switched on yet. Decks and live rooms open here once its database is set up.',
   join: 'Live rooms are not switched on yet. Ask the person at the front for the link again soon.',
 });
 const AUTH_MODULE = '/firebase/firebase-auth.js';
+// the decks database is not switched on yet (OFF): the live wall stays empty and reads nothing until it is
+const DECKS_ON = false;
 
 export function makeApi(loc = location) {
   const q = new URLSearchParams(loc.search);
   return q.get('mock') === '1' && mockAllowed(loc.hostname) ? mockApi(q) : liveApi();
 }
 
-function liveApi() {
+/** The live path. load() gives { F, db, uid } (Firestore, the database, who is signed in); a test passes a fake. */
+export function liveApi({ load = null, on = DECKS_ON } = {}) {
   let fbP = null;
   const fb = () => (fbP ||= import(/* @vite-ignore */ AUTH_MODULE));
+  let storeP = null;
+  const decks = () => (storeP ||= (load ? Promise.resolve(load()) : (async () => {
+    const f = await fb();
+    const F = await import(/* @vite-ignore */ `${f.SDK}/firebase-firestore.js`);
+    return { F, db: f.db, uid: f.auth.currentUser?.uid || '' };
+  })()).then((x) => deckStore(x)));
   return {
     mock: false,
     off: true,
@@ -30,12 +41,19 @@ function liveApi() {
         return await new Promise((res) => { const off = f.auth.onAuthStateChanged((u) => { off(); res(u); }); });
       } catch { return null; }
     },
-    listDecks: async () => [],
+    // one bounded query, the first slide stored on the deck (decks.data.js listDecks, R4-6)
+    listDecks: async () => (on ? (await decks()).listDecks() : []),
     getDeck: async () => null,
     saveDeck: async () => { throw Object.assign(new Error(OFF.team), { code: 'off' }); },
     createDeck: async () => { throw Object.assign(new Error(OFF.team), { code: 'off' }); },
+    // a soft delete the rules allow only for the deck's owner, never on a live deck; it returns the Undo (R4-5)
+    removeDeck: async (id) => (await decks()).removeDeck(id),
+    duplicateDeck: async () => { throw Object.assign(new Error(OFF.team), { code: 'off' }); },
     findRoom: async () => null,
     room: () => null,
+    // the home's live hero reads the room's aggregate through live.js followLive (now, then the current slide's t, count,
+    // hide, w or q); the database is not switched on yet (OFF), so no deck is live and there is nothing to follow
+    watchLive: () => null,
   };
 }
 
@@ -57,8 +75,8 @@ function mockApi(q) {
     async listDecks() {
       if (q.get('state') === 'empty') return [];
       const m = await M();
-      const own = made().map((id) => store.get(`deck:${id}`)).filter(Boolean).map((d) => ({ id: d.id, title: d.title, code: d.code, theme: d.theme, track: d.track, klass: d.klass, by: d.by, used: 'Not used yet', live: false, kinds: d.slides.map((s) => s.type), count: d.slides.length }));
-      return [...own, ...m.sampleDecks().map((d) => { const e = store.get(`deck:${d.id}`); return e ? { ...d, title: e.title, theme: e.theme, track: e.track, kinds: e.slides.map((s) => s.type), count: e.slides.length } : d; })].filter((d) => !gone.has(d.id));
+      const own = made().map((id) => store.get(`deck:${id}`)).filter(Boolean).map((d) => ({ id: d.id, title: d.title, code: d.code, theme: d.theme, track: d.track, klass: d.klass, by: d.by, used: 'Not used yet', live: false, kinds: d.slides.map((s) => s.type), count: d.slides.length, first: d.slides[0] }));
+      return [...own, ...m.sampleDecks().map((d) => { const e = store.get(`deck:${d.id}`); return e ? { ...d, title: e.title, theme: e.theme, track: e.track, kinds: e.slides.map((s) => s.type), count: e.slides.length, first: e.slides[0] } : d; })].filter((d) => !gone.has(d.id));
     },
     async getDeck(id) { return store.get(`deck:${id}`) || (await M()).sampleDeck(id); },
     async saveDeck(deck) { store.set(`deck:${deck.id}`, deck); return deck; },
@@ -90,6 +108,39 @@ function mockApi(q) {
       return d ? { deckId: d.id, title: d.title } : null;
     },
     hubs: async () => (await M()).HUBS,
+    /**
+     * The home's live hero in the sample: the room the sample starts from (SAMPLE_LIVE), one more answer every few
+     * seconds as in the mockup, and a presenter tab of the sample (this browser) takes over when one is open.
+     * cb({ i, slide, sum, here }). Returns a stop function.
+     */
+    watchLive(deck, cb) {
+      let stopped = false, tick = 0, ch = null;
+      (async () => {
+        const m = await M();
+        const full = await this.getDeck(deck.id);
+        if (stopped || !full?.slides?.length) return;
+        const L = m.SAMPLE_LIVE;
+        const i = deck.id === L.deckId ? Math.min(L.at, full.slides.length - 1) : 0;
+        const slide = full.slides[i];
+        const r = m.seeded(11);
+        const people = m.samplePeople(L.here, r);
+        const sum = blank(slide, m.HUBS);
+        let k = 0;
+        const one = () => { while (k < people.length) { const p = people[k]; if (answer(sum, slide, p, m.sampleAnswer(slide, p, k++, sum, r))) return true; } return false; };
+        while (sum.n < L.answered && one());
+        cb({ i, slide, sum, here: L.here });
+        tick = setInterval(() => { if (sum.n >= L.here - 1 || !one()) { clearInterval(tick); return; } cb({ i, slide, sum, here: L.here }); }, 2600);
+        ch = this.room(deck.id);
+        ch?.on((msg) => {
+          if (msg?.kind !== 'state' || msg.deckId !== deck.id || !msg.slide || !msg.sum) return;
+          clearInterval(tick);
+          const j = full.slides.findIndex((s) => s.id === msg.slide.id);
+          cb({ i: j >= 0 ? j : Number(msg.i) || 0, slide: msg.slide, sum: msg.sum, here: Number(msg.opts?.here) || 0 });
+        });
+        ch?.send({ kind: 'hello' });
+      })();
+      return () => { stopped = true; clearInterval(tick); ch?.stop(); };
+    },
     sample: M,
     claimGroups: CLAIM_GROUPS,
     /** the room between this browser's tabs: send(msg) and on(fn); a stop function closes it */

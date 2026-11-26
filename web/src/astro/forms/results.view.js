@@ -105,3 +105,86 @@ export function peekHtml(r, questions, { now }) {
   }).join('');
   return `<div class="fx-peek"><header class="fx-phead">${faceHtml(r, { size: 40 })}<div><h2 class="fx-pname">${esc(r.name)}</h2><p class="fx-q">${esc([r.city, `sent ${when(r.sentAt, now)}`].filter(Boolean).join(', '))}</p></div></header>${qa}</div>`;
 }
+
+// ---------- the phone (under 760 px, mockups/m27-phone-declutter/forms.html, approved 25 Nov 2026) ----------
+// The form name is the large title with its state as one quiet line, then one segmented control: Summary and People.
+// Summary draws each question as bars with counts, the most common answer first; short words as one line; long answers
+// as rows. People is a list: face, name, the answer as the quiet line, the time at the end; a tap opens that person's
+// answers in a sheet. Download CSV, Automations and Close the form sit in More (the toolbar's one button on a phone).
+// forms.results.css shows this only on a phone; the desktop drawing is untouched.
+
+/** the toolbar's phone button: More (forms.results.css shows it only under 760 px) */
+export const phoneMore = () => `<button type="button" class="fx-ib fx-pmore" data-act="pmore" aria-label="More" aria-haspopup="menu">${icon('more')}</button>`;
+
+/** the end of a People row: "7:02 pm" today, "Sun 23 Nov" before */
+export function shortWhen(ms, now, zone) {
+  if (ms == null) return '';
+  const o = zone ? { timeZone: zone } : {};
+  const day = (t) => new Intl.DateTimeFormat('en-IN', { year: 'numeric', month: 'numeric', day: 'numeric', ...o }).format(new Date(t));
+  if (day(ms) === day(now)) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, ...o }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+    return `${p.hour}:${p.minute} ${String(p.dayPeriod || '').toLowerCase()}`.trim();
+  }
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', ...o }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  return `${p.weekday} ${p.day} ${p.month}`;
+}
+
+/** the one answer a People row shows: the first choice question, else the first short answer */
+export function rowAnswer(row, questions) {
+  for (const types of [['single', 'select'], ['short']]) {
+    for (const q of questions || []) {
+      if (!types.includes(q.type)) continue;
+      const v = row?.answers?.[q.id];
+      if (v != null && v !== '') return String(v);
+    }
+  }
+  return '';
+}
+
+function phoneQuestion(q) {
+  const head = (n) => `<p class="fx-psh"><span>${esc(q.label)}</span>${n ? `<span>${esc(plural(n, 'answer'))}</span>` : ''}</p>`;
+  if (q.kind === 'choice') {
+    const sum = q.options.reduce((a, o) => a + o.count, 0);
+    if (!sum) return `${head(0)}<p class="fx-pnone">No answers to this one yet.</p>`;
+    // a bar is the share of the people who answered (for more than one choice, of the people, not of the ticks)
+    const of = q.type === 'multi' ? Math.max(q.answered || 0, ...q.options.map((o) => o.count)) : sum;
+    const bars = [...q.options].sort((a, b) => b.count - a.count).map((o) => `<div class="fx-pbar"><span>${esc(o.label)}</span><b aria-label="${o.count} of ${of}">${o.count}</b><i aria-hidden="true"><i class="fx-pfill" data-w="${Math.round((o.count / of) * 100)}"></i></i></div>`).join('');
+    return `${head(q.type === 'multi' ? q.answered : sum)}<div class="fx-pbars">${bars}</div>`;
+  }
+  if (!q.words.length) return `${head(0)}<p class="fx-pnone">No answers to this one yet.</p>`;
+  if (q.type !== 'long') return `${head(q.answered)}<p class="fx-pwords">${esc(q.words.join(', '))}${q.more ? `<span>, and ${q.more} more in the CSV</span>` : ''}</p>`;
+  const rows = q.words.map((w, i) => `<li${i >= SHOWN ? ' hidden data-extra' : ''}><div class="fx-md">${toHtml(String(w))}</div></li>`).join('');
+  const all = q.words.length > SHOWN ? `<li><button type="button" class="fx-pall" data-act="showall">Show all ${q.words.length}</button></li>` : '';
+  return `${head(q.answered)}<ul class="fx-pls fx-plong" data-showall-box>${rows}${all}</ul>${q.more ? `<p class="fx-pnone">And ${q.more} more in the CSV.</p>` : ''}`;
+}
+
+function phonePeople(rows, questions, now) {
+  if (rows == null) return `<p class="fx-pnone">${esc(LATER.responses)}</p>`;
+  if (!rows.length) return '<p class="fx-pnone">No answers yet.</p>';
+  return `<ul class="fx-pls fx-ppeople">${rows.map((r) => `<li><button type="button" class="fx-pr" data-person="${esc(r.id)}">${faceHtml(r, { size: 40 })}<span class="fx-ptx"><b>${esc(r.name)}</b>${rowAnswer(r, questions) ? `<span>${esc(rowAnswer(r, questions))}</span>` : ''}</span><span class="fx-pe">${esc(shortWhen(r.sentAt, now))}</span></button></li>`).join('')}</ul>`;
+}
+
+/** the phone's quiet line: "Live, closes Fri 4 Dec" (the day only; the desktop line keeps the time and the days left) */
+export function phoneState(form, now) {
+  if (form.state !== 'open' || !form.closesAt) return stateLine(form, now);
+  return `Live, closes ${when(form.closesAt, now).replace(/, [^,]*$/, '')}`;
+}
+
+/** the whole phone page. view: 'summary' or 'people' */
+export function phoneResults(r, rows, { now, view = 'summary' }) {
+  const { form, summary } = r;
+  const n = rows ? rows.length : summary.total;
+  const seg = `<div class="fx-pseg" role="group" aria-label="Show"><button type="button" data-pv="summary" aria-pressed="${view !== 'people'}">Summary</button><button type="button" data-pv="people" aria-pressed="${view === 'people'}">People<span>${n}</span></button></div>`;
+  const scope = r.role === 'resultsGroup' ? '<p class="fx-pq">Answers from the groups you lead.</p>' : '';
+  const body = !summary.total
+    ? '<p class="fx-pnone">No answers yet. Share the form and the answers appear here as they come in.</p>'
+    : view === 'people' ? phonePeople(rows, summary.questions, now) : summary.questions.map(phoneQuestion).join('');
+  return `<div class="fx-ph fx-rph"><h1 class="fx-plt">${esc(form.title || 'Answers')}</h1><p class="fx-pq">${esc(phoneState(form, now))}</p>${scope}${summary.total ? seg : ''}<div data-csv-err></div>${body}</div>`;
+}
+
+/** the More sheet's items (ui/ctx.js openMenu is a sheet on a phone) */
+export function phoneMoreItems(r) {
+  const items = [{ key: 'csv', label: 'Download CSV', disabled: !r.summary.total }, { key: 'auto', label: 'Automations' }];
+  if (r.role === 'edit' && r.form.state === 'open') items.push('-', { key: 'close', label: 'Close the form' });
+  return items;
+}

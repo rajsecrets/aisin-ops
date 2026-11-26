@@ -15,6 +15,8 @@ import * as T from '../meet/time.js';
 import * as P from '../meet/poll.js';
 import { bindMenu, openMenu, closeMenu } from '../ui/ctx.js';
 import { showToast } from '../ui/toast.js';
+import { PHONE_MEDIA } from '../ui/phone.js';
+import { openSheet as openKitSheet, closeSheet as closeKitSheet } from '../ui/sheet.js';
 import { openCalendar } from '../ui/calendar.js';
 import { openPeoplePicker } from '../ui/people.js';
 import { normaliseLink, LINK_HINT } from '../ui/link.js';
@@ -138,13 +140,14 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
     mode: V.MODES.includes(Q.get('cal')) ? Q.get('cal') : 'week',
     anchor: today,
     narrow: narrowNow(win),
+    phone: !!win.matchMedia?.(PHONE_MEDIA).matches, // under 760 px: the week strip and the day as a time line (V.phoneHtml)
     people: { on: false, team: source.team, pick: source.team.slice(0, 4).map((p) => p.uid), busy: [] },
     meet: { filter: 'all', open: null, tab: 'all', hidden: [], hover: null },
     scroll: null,
   };
   const voice = () => voiceName(loadVoice()) || 'We';
   const model = () => ({
-    zone: T.HOME_ZONE, today, nowMs: Date.now(), mode: S.mode, anchor: S.anchor, narrow: S.narrow, events, people: S.people,
+    zone: T.HOME_ZONE, today, nowMs: Date.now(), mode: S.phone ? 'day' : S.mode, anchor: S.anchor, narrow: S.narrow, phone: S.phone, events, people: S.people,
     mock: source.mock, canEdit: source.canEdit, team: source.team, google: source.google, polls: source.polls,
     ownerBusy: source.ownerBusy(), meet: S.meet, voiceName: voice(), origin: loc.origin && /^https?:/.test(loc.origin) ? loc.origin : 'https://apps.aisafetyindia.org',
   });
@@ -167,8 +170,9 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
     } else if (S.v === 'meet' || S.v === 'poll') {
       S.v = 'meet';
       root.innerHTML = V.pollHomeHtml(m);
-    } else root.innerHTML = V.calendarHtml(m);
+    } else root.innerHTML = S.phone ? V.phoneHtml(m) : V.calendarHtml(m);
     upgradeFaces(root);
+    fitEvents();
     const sc2 = root.querySelector('#cl-scroll');
     if (sc2) {
       const now = T.localParts(T.HOME_ZONE, Date.now());
@@ -177,6 +181,28 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
     }
     const m2 = root.querySelector('.cl-meet');
     if (m2 && wasMeet != null) m2.scrollTop = wasMeet;
+  }
+  /**
+   * A title cut while its event has room (U25): an event two lines tall or more lets its title wrap onto two lines (the
+   * time line steps out when there is no room for both: the event's place on the grid says it); a narrow one drops its
+   * "Now" word (the red line says it). Measured once after each draw.
+   */
+  function fitEvents() {
+    for (const ev of root.querySelectorAll('.cl-ev')) {
+      const b = ev.querySelector(':scope > b');
+      if (!b) continue;
+      if (ev.clientWidth < 96) ev.classList.add('cl-narrow');
+      const room = ev.clientHeight - 8; // 4 px padding top and bottom
+      const sm = ev.querySelector(':scope > small');
+      let used = 16;
+      if (b.scrollWidth > b.clientWidth + 1 && room >= 32) {
+        ev.classList.add('cl-wrap'); // one line tall keeps the ellipsis: the full name is in the card and read out
+        used = 32;
+      }
+      if (!sm) continue;
+      if (room < used + 16) ev.classList.add('cl-notime');
+      else if (sm.scrollWidth > sm.clientWidth + 1 && room >= used + 32) ev.classList.add('cl-wrap2'); // the line under it too
+    }
   }
   /** One change through the source, with Undo; draws again either way. */
   function act(text, fn, { after = null } = {}) {
@@ -395,8 +421,8 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
   function createNext(anchorEl) {
     const m = model();
     const sl = V.nextSlot(m);
-    if (S.mode === 'month' || S.mode === 'agenda') {
-      S.mode = 'week';
+    if (S.mode === 'month' || S.mode === 'agenda' || !V.daysOf(m).includes(sl.date)) {
+      if (S.mode !== 'day') S.mode = 'week'; // the free hour may be on a later day: the view moves to it
       S.anchor = sl.date;
       draw({ keepScroll: false });
     }
@@ -715,9 +741,16 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
   root.addEventListener('click', async (e) => {
     const card = e.target.closest('.cl-pcard');
     if (card) return pollAct('open', pollBy(card.dataset.poll));
+    const blk = e.target.closest('.cl-pblk');
+    if (blk) return openEvent(find(blk.dataset.ev), blk);
     const b = e.target.closest('button, [data-slot]');
     if (!b || !root.contains(b) || b.disabled) return;
     const ds = b.dataset;
+    if (ds.pday) {
+      if (S.swiped) return;
+      S.anchor = ds.pday;
+      return draw({ keepScroll: false });
+    }
     if (ds.mode) {
       S.mode = ds.mode;
       return draw({ keepScroll: false });
@@ -816,6 +849,8 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
   // the event card's own buttons
   doc.addEventListener('click', (e) => {
     if (!POP || !POP.el.contains(e.target)) return;
+    const mv = e.target.closest('[data-movecls]');
+    if (mv) return openMove(find(mv.dataset.movecls), POP.back);
     if (e.target.closest('[data-pclose]') && !POP.el.classList.contains('cl-create') && !POP.el.classList.contains('cl-np')) closePop();
   });
 
@@ -902,10 +937,13 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
       e.preventDefault();
       createNext(root.querySelector('[data-new]') || root);
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      if (e.target.closest?.('.cl-seg, .pt-menu')) return;
-      S.anchor = V.stepAnchor(model(), e.key === 'ArrowLeft' ? -1 : 1);
+      if (e.target.closest?.('.cl-seg, .pt-menu, .pt-bs')) return;
+      const n = e.key === 'ArrowLeft' ? -1 : 1;
+      const back = e.target.closest?.('.cl-wk') ? '.cl-wd.on' : null;
+      S.anchor = S.phone ? T.addDays(S.anchor, n) : V.stepAnchor(model(), n);
       draw();
-    } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.cl-ev')) {
+      if (back) root.querySelector(back)?.focus();
+    } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.cl-ev, .cl-pblk')) {
       e.preventDefault();
       openEvent(find(e.target.dataset.ev), e.target);
     }
@@ -913,11 +951,84 @@ export async function boot({ root = typeof document === 'undefined' ? null : doc
   win.addEventListener('resize', () => {
     closePop();
     const n = narrowNow(win);
-    if (n !== S.narrow) {
+    const ph = !!win.matchMedia?.(PHONE_MEDIA).matches;
+    if (n !== S.narrow || ph !== S.phone) {
       S.narrow = n;
-      draw();
+      S.phone = ph;
+      draw({ keepScroll: false });
     }
   });
+
+  // ---------- the phone: swipe the week strip for another week ----------
+  let sw = null;
+  root.addEventListener('pointerdown', (e) => {
+    const strip = e.target.closest?.('.cl-v-phone .cl-wk');
+    sw = strip ? { x: e.clientX, y: e.clientY } : null;
+    S.swiped = false;
+  });
+  root.addEventListener('pointerup', (e) => {
+    if (!sw) return;
+    const dx = e.clientX - sw.x;
+    const dy = e.clientY - sw.y;
+    sw = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    S.swiped = true; // the click that ends the swipe does not pick a day
+    S.anchor = T.addDays(S.anchor, dx < 0 ? 7 : -7);
+    draw({ keepScroll: false });
+    setTimeout(() => (S.swiped = false), 0);
+  });
+
+  // ---------- the phone: move a class (mockups/m26-phone/screens-3.html "Sheet: move a class") ----------
+  function openMove(e, back) {
+    if (!e || e.kind !== 'class') return;
+    closePop();
+    const p0 = T.localParts(T.HOME_ZONE, e.start);
+    const st = { date: p0.date < today ? today : p0.date, min: p0.min, other: false };
+    const startOf = () => T.localToUtc(T.HOME_ZONE, st.date, st.min);
+    const check = () => {
+      const t = startOf();
+      return t !== null && typeof source.moveCheck === 'function' ? source.moveCheck(e, t) : null;
+    };
+    const body = () => V.moveSheetHtml(e, model(), st, check()) + (st.other ? otherHtml() : '');
+    // Other: every half hour of the day as chips in the sheet (a menu over a sheet would take the focus from it)
+    const otherHtml = () => {
+      let h = '';
+      for (let x = V.H0; x <= V.H1 - 30; x += 30) h += `<button type="button" class="cl-mvt${x === st.min ? ' on' : ''}" data-mvmin="${x}" aria-pressed="${x === st.min}">${esc(T.clock(x))}</button>`;
+      return `<div class="cl-mvall" role="group" aria-label="Every time of the day">${h}</div>`;
+    };
+    const sheet = openKitSheet({ id: 'cl-move', title: `Move class ${e.session || ''}`.trim(), html: body(), back, doc, win });
+    sheet.el.classList.add('cl-mvs');
+    const paint = (focusSel = null) => {
+      const b = sheet.el.querySelector('.pt-bs-b');
+      b.innerHTML = body();
+      if (focusSel) b.querySelector(focusSel)?.focus({ preventScroll: true });
+    };
+    sheet.el.addEventListener('click', (k) => {
+      const b = k.target.closest('button');
+      if (!b || b.disabled || !sheet.el.contains(b)) return;
+      if (b.dataset.mvday) {
+        st.date = b.dataset.mvday;
+        return paint(`[data-mvday="${st.date}"]`);
+      }
+      if (b.dataset.mvmin) {
+        st.min = Number(b.dataset.mvmin);
+        st.other = false;
+        return paint(V.moveTimes(p0.min).includes(st.min) ? `[data-mvmin="${st.min}"]` : '[data-mvother]');
+      }
+      if (b.dataset.mvother) {
+        st.other = !st.other;
+        return paint(st.other ? '.cl-mvall .on, .cl-mvall button' : '[data-mvother]');
+      }
+      if (b.dataset.mvgo) {
+        const start = startOf();
+        if (start === null) return;
+        const words = `${T.dayWords(T.HOME_ZONE, start)}, ${T.timeWords(T.HOME_ZONE, start)}`;
+        const n = (Number(e.size) || 0) + (e.fac ? 1 : 0);
+        closeKitSheet();
+        act(`Moved to ${words}. ${voice()} ${voice() === 'We' ? 'email' : 'emails'} the ${n} of them`, () => source.move(e.id, start, start + (e.end - e.start)));
+      }
+    });
+  }
 
   draw({ keepScroll: false });
 }

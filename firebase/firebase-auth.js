@@ -8,7 +8,34 @@
 // Needs firebase/firebase-config.js next to this file (copy firebase-config.example.js and fill it in).
 // Hosting: plain static files on Hostinger. No build step, no npm: the SDK loads from Google's own CDN (gstatic).
 
-import { firebaseConfig, firestoreDatabaseId, APP_CHECK_SITE_KEY } from './firebase-config.js';
+import { firebaseConfig, firestoreDatabaseId, APP_CHECK_SITE_KEY, PICK } from './firebase-config.js';
+
+// Security round 5 (R5-5): a page on a host that is not live (localhost, 127.0.0.1, a preview name) has the demo
+// project (firebase-config.js pickConfig). With neither the emulators (?emulator=1 on localhost) nor an explicit
+// ?live=1, this module stops here, before any Firebase SDK loads, so no sign in, Firestore read or callable leaves the
+// computer. Sample pages (?mock=1) never need it.
+if (PICK.demo && !PICK.emulator) {
+  const why = `Firebase is off on ${location.hostname}: this is not a live address. Add ?emulator=1 to use the local `
+    + 'emulators, or ?live=1 to use the real project, with real data, in this tab.';
+  console.error(`[AUTH] ${why}`);
+  throw new Error(why);
+}
+// R5-5: a tab on a host that is not live which asked for ?live=1 talks to the real project: say so on every page, in
+// red, for as long as it lasts (?live=0 ends it). Drawn before the SDK loads, so it shows even when that fails.
+export const LIVE_OPT_IN = PICK.liveAsked;
+if (LIVE_OPT_IN) {
+  const show = () => {
+    if (document.getElementById('aisin-live-banner')) return;
+    const b = document.createElement('div');
+    b.id = 'aisin-live-banner';
+    b.setAttribute('role', 'alert');
+    b.textContent = `LIVE DATA: this tab on ${location.hostname} reads and writes the real project. Add ?live=0 to stop.`;
+    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#B00020;color:#fff;'
+      + 'font:600 13px/1.4 system-ui,sans-serif;padding:6px 12px;text-align:center;pointer-events:none';
+    document.body.prepend(b);
+  };
+  if (document.body) show(); else addEventListener('DOMContentLoaded', show, { once: true });
+}
 
 // One place to change the SDK version. 12.19.0 is the version the live React site already resolves (bun.lock).
 // If gstatic ever 404s on it, 11.0.2 is a known-good fallback with the same API for everything used here.
@@ -36,21 +63,15 @@ const app = initializeApp(firebaseConfig);
 // turns it on, after two weeks of metrics (docs/HARDENING_TODO.md). Skipped under ?mock=1 (nothing talks to Firebase)
 // and with ?emulator=1 (the emulators do not check App Check). On localhost it asks for a debug token: register the one
 // the console prints in Firebase console > App Check > Manage debug tokens.
-const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const LOCAL = PICK.local;
 // v2.10 (red team C1): ?mock=1 is read with URLSearchParams, as the server reads it, and never counts on the live host.
-export const LIVE_SITE = /^((www|app)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname);
+// R5-6: the live hosts come from the one list in shared/sites.js (isLiveHost), never a regex here.
+export const LIVE_SITE = PICK.live;
 const MOCK = !LIVE_SITE && new URLSearchParams(location.search).get('mock') === '1';
 // Local testing only: ?emulator=1 on localhost turns the emulators on for this tab and it stays on as you move between
-// pages (sessionStorage), so signing out or following a link does not drop you onto the live project. ?emulator=0 turns it off.
-const EMULATOR_ASKED = (() => {
-  if (!LOCAL) return false;
-  const q = new URLSearchParams(location.search).get('emulator');
-  try {
-    if (q === '1') sessionStorage.setItem('aisin-emulator', '1');
-    if (q === '0') sessionStorage.removeItem('aisin-emulator');
-    return q === '1' || (q !== '0' && sessionStorage.getItem('aisin-emulator') === '1');
-  } catch { return q === '1'; }
-})();
+// pages (sessionStorage), so signing out or following a link does not drop you onto the live project. ?emulator=0
+// turns it off. Read once, in firebase-config.js pickConfig, which also picks the demo project for it.
+const EMULATOR_ASKED = PICK.emulator;
 export const APP_CHECK_ON = !!APP_CHECK_SITE_KEY && !MOCK
   && !EMULATOR_ASKED;
 let appCheck = null;
@@ -96,7 +117,7 @@ google.setCustomParameters({ prompt: 'select_account' });
 // The page's return path (?next=/apply, ?next=/account/application) rides along, so after the link the person signs in
 // and lands where they started. Only an address on this site: one leading slash, then a letter or digit (never //host).
 // app 0.1 (security review F7): and only a page of the app, never a full address or a public site path.
-export const APP_NEXT = /^\/(?:account|admin-v2|admin-v3|app|apply|docs|forms)(?:\.html)?(?:[/?#]|$)/i;
+export const APP_NEXT = /^\/(?:account|admin-v2|admin-v3|app|apply|docs|forms|join)(?:\.html)?(?:[/?#]|$)/i;
 export const safeNext = n => {
   const v = String(n || '');
   return /^\/[a-z0-9][\w\-\/.]*(?:[?#][^\s<>"'`\\]*)?$/i.test(v) && !v.includes('..') && !v.includes('//') && APP_NEXT.test(v) ? v : '';
@@ -284,6 +305,10 @@ export const AUTH = {
   async signOut() {
     clearDrafts();
     clearTabCache();
+    // R5-4: Class now's kept attendance is parked, not handed on: each queue is named by its person's uid
+    // (aisin:queue:v1:classes:<uid>, admin-v3/classnow.js), so the next person here never sees or sends it, and its
+    // owner finds it again on their next sign in. The old shared queue (classes:me, from before the fix) goes.
+    try { localStorage.removeItem('aisin:queue:v1:classes:me'); } catch (e) { /* blocked */ }
     forgetAccountView();
     // REVIEW-CODE-3 H2, a shared phone: while still signed in, ask the server to drop this phone's push token (G8's
     // unregisterPushDevice), drop the push subscription and forget the saved token, so the next person here never

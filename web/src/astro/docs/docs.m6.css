@@ -31,6 +31,17 @@ html:has(.dd-page[data-paper="white"]) :is(.ax-win, .ax-main, .ax-content) { bac
 .dd-page .dd-row + .dd-row { border-top: 0; }
 .dd-page .dd-row > .dd-name { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 0 0 4px; }
 .dd-page .dd-row > .part-slot { grid-column: 2; }
+/* who is here: small overlapping faces after the dot, never letters (U37) */
+.dd-page .dd-here .dd-face { width: 20px; height: 20px; box-shadow: 0 0 0 2px var(--dd-sheet, #FBF9F4); }
+.dd-page .dd-here .dd-face + .dd-face { margin-left: -6px; }
+.dd-page .dd-here i { margin-right: 2px; }
+/* on a phone the meta line runs the full width, so the faces take their own line above it, at the right */
+@media (max-width: 760px) {
+  .dd-page .dd-main > .dd-here:not([hidden]) { position: static; display: flex; justify-content: flex-end; margin: 0 0 8px; }
+}
+/* someone else's empty row that this person cannot write in: the face and name only, no blank line under it (U42) */
+.dd-page .dd-row.ro:not(.mine) > .part-slot.is-empty { display: none; }
+.dd-page .dd-row.ro:not(.mine):has(> .part-slot.is-empty) > .dd-name { margin-bottom: 0; }
 .dd-face { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #EDE9E1; object-fit: cover; }
 .dd-page .dd-row .part-slot .ProseMirror { font-family: var(--f); font-size: 15px; line-height: 24px; }
 .dd-page #dx-private .ProseMirror { font-family: var(--f); font-size: 15px; line-height: 24px; } /* the private notes are written at the rows' size: one writing size on the paper */

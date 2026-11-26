@@ -242,7 +242,14 @@ export function openSelect(btn, { doc = globalThis.document, win = globalThis, t
     active = Math.max(0, Math.min(i, r.length - 1));
     r.forEach((x, k) => x.classList.toggle('pt-la', k === active));
     el.setAttribute('aria-activedescendant', r[active].id);
-    if (scroll) r[active].scrollIntoView?.({ block: 'nearest' });
+    // scroll the list only: scrollIntoView also scrolls the page's boxes under it, and that scroll closed the menu the
+    // moment it opened (round 3, 25 Nov 2026: Settings "No email until")
+    if (scroll) {
+      const rr = r[active].getBoundingClientRect?.();
+      const er = el.getBoundingClientRect?.();
+      if (rr && er && rr.top < er.top) el.scrollTop -= er.top - rr.top;
+      else if (rr && er && rr.bottom > er.bottom) el.scrollTop += rr.bottom - er.bottom;
+    }
   };
   // place it: left edges lined up under the button, at least as wide, kept inside the window, above when it would fall off
   const place = () => {
@@ -372,8 +379,12 @@ export function openSelect(btn, { doc = globalThis.document, win = globalThis, t
     if (!el.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(false);
   };
   const onResize = () => close(false);
+  // a scroll closes the menu only when it moved the button away from the menu (a box elsewhere scrolling does not)
+  const at = btn.getBoundingClientRect();
   const onScroll = (e) => {
-    if (!el.contains(e.target)) close(false);
+    if (el.contains(e.target)) return;
+    const now = btn.getBoundingClientRect();
+    if (Math.abs(now.top - at.top) > 1 || Math.abs(now.left - at.left) > 1) close(false);
   };
   doc.addEventListener('pointerdown', away, true);
   win.addEventListener?.('resize', onResize);

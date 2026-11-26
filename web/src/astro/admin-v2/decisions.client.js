@@ -9,7 +9,7 @@
 /* global D */
 
 const Q = new URLSearchParams(location.search);
-if (/^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname)) ['mock', 'state', 'sheet', 'typed', 'gate'].forEach((k) => Q.delete(k));
+if (/*IS_LIVE_HOST*/false) ['mock', 'state', 'sheet', 'typed', 'gate'].forEach((k) => Q.delete(k));
 const MOCK = Q.get('mock') === '1';
 const root = document.getElementById('dz');
 const layer = document.getElementById('dz-layer');

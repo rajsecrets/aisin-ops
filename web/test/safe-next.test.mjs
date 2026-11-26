@@ -32,12 +32,12 @@ const pageReturn = (file) => {
   };
 };
 
-const GOOD = ['/account', '/account/application', '/account/course?state=live', '/admin-v2/today', '/admin-v2/settings#c-google', '/app', '/apply', '/apply?track=technical', '/account.html', '/docs', '/docs/doc?id=a1', '/forms/', '/forms/answer?f=x1', '/admin-v3/today'];
+const GOOD = ['/account', '/account/application', '/account/course?state=live', '/admin-v2/today', '/admin-v2/settings#c-google', '/app', '/apply', '/apply?track=technical', '/account.html', '/docs', '/docs/doc?id=a1', '/forms/', '/forms/answer?f=x1', '/admin-v3/today', '/join'];
 const BAD = [
   '//evil.example', '/\\evil.example', '/%2f%2fevil.example', '/%2F%2Fevil.example', 'https://evil.example/account',
   'https://apps.aisafetyindia.org@evil.example/account', '/account@evil.example', 'javascript:alert(1)', 'JavaScript:alert(1)',
   '/account\t', '/acc\nount', ' /account', '/account/../../evil', '/events', '/privacy', '/', '', '/accounts-evil', '/applyx',
-  '/admin', '/docs/../x', '/forms//evil', '/docsx', '/formsx', '/admin-v3x', '/signin', 'data:text/html,x', '\\\\evil.example', '/./account', 'evil.html',
+  '/admin', '/docs/../x', '/forms//evil', '/docsx', '/formsx', '/admin-v3x', '/joinx', '/join/../evil', '/signin', 'data:text/html,x', '\\\\evil.example', '/./account', 'evil.html',
 ];
 
 describe('firebase-auth.js safeNext', () => {

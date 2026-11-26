@@ -408,3 +408,47 @@ export function tileHtml(t, D, on) {
 }
 
 export { tonalOf };
+
+// ---------- the phone (PHONE-PLAN.md phase 2; the m26 phone mockups, screens 2, "Settings"; APPLE-MOBILE-GUIDE.md) ----------
+// Under 760 px the tiles become a phone settings list: your card on top, then three short groups of rows (an icon, the
+// setting's name, its state at the end, a chevron). A row opens that tile's controls as a pushed screen, Back to Settings,
+// with the live preview below the controls. What changed is the last row. Above 760 px none of this is drawn.
+const PI = {
+  palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.7 0-.9.7-1.6 1.7-1.6h2.1a4 4 0 0 0 4-4C20.5 6.6 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/>',
+  stack: '<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  history: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v3.8h3.8M12 8v4l3 2"/>',
+  chev: '<path d="m9.5 6 6 6-6 6"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+};
+const picon = (k) => (PI[k] ? `<svg class="ax-ic st-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${PI[k]}</svg>` : icon(k));
+/** The phone's groups: which tiles sit together, with the icon each row shows. */
+export const PHONE_GROUPS = Object.freeze([
+  ['How it works', [['emails', 'mail'], ['reminders', 'bell'], ['time', 'clock'], ['colours', 'palette']]],
+  ['People and connections', [['cohorts', 'stack'], ['team', 'person'], ['services', 'link']]],
+  ['Records', [['data', 'shield']]],
+]);
+/** The phone settings list: your card, then the groups, then What changed. The rows carry data-st-push. */
+export function phoneListHtml(D) {
+  const shown = new Map(tilesFor(D).map((t) => [t.id, t]));
+  const me = D.me || {};
+  // the role as the account names it everywhere else (Team, the Me menu): the owner is Owner, not Admin (U21)
+  const owner = D.vm?.email?.owner === true || D.vm?.connect?.owner === true || me.role === 'owner';
+  const role = owner ? 'Owner' : me.role === 'admin' ? 'Admin' : me.role === 'operator' ? 'Operator' : me.role ? String(me.role) : '';
+  const card = `<a class="st-pcard" href="/account">${faceHtml({ uid: me.uid || 'me', name: me.name || '' }, { size: 56 })}<span class="st-pt"><b>${esc(me.name || 'You')}</b>${role ? `<small>${esc(`${role}, AI Safety India`)}</small>` : ''}</span>${picon('chev')}</a>`;
+  const row = (t, ic) => {
+    const warn = t.warn?.(D);
+    return `<li><button type="button" class="st-prow" data-st-push="${esc(t.id)}"><span class="st-pic">${picon(ic)}</span><span class="st-pl">${esc(t.label)}</span><span class="st-pe">${warn ? '<i class="st-need" aria-hidden="true"></i>' : ''}${esc(t.state(D))}</span>${picon('chev')}</button></li>`;
+  };
+  const groups = PHONE_GROUPS.map(([name, list], gi) => {
+    const rows = list.filter(([id]) => shown.has(id)).map(([id, ic]) => row(shown.get(id), ic));
+    if (gi === PHONE_GROUPS.length - 1) rows.push(`<li><button type="button" class="st-prow" data-st-hist="1" aria-haspopup="dialog"><span class="st-pic">${picon('history')}</span><span class="st-pl">What changed</span><span class="st-pe">${D.changesToday ? esc(`${D.changesToday} today`) : ''}</span>${picon('chev')}</button></li>`);
+    return rows.length ? `<h2 class="st-psh">${esc(name)}</h2><ul class="st-pls">${rows.join('')}</ul>` : '';
+  }).join('');
+  return `<nav class="st-plist" aria-label="Settings">${card}${groups}</nav>`;
+}
+/** Back to the list, and the pushed screen's title (the tile's name). */
+export function phoneHeadHtml(D, tile) {
+  const t = tilesFor(D).find((x) => x.id === tile);
+  return `<div class="st-phead"><button type="button" class="st-pback" data-st-back="1">${picon('back')}<span>Settings</span></button><h1 class="st-ptitle" tabindex="-1">${esc(t?.label || 'Settings')}</h1></div>`;
+}

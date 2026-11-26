@@ -24,6 +24,7 @@
 //   &preview=<digestId>     opens that preview at once (for screenshots)
 //   #g-<groupId>, #sharing  opens that group's page or the sharing page
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { callableApi, loadFeedback } from './feedback.data.js';
 import * as M from './feedback.model.js';
 import * as V2 from './feedback.view.js';
@@ -478,7 +479,7 @@ export async function boot({ esc, root = document.getElementById('feedback'), vi
   if (views !== V2) views.useEscape(esc);
   const { renderLoading, renderError } = views;
   const params = new URLSearchParams(location.search);
-  const live = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i.test(location.hostname);
+  const live = isLiveHost(location.hostname);
   const mock = !live && params.get('mock') === '1';
   const state = params.get('state');
   if (mock && state === 'loading') {

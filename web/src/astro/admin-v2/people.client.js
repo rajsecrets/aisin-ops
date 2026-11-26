@@ -14,11 +14,12 @@
 // &state=loading|error|empty &view=attendance &tab=facilitators &filter=atRisk.
 // The cohort: data-cohort on the root, else ?cohort=, else the shell's (window.aisinShell, v2:ready, v2:cohort).
 
+import { isLiveHost } from '../../../../shared/sites.js';
 import { announce, keepFocus, liveRegion } from './people.focus.js';
 import { correctionProblem, emailProblem, facilitatorProblem, FILTERS, inviteWords, MAX_EMAIL, TABS } from './people.logic.js';
 import { IC, renderCorrect, renderEmailForm, renderError, renderFacilitatorForm, renderHead, renderList, renderLoading, renderFailure, renderPerson } from './people.view.js';
 
-const LIVE_HOST = /^((www|apps?)\.)?aisafetyindia\.(org|com)\.?$/i;
+const LIVE_HOST = { test: (h) => isLiveHost(h) }; // the live hosts: the one list in shared/sites.js
 export const PAGE_SIZE = 25;
 export const CALLABLES = Object.freeze({
   listPeople: 'cohortPeopleList',

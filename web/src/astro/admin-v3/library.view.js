@@ -125,7 +125,7 @@ function coverHtml(r, i, vm) {
   const tint = vm.tone.tints[i % vm.tone.tints.length];
   const ink = vm.tone.inks[i % vm.tone.inks.length];
   const state = r.done ? ', read' : '';
-  return `<li class="lb-it"><button type="button" class="lb-cv${r.done ? ' lb-done' : ''}" data-open="${esc(r.id)}" data-ctx="reading" style="--t:${esc(tint)};--i:${esc(ink)}" aria-label="${esc(`${r.title}, ${r.author}, ${r.minutes} min${r.optional ? ', extra' : ''}${state}`)}"><span class="lb-ct">${esc(short(coverTitle(r.title)))}</span><span class="lb-ca" title="${esc(r.author)}">${esc(r.author)}</span>${r.done ? `<span class="lb-check" aria-hidden="true">${tick(true, '#fff')}</span>` : ''}</button><span class="lb-min">${esc(`${r.minutes} min${r.optional ? ', extra' : ''}`)}</span></li>`;
+  return `<li class="lb-it"><button type="button" class="lb-cv${r.done ? ' lb-done' : ''}" data-open="${esc(r.id)}" data-ctx="reading" style="--t:${esc(tint)};--i:${esc(ink)}" aria-label="${esc(`${r.title}, ${r.author}, ${r.minutes} min${r.optional ? ', extra' : ''}${state}`)}"><span class="lb-ct" title="${esc(r.title)}">${esc(short(coverTitle(r.title)))}</span><span class="lb-ca" title="${esc(r.author)}">${esc(r.author)}</span>${r.done ? `<span class="lb-check" aria-hidden="true">${tick(true, '#fff')}</span>` : ''}</button><span class="lb-min">${esc(`${r.minutes} min${r.optional ? ', extra' : ''}`)}</span></li>`;
 }
 
 /** The readiness block beside the title: the ring, the time left, and the group's faces. */
@@ -168,10 +168,10 @@ function creditHtml(vm) {
 
 function mineHtml(vm) {
   const u = vm.unit;
-  const kick = `Session ${u.n} of ${vm.count}, ${vm.track.name} track`;
+  const kick = `Class ${u.n} of ${vm.count}, ${vm.track.name} track`;
   const when = [vm.when, vm.facilitator ? `with ${vm.facilitator.name}` : ''].filter(Boolean).join(', ');
   const shelf = vm.readings.length
-    ? `<ul class="lb-shelf">${vm.readings.map((r, i) => coverHtml(r, i, vm)).join('')}</ul>`
+    ? `<ul class="lb-shelf pt-fade-x">${vm.readings.map((r, i) => coverHtml(r, i, vm)).join('')}</ul>`
     : `<p class="lb-none">${esc(`The reading list for this session: ${u.sections.join('; ')}.`)}${u.href ? ` <a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">Open it on BlueDot</a>` : ''}</p>`;
   const before = vm.questions.length ? `<h2 class="lb-h2">${esc(vm.isNow && vm.when ? 'Before class' : 'Questions')}</h2>${questionHtml(vm)}` : '';
   const note = vm.known ? '' : '<p class="lb-note">Read marks and answers stay on this page for now. Nothing is saved yet.</p>';
@@ -181,13 +181,13 @@ function mineHtml(vm) {
 
 function classHtml(vm) {
   const u = vm.unit;
-  const kick = `Session ${u.n}${vm.group ? `, ${vm.group.name}` : ''}`;
+  const kick = `Class ${u.n}${vm.group ? `, ${vm.group.name}` : ''}`;
   if (!vm.known || !vm.rows.length) {
     return `<header class="lb-hero"><div class="lb-lead"><p class="lb-kick">${esc(kick)}</p><h1 class="lb-h1" tabindex="-1">Who is ready</h1></div></header><p class="lb-none">Who has read and answered shows here once read marks and answers are stored. Nothing is stored yet.</p>`;
   }
   const heads = vm.required.map((r, i) => `<th scope="col" title="${esc(r.title)}">${esc(`Reading ${i + 1}`)}</th>`).join('');
   const rows = vm.rows
-    .map((p) => `<tr data-person="${esc(p.uid)}" data-ctx="person" tabindex="0"><th scope="row"><span class="lb-who">${faceHtml({ uid: p.uid, name: p.name }, { size: 24 })}<span>${esc(p.name)}</span></span></th>${p.read.map((on, i) => `<td>${tick(on, vm.tone.ink)}<span class="vh">${esc(on ? `read ${vm.required[i].title}` : 'not yet')}</span></td>`).join('')}<td>${tick(p.answered, vm.tone.ink)}<span class="vh">${p.answered ? 'answered' : 'not yet'}</span></td></tr>`)
+    .map((p) => `<tr data-person="${esc(p.uid)}" data-ctx="person" tabindex="0"><th scope="row"><span class="lb-who">${faceHtml({ uid: p.uid, name: p.name }, { size: 24 })}<span>${esc(p.name)}</span></span><span class="lb-pq" aria-hidden="true">${esc(`Read ${p.read.filter(Boolean).length} of ${p.read.length}${p.answered ? ', answered' : ', not answered yet'}`)}</span></th>${p.read.map((on, i) => `<td>${tick(on, vm.tone.ink)}<span class="vh">${esc(on ? `read ${vm.required[i].title}` : 'not yet')}</span></td>`).join('')}<td>${tick(p.answered, vm.tone.ink)}<span class="vh">${p.answered ? 'answered' : 'not yet'}</span></td></tr>`)
     .join('');
   const hard = vm.hardest ? `<p class="lb-hard">${esc(`Found hard by ${vm.hardest.count} of ${vm.hardest.of}:`)} <button type="button" class="lb-ref" data-open="${esc(vm.hardest.id)}" data-ctx="reading">${esc(vm.hardest.title)}<span class="lb-stop">.</span></button> Start the class there.</p>` : '';
   const send = vm.questions.length ? `<button type="button" class="lb-btn lb-main lb-send" id="lb-send"${vm.sent ? ' disabled' : ''}>${vm.sent ? 'Sent to the class doc' : 'Send answers to the class doc'}</button>` : '';
@@ -223,7 +223,7 @@ export function answersSheetHtml(vm, person, answers = {}) {
       return `<li><p class="lb-sk">${esc(q.text)}</p><p class="lb-why">${esc(text || (vm.rows.find((r) => r.uid === person.uid)?.answered ? 'Answered. The text is kept in the class doc.' : 'Not answered yet'))}</p></li>`;
     })
     .join('');
-  return `<div class="lb-sh" role="dialog" aria-modal="true" aria-labelledby="lb-sh-t"><button type="button" class="lb-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="lb-kick">${esc(`Session ${vm.unit.n}, ${vm.unit.title}`)}</p><h2 id="lb-sh-t" class="lb-sh-who">${faceHtml({ uid: person.uid, name: person.name }, { size: 32 })}<span>${esc(person.name)}</span></h2><ul class="lb-ans">${rows}</ul></div>`;
+  return `<div class="lb-sh" role="dialog" aria-modal="true" aria-labelledby="lb-sh-t"><button type="button" class="lb-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="lb-kick">${esc(`Class ${vm.unit.n}, ${vm.unit.title}`)}</p><h2 id="lb-sh-t" class="lb-sh-who">${faceHtml({ uid: person.uid, name: person.name }, { size: 32 })}<span>${esc(person.name)}</span></h2><ul class="lb-ans">${rows}</ul></div>`;
 }
 
 /** The toolbar: the two views, and the session picker. */
@@ -231,7 +231,7 @@ export function barHtml(vm) {
   need();
   if (!vm || vm.state !== 'page') return '';
   const seg = ['me', 'class'].map((v) => `<button type="button" class="lb-sg${vm.view === v ? ' on' : ''}" data-view="${v}" role="tab" aria-selected="${vm.view === v}">${v === 'me' ? 'Participant' : 'Facilitator'}</button>`).join('');
-  return `<span class="lb-seg" role="tablist" aria-label="Whose view">${seg}</span><button type="button" class="lb-pick" id="lb-pick" data-menu="unit" aria-haspopup="menu" aria-label="${esc(`Session ${vm.unit.n} of ${vm.count}, choose a session`)}"><span class="lb-sw">Session </span>${esc(vm.unit.n)}<span>${esc(` of ${vm.count}`)}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg></button>`;
+  return `<span class="lb-seg" role="tablist" aria-label="Whose view">${seg}</span><button type="button" class="lb-pick" id="lb-pick" data-menu="unit" aria-haspopup="menu" aria-label="${esc(`Class ${vm.unit.n} of ${vm.count}, choose a class`)}"><span class="lb-sw">Class </span>${esc(vm.unit.n)}<span>${esc(` of ${vm.count}`)}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg></button>`;
 }
 
 /** The session picker's rows (a ui/ctx.js menu). */

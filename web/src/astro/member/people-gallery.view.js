@@ -1,10 +1,11 @@
 // People gallery (Community): the markup, pure HTML strings from the kit's parts (faces, tag pills, the peek, the
-// right-click menu, toasts). Every value is escaped. No em or en dashes. Design: mockups/m18-people round 2,
-// 4 Photo cards and the new profile panel. Protections: docs/build/PEOPLE-PROTECTION-RULES.md.
+// right-click menu, toasts). Every value is escaped. No em or en dashes. Design: C1 Face wall (approved 25 Nov 2026,
+// mockups/m25-declutter/c1.html): a big face, the name and one quiet line; the rest opens in the profile. Protections: docs/build/PEOPLE-PROTECTION-RULES.md.
 import { esc } from '../../static/esc.js';
 import { faceHtml } from '../ui/face.js';
+import { normaliseLink } from '../ui/link.js';
 import { pillHtml } from '../ui/pill.js';
-import { DAY_CAP, FIELDS, linkKind, linkText, RULES, shows, trackHue, WHO } from './people-gallery.model.js';
+import { DAY_CAP, FIELDS, linkText, myCard, quietLine, RULES, shows, trackHue, viewNamed, WHO } from './people-gallery.model.js';
 
 const L = (d, cls = 'pg-ic') => `<svg class="${cls}" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${d}</svg>`;
 export const IC = Object.freeze({
@@ -29,94 +30,87 @@ export function watermarkHtml(stamp, n = 18) {
   return `<div class="pg-wm" aria-hidden="true">${Array.from({ length: n }, () => `<span>${esc(stamp)}</span>`).join('')}</div>`;
 }
 
-// ---------- the head, the guard line, the rules ----------
+// ---------- the head: the title, then search, Everyone / My group and My profile on one row (C1 Face wall) ----------
 export function headHtml(vm) {
-  const meFace = faceHtml({ uid: vm.me.uid, seed: vm.me.seed, photo: vm.me.photo }, { size: 20 });
-  return `<header class="pg-head"><div><h1 class="pg-h1" tabindex="-1">Community</h1><p class="pg-sub">Members who chose to be found. Some show to everyone, some only to their own group.</p></div>
-    <button type="button" class="pg-btn" data-act="me">${meFace}<span>My profile and privacy</span></button></header>
-    <div class="pg-guard" role="note">${IC.shield}<span>Members only. Views are open: people see who looked at them. <b data-left>${esc(vm.left)}</b> of ${DAY_CAP} profile opens left today.</span><button type="button" class="pg-lnk" data-act="rules" aria-expanded="${!!vm.rules}">Community rules</button></div>
-    ${vm.rules ? rulesHtml() : ''}`;
+  const f = vm.f || {};
+  const who = f.who === 'group' ? 'group' : 'all';
+  const seg = [['all', 'Everyone'], ['group', 'My group']].map(([k, l]) => `<button type="button" data-seg="${k}" aria-pressed="${who === k}">${esc(l)}</button>`).join('');
+  return `<header class="pg-head"><h1 class="pg-h1" tabindex="-1">Community</h1><div class="pg-tools">
+    <label class="pg-q">${IC.search}<input id="pg-q" type="search" placeholder="Name, role or city" value="${esc(f.q || '')}" autocomplete="off" aria-label="Search people"></label>
+    <span class="pg-segs" role="group" aria-label="Who">${seg}</span>
+    <button type="button" class="pg-btn" data-act="me">My profile</button></div></header>`;
 }
-export const rulesHtml = () => `<section class="pg-rules" aria-label="Community rules"><h2>Community rules for this page</h2><dl>${RULES.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>`;
+export const rulesHtml = () => `<section class="pg-rules" aria-label="Community rules"><h3>Community rules</h3><dl>${RULES.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>`;
 
 export const capHtml = () => `<div class="pg-cap" role="status">${IC.pause}<div><b>That is ${DAY_CAP} for today.</b><p>You have opened ${DAY_CAP} profiles and links today. More tomorrow. The limit keeps members safe from copying; it is the same for everyone.</p></div></div>`;
 
-// ---------- the toolbar: count, search, four filter menus ----------
-const FILTERS = [['type', 'Profile type'], ['exp', 'Expertise'], ['foc', 'Focus areas'], ['city', 'City']];
-export function toolbarHtml(vm) {
-  const f = vm.f || {};
-  const btns = FILTERS.map(([k, l]) => `<button type="button" class="pg-fb${f[k] ? ' pg-on' : ''}" data-fm="${k}" aria-haspopup="menu" aria-label="${esc(l)}${f[k] ? `: ${esc(f[k])}` : ''}">${esc(f[k] || l)}${IC.chev}</button>`).join('');
-  return `<div class="pg-bar"><p class="pg-n"><b>${esc(plural(vm.list.length, 'person', 'people'))}</b><span>who chose everyone, or your group</span></p>
-    <label class="pg-q">${IC.search}<input id="pg-q" type="search" placeholder="Search" value="${esc(f.q || '')}" autocomplete="off" aria-label="Search people"></label>
-    <div class="pg-fbs">${btns}</div></div>`;
-}
+// open views, said once on the wall before any open (R4-3)
+export const VIEWS_NOTE = 'Opening a profile tells that person you looked, when they can see your profile too.';
 
-// ---------- 4 Photo cards: one fixed photo frame, then the same five labelled rows on every card ----------
-const row = (label, inner, pills = false) => `<div class="pg-f"><span class="pg-fl">${esc(label)}</span><div class="pg-fv${pills ? ' pg-pills' : ''}">${inner}</div></div>`;
-const notShared = '<span class="pg-ns">Not shared</span>';
-const text = (v) => (v ? `<span class="pg-t" title="${esc(v)}">${esc(v)}</span>` : notShared);
-const ONE = { color: 'grey' }; // one tonal colour for every Community pill (declutter review); only a course keeps its hue
-const pills = (list) => (list && list.length ? list.map((t) => pillHtml(t, ONE)).join('') : notShared);
-export const hueOf = (p) => trackHue((p.tracks || [])[0]);
-
+// ---------- the face wall: a big face, the name and one quiet line; everything else is in the profile ----------
 export function cardHtml(p, me) {
   const you = p.uid === me?.uid;
-  const lock = !you && p.visibility === 'group' ? `<span class="pg-lock" title="Only ${esc(p.groupName || 'their group')} can see this person">${IC.lock}${esc(p.groupName || 'Group')}</span>` : '';
-  return `<article class="pg-card" data-row="${esc(p.uid)}" data-ctx="person" tabindex="0" role="button" aria-label="${esc(p.name)}${p.type ? `, ${esc(p.type)}` : ''}">
-    <div class="pg-ph pg-h-${esc(hueOf(p))}">${faceHtml({ uid: p.uid, seed: p.seed, photo: p.photo }, { size: 160 })}${lock}</div>
-    <div class="pg-cb"><b class="pg-nm" title="${esc(p.name)}">${esc(p.name)}${you ? '<i class="pg-you">You</i>' : ''}</b>
-      ${row('Profile type', p.type ? pillHtml(p.type, ONE) : notShared, true)}
-      ${row('Affiliation', text(p.aff))}
-      ${row('Location', text(shows(p, 'city') ? p.city : ''))}
-      ${row('Expertise', pills(p.exp), true)}
-      ${row('Focus areas', pills(p.foc), true)}
-    </div>
+  const line = quietLine(p);
+  const said = you ? 'You' : line;
+  return `<article class="pg-card" data-row="${esc(p.uid)}" data-ctx="person" tabindex="0" role="button" aria-label="${esc(p.name)}${said ? `, ${esc(said)}` : ''}">
+    ${faceHtml({ uid: p.uid, seed: p.seed, photo: p.photo }, { size: 112 })}
+    <b class="pg-nm">${esc(p.name)}</b><span class="pg-ln"${said ? ` title="${esc(you ? line || 'You' : line)}"` : ''}>${esc(said)}</span>
   </article>`;
 }
 
 export function galleryHtml(vm) {
-  const meHidden = !vm.list.some((p) => p.uid === vm.me.uid) && !vm.f?.q && !Object.values(vm.f || {}).some(Boolean);
-  const grid = vm.list.length ? vm.list.map((p) => cardHtml(p, vm.me)).join('') : '<p class="pg-none">Nobody matches. Try fewer filters.</p>';
-  return `<div class="pg-wrap">${watermarkHtml(vm.stamp, 24)}${headHtml(vm)}${vm.left <= 0 ? capHtml() : ''}${toolbarHtml(vm)}
+  const f = vm.f || {};
+  const meHidden = !vm.list.some((p) => p.uid === vm.me.uid) && !f.q && f.who !== 'group';
+  const grid = vm.list.length ? vm.list.map((p) => cardHtml(p, vm.me)).join('') : '<p class="pg-none">No one matches. Try a city or a role.</p>';
+  return `<div class="pg-wrap">${watermarkHtml(vm.stamp, 24)}${headHtml(vm)}${vm.left <= 0 ? capHtml() : ''}
     <div class="pg-grid" id="pg-grid">${grid}</div>
-    ${meHidden ? `<p class="pg-note">${IC.eye}<span>You are hidden from the gallery. Change it in My profile and privacy.</span></p>` : ''}
-    <div class="pg-open">${IC.eye}<p><b>Views are open both ways.</b> When you open someone's profile, they see your name and face in "Who viewed your profile". When someone opens yours, you see them too. Nobody browses in secret.</p></div></div>`;
+    ${meHidden ? `<p class="pg-note">${IC.eye}<span>You are hidden from the wall. Change it in My profile.</span></p>` : ''}
+    <p class="pg-note" data-views>${IC.eye}<span>${esc(VIEWS_NOTE)}</span></p></div>`;
 }
 
-// ---------- the profile panel (in the kit's peek) ----------
+// ---------- the profile (in the kit's peek; a bottom sheet on a phone) ----------
 export function profileHtml(p, vm) {
   const you = p.uid === vm.me.uid;
   const shown = vm.revealed?.has(p.uid);
-  const sec = (label, body) => (body ? `<section class="pv-s"><h3>${esc(label)}</h3>${body}</section>` : '');
-  const plist = (list, opt) => (list && list.length ? `<div class="pv-pills">${list.map((t) => pillHtml(t, opt?.(t))).join('')}</div>` : '');
-  const kind = linkKind(p.link || '');
-  const act = you
-    ? '<p class="pv-hint">This is how members see you. Change it in My profile and privacy.</p>'
-    : !p.link
-      ? '<p class="pv-hint">No link shared yet.</p>'
-      : shown
-        ? `<a class="pg-btn pg-main pv-cta pv-shown" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer" draggable="false">${IC.link}<span>${esc(linkText(p.link))}</span></a><p class="pv-hint">Shown to you and logged. ${esc(vm.left)} of ${DAY_CAP} left today.</p>`
-        : `<button type="button" class="pg-btn pg-main pv-cta" data-act="reveal" data-id="${esc(p.uid)}"${vm.left <= 0 ? ' disabled' : ''}>${IC.link}<span>Connect on ${esc(kind)}</span></button><p class="pv-hint">${esc(vm.left)} of ${DAY_CAP} left today. ${esc(first(p.name))} sees who opened their link.</p>`;
-  const viewed = Number(p.views) || 0;
-  const views = you
-    ? `<p class="pv-views">${IC.eye}<span>Viewed by ${esc(plural(vm.viewers?.length || 0, 'member', 'members'))} this month</span></p>`
-    : `<p class="pv-views">${IC.eye}<span>Viewed by ${esc(plural(viewed, 'member', 'members'))} this month. Your view shows to ${esc(first(p.name))}.</span></p>`;
-  const projects = (p.projects || []).length ? `<ul class="pv-proj">${p.projects.map(([t, m]) => `<li><b>${esc(t)}</b><span>${esc(m)}</span></li>`).join('')}</ul>` : '';
-  const line = [shows(p, 'role') ? p.role : '', p.aff].filter(Boolean).map(esc).join(', ');
+  const row = (label, body) => (body ? `<div class="pv-r"><dt>${esc(label)}</dt><dd>${body}</dd></div>` : '');
+  const words = (list) => (list && list.length ? esc(list.join(', ')) : '');
+  const tracks = (p.tracks || []).length ? `<span class="pv-pills">${p.tracks.map((t) => pillHtml(t, { color: trackHue(t) })).join('')}</span>` : '';
+  const where = shows(p, 'cohort') ? [p.cohort, p.groupName, p.hub].filter(Boolean).map(esc).join(', ') : '';
+  const projects = (p.projects || []).length ? `<ul class="pv-proj">${p.projects.map(([t, m]) => `<li><span>${esc(t)}</span><small>${esc(m)}</small></li>`).join('')}</ul>` : '';
+  // the link is checked again where it is drawn (R4-4): a link that fails draws no href at all
+  const href = p.link ? normaliseLink(p.link) : { ok: false, url: '' };
+  const link = you
+    ? ''
+    : !p.link && !p.hasLink
+      ? '<span class="pv-q">Not shared</span>'
+      : shown && p.link
+        ? href.ok
+          ? `<a class="pv-link" href="${esc(href.url)}" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer" draggable="false">${IC.link}<span title="${esc(linkText(href.url))}">${esc(linkText(href.url))}</span></a><small class="pv-q">Shown to you and logged. ${esc(vm.left)} of ${DAY_CAP} left today.</small>`
+          : '<span class="pv-q">This link does not look right, so it is not shown.</span>'
+        : `<button type="button" class="pv-reveal" data-act="reveal" data-id="${esc(p.uid)}"${vm.left <= 0 ? ' disabled' : ''}>${IC.link}<span>Show their link</span></button><small class="pv-q">${esc(vm.left)} of ${DAY_CAP} left today.</small>`;
+  const line = [shows(p, 'role') ? p.role : '', shows(p, 'city') ? p.city : ''].filter(Boolean).map(esc).join(', ');
+  const group = !you && p.visibility === 'group' ? `<p class="pv-q">Only ${esc(p.groupName || 'their group')} sees this profile</p>` : '';
+  const seen = you
+    ? `<p class="pv-seen">${IC.eye}<span>This is how members see you. Viewed by ${esc(plural(vm.viewers?.length || 0, 'member', 'members'))} this month.</span></p>`
+    // the same test the page uses to write the view row (R4-2), so the line never says more than is true (R4-3)
+    : viewNamed(myCard(vm), p)
+      ? `<p class="pv-seen">${IC.eye}<span>${esc(first(p.name))} sees that you opened this.</span></p>`
+      : `<p class="pv-seen">${IC.eye}<span>Your open is counted, your name is not shown.</span></p>`;
   return `<div class="pv" data-id="${esc(p.uid)}">${watermarkHtml(vm.stamp, 14)}
-    <div class="pv-ph pg-ph pg-h-${esc(hueOf(p))}">${faceHtml({ uid: p.uid, seed: p.seed, photo: p.photo }, { size: 150 })}</div>
-    <div class="pv-id"><h2 id="pv-h">${esc(p.name)}</h2>${line ? `<p>${line}</p>` : ''}
-      <div class="pv-meta">${shows(p, 'city') && p.city ? `<span class="pv-city">${IC.pin}${esc(p.city)}</span>` : ''}${p.type ? pillHtml(p.type, ONE) : ''}</div></div>
-    <div class="pv-act">${act}</div>
-    ${views}
-    ${sec('About', shows(p, 'bio') && p.bio ? `<p class="pv-bio">${esc(p.bio)}</p>` : '')}
-    ${sec('Tracks', plist(p.tracks, (t) => ({ color: trackHue(t) })))}
-    ${sec('Expertise', plist(p.exp, () => ONE))}
-    ${sec('Focus areas', plist(p.foc, () => ONE))}
-    ${sec('Open to', shows(p, 'open') ? plist(p.open, () => ONE) : '')}
-    ${sec('With us', shows(p, 'cohort') ? `<p class="pv-line">${[p.cohort, p.groupName, p.hub].filter(Boolean).map(esc).join(', ')}</p>` : '')}
-    ${sec('Projects', projects)}
-    <p class="pv-foot">Members only, never exported. Viewed by ${esc(vm.stamp)}.</p>
+    <div class="pv-id">${faceHtml({ uid: p.uid, seed: p.seed, photo: p.photo }, { size: 96 })}<h2 id="pv-h">${esc(p.name)}</h2>${line ? `<p>${line}</p>` : ''}${group}</div>
+    ${shows(p, 'bio') && p.bio ? `<p class="pv-bio">${esc(p.bio)}</p>` : ''}
+    <dl class="pv-dl">
+      ${row('Open to', shows(p, 'open') ? words(p.open) : '')}
+      ${row('Track', tracks)}
+      ${row('Profile type', p.type ? esc(p.type) : '')}
+      ${row('Affiliation', p.aff ? esc(p.aff) : '')}
+      ${row('Expertise', words(p.exp))}
+      ${row('Focus areas', words(p.foc))}
+      ${row('Where', where)}
+      ${row('Projects', projects)}
+      ${row('Link', link)}
+    </dl>
+    ${seen}
   </div>`;
 }
 
@@ -163,7 +157,7 @@ export function sheetHtml(vm) {
       <h3>Who viewed your profile this month</h3><ul class="pg-vw">${people(vm.viewers) || '<li class="pg-ns">Nobody yet</li>'}</ul>
       <h3>Who opened your link this month</h3><ul class="pg-vw">${people(vm.linkOpens) || '<li class="pg-ns">Nobody yet</li>'}</ul>
       <p class="pv-hint">If something feels wrong, Maithili can help: report it and she will look within a day.</p>
-    </div></div></div>`;
+    </div></div>${rulesHtml()}</div>`;
 }
 
 // ---------- the soft check, the paused screen, the appeal, the report ----------

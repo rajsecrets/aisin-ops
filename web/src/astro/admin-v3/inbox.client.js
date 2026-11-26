@@ -37,6 +37,8 @@ import { normaliseLink } from '../ui/link.js';
 import { setSelect } from '../ui/select.js';
 import { advisingHref, isCareerAdvice, isQueued, queueRequest } from './advising.request.js';
 
+const PHONE = '(max-width: 760px)'; // ui/phone.js PHONE_MEDIA: the one phone width
+
 export async function boot({ root = document.getElementById('inbox3') } = {}) {
   V.useEscape(esc);
   const R = K.reviewOf(location.search, location.hostname);
@@ -74,7 +76,10 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
 
   // ----- state -----
   const M = { status: null, statusErr: null, f: {}, msgs: new Map(), open: new Map() };
-  const ui = { box: null, sel: null, q: '', compose: null, busy: false, menu: false, drafts: new Map() };
+  const ui = { box: null, sel: null, q: '', compose: null, busy: false, menu: false, drafts: new Map(), dock: '', pushed: false };
+  // on a phone the list is one screen and the conversation its own (Back to the list); the reply is one field at the foot
+  const mq = doc.defaultView?.matchMedia?.(PHONE);
+  const phone = () => !!mq?.matches;
   const mailOn = () => !!(mail && M.status?.connected);
   // why the mailbox cannot be read yet (a calm state, never an alarm), or null
   const offReason = () => (mail && M.status && !M.status.connected ? M.status.reason || 'NOT_SET_UP' : null);
@@ -130,7 +135,7 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
       if (got.err) return V.emptyPaneHtml(V.errorLine(got.err));
       const theirs = [...got.messages].filter((m) => !m.sent).sort((x, y) => Date.parse(y.date) - Date.parse(x.date))[0];
       const reply = !inline && canSend() && theirs && b.folder !== 'trash' ? { name: firstName(theirs.from?.name || theirs.from?.address), chips: V.mailChips(theirs.text || '') } : null;
-      return V.threadPaneHtml(r.t, got.messages, { now: now(), tz, address: M.status.address, open: M.open.get(r.t.id) ?? null, note: got.note || '', reply });
+      return V.threadPaneHtml(r.t, got.messages, { now: now(), tz, address: M.status.address, open: M.open.get(r.t.id) ?? null, note: got.note || '', reply, fold: phone() });
     }
     if (!api) return V.emptyPaneHtml(formsErr || 'Only owners and admins see the mailbox here; the form messages need the Inbox power.');
     if (!r) return V.emptyPaneHtml(subs().length ? 'Pick a message to read it here.' : 'No messages yet. They appear here as soon as someone sends a form on the site.');
@@ -175,11 +180,17 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
     const rows = rowsNow();
     const r = rows.find((x) => x.key === ui.sel) || null;
     if (!r && !ui.compose) ui.sel = null;
-    root.innerHTML = V.renderPage({ column: columnFor(rows), pane: paneFor(r) });
+    const inDock = active?.id === 'ib3-dock' ? { a: active.selectionStart, b: active.selectionEnd } : null;
+    // the phone's reply field: under an open conversation (or form message) that can be answered, while no composer is open
+    const canReply = !!r && !ui.compose && (r.s ? !!r.s.email : canSend() && B().kind === 'mail' && B().folder !== 'trash' && (M.msgs.get(r.t.id)?.messages || []).some((m) => !m.sent));
+    root.innerHTML = V.renderPage({ column: columnFor(rows), pane: paneFor(r) }) + (phone() && canReply ? V.dockHtml({ voice: meName(), text: ui.dock }) : '');
+    const reading = phone() && (!!r || ui.compose?.mode === 'new');
+    root.classList.toggle('ib3-reading', reading);
+    root.classList.toggle('ib3-docked', phone() && canReply);
     const b = B();
     const item = !r ? (b.kind === 'mail' && mailOn() ? { kind: 'mail', folder: b.folder, thread: null } : null) : r.s ? { kind: 'form', sub: r.s, admin: !!api?.admin } : { kind: 'mail', folder: b.folder, thread: r.t };
     // the toolbar is drawn again only when it changes, so a redraw for new mail never swaps the buttons under a click
-    const tools = V.toolsHtml(ui.compose?.mode === 'new' ? null : item, { busy: ui.busy || !!ui.compose });
+    const tools = (reading ? V.phoneBackHtml(V.MAIL_FOLDERS.find(([k]) => `m:${k}` === ui.box)?.[1] || (B().kind === 'mail' ? 'Inbox' : 'Messages')) : '') + V.toolsHtml(ui.compose?.mode === 'new' ? null : item, { busy: ui.busy || !!ui.compose });
     if (bar.__tools !== tools || !bar.firstElementChild) {
       bar.innerHTML = tools;
       bar.__tools = tools;
@@ -205,6 +216,15 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
     } else if (keep.box) root.querySelector('#ib3-box')?.focus();
     else if (keep.row) root.querySelector(`.sx-row[data-id="${CSS.escape(ui.sel || keep.row)}"]`)?.focus({ preventScroll: true });
     if (ui.compose) wireComposer();
+    if (inDock) {
+      const d = root.querySelector('#ib3-dock');
+      d?.focus({ preventScroll: true });
+      try {
+        d?.setSelectionRange(inDock.a, inDock.b);
+      } catch {
+        /* not a text field */
+      }
+    }
     upgradeFaces(root);
     if (inC && inC.id === 'ib3-text') {
       const box = root.querySelector('#ib3-text');
@@ -386,6 +406,12 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
   // ----- choosing -----
   const select = (key, focus = true) => {
     if (ui.compose && ui.compose.key !== key) closeComposer();
+    if (ui.sel !== key) ui.dock = '';
+    // on a phone the conversation is a screen of its own: the browser's Back (and the Back in the bar) returns to the list
+    if (phone() && !ui.pushed) {
+      history.pushState({ ib3: 'read' }, '', location.href);
+      ui.pushed = true;
+    }
     ui.sel = key;
     draw();
     const row = root.querySelector(`.sx-row[data-id="${CSS.escape(key)}"]`);
@@ -405,7 +431,7 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
     const b = B();
     draw();
     if (b.kind === 'mail') return openFolder(b.folder);
-    if (R.mock || matchMedia('(min-width: 761px)').matches) {
+    if ((R.mock && !phone()) || matchMedia('(min-width: 761px)').matches) { // a phone opens on the list
       const first = rowsNow()[0];
       if (first) select(first.key, false);
     }
@@ -972,6 +998,19 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
   root.addEventListener('change', (e) => {
     if (e.target.id === 'ib3-box') setBox(e.target.value);
   });
+  // the phone (declutter review 25 Nov 2026): search waits above the list and shows when the list is pulled down at its
+  // top, as in Mail; it stays while it holds words or has focus (ib3-pulled, read by inbox.css under 760 px only)
+  let pullY = NaN;
+  root.addEventListener('touchstart', (e) => {
+    const sc = root.closest('.ax-content');
+    pullY = !sc || sc.scrollTop <= 0 ? e.touches[0].clientY : NaN;
+  }, { passive: true });
+  root.addEventListener('touchmove', (e) => {
+    if (Number.isFinite(pullY) && e.touches[0].clientY - pullY > 48) {
+      root.classList.add('ib3-pulled');
+      pullY = NaN;
+    }
+  }, { passive: true });
   root.addEventListener('input', (e) => {
     if (e.target.id !== 'ib3-q') return;
     ui.q = e.target.value;
@@ -1008,10 +1047,61 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
     const l = [...it.parentElement.querySelectorAll('[role="menuitem"]')];
     l[(l.indexOf(it) + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length]?.focus();
   });
+  // ----- the phone: back to the list, and the one reply field -----
+  const toList = () => {
+    const key = ui.sel;
+    if (ui.compose) closeComposer();
+    ui.sel = null;
+    draw();
+    if (key) root.querySelector(`.sx-row[data-id="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  };
+  doc.defaultView?.addEventListener('popstate', () => {
+    if (!ui.pushed) return;
+    ui.pushed = false;
+    toList();
+  });
+  mq?.addEventListener?.('change', () => draw());
+  const quickSend = async () => {
+    const text = ui.dock.trim();
+    const r = current();
+    if (!text || !r) return;
+    openComposer(r.s ? 'form' : 'reply');
+    const c = ui.compose;
+    if (!c) return;
+    c.quick = true; // the composer stays out of sight while the reply goes; it shows if the send is undone or fails
+    c.text = `${text}${signOff()}`;
+    c.rich = null;
+    // a redraw reads the composer's box back into the draft, so the words go into the box first
+    const box = root.querySelector('#ib3-text');
+    if (box) box.innerHTML = F.cleanRich(F.textToRich(c.text));
+    ui.dock = '';
+    draw();
+    await sendComposer();
+    if (ui.compose === c) {
+      c.quick = false;
+      draw();
+    }
+  };
+  root.addEventListener('input', (e) => {
+    if (e.target.id !== 'ib3-dock') return;
+    ui.dock = e.target.value;
+    const s = root.querySelector('.ib3-dsnd');
+    if (s) s.disabled = !ui.dock.trim();
+  });
+  root.addEventListener('submit', (e) => {
+    if (!e.target.matches?.('[data-dock]')) return;
+    e.preventDefault();
+    quickSend();
+  });
+
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     const act = b.dataset.act;
+    if (act === 'phoneback') {
+      if (ui.pushed) return history.back();
+      return toList();
+    }
     ui.menu = false;
     try {
       bar.querySelector('#ib3-more')?.hidePopover?.();
@@ -1133,7 +1223,7 @@ export async function boot({ root = document.getElementById('inbox3') } = {}) {
   await setBox(ui.box);
   if (B().kind === 'mail' && mailOn()) {
     const f = fd(B().folder);
-    if (R.mock && f.threads[0] && R.state !== 'list') select(`t:${f.threads[0].id}`, false);
+    if (R.mock && f.threads[0] && R.state !== 'list' && (!phone() || R.state)) select(`t:${f.threads[0].id}`, false); // a phone opens on the list
     if (R.mock && R.state === 'new') openNew();
     if (R.mock && R.state === 'compose') {
       if (f.threads[0]) {

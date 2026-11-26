@@ -123,6 +123,19 @@ test('M6: every person row has a face (never initials), seeded by the user id, n
   assert.equal(img.attrs.alt, '', 'the name is written beside it');
 });
 
+test('who is here is drawn as faces, never as letters (U37)', () => {
+  const src = noComments(read('docs.doc.client.js'));
+  const place = src.slice(src.indexOf('const place = '), src.indexOf('place(mainWrap'));
+  assert.match(place, /V\.face\(x\.uid\)/, 'one face per person, seeded by the user id');
+  assert.doesNotMatch(place, /initials/, 'no letters');
+});
+
+test('an empty row of someone else says nothing: no "Nothing yet" under every name (U42); your own row says Class', () => {
+  const src = noComments(read('docs.doc.client.js'));
+  assert.doesNotMatch(src, /Nothing yet/);
+  assert.match(src, /placeholder: mine \? 'Write your notes for the class' : ''/);
+});
+
 test('the facilitator group says who sees it; the template says the course team; the deadline is said once', () => {
   assert.match(V.privateBlock(false).textContent, /Only facilitators see this/);
   assert.match(V.privateBlock(true).textContent, /Only the course team sees this/);
@@ -269,7 +282,7 @@ test('the clients wait for the frame, set the one title, and put the tools befor
   assert.match(c, /V\.docSetTitle\(doc\.title\)/);
   assert.match(c, /tools\.before\(bar\)/);
   assert.match(c, /watchPanel\(page/);
-  assert.match(c, /V\.docBackTo\(back\)/);
+  assert.match(c, /V\.docBackTo\(back, 'Docs'\)/, 'on a phone Back names Docs');
   assert.doesNotMatch(c, /theme\(|signedOutPage|V\.toast|V\.statePage/);
   assert.doesNotMatch(c, /menu\.style|moreBtn\.style/, 'the menu is placed by css, not by script');
   const j = read('docs.join.client.js');

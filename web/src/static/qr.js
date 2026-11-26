@@ -162,3 +162,6 @@ export function qrSvg(text, { label = 'QR code', color = '#1C1A17' } = {}) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${esc(label)}"><path fill="${color}" d="${d}"/></svg>`;
 }
+
+// the inner steps, for the tests only (web/src/astro/ui/qr.test.mjs checks them against the spec's own numbers)
+export const QR_PARTS = Object.freeze({ rsDivisor, rsRemainder, codewords, interleave, build });

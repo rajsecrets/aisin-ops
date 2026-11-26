@@ -38,12 +38,21 @@ for (const f of files(STATIC)) {
   const rel = relative(STATIC, f).split(sep).join('/');
   if (!SKIP.test(rel)) copy(f, rel);
 }
+// site.js is a plain script (no import): its live host test is written in here from the one list in shared/sites.js
+// (the same expression the member pages get, member/data.ts IS_LIVE_HOST_JS), never a regex of its own
+{
+  const { LIVE_HOSTS } = await import('../../shared/sites.js');
+  const src = readFileSync(join(STATIC, 'site.js'), 'utf8');
+  const parts = src.split('/*IS_LIVE_HOST*/false');
+  if (parts.length !== 2) throw new Error('sync-public: site.js needs exactly one /*IS_LIVE_HOST*/false marker');
+  writeFileSync(join(PUB, 'site.js'), parts.join(`${JSON.stringify(LIVE_HOSTS)}.indexOf(location.hostname.toLowerCase().replace(/\\.$/, '')) >= 0`));
+}
 for (const name of STYLESHEETS) copy(join(WEB, 'src', 'styles', name), name);
 for (const rel of ['time.js', 'settings.js', 'sites.js', 'schemas/cohort-limits.js']) copy(join(REPO, 'shared', rel), `shared/${rel}`);
 for (const name of readdirSync(join(REPO, 'shared', 'logic')).filter((f) => f.endsWith('.js')).sort()) copy(join(REPO, 'shared', 'logic', name), `shared/logic/${name}`);
 for (const name of SHELL) copy(join(WEB, 'src', 'astro', 'admin-v2', name), `admin-v2/${name}`);
 // the new Admin (v3): the Apple drawing of the same shell (layouts/AdminApple.astro imports it)
-const SHELL_V3 = ['shell.views.js', 'shell.sample.js'];
+const SHELL_V3 = ['shell.views.js', 'shell.sample.js', 'shell.phone.js'];
 for (const name of SHELL_V3) copy(join(WEB, 'src', 'astro', 'admin-v3', name), `admin-v3/${name}`);
 for (const name of readdirSync(join(REPO, 'firebase')).filter((f) => /^firebase-.*\.js$/.test(f) && f !== 'firebase-config.example.js').sort()) {
   copy(join(REPO, 'firebase', name), `firebase/${name}`);
@@ -84,6 +93,15 @@ for (const name of ['select.js', 'pop.js', 'calendar.js', 'datepick.js', 'parts.
   if (/^import .* from '(?!\.\.\/esc\.js'|\.\/(select|pop|calendar)\.js')/m.test(out)) throw new Error(`sync-public: ui/${name} has an import /ui/ cannot serve`);
   mkdirSync(join(PUB, 'ui'), { recursive: true });
   writeFileSync(join(PUB, 'ui', name), out);
+  n++;
+}
+// the phone shell's kit parts (no imports): the frame draws the tab bar and the Now strip with ui/phone.js, the sheets'
+// handle with ui/sheet.js, and links ui/phone.css (docs/build/PHONE-PLAN.md section 8)
+for (const name of ['phone.js', 'sheet.js', 'phone.css']) {
+  const src = readFileSync(join(WEB, 'src', 'astro', 'ui', name), 'utf8');
+  if (/^import /m.test(src)) throw new Error(`sync-public: ui/${name} must have no imports`);
+  mkdirSync(join(PUB, 'ui'), { recursive: true });
+  writeFileSync(join(PUB, 'ui', name), src);
   n++;
 }
 if (!existsSync(join(PUB, 'sw.js'))) throw new Error('public/sw.js missing');

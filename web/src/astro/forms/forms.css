@@ -55,8 +55,9 @@ body:has(.fx:not(.fx-in-frame)) { margin: 0; background: #F5F5F7; }
 .fx-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* inside the Admin frame the title may give way to the tools, and shows an ellipsis */
 html.fx-framed .ax-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* one title per screen (declutter 25 Nov): the page holds its own title; the toolbar shows one only when the page asks (mountBar titled: answers, the deck) */
-body:has(.fx) .ax-title:not(.fx-titled) { display: none; }
+/* one title per screen (declutter 25 Nov): a form or a deck holds its own title; the toolbar shows one only when the page asks (mountBar titled: answers,
+   the deck). The Forms and Slides lists use the toolbar title, as every Suite and Admin page does (U39): their own h1 is the phone's large title only */
+body:has(.fx):not(:has(.fx-h1, .fx-listh)) .ax-title:not(.fx-titled) { display: none; }
 html.fx-framed .ax-bar { position: relative; z-index: 30; min-width: 0; } /* the tools' menu opens over the page */
 
 /* ---------- buttons ---------- */
@@ -161,3 +162,29 @@ html.fx-framed .ax-bar { position: relative; z-index: 30; min-width: 0; } /* the
 }
 @media (prefers-reduced-motion: reduce) { .fx-skel i, .fx-toast { animation: none; } .fx-switch i, .fx-switch i::after { transition: none; } }
 .fx-noscript { padding: 24px; }
+
+/* ---------- the phone pages of Forms (under 760 px, mockups/m27-phone-declutter/forms.html, approved 25 Nov 2026) ----------
+   One block (.fx-ph) drawn beside the desktop one and shown only on a phone: the large title (the shell sizes it: 34, the
+   title face, admin-v3.css .ax-lt), a quiet line, inset grouped rows of 60 px (17 over 15), section labels at 13, every
+   tap target 44 px. The shell keeps room for the tab bar. */
+.fx-ph { display: none; }
+@media (max-width: 760px) {
+  .fx .fx-plt { margin: 0; }
+  .fx .fx-pq { margin: 4px 0 0; font: 400 15px/20px var(--f); color: var(--fx-grey); }
+  .fx .fx-psh { display: flex; justify-content: space-between; gap: 12px; margin: 24px 16px 8px; font: 400 13px/18px var(--f); color: var(--fx-grey); }
+  .fx .fx-psh > span + span { flex: none; }
+  .fx .fx-plt + .fx-psh { margin-top: 16px; }
+  .fx .fx-pls { overflow: hidden; border-radius: 12px; background: var(--fx-card); }
+  .fx .fx-pls > li { position: relative; }
+  .fx .fx-pls > li[hidden] { display: none; }
+  .fx .fx-pls > li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 68px; right: 0; height: .5px; background: rgba(60, 60, 67, .18); }
+  .fx .fx-pr { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px 8px 16px; border: 0; background: none; color: var(--fx-ink); text-align: left; -webkit-tap-highlight-color: transparent; }
+  .fx .fx-pr:active { background: rgba(0, 0, 0, .05); }
+  .fx .fx-pr .pt-face { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+  .fx .fx-ptx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fx .fx-ptx b { font: 400 17px/22px var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fx .fx-ptx span { font: 400 15px/20px var(--f); color: var(--fx-grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fx .fx-pe { flex: none; font: 400 15px/20px var(--f); color: var(--fx-grey); }
+  .fx .fx-pchev { flex: none; width: 16px; height: 16px; color: var(--fx-faint); }
+  .fx .fx-pnote, .fx .fx-pnone { margin: 16px 16px 0; font: 400 15px/20px var(--f); color: var(--fx-grey); }
+}

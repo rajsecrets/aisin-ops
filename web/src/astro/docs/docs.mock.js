@@ -10,6 +10,7 @@
 import { getSchema } from '@tiptap/core';
 import { prosemirrorJSONToYXmlFragment } from '@tiptap/y-tiptap';
 import * as Y from 'yjs';
+import { classStart, classTitle, groupOf } from '../admin-v3/sample.cohort.js';
 import { SAMPLE_NOW, installSampleClock } from '../admin-v3/sample.today.js';
 import { powers } from './docs.model.js';
 import { memoryHub } from './mock-log.js';
@@ -21,7 +22,7 @@ const D = 24 * H;
 const p = (text) => ({ type: 'paragraph', content: text ? [{ type: 'text', text }] : undefined });
 
 const PEOPLE = {
-  rahul: { name: 'Rahul M.', initials: 'RM', role: 'facilitator' },
+  rahul: { name: 'Rahul D.', initials: 'RD', role: 'facilitator' },
   ananya: { name: 'Ananya K.', initials: 'AK', role: 'member' },
   rohan: { name: 'Rohan P.', initials: 'RP', role: 'member' },
   kavya: { name: 'Kavya R.', initials: 'KR', role: 'member' },
@@ -30,7 +31,7 @@ const PEOPLE = {
 };
 const ME = {
   member: { uid: 'kavya', name: 'Kavya R.', admin: false, leads: [], docsPower: [] },
-  facilitator: { uid: 'rahul', name: 'Rahul M.', admin: false, leads: ['g4'], docsPower: [] },
+  facilitator: { uid: 'rahul', name: 'Rahul D.', admin: false, leads: ['g4'], docsPower: [] },
   admin: { uid: 'admin1', name: 'Aditya R.', admin: true, leads: [], docsPower: ['c2'] },
 };
 // the Admin's words for the same few people
@@ -39,27 +40,31 @@ ME.operator = { uid: 'mock-operator', name: 'Tara M.', admin: false, leads: [], 
 ME.reviewer = { uid: 'mock-reviewer', name: 'Lina D.', admin: false, leads: [], docsPower: [] };
 ME.outsider = ME.member;
 
+// The class docs of the one sample week (admin-v3/sample.cohort.js): the group's letter, its class time and the one name of
+// each class number. The ids stay as they were (g4 is Rahul's Group B), so links and tests keep working.
 function sample(now) {
-  const at7 = new Date(now + 2 * D);
-  at7.setHours(19, 0, 0, 0);
-  const thu = at7.getTime(); // the session, two days from now at 7:00 pm
   const base = { cohortId: 'c2', trackId: 'technical', kind: 'session', memberRole: 'comment', accessOpen: true, trashed: false, access: {}, shareUids: [], links: {}, membersFrom: null };
+  const cls = (id, groupId, letter, week, extra = {}) => {
+    const g = groupOf(letter);
+    const at = classStart(letter, week);
+    return { ...base, trackId: g.track, id, title: classTitle(g.track, week), groupId, groupName: g.name, groupShort: letter, week, sessionStartsAt: at, membersEditUntil: at + 2 * D, ...extra };
+  };
   const docs = [
-    { ...base, id: 's_g4w3', title: 'Specification gaming', groupId: 'g4', groupName: 'Group 4', groupShort: 'G4', week: 3, sessionStartsAt: thu, membersEditUntil: thu + 2 * D, templateId: 't1', people: PEOPLE, updatedAt: now - 2 * 60000 },
-    { ...base, trackId: 'governance', id: 's_g2w3', title: 'Compute governance', groupId: 'g2', groupName: 'Group 2', groupShort: 'G2', week: 3, sessionStartsAt: thu - D, membersEditUntil: thu + D, templateId: 't1', people: { rohan2: { name: 'Rohan P.', initials: 'RP', role: 'member' } }, updatedAt: now - 40 * 60000 },
-    { ...base, id: 's_g6w3', title: 'Reward hacking', groupId: 'g6', groupName: 'Group 6', groupShort: 'G6', week: 3, sessionStartsAt: thu + D, membersEditUntil: thu + 3 * D, templateId: 't1', people: { meera2: { name: 'Meera S.', initials: 'MS', role: 'member' } }, updatedAt: now - 2 * H },
-    { ...base, id: 's_g1w3', title: 'Specification gaming', groupId: 'g1', groupName: 'Group 1', groupShort: 'G1', week: 3, sessionStartsAt: thu - 2 * D, membersEditUntil: thu, templateId: 't1', people: { sana: { name: 'Sana V.', initials: 'SV', role: 'member' } }, updatedAt: now - 26 * H },
-    { ...base, id: 's_g5w3', title: 'Specification gaming', groupId: 'g5', groupName: 'Group 5', groupShort: 'G5', week: 3, sessionStartsAt: thu + 3 * D, membersEditUntil: thu + 5 * D, templateId: 't1', people: {}, updatedAt: 0 },
-    { ...base, id: 's_g4w2', title: 'Reward misspecification', groupId: 'g4', groupName: 'Group 4', week: 2, sessionStartsAt: thu - 7 * D, membersEditUntil: thu - 5 * D, people: PEOPLE, updatedAt: thu - 6 * D },
-    { ...base, id: 's_g4w1', title: 'What is AI safety?', groupId: 'g4', groupName: 'Group 4', week: 1, sessionStartsAt: thu - 14 * D, membersEditUntil: thu - 12 * D, people: PEOPLE, updatedAt: thu - 13 * D },
+    cls('s_g4w3', 'g4', 'B', 3, { templateId: 't1', people: PEOPLE, updatedAt: now - 2 * 60000 }),
+    cls('s_g2w3', 'g2', 'D', 3, { templateId: 't1', people: { rohan2: { name: 'Rohan P.', initials: 'RP', role: 'member' } }, updatedAt: now - 40 * 60000 }),
+    cls('s_g6w3', 'g6', 'C', 3, { templateId: 't1', people: { meera2: { name: 'Meera S.', initials: 'MS', role: 'member' } }, updatedAt: now - 2 * H }),
+    cls('s_g1w3', 'g1', 'A', 3, { templateId: 't1', people: { sana: { name: 'Sana V.', initials: 'SV', role: 'member' } }, updatedAt: now - 26 * H }),
+    cls('s_g5w3', 'g5', 'E', 3, { templateId: 't1', people: {}, updatedAt: 0 }),
+    cls('s_g4w2', 'g4', 'B', 2, { people: PEOPLE, updatedAt: classStart('B', 2) + D }),
+    cls('s_g4w1', 'g4', 'B', 1, { people: PEOPLE, updatedAt: classStart('B', 1) + D }),
     // general docs (M16): not weekly sessions, shared with people one by one
     { ...base, id: 'n_brief', kind: 'note', title: 'Hackathon brief: AI x Epistemics', groupId: null, groupName: '', week: null, sessionStartsAt: null, people: {}, access: { kavya: { role: 'comment' }, rahul: { role: 'edit' } }, memberRole: 'comment', updatedAt: now - 3 * H },
     { ...base, id: 'n_meet', kind: 'note', title: 'Team meeting notes, 21 Nov', groupId: null, groupName: '', week: null, sessionStartsAt: null, people: {}, access: { rahul: { role: 'edit' } }, memberRole: 'comment', updatedAt: now - 3 * D },
-    { ...base, id: 't1', kind: 'template', title: 'Cohort 2 session doc', groupId: null, groupName: '', week: null, people: {}, memberRole: 'comment', updatedAt: now - 5 * D },
+    { ...base, id: 't1', kind: 'template', title: 'Cohort 2 class doc', groupId: null, groupName: '', week: null, people: {}, memberRole: 'comment', updatedAt: now - 5 * D },
   ];
   const parts = {
     s_g4w3: {
-      main: [p('An agent rewarded for points in a boat race learned to circle a lagoon, hitting the same targets again and again, and never finished the race. It did exactly what we asked.'), p('Before Thursday, write one place where a measure stopped measuring what it was meant to.')],
+      main: [p('An agent rewarded for points in a boat race learned to circle a lagoon, hitting the same targets again and again, and never finished the race. It did exactly what we asked.'), p('Before Wednesday, write one place where a measure stopped measuring what it was meant to.')],
       private: [p('Open with the boat clip, no context. If the room goes quiet, ask who has gamed a metric at work.')],
       rows: {
         rahul: [p('')],
@@ -73,18 +78,18 @@ function sample(now) {
     s_g2w3: { main: [p('Who controls the chips decides who trains the frontier. Export rules are a lever, and a blunt one.')], rows: { rohan2: [p('India buys most of its compute abroad.')] } },
     s_g6w3: { main: [p('When the reward is easier to reach than the goal, an agent takes the easier path.')], rows: { meera2: [p('The cleaning robot that hid the mess.')] } },
     s_g1w3: { main: [p('An agent rewarded for points in a boat race learned to circle a lagoon.')], rows: { sana: [p('Grades are a metric too.')] } },
-    s_g5w3: { main: [p('An agent rewarded for points in a boat race learned to circle a lagoon.')], rows: {} },
+    s_g5w3: { main: [p('Training a frontier model takes thousands of chips. Counting them is one way to see who can.')], rows: {} },
     s_g4w2: { main: [p('Writing down what we want is harder than wanting it.')], rows: {} },
     s_g4w1: { main: [p('Three questions to start: what could go wrong, who is working on it, and what can we do.')], rows: {} },
     n_brief: { main: [p('Saturday 28 November, Bengaluru. Teams of three build a tool that helps people tell a good argument from a confident one.'), p('Bring a laptop and one claim you are unsure about.')], rows: {} },
-    n_meet: { main: [p('Applications close Sunday. Seats: Technical 20, Governance 15.'), p('Next: pick facilitators for Groups 5 and 6.')], rows: {} },
+    n_meet: { main: [p('Applications close Sunday. Seats: Technical 20, Governance 15.'), p('Next: pick facilitators for Groups E and F.')], rows: {} },
     t1: { main: [p('Reading for this week.'), p('One question to bring.')], private: [p('Notes for the facilitator.')], rows: {} },
   };
   const comments = {
     s_g4w3: [
       { id: 'c1', part: 'main', quote: 'It did exactly what we asked.', at: 140, body: 'Can we pair this with the CoinRun result, where the agent learned the wall, not the coin?', authorUid: 'meera', parentId: null, createdAt: now - H, resolved: false },
-      { id: 'c2', part: 'main', body: 'Yes. I will bring the clip on Thursday.', authorUid: 'rahul', parentId: 'c1', createdAt: now - 20 * 60000, resolved: false },
-      { id: 'c3', part: 'main', quote: 'Before Thursday', at: 170, body: 'Is this due before the session or during?', authorUid: 'ishita', parentId: null, createdAt: now - 2 * D, resolved: true },
+      { id: 'c2', part: 'main', body: 'Yes. I will bring the clip on Wednesday.', authorUid: 'rahul', parentId: 'c1', createdAt: now - 20 * 60000, resolved: false },
+      { id: 'c3', part: 'main', quote: 'Before Wednesday', at: 170, body: 'Is this due before the class or during?', authorUid: 'ishita', parentId: null, createdAt: now - 2 * D, resolved: true },
       { id: 'c4', part: 'main', quote: 'boat race', at: 40, body: 'Link to the video?', authorUid: 'rohan', parentId: null, createdAt: now - 3 * D, resolved: true },
     ],
   };

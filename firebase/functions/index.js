@@ -596,3 +596,26 @@ export const docTrash = docsCall('docTrash');
 export const docRestore = docsCall('docRestore');
 export const docDeleteForever = docsCall('docDeleteForever');
 // ==================== AISIN DOCS: end ====================
+
+// ==================== COPY INVITE LINK (Team, owner yes 25 Nov 2026; src/invite-link.js) ====================
+// An admin copies a one-time link for a pending invite; the person opens /join, signs in with the invited email, and
+// the server grants exactly what the invite says. Only the token's hash is stored, in inviteLinks/ (server only).
+import { makeInviteLinks, toHttps as inviteLinkHttps } from './src/invite-link.js';
+import { APP as INVITE_APP, isOwnerEmail as inviteOwnerEmail } from './src/config.js';
+import { recentSignIn as inviteRecentSignIn } from './src/signin.js';
+const inviteLinks = makeInviteLinks({ db: getFirestore(), auth: getAuth(), isAdminCaller, recentSignIn: inviteRecentSignIn, isOwnerEmail: inviteOwnerEmail, appOrigin: INVITE_APP, logger });
+const inviteLinkCall = (fn) => onCall({ timeoutSeconds: 20, maxInstances: MAX2, memory: '256MiB', enforceAppCheck: ENFORCE_APP_CHECK }, async (req) => {
+  try { return await fn(req); }
+  catch (e) {
+    if (e?.name !== 'InviteLinkError') logger.error('invite link failed', e?.message);
+    throw inviteLinkHttps(e, HttpsError);
+  }
+});
+export const inviteLinkCreate = inviteLinkCall((req) => inviteLinks.create(req));
+export const inviteLinkPeek = inviteLinkCall((req) => inviteLinks.peek(req));
+export const inviteLinkAccept = inviteLinkCall((req) => inviteLinks.accept(req));
+// Cancel invite (or sending it again) marks the link revoked, so the join page says cancelled. Accept also reads the
+// invite itself, so a link stops working at once even before this trigger runs.
+export const inviteLinkRevokeOnChange = onDocumentWritten({ document: 'invites/{email}', maxInstances: 1 }, (event) =>
+  inviteLinks.onInviteWrite(event.data?.before?.exists ? event.data.before.data() : null, event.data?.after?.exists ? event.data.after.data() : null, event.params.email));
+// ==================== COPY INVITE LINK: end ====================

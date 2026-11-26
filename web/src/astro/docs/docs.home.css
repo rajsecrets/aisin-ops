@@ -4,6 +4,8 @@
 html:has(.dl) :is(.ax-win, .ax-main, .ax-content) { background: #F4F1EA; }
 .dl .dl-head { margin: 8px 0 24px; }
 .dl .dl-h1 { margin: 0; color: var(--ax-label); font: 400 40px/48px var(--dl-serif); letter-spacing: -.01em; }
+/* above the phone width the toolbar title says Docs (one title pattern for the Suite, U39): the h1 stays for screen readers */
+@media (min-width: 761px) { .dl .dl-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .dl .dl-head { margin-top: 0; } }
 .dl .dl-h1:focus { outline: none; }
 .dl .dl-sub { margin: 4px 0 0; color: var(--ax-label-2); font: 400 14px/20px var(--f); }
 .dl .dl-search { background: rgba(0, 0, 0, .05); }

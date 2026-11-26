@@ -4,7 +4,7 @@
 //
 //   faceHtml({ uid: 'u1', name: 'Ritu Malhotra' }, { size: 28 })      -> <img ...>  then upgradeFaces(root)
 //   assignFaces(thread.people)                                        -> Map id -> seed, no two people share a face
-import { avatarImg, upgradeAvatars } from '../../static/cohort/avatar.js';
+import { avatarImg, loadDiceBear, upgradeAvatars } from '../../static/cohort/avatar.js';
 import { esc } from '../../static/esc.js';
 import { reviewAllowed } from '../suite/review.js';
 
@@ -30,7 +30,9 @@ const inSample = () => {
     return false;
   }
 };
-const keyOf = (p) => String((inSample() && p?.seed) || p?.uid || p?.id || p?.email || p?.name || '');
+// a sample id the sample code registered (admin-v3/sample.cast.js) is drawn with its name's cast seed, also in sample only
+const sampleSeedOf = (p) => (globalThis.__aisinSampleSeeds instanceof Map ? globalThis.__aisinSampleSeeds.get(String(p?.uid ?? p?.id ?? '')) : '') || '';
+const keyOf = (p) => String((inSample() && (p?.seed || sampleSeedOf(p))) || p?.uid || p?.id || p?.email || p?.name || '');
 
 /**
  * Seeds for the faces in one conversation, so two different people never share a face. A person keeps their own seed
@@ -63,8 +65,13 @@ export function faceHtml(person, { size = 28, faces = null, cls = '' } = {}) {
   const c = `pt-face${cls ? ` ${cls}` : ''}`;
   if (photo) return `<img class="${esc(c)}" src="${esc(photo)}" width="${s}" height="${s}" alt="" decoding="async">`;
   const seed = f ? f.seed : keyOf(person) || 'someone';
-  return avatarImg(seed, { size: s, cls: c });
+  // the face at once when the drawing has loaded (it starts loading with this file), else a plain paper circle until
+  // it does: never a grey head that turns into a face a second later (phone review round 2, item 17)
+  return avatarImg(seed, { size: s, cls: c, now: true, blank: true });
 }
+
+// a page that shows faces starts loading their drawing now, before it draws its first face
+if (typeof window !== 'undefined') loadDiceBear();
 
 /** Up to n faces stacked, for a pill or a row. Everyone is named in the text beside it, so the faces are decoration. */
 export function stackHtml(people, { size = 20, max = 3, faces = null } = {}) {

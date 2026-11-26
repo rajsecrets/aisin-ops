@@ -1,0 +1,71 @@
+/* Shared part: Show it in the room (docs/build/PHONE-PLAN.md section 10; mockups/m28-phone-innovation/room.html, approved
+   25 Nov 2026). One screen the room can scan: a full screen cover, always light, the form's name as the one large title
+   (Libre Baskerville), one big code, the count big enough to read from the back, one crimson pill low on the screen.
+   The code is as big as the screen allows; in landscape it sits left and the words right. The tab bar and the Now strip
+   hide while it is open (html.pt-room-on). Every target is 44 px or more. */
+.pt-room {
+  --pt-room-ink: #1D1D1F; --pt-room-grey: #515154; --pt-room-red: #9B1C2E;
+  --pt-room-f: "Satoshi", -apple-system, BlinkMacSystemFont, sans-serif;
+  --pt-room-serif: var(--serif, "Libre Baskerville", Georgia, serif);
+  --pt-room-qr: min(calc(100vw - 48px), 52vh, 480px);
+  position: fixed; inset: 0; z-index: 80; box-sizing: border-box;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: #FFFFFF; color: var(--pt-room-ink); color-scheme: light;
+  font: 400 17px/22px var(--pt-room-f); font-synthesis: none; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  animation: pt-room-in .2s ease-out both;
+}
+@supports (height: 1dvh) { .pt-room { --pt-room-qr: min(calc(100vw - 48px), 52dvh, 480px); } }
+.pt-room *, .pt-room *::before, .pt-room *::after { box-sizing: border-box; }
+.pt-room :focus-visible { outline: 2px solid var(--pt-room-ink); outline-offset: 2px; }
+@keyframes pt-room-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pt-room { animation: none; } }
+
+.pt-room-bar { display: flex; align-items: center; height: 52px; padding: 0 8px; }
+.pt-room-done { min-width: 44px; height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--pt-room-ink); font: 500 17px/22px var(--pt-room-f); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pt-room-done:hover { background: rgba(0, 0, 0, .05); }
+.pt-room-done:active { background: rgba(0, 0, 0, .08); }
+
+.pt-room-body { display: grid; grid-template-areas: "k" "t" "code" "link" "c"; justify-items: center; align-content: center; padding: 0 16px 16px; text-align: center; }
+.pt-room-k { grid-area: k; margin: 0; color: var(--pt-room-grey); font-size: 17px; line-height: 22px; }
+.pt-room-t { grid-area: t; max-width: 22ch; margin: 4px 0 0; font: 400 32px/40px var(--pt-room-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.pt-room-code { grid-area: code; width: var(--pt-room-qr); margin-top: 24px; border-radius: 24px; overflow: hidden; background: #FFFFFF; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 12px 32px rgba(0, 0, 0, .08); }
+.pt-room-code svg { display: block; width: 100%; height: auto; }
+.pt-room-link { grid-area: link; max-width: var(--pt-room-qr); margin: 12px 0 0; color: var(--pt-room-grey); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.pt-room-none { grid-area: code; max-width: 32ch; margin: 24px 0 0; color: var(--pt-room-grey); }
+.pt-room-c { grid-area: c; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 8px; margin: 20px 0 0; }
+.pt-room-c b { font: 700 48px/56px var(--pt-room-f); letter-spacing: -.01em; }
+.pt-room-c > span { font-size: 17px; line-height: 22px; }
+.pt-room-c .pt-room-r { flex-basis: 100%; min-height: 20px; color: var(--pt-room-grey); font-size: 14px; line-height: 20px; }
+
+.pt-room-dock { display: flex; justify-content: center; padding: 8px 16px 16px; }
+.pt-room-share { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--pt-room-red); color: #FFFFFF; font: 700 17px/22px var(--pt-room-f); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .1s ease, filter .1s ease; }
+.pt-room-share svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pt-room-share:hover { filter: brightness(1.08); }
+.pt-room-share:active { transform: scale(.97); }
+
+/* a computer or a big screen: the title and the count grow for the back of the room */
+@media (min-width: 761px) and (min-height: 700px) {
+  .pt-room-t { font-size: 48px; line-height: 56px; }
+  .pt-room-c b { font-size: 64px; line-height: 72px; }
+  .pt-room-k, .pt-room-c > span { font-size: 24px; line-height: 32px; }
+  .pt-room-link { font-size: 17px; line-height: 24px; }
+}
+
+/* landscape on a phone: the code left, as tall as the screen allows; the words and the pill right */
+@media (orientation: landscape) and (max-height: 600px) {
+  .pt-room { --pt-room-qr: min(calc(100vh - 88px), 46vw); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  @supports (height: 1dvh) { .pt-room { --pt-room-qr: min(calc(100dvh - 88px), 46vw); } }
+  .pt-room-bar { grid-column: 1 / -1; height: 44px; }
+  .pt-room-body { grid-column: 1 / -1; grid-row: 2 / 4; grid-template-areas: "code k" "code t" "code link" "code c" "code dock"; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 32px; justify-items: start; align-content: start; padding: 0 24px 16px; text-align: left; }
+  .pt-room-code { grid-row: 1 / 6; margin-top: 0; align-self: start; }
+  .pt-room-t { margin-top: 4px; }
+  .pt-room-link { max-width: none; }
+  .pt-room-c { justify-content: flex-start; margin-top: 12px; }
+  .pt-room-dock { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); padding: 0; }
+}
+
+/* while it is open: the page behind does not scroll; the phone's tab bar and Now strip step away */
+html.pt-room-on, html.pt-room-on body { overflow: hidden; }
+html.pt-room-on .pt-pt, html.pt-room-on .ax-now { visibility: hidden; }

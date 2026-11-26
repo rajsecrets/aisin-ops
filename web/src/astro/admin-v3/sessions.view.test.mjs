@@ -5,16 +5,24 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { esc } from '../../static/esc.js';
-import { mockBackend } from '../admin-v2/people.mock.js';
+import { mockBackend, mockNow } from '../admin-v2/people.mock.js';
 import * as V from './sessions.view.js';
 
 V.useEscape(esc);
 const ZONE = 'Asia/Kolkata';
 const DASHES = new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`); // en and em dash, by code so this file has none
-const week = async () => {
-  const r = await mockBackend({ as: 'owner' }).sessionsWeek({ cohortId: 'mock-cohort-2' });
+// an hour after the sample moment (9:40 pm), when Group D's class has ended at 10:00 pm and its check-in is waited for
+const week = async (at = mockNow() + 3600000) => {
+  const r = await mockBackend({ as: 'owner', now: at }).sessionsWeek({ cohortId: 'mock-cohort-2' });
   return { ...r, zone: ZONE, mock: true };
 };
+
+test('Classes at the sample moment, 9:40 pm like Today: Group A held, Group D in class until 10:00 pm, nothing waits yet', async () => {
+  const html = V.renderPage(await week(mockNow()));
+  assert.match(html, /ss-st held"><i><\/i>Held/);
+  assert.match(html, /ss-st live"><i><\/i>In class until 10:00 pm/);
+  assert.doesNotMatch(html, /Waiting for check-in/);
+});
 
 test('Classes: the week strip, the class that needs you first as a wide ticket, then every other class by day, then the foot', async () => {
   const vm = await week();
@@ -60,7 +68,9 @@ test('Classes: every ticket says its group, class number, track, day, date, time
     assert.match(tk, /class="ss-fac"><img class="avatar pt-face" [^>]*data-avatar-seed="fac-/);
     assert.doesNotMatch(tk, /<text[^>]*>[A-Z]{1,2}<\/text>/, 'never initials');
     const s = V.statusOf(r, ZONE);
-    assert.ok(tk.includes(`<p class="ss-st ${V.kindOf(r)}"><i></i>${esc(s.text || V.plainStatus(r, vm))}</p>`), r.chip);
+    const say = s.text || V.plainStatus(r, vm);
+    const dateOnly = !s.text && !['Today', 'Tomorrow'].includes(say); // a phone hides a bare date: the stub shows the day
+    assert.ok(tk.includes(`<p class="ss-st ${V.kindOf(r)}${dateOnly ? ' ss-date' : ''}"><i></i>${esc(say)}</p>`), r.chip);
   }
   assert.match(html, /Waiting for check-in/);
   assert.match(html, /Moved from (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d/);
@@ -93,7 +103,7 @@ test('Classes: crimson only for now and what needs the team', async () => {
 test('Sessions: the weeks in the toolbar keep the client hook, with the current week marked now', async () => {
   const vm = await week();
   const bar = V.weekBarHtml(vm);
-  assert.equal((bar.match(/data-week="\d+"/g) || []).length, 8);
+  assert.equal((bar.match(/data-week="\d+"/g) || []).length, 6, 'the six weeks of the course, as Today, Library and Feedback say (U60)');
   assert.match(bar, /data-week="3" aria-pressed="true">Week 3<span class="ax-ss-now">now<\/span>/);
   const other = V.weekBarHtml({ ...vm, week: { ...vm.week, n: 4, current: false }, nowWeek: 3 });
   assert.match(other, /data-week="4" aria-pressed="true">Week 4</);
@@ -230,3 +240,137 @@ test('The client: Held lowers the sidebar count, a move names its new week, the 
   assert.match(src, /Class moved to \$\{to\}\. Members get one email\./);
   assert.match(src, /S\.remindWords\(r, asked\)/);
 });
+
+test('Classes on a phone: one week line (Back, the week, Next, More); Class now: tap faces when they arrive, the count, Check in with who was here', async () => {
+  const vm = await week();
+  const html = V.renderPage({ ...vm, can: { move: true } });
+  const line = V.phoneWeekHtml({ ...vm, can: { move: true } });
+  assert.ok(html.includes(line), 'the week line sits over the strip');
+  assert.match(line, new RegExp(`Week ${vm.week.n} of ${vm.week.of}`));
+  assert.match(line, /data-ss-more aria-haspopup="menu" aria-label="More"/);
+  assert.doesNotMatch(V.phoneWeekHtml({ ...vm, can: {} }), /data-ss-more/, 'More only for someone who may add a class');
+  const live = vm.items.find((r) => r.startsAt != null);
+  const d = { session: { ...live, trackName: 'T' }, checkIn: null, counts: { sent: 0, expected: 3 }, can: { move: false, checkIn: false, remind: false }, now: live.startsAt + 60000, facilitators: [], timeline: { items: [] },
+    senders: [{ uid: 'u1', name: 'Om P.' }, { uid: 'u2', name: 'Zoya T.' }, { uid: 'u3', name: '<b>x</b>' }] };
+  const here = { at: live.startsAt + 60000 };
+  const now = S.classNowHtml(d, ZONE, { marks: { u1: { ...here, here: true }, u3: { ...here, here: true }, u2: { here: false } } });
+  assert.match(now, /<b>2<\/b> of 3 here/);
+  assert.match(S.classNowHtml(d, ZONE), /<b>0<\/b> of 3 here/, 'nobody is here until their face is tapped (the mockup: tap when they arrive)');
+  assert.match(now, /data-uid="u2" aria-pressed="false"/);
+  assert.match(now, /data-act="cn-in" disabled/, 'Check in waits until the end of the class nears');
+  assert.match(now, /Check in opens at \d{1,2}:\d{2} (am|pm)\./);
+  assert.doesNotMatch(now, /<b>x<\/b>/);
+  assert.match(S.classNowHtml({ ...d, can: { ...d.can, checkIn: true } }, ZONE), /data-act="cn-in">Check in</);
+  assert.equal(S.classNowHtml({ ...d, checkIn: { result: 'Held' } }, ZONE), '', 'checked in: no Class now');
+  assert.equal(S.classNowHtml({ ...d, now: live.startsAt - 1 }, ZONE), '', 'not started: no Class now');
+  assert.equal(S.classNowHtml({ ...d, senders: null }, ZONE), '', 'no names without the power');
+  assert.equal(S.classNowNote(d, { u1: { here: true, at: live.startsAt }, u3: { here: true, at: live.startsAt } }, ZONE), 'Checked in on a phone. Here: 2 of 3. Not here: Zoya T.');
+  assert.ok(S.classNowNote(d, {}).length >= 10, 'the check-in note is long enough for the server');
+  assert.doesNotMatch(now + line, DASHES);
+});
+
+test('Attendance with no signal: the tap time shows who came late against the start, and the note says it', async () => {
+  const vm = await week();
+  const live = vm.items.find((r) => r.startsAt != null);
+  const start = live.startsAt;
+  const d = { session: { ...live, trackName: 'T' }, checkIn: null, counts: { sent: 0, expected: 3 }, can: { move: false, checkIn: true, remind: false }, now: start + 50 * 60000, facilitators: [], timeline: { items: [] },
+    senders: [{ uid: 'u1', name: 'Om P.' }, { uid: 'u2', name: 'Kabir S.' }, { uid: 'u3', name: 'Dev K.' }] };
+  const marks = {
+    u1: { here: true, at: start + 14 * 60000 }, // 14 minutes in: on time
+    u2: { here: true, at: start + 24 * 60000 }, // 24 minutes in: late, the time shows
+    u3: { here: true, at: start + 2 * 60000, left: start + 40 * 60000 },
+  };
+  assert.equal(S.LATE_MIN, 15);
+  assert.equal(S.lateOf(marks.u1, start), false);
+  assert.equal(S.lateOf(marks.u2, start), true);
+  assert.equal(S.lateOf({ ...marks.u2, onTime: true }, start), false, 'Came on time takes the late mark back');
+  assert.equal(S.lateOf({ ...marks.u2, here: false }, start), false);
+  const html = S.classNowHtml(d, ZONE, { marks });
+  const face = (uid) => html.slice(html.indexOf(`data-uid="${uid}"`), html.indexOf('</button>', html.indexOf(`data-uid="${uid}"`)));
+  const lateTime = V.hm(marks.u2.at, ZONE);
+  assert.match(lateTime, /^\d{1,2}:\d{2} (am|pm)$/, 'times read as 7:00 pm');
+  assert.match(html, /class="ss-cn-p in late" data-act="cn-tap" data-uid="u2"/);
+  assert.match(face('u2'), new RegExp(`<small>${lateTime}</small>`));
+  assert.match(face('u1'), /<small><\/small>/, 'on time: nothing under the face');
+  assert.match(face('u3'), new RegExp(`<small>Left ${V.hm(marks.u3.left, ZONE)}</small>`));
+  assert.match(html, /Tap a face when they arrive\. Press and hold for more\./);
+  const note = S.classNowNote(d, marks, ZONE);
+  assert.equal(note, `Checked in on a phone. Here: 3 of 3. Came late: Kabir S. at ${lateTime}. Left early: Dev K. at ${V.hm(marks.u3.left, ZONE)}.`);
+  // a big group still fits the check-in form's 500 characters
+  const many = { ...d, senders: Array.from({ length: 80 }, (_, i) => ({ uid: `p${i}`, name: `Person number ${i}` })) };
+  const big = S.classNowNote(many, {}, ZONE);
+  assert.ok(big.length <= 500, big.length);
+  assert.match(big, /Not here: Person number 0, [^]*, and \d+ more\.$/);
+  assert.doesNotMatch(html + note + big, DASHES);
+});
+
+test('Attendance with no signal: the quiet line says the honest state; Check in kept on the phone says when; the sample switch only in the sample', async () => {
+  assert.equal(S.queueWords({ marks: 5, online: false }), 'Saved on this phone, sends when online');
+  assert.equal(S.queueWords({ marks: 0, checkin: 1, online: false }), 'Saved on this phone, sends when online');
+  assert.equal(S.queueWords({ marks: 5, online: true }), '5 marks saved on this phone. Check in sends them');
+  assert.equal(S.queueWords({ marks: 1, online: true }), '1 mark saved on this phone. Check in sends them');
+  assert.equal(S.queueWords({ checkin: 1, online: true, sending: true }), 'Sending');
+  assert.equal(S.queueWords({ sent: true }), 'Sent');
+  assert.equal(S.queueWords({}), '');
+  assert.equal(S.queueWords({ checkin: 1, error: 'No signal.' }), 'Not sent yet, kept on this phone. No signal.');
+  assert.equal(S.queueWords({ checkin: 1, error: 'x', page: true }), 'A check-in is not sent yet, kept on this phone. Open the class to see why.');
+  assert.match(S.queueWords({ marks: 2, saved: false }), /will not keep the marks/);
+  const vm = await week();
+  const live = vm.items.find((r) => r.startsAt != null);
+  const d = { session: { ...live, trackName: 'T' }, checkIn: null, counts: { sent: 0, expected: 2 }, can: { move: false, checkIn: true, remind: false }, now: live.startsAt + 60000, facilitators: [], timeline: { items: [] },
+    senders: [{ uid: 'u1', name: 'Om P.' }, { uid: 'u2', name: 'Zoya T.' }] };
+  const off = S.classNowHtml(d, ZONE, { line: 'Saved on this phone, sends when online', lineKind: 'off', queued: live.startsAt + 90 * 60000, sample: { off: true } });
+  assert.match(off, /<p class="ss-cn-st" role="status"><span class="ss-cn-cap off"><svg[^]*<span>Saved on this phone, sends when online<\/span>/);
+  assert.match(off, new RegExp(`data-act="cn-in" disabled>Checked in at ${V.hm(live.startsAt + 90 * 60000, ZONE)}<`), 'kept on the phone: the button says when, and cannot be pressed twice');
+  assert.match(off, /data-act="cn-signal" aria-pressed="true">Sample: no signal</);
+  assert.doesNotMatch(S.classNowHtml(d, ZONE), /cn-signal/, 'no switch outside the sample');
+  assert.match(S.classNowHtml(d, ZONE), /<p class="ss-cn-st" role="status"><\/p>/, 'nothing kept: no line');
+  // the page: the same line over the week, and the switch in the sample only
+  const page = V.renderPage({ ...vm, queueLine: 'Saved on this phone, sends when online', sample: { off: false } });
+  assert.match(page, /<p class="ss-q" id="ss-q" role="status">Saved on this phone, sends when online<\/p><button type="button" class="ss-cn-sig" data-ss-signal aria-pressed="false">Sample: no signal<\/button>/);
+  assert.doesNotMatch(V.renderPage(vm), /data-ss-signal/);
+  assert.match(V.renderPage(vm), /<p class="ss-q" id="ss-q" role="status"><\/p>/);
+  // a kept check-in that met another one: the person chooses, nothing is overwritten
+  const clash = S.clashHtml({ by: 'Priya', at: live.startsAt + 100 * 60000 }, ZONE);
+  assert.match(clash, /Priya checked in first at \d{1,2}:\d{2} (am|pm)\. Your check-in from this phone is kept here, not sent\./);
+  assert.match(clash, /data-act="clash-keep">Keep theirs<[^]*data-act="clash-send">Send mine</);
+  assert.equal(S.clashHtml(null, ZONE), '');
+});
+
+test('Attendance with no signal: long press on a face opens the kit menu with Here now or Not here, Came on time, Left early, Undo', () => {
+  const start = 1_000_000_000_000;
+  const keys = (items) => items.map((it) => (it === '-' ? '-' : it.key));
+  assert.deepEqual(keys(S.faceMenuItems(null, start)), ['here', 'ontime']);
+  assert.deepEqual(keys(S.faceMenuItems({ here: true, at: start + 60000 }, start)), ['away', 'left'], 'on time already: no Came on time');
+  assert.deepEqual(keys(S.faceMenuItems({ here: true, at: start + 30 * 60000 }, start, { undo: true })), ['away', 'ontime', 'left', '-', 'undo']);
+  assert.deepEqual(keys(S.faceMenuItems({ here: true, at: start, left: start + 1 }, start)), ['away']);
+  assert.ok(S.faceMenuItems(null, start).every((it) => it === '-' || /^[A-Z][a-z ]+$/.test(it.label)), 'plain words');
+  const src = readFileSync(new URL('./sessions.client.js', import.meta.url), 'utf8');
+  assert.match(src, /bindMenu\(\s+doc\.body,\s+'dialog\.ax-sh \.ss-cn-p\[data-uid\]',/, 'the faces use the kit menu (a sheet on a phone)');
+  const ctx = readFileSync(new URL('../ui/ctx.js', import.meta.url), 'utf8');
+  assert.match(ctx, /\(back\?\.closest\?\.\('dialog\[open\]'\) \|\| doc\.body\)\.appendChild\(el\)/, 'a menu from inside the class sheet opens over it');
+});
+
+test('Attendance with no signal: every tap and Check in is written to the queue before any call; replays when the signal is back; dedupes by class', () => {
+  const src = readFileSync(new URL('./sessions.client.js', import.meta.url), 'utf8');
+  const fn = (name) => src.slice(src.indexOf(`function ${name}(`), src.indexOf('\n  }\n', src.indexOf(`function ${name}(`)));
+  // the keys, the marks and the send live in classnow.js, shared with the Now strip's sheet (PHONE-PLAN.md section 14)
+  const core = readFileSync(new URL('./classnow.js', import.meta.url), 'utf8');
+  const cfn = (name) => core.slice(core.indexOf(`function ${name}(`), core.indexOf('\n}\n', core.indexOf(`function ${name}(`)));
+  const ci = fn('checkInNow');
+  assert.ok(ci.indexOf('C.putCheckIn(queue') > -1 && ci.indexOf('C.putCheckIn(queue') < ci.indexOf('flushNow()'), 'Check in is kept before it is sent');
+  assert.doesNotMatch(ci, /api\.teamCheckIn/, 'Check in never calls the server around the queue');
+  assert.match(cfn('putCheckIn'), /queue\.put\(inKey\(/);
+  assert.match(fn('setMark'), /C\.putMark\(queue,/);
+  assert.match(cfn('putMark'), /queue\.put\(markKey\(/);
+  assert.match(src, /onReconnect\(flushNow\)/);
+  assert.match(src, /flushNow\(\); \/\/ what the last visit kept goes now/);
+  assert.match(src, /C\.makeSender\(\{ api, queue,/);
+  const send = cfn('makeSender');
+  assert.ok(send.indexOf('api.sessionDetail') < send.indexOf('api.teamCheckIn'), 'the class is read before a replay');
+  assert.match(send, /d\.checkIn && !x\.force/, 'a check-in already on the class is never sent again or overwritten');
+  assert.match(core, /`classes:\$\{safe\(me\?\.uid/, 'one queue per signed in person');
+  assert.match(src, /C\.classQueue\(me, review\.mock\)/);
+  assert.match(src, /review\.mock/, 'the no signal switch is for the sample only');
+});
+

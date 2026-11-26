@@ -12,7 +12,7 @@
 import { faceHtml } from '../ui/face.js';
 import { pillHtml } from '../ui/pill.js';
 import { tableHtml } from '../ui/table.js';
-import { daysLeft, esc, when } from './ui.js';
+import { daysLeft, esc, icon, when } from './ui.js';
 
 export const stateWord = (f, now) => {
   if (f.trashed || f.state === 'Withdrawn') return 'Withdrawn';
@@ -53,6 +53,38 @@ ${home.newest?.length ? `<span class="fx-hfaces" aria-hidden="true">${home.newes
 ${side}</a>`;
 }
 
+// ---------- the phone (under 760 px, mockups/m27-phone-declutter/forms.html, approved 25 Nov 2026) ----------
+// The large title, then the forms as short groups of rows: Open, Not live yet (and Closed when there is one). Each row: a
+// small form tile, the name, answers as the quiet line, when it closes at the end; the most answers first. A row opens the answers (a draft opens
+// its questions). New form stays on a computer: one quiet line says so. forms.list.css shows this only on a phone.
+const WEEKDAY = (ms) => new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(new Date(ms));
+/** when it closes, short: "Today", "Fri" within the week, "11 days" after that; '' with no close time */
+export function closesShort(ms, now) {
+  if (ms == null) return '';
+  const left = daysLeft(ms, now);
+  if (new Date(ms).toDateString() === new Date(now).toDateString()) return 'Today';
+  return left <= 6 ? WEEKDAY(ms) : `${left} days`;
+}
+function phoneRow(f, { now, mockQ, home }) {
+  const n = f.answerCount || 0;
+  const draft = f.st === 'Draft';
+  const quiet = draft ? 'Draft' : `${n} ${n === 1 ? 'answer' : 'answers'}${home && Number.isInteger(home.today) && home.today ? `, ${home.today} today` : ''}`;
+  const end = f.st === 'Live' ? closesShort(f.closesAt, now) : '';
+  const href = `${draft ? 'build' : 'results'}?f=${encodeURIComponent(f.id)}${mockQ}`;
+  return `<li><a class="fx-pr" href="${esc(href)}" data-form="${esc(f.id)}" data-ctx="form"><span class="fx-ptile">${icon('form')}</span><span class="fx-ptx"><b>${esc(f.title || 'Untitled form')}</b><span>${esc(quiet)}</span></span>${end ? `<span class="fx-pe">${esc(end)}</span>` : ''}${icon('chev', 'fx-pchev')}</a></li>`;
+}
+export function phoneList(forms, { now, mockQ = '', canCreate, home = null }) {
+  const all = forms.map((f) => ({ ...f, st: stateWord(f, now) }));
+  const top = heroOf(forms, now);
+  const groups = [
+    ['Open', all.filter((f) => f.st === 'Live').sort((a, b) => (b.answerCount || 0) - (a.answerCount || 0))],
+    ['Not live yet', all.filter((f) => f.st === 'Draft').sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))],
+    ['Closed', all.filter((f) => f.st === 'Closed' || f.st === 'Withdrawn').sort((a, b) => (b.closesAt || 0) - (a.closesAt || 0))],
+  ].filter(([, l]) => l.length);
+  const body = groups.map(([name, l]) => `<p class="fx-psh">${esc(name)}</p><ul class="fx-pls">${l.map((f) => phoneRow(f, { now, mockQ, home: top && f.id === top.id ? home : null })).join('')}</ul>`).join('');
+  return `<div class="fx-ph"><h1 class="fx-plt">Forms</h1>${body}${canCreate ? '<p class="fx-pnote">New forms are made on a computer.</p>' : ''}</div>`;
+}
+
 export function renderList(forms, { now, mockQ = '', canCreate, home = null, sort = null }) {
   if (!forms.length) {
     return `<main class="fx-main"><div class="fx-col"><div class="fx-empty"><h1 tabindex="-1" data-focus>No forms yet</h1><p>${canCreate ? 'Make one with New form. It stays a draft until you publish it.' : 'Forms shared with you appear here.'}</p>${canCreate ? '<button type="button" class="fx-btn is-main" data-act="new">New form</button>' : ''}</div></div></main>`;
@@ -68,6 +100,7 @@ export function renderList(forms, { now, mockQ = '', canCreate, home = null, sor
   ];
   // the page has one title, the app name; the open form on the cream card is its subject (an h2)
   return `<main class="fx-main"><div class="fx-col fx-home">
+${phoneList(forms, { now, mockQ, canCreate, home })}
 <h1 class="fx-h1" tabindex="-1" data-focus>Forms</h1>
 ${top ? hero(top, home, { now, mockQ }) : ''}
 ${rows.length ? `<p class="fx-label">${top ? 'Other forms' : 'Every form'}</p>

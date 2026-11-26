@@ -8,9 +8,10 @@ import cssRaw from '../../admin-v2/decisions.css?raw';
 import mockRaw from '../../admin-v2/decisions.mock.json?raw';
 import viewRaw from '../../admin-v2/decisions.view.js?raw';
 import AdminV2 from '../../layouts/AdminV2.astro';
+import { IS_LIVE_HOST_JS } from '../../member/data';
 
 // the client's Firebase import is page-relative ('./firebase/...'); from /admin-v2/ it must start at the site root
-const script = `${viewRaw}\n${clientRaw}`.replaceAll("'./firebase/", "'/firebase/").replace(/<\//g, '</');
+const script = `${viewRaw}\n${clientRaw}`.replaceAll("'./firebase/", "'/firebase/").replace('/*IS_LIVE_HOST*/false', IS_LIVE_HOST_JS).replace(/<\//g, '</');
 // the data first (the script itself names __DATA__), then the script
 const html = body('admin-v2/decisions.html', bodyRaw, `{"mock":${compact(mockRaw)}}`.replace(/<\//g, '<\\/')).replace(
   '__SCRIPT__',

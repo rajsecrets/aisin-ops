@@ -67,17 +67,8 @@
   .acc-side .pill[data-i="1"] { translate: 0 calc(100% + 4px); }
   .acc-side .pill[data-i="2"] { translate: 0 calc(200% + 8px); }
   .acc-side .pill[data-i="3"] { translate: 0 calc(300% + 12px); }
-  /* phone: the same four pages as a segmented control on top of the page (hidden on desktop); the nav is the track, .pill the card */
-  .seg { display: none; }
-  .seg ul { position: relative; list-style: none; margin: 0; padding: 2px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
-  .seg a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; border-radius: 10px; color: var(--ink-2); text-decoration: none;
-           font-size: 12px; font-weight: 500; text-align: center; white-space: nowrap; }
-  .seg a[aria-current="page"] { color: var(--ink); }
-  .seg .pill { position: absolute; top: 6px; left: 6px; width: calc((100% - 18px) / 4); height: 44px; border-radius: 10px; background: var(--card);
-               box-shadow: 0 1px 2px rgba(28,26,23,.08), 0 0 0 1px var(--line); pointer-events: none; }
-  .seg .pill[data-i="1"] { translate: calc(100% + 2px) 0; }
-  .seg .pill[data-i="2"] { translate: calc(200% + 4px) 0; }
-  .seg .pill[data-i="3"] { translate: calc(300% + 6px) 0; }
+  /* phone: the same four pages as the kit segmented control (ui/parts.css .pt-seg, U54) on top of the page; hidden on desktop */
+  nav.acc-seg { display: none; }
   /* 24 Nov 2026 (owner: smooth, no jumps): the account is one page whose tabs switch in place; the header and the sidebar
      stay put and only the content crossfades, briefly. Arriving from sign in fades the same way. */
   @view-transition { navigation: auto; }
@@ -253,7 +244,8 @@
     .acc { padding-top: 24px; }
     .acc-main { min-height: calc(100svh - 104px - var(--gap)); }   /* 80px header + 24px top padding */
     .acc-side { display: none; }
-    .seg { display: block; position: relative; margin: 0 0 24px; padding: 4px; background: var(--paper-2); overflow: visible; }
+    nav.acc-seg { display: grid; margin: 0 0 24px; }
+    @media (max-width: 359px) { nav.acc-seg > a { padding: 0 2px; font-size: 12px; } }   /* four words still fit at 320 */
     .acc-sec { padding-top: 48px; }
     .acc-sec.sub { padding-top: 40px; }
     .acc-main h1 { font-size: 2rem; margin-bottom: 24px; }
@@ -276,5 +268,15 @@
     html { scroll-padding-bottom: 96px; }
   }
   @media (max-width: 767px) { .acc-main { min-height: calc(100svh - 80px - var(--gap)); } }   /* 56px header + 24px top padding */
+  /* one navigation on a phone (U53): the account pages' own control (Today, Application, Journey, Account) is the nav, so
+     the website's tab bar steps aside here, as on the cohort pages; the header's logo still goes to the website */
+  @media (max-width: 767px) { body:has(#acc-pages) .tabbar { display: none; } body:has(#acc-pages) .footer { padding-bottom: var(--s-7); } }
   @media (max-width: 400px) { .dlg-act { flex-direction: column-reverse; } .dlg-act .btn { justify-content: center; } }
 
+  /* M30 (25 Nov 2026): the logo stays on one line on a phone. The cycling word swaps in place there (it no longer rises
+     12px, which read as "India" dropping onto a faded second line), and the lockup never shrinks. */
+  @media (max-width: 767.98px) {
+    .bar .brand-wrap { flex: none; }
+    .ll-logo, .ll-logo .wm, .ll .w { white-space: nowrap; }
+    .ll .w, .ll .w.out { transform: none; }
+  }

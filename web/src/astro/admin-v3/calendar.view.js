@@ -208,13 +208,23 @@ export function movedTo(e, zone, date, min) {
   return start === null ? null : { start, end: start + (e.end - e.start) };
 }
 
-// ---------- the next free half hour (Focus Dial cal.jsx nextSlot) ----------
-export function nextSlot(m) {
+// ---------- where New puts an event: the next free hour of the working day (U57) ----------
+// The working day a new event may start in (a default: New never offers 10:00 pm at night). Busy is any timed event
+// already on the calendar; a later day is tried when today has no free hour left.
+export const WORK_HOURS = Object.freeze({ from: 9 * 60, to: 18 * 60 });
+export function nextSlot(m, { len = 60, work = WORK_HOURS } = {}) {
   const now = T.localParts(m.zone, m.nowMs);
   const days = m.mode === 'month' ? [m.anchor] : daysOf(m);
-  const date = days.includes(now.date) ? now.date : m.mode === 'day' ? m.anchor : days[0];
-  const min = date === now.date ? Math.min(H1 - 60, Math.max(H0, Math.ceil((now.min + 1) / 30) * 30)) : 10 * 60;
-  return { date, min };
+  let date = days.includes(now.date) ? now.date : m.mode === 'day' ? m.anchor : days[0];
+  if (date < now.date) date = now.date; // never a day already gone
+  for (let i = 0; i < 14; i++, date = T.addDays(date, 1)) {
+    const busy = [];
+    for (const e of m.events || []) if (isTimed(e)) for (const p of T.partsOf(m.zone, e.start, e.end)) if (p.date === date) busy.push([p.from, p.to]);
+    let min = work.from;
+    if (date === now.date) min = Math.max(min, Math.ceil((now.min + 1) / 30) * 30);
+    for (; min + len <= work.to; min += 30) if (!busy.some(([a, b]) => min < b && min + len > a)) return { date, min };
+  }
+  return { date: days.includes(now.date) ? now.date : days[0], min: work.from };
 }
 
 // ---------- the people layer (layout 3): busy bands and the first time free for all ----------
@@ -327,6 +337,7 @@ function allDayHtml(m, days, cols) {
   const marks = items.filter((e) => !(e.kind === 'luma' || e.kind === 'phase'));
   // a bar takes the first row where it fits
   const rows = [];
+  const markCols = new Set(marks.filter((x) => days.includes(x.from)).map((x) => col(x.from))); // marks sit in row 1
   const barHtml = bars
     .sort((a, b) => (a.from < b.from ? -1 : 1))
     .map((e) => {
@@ -335,10 +346,12 @@ function allDayHtml(m, days, cols) {
       let r = rows.findIndex((end) => end <= a);
       if (r < 0) r = rows.push(0) - 1;
       rows[r] = b;
-      // the bar is a band across its days; its name is a button in the first day, so a mark on a later day sits on the
-      // band (never on the button) and the strip stays one row
+      // the bar is a band across its days; its name is a button across them up to the first day with a mark, so a mark
+      // sits on the band (never on the button), the strip stays one row, and the name is cut only where a mark is (U25)
+      let end = b;
+      if (r === 0) for (let c = a + 1; c < b; c++) if (markCols.has(c)) { end = c; break; }
       const name = [e.title, e.sub].filter(Boolean).join(', ');
-      return `<span class="cl-band cl-bar-${e.kind}" aria-hidden="true" style="grid-column:${a} / ${b};grid-row:${r + 1}"></span><button type="button" class="cl-bar cl-bar-${e.kind}" data-ev="${esc(e.id)}" data-ctx="ev" title="${esc(name)}" aria-label="${esc(name)}" style="grid-column:${a};grid-row:${r + 1}">${esc(e.title)}${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</button>`;
+      return `<span class="cl-band cl-bar-${e.kind}" aria-hidden="true" style="grid-column:${a} / ${b};grid-row:${r + 1}"></span><button type="button" class="cl-bar cl-bar-${e.kind}" data-ev="${esc(e.id)}" data-ctx="ev" title="${esc(name)}" aria-label="${esc(name)}" style="grid-column:${a} / ${end};grid-row:${r + 1}">${esc(e.title)}${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</button>`;
     })
     .join('');
   // marks sit in the all-day strip itself, one row with the bars (declutter review 25 Nov 2026: one strip, not two):
@@ -441,7 +454,8 @@ export function agendaHtml(m) {
 }
 
 export function calendarHtml(m) {
-  return `<div class="cl cl-v-cal" data-mode="${esc(m.mode)}">${toolbar(m)}${peopleRow(m)}${m.mode === 'month' ? monthHtml(m) : m.mode === 'agenda' ? agendaHtml(m) : weekHtml(m)}</div>`;
+  // the toolbar is the page's toolbar row, on the page; the grid is the one card under it (U24)
+  return `<div class="cl cl-v-cal" data-mode="${esc(m.mode)}">${toolbar(m)}<div class="cl-body">${peopleRow(m)}${m.mode === 'month' ? monthHtml(m) : m.mode === 'agenda' ? agendaHtml(m) : weekHtml(m)}</div></div>`;
 }
 
 // ---------- the event card (opens beside what was clicked) ----------
@@ -462,7 +476,7 @@ export function eventCardHtml(e, m) {
     h = `<b class="cl-pt1">${esc(e.title)}</b><small>${esc(whenOf(e, m))}${e.session ? `. Session ${esc(e.session)}` : ''}</small>
 ${e.fac?.name ? `<span class="cl-pw">${faceHtml(e.fac, { size: 22 })}${esc(e.fac.name)} leads${e.size ? `, ${esc(e.size)} people` : ''}</span>` : ''}
 ${linkRow('doc', e.session ? `Open the class doc, session ${e.session}` : 'Open the class doc', L.doc, m)}${linkRow('play', 'Open slides', L.slides, m)}${linkRow('video', 'Join the call', L.call, m)}
-<p class="cl-pn">Moved from its class page, because moving it emails people.</p>${linkRow('cal', 'Open the class page', L.page, m)}`;
+${m.phone && e.start > m.nowMs ? `<button type="button" class="cl-row cl-pmove" data-movecls="${esc(e.id)}">${ic('cal')}<span>Move this class</span></button>` : '<p class="cl-pn">Moved from its class page, because moving it emails people.</p>'}${linkRow('cal', 'Open the class page', L.page, m)}`;
   } else if (e.kind === 'adv') {
     h = `<span class="cl-pw cl-pw1">${faceHtml(e.who, { size: 32 })}<span><b>${esc(e.who?.name)}</b><small>Advising${e.with?.name ? ` with ${esc(e.with.name)}` : ''}</small></span></span><small>${esc(whenOf(e, m))}</small>
 ${linkRow('doc', 'Open advising notes', L.notes, m)}${linkRow('video', 'Join the call', L.call, m)}<p class="cl-pn">Drag to move. ${esc(voice)} tells ${esc(first(e.who?.name))}.</p>`;
@@ -612,6 +626,135 @@ export function newPollHtml(st, m) {
 <div class="cl-nrow"><span>Hours</span><button type="button" class="cl-npill" data-nhr="startMin" aria-haspopup="menu">${esc(T.clock(st.startMin))}</button><span class="cl-q">to</span><button type="button" class="cl-npill" data-nhr="endMin" aria-haspopup="menu">${esc(T.clock(st.endMin))}</button></div>
 <div class="cl-nrow"><span>Length</span><div class="cl-seg" role="group" aria-label="Length">${[[30, '30 min'], [60, '1 hour']].map(([v, l]) => `<button type="button" data-nlen="${v}" aria-pressed="${st.lengthMin === v}">${l}</button>`).join('')}</div></div>
 <p class="cl-nz">${esc(T.zoneLine(m.zone, m.nowMs))}. Guests see their own time.</p><p class="cl-nz cl-nerr" role="alert">${esc(st.err || '')}</p>${made}`;
+}
+
+// ---------- the phone (PHONE-PLAN.md phase 2; mockups/m26-phone/screens-2.html "Calendar", screens-3.html "Move a class") ----------
+// Under 760 px the page's own toolbar is not drawn: the month as the large title (a tap goes to today), a week strip
+// (Monday to Sunday; swipe it for another week), then the day as a time line: each event at its start, the time now as
+// a crimson line, the day's all-day things at the top. A plus low on the trailing side makes an event. A class opens
+// its card as a sheet, and from there "Move this class": a day, a time, and who is free at once.
+const LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** "Tuesday 1 December" */
+export const longDay = (key) => {
+  const p = T.kp(key);
+  return `${WEEKDAY[p.wd]} ${p.d} ${T.MONTH[p.m - 1]}`;
+};
+/** The large title: the month of the day in view, with the year only when it is not this year. */
+export function phoneTitle(m) {
+  const p = T.kp(m.anchor);
+  return p.y === T.kp(m.today).y ? T.MONTH[p.m - 1] : `${T.MONTH[p.m - 1]} ${p.y}`;
+}
+/** The seven days of the strip: Monday to Sunday of the day in view. */
+export const stripDays = (key) => Array.from({ length: 7 }, (_, i) => T.addDays(T.mondayOf(key), i));
+const hasOn = (m, d) => m.events.some((e) => e.allDay && e.from <= d && (e.to || e.from) >= d) || piecesOn(m.events, m.zone, d).length > 0;
+/** An all day chip on the phone says what it is and when: "Launch and fill, Tue to Sat", or "until 4 Dec" when it runs
+ * past a week (declutter review 25 Nov 2026: the bare name said nothing on its own). */
+export function padWords(e) {
+  if (!e.to || e.to === e.from) return e.title;
+  const a = T.kp(e.from);
+  const b = T.kp(e.to);
+  const wd = (p) => WEEKDAY[p.wd].slice(0, 3);
+  return T.addDays(e.from, 6) >= e.to ? `${e.title}, ${wd(a)} to ${wd(b)}` : `${e.title}, until ${b.d} ${T.MONTH[b.m - 1].slice(0, 3)}`;
+}
+
+/** One line under the event's name on the time line. */
+export function phoneSub(e, from, to) {
+  const when = T.spanWords(from, Math.min(1440, to));
+  if (e.kind === 'class') return [e.session ? `Class ${e.session}` : '', first(e.fac?.name), when].filter(Boolean).join(', ');
+  if (e.kind === 'own') return [when, e.place || ''].filter(Boolean).join(', ');
+  return when;
+}
+function phoneBlock({ e, from, to }, past) {
+  const name = e.kind === 'adv' ? `Advising with ${e.who?.name || ''}` : e.title;
+  const tone = e.kind === 'class' ? ` cl-tr-${trackOf(e.track)}` : '';
+  const faces = e.kind === 'own' && (e.people || []).length ? `<span class="cl-pfs">${stackHtml(e.people, { size: 20, max: 4 })}</span>` : e.kind === 'adv' && e.who ? `<span class="cl-pfs">${faceHtml(e.who, { size: 20 })}</span>` : '';
+  const sub = phoneSub(e, from, to);
+  return `<div class="cl-pev${past ? ' cl-past' : ''}"><span class="cl-pat">${esc(T.clock(from))}</span><div class="cl-pblk cl-pk-${esc(e.kind)}${tone}" data-ev="${esc(e.id)}" data-ctx="ev" role="button" tabindex="0" aria-label="${esc(`${name}, ${sub}`)}"><b>${esc(name)}</b><span>${esc(sub)}</span>${faces}</div></div>`;
+}
+
+export function phoneHtml(m) {
+  const d = m.anchor;
+  const now = T.localParts(m.zone, m.nowMs);
+  const strip = stripDays(d)
+    .map((k) => {
+      const p = T.kp(k);
+      const on = k === d;
+      const td = k === m.today;
+      const any = hasOn(m, k);
+      return `<button type="button" class="cl-wd${on ? ' on' : ''}${td ? ' cl-wtd' : ''}" data-pday="${k}" aria-pressed="${on}" aria-label="${esc(longDay(k))}${td ? ', today' : ''}${any ? '' : ', nothing on'}"><small>${LETTER[p.wd]}</small><b>${p.d}</b><i class="${any ? '' : 'no'}" aria-hidden="true"></i></button>`;
+    })
+    .join('');
+  const allDay = m.events
+    .filter((e) => e.allDay && e.from <= d && (e.to || e.from) >= d)
+    .map((e) => `<button type="button" class="cl-pad${e.needs ? ' cl-needs' : ''}" data-ev="${esc(e.id)}" data-ctx="ev">${esc(padWords(e))}</button>`)
+    .join('');
+  const pieces = piecesOn(m.events, m.zone, d);
+  const isToday = d === m.today;
+  const dayPast = d < m.today;
+  let rows = '';
+  let nowDrawn = !isToday;
+  const nowLine = () => `<div class="cl-pnow" role="img" aria-label="Now, ${esc(T.clock(now.min))}"><span>${esc(T.clock(now.min))}</span><i></i></div>`;
+  for (const pc of pieces) {
+    if (!nowDrawn && pc.from > now.min) {
+      rows += nowLine();
+      nowDrawn = true;
+    }
+    rows += phoneBlock(pc, dayPast || (isToday && pc.to <= now.min));
+  }
+  if (!nowDrawn) rows += nowLine();
+  const last = pieces.length ? Math.max(...pieces.map((p) => Math.min(1440, p.to))) : 0;
+  const end = pieces.length
+    ? last < 1440
+      ? `<div class="cl-pev cl-pend"><span class="cl-pat">Later</span><div class="cl-pfree">Nothing after ${esc(T.clock(last))}</div></div>`
+      : ''
+    : '<div class="cl-pev cl-pend"><span class="cl-pat"></span><div class="cl-pfree">Nothing on this day</div></div>';
+  return `<div class="cl cl-v-phone">
+<h1 class="cl-ptitle"><button type="button" class="cl-tbtn" data-today="1" aria-label="${esc(phoneTitle(m))}. Go to today">${esc(phoneTitle(m))}</button></h1>
+<div class="cl-wk" role="group" aria-label="Days of the week. Swipe for another week">${strip}</div>
+<div class="cl-pdh"><h2>${esc(isToday ? `Today, ${longDay(d)}` : longDay(d))}</h2>${allDay ? `<span class="cl-pads">${allDay}</span>` : ''}</div>
+<div class="cl-ptl">${rows}${end}</div>
+<button type="button" class="cl-fab" data-new="1" aria-label="New event">${ic('plus')}</button>
+</div>`;
+}
+
+// ---------- the move sheet (a class, on the phone) ----------
+/** The three times offered: an hour before, the class's own time, an hour after (inside the day). */
+export const moveTimes = (min) => [min - 60, min, min + 60].filter((x) => x >= 0 && x <= 1440 - 30);
+/** What the check line says, from source.moveCheck: { total, busy: [first names], fac } or null. */
+export function moveCheckWords(c, date, min, same) {
+  const p = T.kp(date);
+  const when = `${WEEKDAY[p.wd]} ${p.d}, ${T.clock(min)}`;
+  if (same) return { ok: false, text: same === 'past' ? 'That time has passed' : 'That is when it is now' };
+  if (!c) return { ok: false, text: 'Who is free shows once the Calendar backend is built' };
+  if (!c.busy.length) return { ok: true, text: `${when}: all ${c.total}${c.fac ? ` and ${c.fac}` : ''} are free` };
+  return { ok: false, text: `${when}: ${T.andJ(c.busy)} ${c.busy.length === 1 ? 'is' : 'are'} busy` };
+}
+/** The body of the move sheet (the kit's sheet draws the handle, the title and Close). st: { date, min }. */
+export function moveSheetHtml(e, m, st, check) {
+  const p0 = T.localParts(m.zone, e.start);
+  const days = stripDays(p0.date)
+    .map((k) => {
+      const p = T.kp(k);
+      const gone = k < m.today;
+      const on = k === st.date;
+      const was = k === p0.date;
+      return `<button type="button" class="cl-wd${on ? ' on' : ''}${was ? ' cl-was' : ''}" data-mvday="${k}" aria-pressed="${on}"${gone ? ' disabled' : ''} aria-label="${esc(longDay(k))}${was ? ', when it is now' : ''}"><small>${LETTER[p.wd]}</small><b>${p.d}</b></button>`;
+    })
+    .join('');
+  const nowMin = T.localParts(m.zone, m.nowMs).min;
+  const gone = (x) => st.date < m.today || (st.date === m.today && x <= nowMin); // a time that has passed cannot be picked
+  const times = moveTimes(p0.min);
+  const chips = times.map((x) => `<button type="button" class="cl-mvt${x === st.min ? ' on' : ''}" data-mvmin="${x}" aria-pressed="${x === st.min}"${gone(x) ? ' disabled' : ''}>${esc(T.clock(x))}</button>`).join('');
+  const other = !times.includes(st.min);
+  const same = (st.date === p0.date && st.min === p0.min) || gone(st.min);
+  const w = moveCheckWords(check, st.date, st.min, gone(st.min) ? 'past' : same);
+  const n = (Number(e.size) || 0) + (e.fac ? 1 : 0);
+  return `<p class="cl-mvl">Day</p><div class="cl-wk cl-wk2" role="group" aria-label="Day">${days}</div>
+<p class="cl-mvl">Time</p><div class="cl-mvts" role="group" aria-label="Time">${chips}<button type="button" class="cl-mvt${other ? ' on' : ''}" data-mvother="1" aria-haspopup="menu">${other ? esc(T.clock(st.min)) : 'Other'}</button></div>
+<p class="cl-mvok${w.ok ? ' ok' : ''}" role="status">${w.ok ? ic('check') : ''}<span>${esc(w.text)}</span></p>
+<div class="cl-mvsa"><button type="button" class="cl-mvgo" data-mvgo="1"${same || !check ? ' disabled' : ''}>Move and tell them</button></div>
+${n ? `<p class="cl-mvtell">${esc(m.voiceName || 'We')} ${(m.voiceName || 'We') === 'We' ? 'email' : 'emails'} the ${n} of them.</p>` : ''}`;
 }
 
 // ---------- the page states ----------
