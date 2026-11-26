@@ -1,4 +1,4 @@
-﻿# AISIN Ops
+# AISIN Ops
 
 **The operations app for founders who run cohorts, fellowships, courses and hackathons.**
 
@@ -53,9 +53,39 @@ A founder running a cohort of 200 people uses a dozen tools: a form builder, a s
 
 ![Click a slot to plan a class](media/c-calendar-slot.gif)
 
-### On a phone
+## Built for the phone, too
 
-<img src="media/10-phone-today.png" width="300" alt="Today on a phone">
+![Built for the phone, too](media/phone/phone-row.png)
+
+Not a squeezed desktop. Every screen is drawn for a thumb, the way the best phone apps work: four tabs, a floating glass tab bar, sheets that rise from the bottom, swipe and long press.
+
+| What a founder does on the go | How the phone handles it |
+|---|---|
+| Check what needs them between meetings | **Home** is a lock screen: the live class with a countdown and Check in, then a stack of cards to swipe away or act on |
+| Run a class from the room | **Check in from the live strip**: swipe it up, tap faces as people arrive, check in. Works with no signal and sends later |
+| Read applications on a train | **The ladder**: tap a line to keep it as your reason, place each person next to the people you already placed. Saved on the phone until the signal returns |
+| Get a room to sign up | **Show it in the room**: one big code anyone can scan, with a live count |
+| Keep a hackathon on track | **One big task**: what to do next, everything else one line |
+
+<p>
+<img src="media/phone/g1-swipe.gif" width="230" alt="Swipe the Needs you cards">
+<img src="media/phone/g2-glass-bar.gif" width="230" alt="The floating glass tab bar shrinks as you scroll">
+<img src="media/phone/g3-now-sheet.gif" width="230" alt="Check in from the live strip">
+<img src="media/phone/g4-ladder.gif" width="230" alt="The reading ladder">
+</p>
+
+| | | |
+|---|---|---|
+| ![Home](media/phone/p01-home.png) | ![Cohort](media/phone/p02-cohort.png) | ![Reading](media/phone/p03-reading.png) |
+| ![Hackathon](media/phone/p04-hackathon.png) | ![Calendar](media/phone/p05-calendar.png) | ![Settings](media/phone/p06-settings.png) |
+
+### For participants
+
+Each participant gets their own calm portal: what to do before the next class, their group, and exactly how close they are to their certificate.
+
+| | | |
+|---|---|---|
+| ![Today](media/phone/p09-member-today.png) | ![Group](media/phone/p10-member-group.png) | ![Me](media/phone/p08-member-me.png) |
 
 ## Who uses it
 
@@ -86,9 +116,9 @@ Every person sees only their own work. Roles and powers are checked on the serve
 
 ### Quality
 
-- **1,700 automated tests**, including guards that fail the build on any page that breaks the shared rules (one menu style, one focus ring, the 4 px grid, right-click on every row, no browser-native pickers).
+- **1,900 automated tests**, including guards that fail the build on any page that breaks the shared rules (one menu style, one focus ring, the 4 px grid, right-click on every row, no browser-native pickers).
 - **An automated sweep** opens every page at desktop, tablet and phone widths and checks for dead buttons, overflow, overlap, contrast, focus and alignment.
-- **Security reviewed** in three rounds; no high or medium issues open.
+- **Security reviewed** in five rounds; no high or medium issues open.
 
 ## Run it locally
 
